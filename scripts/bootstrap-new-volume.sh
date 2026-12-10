@@ -28,6 +28,9 @@ if [[ ! -x "$VENV_DIR/bin/python" ]]; then
 fi
 "$VENV_DIR/bin/python" -m pip install --upgrade pip setuptools wheel
 "$VENV_DIR/bin/python" -m pip install -r "$COMFY_DIR/requirements.txt"
+# Clientless LucidLink access works inside RunPod without /dev/fuse. It remains
+# dormant unless the caller supplies the LucidLink service-account variables.
+"$VENV_DIR/bin/python" -m pip install 'lucidlink[fsspec]==1.0.2'
 
 tail -n +3 "$LOCK" | while IFS=$'\t' read -r directory repository commit; do
   target="$COMFY_DIR/custom_nodes/$directory"
