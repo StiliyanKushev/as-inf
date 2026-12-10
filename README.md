@@ -104,8 +104,8 @@ overlap. This produced the preferred amount of scene regeneration in testing.
 |---|---|
 | GPU | Selected per session; H100 80 GB is the economical test default |
 | Container image | `runpod/comfyui:1.3.3-comfyuiv0.30.0-cuda13.0` |
-| Region | `US-CA-2` for the current deployment |
-| Network volume | `xshf2blzr7` (`as-inf-storage`, 300 GB standard) |
+| Region | Select when creating the replacement network volume |
+| Network volume | The previous volume was deleted; create a new 200–300 GB volume |
 | Network-volume mount | `/workspace` |
 | Ports | `8188/http,22/tcp` |
 | Main persona workflow | `final-kurva-maker-krea2-prealex-alex-finish-feathered.json` |
@@ -232,13 +232,6 @@ Everything expensive or stateful belongs under `/workspace`. Stopping or
 terminating a GPU pod does not remove an attached RunPod network volume. Never
 delete the network volume unless the data has been copied elsewhere. Stop the
 pod when it is idle; GPU billing continues while it is running.
-
-An existing LucidLink Filespace can be used as an independent durable backup
-without mounting FUSE. The clientless Python SDK recursively transfers the
-active RunPod tree and generated outputs using a service-account token. See
-[`docs/LUCIDLINK_BACKUP.md`](docs/LUCIDLINK_BACKUP.md) and
-[`scripts/lucidlink-sync.py`](scripts/lucidlink-sync.py). The token is supplied
-through `LUCIDLINK_SERVICE_ACCOUNT_TOKEN` and must never be committed.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the file layout and exact
 recovery behavior.
