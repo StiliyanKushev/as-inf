@@ -1,6 +1,6 @@
 # Persistence and reproducibility audit
 
-Audit date: 2026-10-26
+Audit date: 2026-12-10
 
 ## Deployment-critical state stored in GitHub
 
@@ -11,7 +11,7 @@ Audit date: 2026-10-26
 - Python package manifests and SHA-256 checksums for downloaded model files.
 - The 30-image fictional-person training dataset, captions, configuration, and
   training scripts.
-- Four private workflow LoRAs through Git LFS. `alexsparks.safetensors` is the
+- Five private workflow LoRAs through Git LFS. `alexsparks.safetensors` is the
   chosen step-1500 identity checkpoint, size `165704328`, SHA-256
   `072f0184a52cc00de330e7f863951d44120a2412a9369d8ba0c76118d2e345ad`.
 - The selected checkpoint decision and hashes of every retained training
@@ -47,3 +47,18 @@ The repository therefore contains all unique configuration, code, training
 data, decisions, and selected private weights needed to recreate the current
 pipeline. It deliberately does not mirror private/generated media, secrets,
 caches, downloadable public weights, or unselected experimental checkpoints.
+
+## December 2026 clean-clone verification
+
+A fresh clone of `research/realism-native-4k` successfully fetched the critical
+Alex FLUX LoRA, Alex Krea LoRA, and persona reference through Git LFS, with
+their committed SHA-256 hashes intact. Public Krea model URLs were reachable.
+The previous RunPod volume has since been deleted, so uncurated generated
+outputs, uploaded references, caches, and unselected intermediate checkpoints
+on that volume cannot be recovered. None is needed to rebuild the maintained
+generator.
+
+The exact feathered workflow additionally selects `KNP_v4.3_EXP.safetensors`.
+The repository records its Civitai model/file IDs and SHA-256 but does not
+redistribute it; a `CIVITAI_API_TOKEN` is required during clean restoration.
+Use `scripts/restore-new-volume.sh` for the complete rebuild.

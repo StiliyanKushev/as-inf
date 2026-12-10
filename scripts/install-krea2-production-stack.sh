@@ -160,7 +160,7 @@ cp -f "$COMFY_DIR/input/alexsparks/three-quarter-left.png" \
   "$COMFY_DIR/input/alexsparks_three_quarter_left.png"
 cp -f "$COMFY_DIR/input/alexsparks/three-quarter-right.png" \
   "$COMFY_DIR/input/alexsparks_three_quarter_right.png"
-cp -f "$ROOT/research-results/distilled_baseline_seed27012026/native_00001_.png" \
+cp -f "$ROOT/research-results/three-way-2026-10-28/outputs/krea_cafe_seed27012026/native_1280x1600_00002_.png" \
   "$COMFY_DIR/input/scene-inspiration.png"
 
 cat <<EOF

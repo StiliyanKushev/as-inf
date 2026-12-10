@@ -12,7 +12,9 @@ apt-get update
 apt-get install -y --no-install-recommends git git-lfs curl rsync zstd python3-venv
 
 git -C "$ROOT" lfs install --local
-git -C "$ROOT" lfs pull
+# Restore deployment inputs without pulling several gigabytes of curated
+# benchmark outputs that are useful for research but unnecessary at runtime.
+git -C "$ROOT" lfs pull --include="models/loras/*.safetensors,assets/persona_refs/*.png,training/datasets/vexa_person/*,research-results/three-way-2026-10-28/outputs/krea_cafe_seed27012026/native_1280x1600_00002_.png"
 
 read -r _ comfy_repo comfy_commit < <(awk -F '\t' '$1=="ComfyUI" {print $1, $2, $3}' "$LOCK")
 if [[ ! -d "$COMFY_DIR/.git" ]]; then
@@ -47,7 +49,8 @@ for name in \
   FLUX2_KLEIN_UNLOCKED_V2.safetensors \
   klein_instagramreality_v2.safetensors \
   HighDetail.safetensors \
-  alexsparks.safetensors; do
+  alexsparks.safetensors \
+  alexsparks_krea2.safetensors; do
   source_file="$ROOT/models/loras/$name"
   if [[ ! -s "$source_file" ]] || head -c 64 "$source_file" | grep -q 'git-lfs.github.com/spec'; then
     echo "Git LFS object is unavailable: $source_file" >&2

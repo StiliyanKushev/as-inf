@@ -1,11 +1,11 @@
 # AS-INF ComfyUI / RunPod environment
 
-Portable deployment files for the current FLUX.2 Klein reference workflow.
+Portable deployment files for the current Krea 2 and FLUX.2 reference workflows.
 The repository contains workflows, pinned plugin revisions, integrity manifests,
 and scripts for recovering the existing RunPod network volume or provisioning a
 new one.
 
-The four private/custom LoRAs required by the saved workflows are stored with
+The five private/custom LoRAs required by the saved workflows are stored with
 Git LFS. The public BFS task LoRA is downloaded from its official Hugging Face
 repository and verified by SHA-256. Six canonical synthetic persona head views
 are stored with Git LFS. Large base-model weights, routine generated images,
@@ -98,21 +98,21 @@ placement. Balanced 50% shifts the complete reference grid by half the target
 width; Balanced 75% shifts it by one quarter, retaining about 75% spatial
 overlap. This produced the preferred amount of scene regeneration in testing.
 
-## Current deployment
+## Reconstructible deployment
 
 | Setting | Value |
 |---|---|
 | GPU | Selected per session; H100 80 GB is the economical test default |
 | Container image | `runpod/comfyui:1.3.3-comfyuiv0.30.0-cuda13.0` |
-| Region | `US-CA-2` |
-| Network volume | `final-kurva-maker-storage` (`3e71bw1e12`, 300 GB) |
+| Region | Select when creating the replacement network volume |
+| Network volume | The previous volume was deleted; create a new 200–300 GB volume |
 | Network-volume mount | `/workspace` |
 | Ports | `8188/http,22/tcp` |
-| Main persona workflow | `final-kurva-maker-reference-spatial-face-lora.json` |
-| ComfyUI | `0.35.0`, commit `1d48d9cf7bcecb6022a87b3cb13e0fb435bf9b8a` |
+| Main persona workflow | `final-kurva-maker-krea2-prealex-alex-finish-feathered.json` |
+| ComfyUI | Pinned by the Krea installer to commit `4845e7a3ffc48a6961f15824239e9042cc7d4ad1` |
 | Prompt model | `0xIbra/supergemma4-26b-uncensored-gguf-v2:Q4_K_M` |
 
-## Fast path: use the existing network volume
+## Create a pod for a network volume
 
 Install and configure `runpodctl` on the machine you are using. Keep the API key
 out of the repository and shell history:
@@ -123,17 +123,19 @@ runpodctl config --apiKey "$key"
 unset key
 ```
 
-Create an H100 attached to the existing volume (the economical testing
-default):
+Create an H100 attached to the replacement volume. Its region must match the
+volume exactly:
 
 ```bash
-./scripts/create-gpu-pod.sh
+NETWORK_VOLUME_ID='NEW_VOLUME_ID' DATA_CENTER_ID='VOLUME_REGION' \
+  ./scripts/create-gpu-pod.sh
 ```
 
 Select another GPU without changing the script:
 
 ```bash
 GPU_ID='NVIDIA B200' POD_NAME='final-kurva-maker-b200' \
+NETWORK_VOLUME_ID='NEW_VOLUME_ID' DATA_CENTER_ID='VOLUME_REGION' \
   ./scripts/create-gpu-pod.sh
 ```
 
@@ -144,23 +146,29 @@ environment:
 ./scripts/recover-over-ssh.sh root@POD_IP SSH_PORT ~/.runpod/ssh/runpodctl-ssh-key
 ```
 
-The recovery command uses the complete ComfyUI installation, models, plugins,
-Ollama model, workflows, settings, inputs, and outputs already stored under
-`/workspace`. Open `https://POD_ID-8188.proxy.runpod.net` after it finishes.
+Once the new volume has been rebuilt, this recovery command reuses its complete
+ComfyUI installation, models, plugins, and Ollama model. Open
+`https://POD_ID-8188.proxy.runpod.net` after it finishes.
 
 ## New empty network volume
 
-For a new volume, clone this repository inside `/workspace`, then run:
+For a new volume, clone the latest production branch inside `/workspace`, set a
+Civitai token for the authenticated KNP download, then run the unified restore:
 
 ```bash
-git clone https://github.com/StiliyanKushev/as-inf.git /workspace/as-inf
-/workspace/as-inf/scripts/bootstrap-new-volume.sh
+git clone --branch research/realism-native-4k \
+  https://github.com/StiliyanKushev/as-inf.git /workspace/as-inf
+read -rsp "Civitai API token: " CIVITAI_API_TOKEN; echo
+export CIVITAI_API_TOKEN
+/workspace/as-inf/scripts/restore-new-volume.sh
+unset CIVITAI_API_TOKEN
 ```
 
-The bootstrap pins ComfyUI and every custom node, installs the Python packages,
-downloads the public FLUX.2/Qwen/VAE files, downloads Qwen3-VL, installs Ollama,
-pulls the exact SuperGemma model, and restores the four workflow LoRAs from Git
-LFS.
+The restore pins ComfyUI and every custom node, applies the balanced/feathered
+Krea patch, installs Python packages, downloads all public FLUX and Krea model
+files, downloads Qwen3-VL, installs Ollama, pulls the exact SuperGemma model,
+and restores the five private workflow LoRAs and persona references from Git
+LFS. Every downloaded model with a fixed artifact is checked by SHA-256.
 
 ## Workflows
 

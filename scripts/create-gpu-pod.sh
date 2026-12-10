@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 
 RUNPODCTL_BIN="${RUNPODCTL_BIN:-runpodctl}"
-NETWORK_VOLUME_ID="${NETWORK_VOLUME_ID:-3e71bw1e12}"
-DATA_CENTER_ID="${DATA_CENTER_ID:-US-CA-2}"
+NETWORK_VOLUME_ID="${NETWORK_VOLUME_ID:-}"
+DATA_CENTER_ID="${DATA_CENTER_ID:-}"
 GPU_ID="${GPU_ID:-NVIDIA H100 80GB HBM3}"
 GPU_COUNT="${GPU_COUNT:-1}"
 POD_NAME="${POD_NAME:-final-kurva-maker-gpu}"
@@ -24,6 +24,8 @@ Configuration is supplied through environment variables. Common examples:
 
   GPU_ID='NVIDIA H100 80GB HBM3' \
   POD_NAME='final-kurva-maker-h100' \
+  NETWORK_VOLUME_ID='NEW_VOLUME_ID' \
+  DATA_CENTER_ID='VOLUME_REGION' \
     ./scripts/create-gpu-pod.sh
 
   GPU_ID='NVIDIA B200' \
@@ -34,8 +36,8 @@ Variables:
   GPU_ID                RunPod GPU identifier (default: NVIDIA H100 80GB HBM3)
   GPU_COUNT             Number of GPUs (default: 1)
   POD_NAME              Pod name (default: final-kurva-maker-gpu)
-  NETWORK_VOLUME_ID     Persistent volume ID (default: 3e71bw1e12)
-  DATA_CENTER_ID        Volume data center (default: US-CA-2)
+  NETWORK_VOLUME_ID     Persistent volume ID (required)
+  DATA_CENTER_ID        Volume data center (required; must match the volume)
   IMAGE                 Container image
   CONTAINER_DISK_GB     Ephemeral container disk size (default: 20)
   VOLUME_MOUNT_PATH     Network-volume mount (default: /workspace)
@@ -62,6 +64,12 @@ command -v "$RUNPODCTL_BIN" >/dev/null 2>&1 || {
   echo "runpodctl is required. Install it and configure your API key first." >&2
   exit 1
 }
+
+if [[ -z "$NETWORK_VOLUME_ID" || -z "$DATA_CENTER_ID" ]]; then
+  echo "NETWORK_VOLUME_ID and DATA_CENTER_ID are required." >&2
+  echo "Create or select a network volume, then pass its actual ID and region." >&2
+  exit 2
+fi
 
 echo "Creating ${GPU_COUNT}x ${GPU_ID} pod '${POD_NAME}' in ${DATA_CENTER_ID}." >&2
 echo "Attaching network volume ${NETWORK_VOLUME_ID} at ${VOLUME_MOUNT_PATH}." >&2

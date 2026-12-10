@@ -22,6 +22,9 @@ if [[ -x /workspace/recover-final-kurva-maker.sh ]]; then
 fi
 if [[ ! -d /workspace/as-inf/.git ]]; then
   command -v git >/dev/null 2>&1 || { apt-get update && apt-get install -y git; }
-  git clone https://github.com/StiliyanKushev/as-inf.git /workspace/as-inf
+  git clone --branch research/realism-native-4k https://github.com/StiliyanKushev/as-inf.git /workspace/as-inf
 fi
-exec /workspace/as-inf/scripts/bootstrap-new-volume.sh'
+echo "A persistent runtime was not found; this is a new or incomplete volume." >&2
+echo "SSH into the pod and run /workspace/as-inf/scripts/restore-new-volume.sh" >&2
+echo "with CIVITAI_API_TOKEN exported in that remote shell." >&2
+exit 2'

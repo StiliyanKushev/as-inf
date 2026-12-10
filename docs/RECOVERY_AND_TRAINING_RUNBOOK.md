@@ -4,19 +4,20 @@ This runbook reconstructs the AS-INF ComfyUI environment and continues the
 Alex Sparks FLUX.2 Klein 9B LoRA project from a new computer. Its internal
 training codename and embedded trigger remain `vexa_person`. Pod IDs, public
 proxy URLs, SSH ports, and IP addresses are temporary and must be discovered on
-each run. The GitHub repository and RunPod network-volume ID are durable.
+each run. The GitHub repository is durable. The previous network volume was
+deleted, so a replacement volume must be created before recovery.
 
 ## Durable resources
 
 | Resource | Value |
 |---|---|
 | GitHub repository | `https://github.com/StiliyanKushev/as-inf` |
-| RunPod network volume | `final-kurva-maker-storage` (`3e71bw1e12`) |
-| Volume region and mount | `US-CA-2`, `/workspace` |
-| Volume size | 300 GB |
+| RunPod network volume | New volume selected by the operator |
+| Volume region and mount | Any supported region, `/workspace` |
+| Volume size | 200 GB minimum; 300 GB recommended for outputs/experiments |
 | GPU | One secure-cloud GPU selected per session; H100 80 GB is the test default |
 | Container | `runpod/comfyui:1.3.3-comfyuiv0.30.0-cuda13.0` |
-| Main persona workflow | `final-kurva-maker-reference-spatial-face-lora.json` |
+| Main persona workflow | `final-kurva-maker-krea2-prealex-alex-finish-feathered.json` |
 | Training config | `training/configs/vexa-person-klein9b-b200.yaml` |
 | Persona | Alex Sparks |
 | Selected identity LoRA | `models/loras/alexsparks.safetensors` (step 1500) |
@@ -31,10 +32,10 @@ backed up elsewhere.
 Install `git`, Git LFS, and `runpodctl`, then clone the repository:
 
 ```bash
-git clone https://github.com/StiliyanKushev/as-inf.git
+git clone --branch research/realism-native-4k https://github.com/StiliyanKushev/as-inf.git
 cd as-inf
 git lfs install
-git lfs pull
+git lfs pull --include='models/loras/*.safetensors,assets/persona_refs/*.png,training/datasets/vexa_person/*'
 ```
 
 Configure RunPod without putting the API key in shell history:
@@ -47,10 +48,11 @@ unset key
 
 ## Create and recover a GPU pod
 
-The creation script attaches network volume `3e71bw1e12` at `/workspace`:
+Pass the replacement volume ID and its matching region explicitly:
 
 ```bash
-./scripts/create-gpu-pod.sh
+NETWORK_VOLUME_ID='NEW_VOLUME_ID' DATA_CENTER_ID='VOLUME_REGION' \
+  ./scripts/create-gpu-pod.sh
 runpodctl pod list -o json
 ```
 
@@ -60,6 +62,7 @@ speed is worth the higher hourly price:
 
 ```bash
 GPU_ID='NVIDIA B200' POD_NAME='final-kurva-maker-b200' \
+NETWORK_VOLUME_ID='NEW_VOLUME_ID' DATA_CENTER_ID='VOLUME_REGION' \
   ./scripts/create-gpu-pod.sh
 ```
 
@@ -69,8 +72,22 @@ Wait until `runtimeStatus` is `running`, then obtain current SSH details:
 runpodctl pod get POD_ID --include-machine --include-network-volume -o yaml
 ```
 
-Restore the persistent ComfyUI and Ollama services using the reported IP and
-SSH port:
+For a brand-new volume, connect over SSH, clone the repository under the
+mounted volume, and run the complete restore. Enter the Civitai token without
+placing it in a command-line argument or repository file:
+
+```bash
+ssh -i ~/.runpod/ssh/runpodctl-ssh-key -p SSH_PORT root@POD_IP
+git clone --branch research/realism-native-4k \
+  https://github.com/StiliyanKushev/as-inf.git /workspace/as-inf
+read -rsp "Civitai API token: " CIVITAI_API_TOKEN; echo
+export CIVITAI_API_TOKEN
+/workspace/as-inf/scripts/restore-new-volume.sh
+unset CIVITAI_API_TOKEN
+```
+
+On later pods attached to the rebuilt volume, launch the persistent ComfyUI and
+Ollama services using the reported IP and SSH port:
 
 ```bash
 ./scripts/recover-over-ssh.sh root@POD_IP SSH_PORT \
@@ -79,7 +96,7 @@ SSH port:
 
 Open `https://POD_ID-8188.proxy.runpod.net`. The recovery script launches the
 pinned ComfyUI copy, plugins, models, workflows, settings, inputs, outputs, and
-Ollama model stored on the network volume.
+Ollama model stored on the rebuilt network volume.
 
 ## Verify persistent state
 
@@ -150,7 +167,7 @@ LoRA strength `0.70`. Compare approximately `0.55` through `0.90`.
 
 ## Stop spending without losing state
 
-Stop or delete the GPU pod when it is idle. Do **not** delete network volume
-`3e71bw1e12`. Pod deletion removes the temporary container, but `/workspace`
+Stop or delete the GPU pod when it is idle. Do **not** delete the replacement
+network volume. Pod deletion removes the temporary container, but `/workspace`
 persists independently. A future pod can attach the same volume and use the
 recovery procedure above.
