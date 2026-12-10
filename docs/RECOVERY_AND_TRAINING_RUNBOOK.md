@@ -73,17 +73,13 @@ runpodctl pod get POD_ID --include-machine --include-network-volume -o yaml
 ```
 
 For a brand-new volume, connect over SSH, clone the repository under the
-mounted volume, and run the complete restore. Enter the Civitai token without
-placing it in a command-line argument or repository file:
+mounted volume, and run the complete restore:
 
 ```bash
 ssh -i ~/.runpod/ssh/runpodctl-ssh-key -p SSH_PORT root@POD_IP
 git clone --branch research/realism-native-4k \
   https://github.com/StiliyanKushev/as-inf.git /workspace/as-inf
-read -rsp "Civitai API token: " CIVITAI_API_TOKEN; echo
-export CIVITAI_API_TOKEN
 /workspace/as-inf/scripts/restore-new-volume.sh
-unset CIVITAI_API_TOKEN
 ```
 
 On later pods attached to the rebuilt volume, launch the persistent ComfyUI and

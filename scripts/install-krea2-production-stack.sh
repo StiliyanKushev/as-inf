@@ -51,9 +51,11 @@ download_civitai_and_check() {
     return
   fi
   if [[ -z "${CIVITAI_API_TOKEN:-}" ]]; then
-    echo "ERROR: $(basename "$target") requires an authenticated Civitai download." >&2
-    echo "Set CIVITAI_API_TOKEN and rerun this installer." >&2
-    return 1
+    echo "No Civitai token; using the pinned Hugging Face mirror for $(basename "$target")."
+    download_and_check \
+      'https://huggingface.co/Kutches/Kr3a/resolve/864c717ad620d5089063952177e5e907247cab00/KNP_000003000.safetensors' \
+      "$target" "$expected"
+    return
   fi
   curl --fail --location --retry 5 --retry-all-errors --continue-at - \
     --header "Authorization: Bearer $CIVITAI_API_TOKEN" \

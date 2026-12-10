@@ -60,5 +60,6 @@ generator.
 
 The exact feathered workflow additionally selects `KNP_v4.3_EXP.safetensors`.
 The repository records its Civitai model/file IDs and SHA-256 but does not
-redistribute it; a `CIVITAI_API_TOKEN` is required during clean restoration.
-Use `scripts/restore-new-volume.sh` for the complete rebuild.
+redistribute it. Clean restoration uses Civitai when a token is available or a
+pinned Hugging Face mirror with the identical verified SHA-256 otherwise. Use
+`scripts/restore-new-volume.sh` for the complete rebuild.

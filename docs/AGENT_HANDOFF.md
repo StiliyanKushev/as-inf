@@ -11,8 +11,7 @@ Use `https://github.com/StiliyanKushev/as-inf`, branch
 > The old RunPod network volume was deleted. Create a new 200–300 GB standard
 > network volume, then create one secure H100 pod in the same region with the
 > volume mounted at `/workspace`. Clone the repo into `/workspace/as-inf` and
-> run `scripts/restore-new-volume.sh` with `CIVITAI_API_TOKEN` supplied through
-> the environment. Never commit or print credentials. Start ComfyUI, verify the
+> run `scripts/restore-new-volume.sh`. Start ComfyUI, verify the
 > maintained workflow loads, and give me its proxy URL. Keep the pod running
 > unless I explicitly ask you to stop it.
 
@@ -34,7 +33,8 @@ The operator must configure these locally:
 
 1. A RunPod API key for `runpodctl`.
 2. An SSH private key whose public half is registered with RunPod.
-3. A Civitai API token for `KNP_v4.3_EXP.safetensors`.
+3. Optionally, a Civitai API token. Without one, the installer uses a pinned
+   Hugging Face mirror with the same verified KNP artifact.
 
 Secrets must be supplied through local configuration or environment variables,
 never committed or pasted into repository files.

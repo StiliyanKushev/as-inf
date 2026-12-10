@@ -87,10 +87,10 @@ is optional and can be disabled to expose the untouched backup result.
 
 That workflow also exposes `KNP_v4.3_EXP.safetensors` (Civitai model version
 `3147117`, file `3027612`) as LoRA 4. Its default strength is `1.0`; the
-publisher's examples use strengths up to `2.0`. The file requires an
-authenticated Civitai download and is not redistributed by this repository.
-For a clean-volume installation, export `CIVITAI_API_TOKEN` before running
-`scripts/install-krea2-production-stack.sh`; the installer verifies SHA-256
+publisher's examples use strengths up to `2.0`. The file is not redistributed
+by this repository. The installer uses Civitai when `CIVITAI_API_TOKEN` is
+available and otherwise uses a pinned public Hugging Face mirror containing
+the identical artifact. It verifies SHA-256
 `6ec564e04eed317ae24093b4907004ac59a7c528d19d025bb41b4d719c4d16ec`.
 
 The Balanced 50% and Balanced 75% controls use the original partial-overlap
@@ -152,16 +152,13 @@ ComfyUI installation, models, plugins, and Ollama model. Open
 
 ## New empty network volume
 
-For a new volume, clone the latest production branch inside `/workspace`, set a
-Civitai token for the authenticated KNP download, then run the unified restore:
+For a new volume, clone the latest production branch inside `/workspace`, then
+run the unified restore:
 
 ```bash
 git clone --branch research/realism-native-4k \
   https://github.com/StiliyanKushev/as-inf.git /workspace/as-inf
-read -rsp "Civitai API token: " CIVITAI_API_TOKEN; echo
-export CIVITAI_API_TOKEN
 /workspace/as-inf/scripts/restore-new-volume.sh
-unset CIVITAI_API_TOKEN
 ```
 
 The restore pins ComfyUI and every custom node, applies the balanced/feathered
