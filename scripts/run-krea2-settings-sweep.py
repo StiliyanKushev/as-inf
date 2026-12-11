@@ -79,7 +79,6 @@ def build_matrix() -> list[dict]:
         "Inspired — beside",
         "Balanced — partial alignment",
         "Balanced 75% — stronger alignment",
-        "Balanced 75% — feathered",
         "Close — aligned",
         "Pixel-preserving — aligned + low denoise",
     ]
@@ -89,7 +88,7 @@ def build_matrix() -> list[dict]:
         "scheduler": "simple",
         "steps": 10,
         "cfg": 1.0,
-        "reference_mode": "Balanced 75% — feathered",
+        "reference_mode": "Balanced 75% — stronger alignment",
         "reference_strength": 2.0,
         "feather_width": 0.25,
         "general_edit_strength": 1.0,
@@ -167,8 +166,7 @@ def build_matrix() -> list[dict]:
     seen = {key(item) for item in configs}
     while len(configs) < 100:
         item = {name: rng.choice(values) for name, values in choices.items()}
-        if item["reference_mode"] != "Balanced 75% — feathered":
-            item["feather_width"] = 0.25
+        item["feather_width"] = 0.25
         encoded = key(item)
         if encoded not in seen:
             seen.add(encoded)
@@ -303,9 +301,17 @@ def configure_graph(base_graph: dict, final_prompt: str, config: dict, seed: int
     return graph
 
 
-def update_progress(started: float, completed: int, failures: int, total: int, current: dict | None) -> None:
+def update_progress(
+    started: float,
+    completed: int,
+    failures: int,
+    total: int,
+    current: dict | None,
+    initial_completed: int = 0,
+) -> None:
     elapsed = time.time() - started
-    average = elapsed / completed if completed else None
+    session_completed = completed - initial_completed
+    average = elapsed / session_completed if session_completed else None
     eta = average * (total - completed) if average else None
     payload = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
@@ -316,6 +322,8 @@ def update_progress(started: float, completed: int, failures: int, total: int, c
         "total_configurations": 100,
         "failures": failures,
         "elapsed_seconds": elapsed,
+        "initial_completed_images": initial_completed,
+        "session_completed_images": session_completed,
         "average_seconds_per_completed_image": average,
         "estimated_remaining_seconds": eta,
         "current": current,
@@ -326,10 +334,18 @@ def update_progress(started: float, completed: int, failures: int, total: int, c
 
 def main() -> None:
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
-    matrix = build_matrix()
-    (OUTPUT_ROOT / "settings_matrix.json").write_text(
-        json.dumps({"seeds": SEEDS, "configs": matrix}, indent=2, ensure_ascii=False)
-    )
+    matrix_path = OUTPUT_ROOT / "settings_matrix.json"
+    if matrix_path.exists():
+        saved_matrix = json.loads(matrix_path.read_text())
+        matrix = saved_matrix["configs"]
+        seeds = saved_matrix["seeds"]
+        if seeds != SEEDS:
+            raise RuntimeError(f"saved seed list differs from expected seeds: {seeds!r}")
+    else:
+        matrix = build_matrix()
+        matrix_path.write_text(
+            json.dumps({"seeds": SEEDS, "configs": matrix}, indent=2, ensure_ascii=False)
+        )
 
     history = get_json("/history")
     base_graph, final_prompt = latest_corrected_graph(history)
@@ -351,9 +367,10 @@ def main() -> None:
 
     started = time.time()
     completed = len(completed_keys)
+    initial_completed = completed
     failures = 0
     total = len(matrix) * len(SEEDS)
-    update_progress(started, completed, failures, total, None)
+    update_progress(started, completed, failures, total, None, initial_completed)
 
     for config, seed in itertools.product(matrix, SEEDS):
         key = (config["config_id"], seed)
@@ -368,7 +385,7 @@ def main() -> None:
             return
 
         current = {"config_id": config["config_id"], "seed": seed}
-        update_progress(started, completed, failures, total, current)
+        update_progress(started, completed, failures, total, current, initial_completed)
         graph = configure_graph(base_graph, final_prompt, config, seed)
         run_started = time.time()
         row = {
@@ -430,7 +447,7 @@ def main() -> None:
 
         with manifest_path.open("a") as manifest:
             manifest.write(json.dumps(row, ensure_ascii=False) + "\n")
-        update_progress(started, completed, failures, total, current)
+        update_progress(started, completed, failures, total, current, initial_completed)
         progress = json.loads((OUTPUT_ROOT / "progress.json").read_text())
         print(
             "PROGRESS",
