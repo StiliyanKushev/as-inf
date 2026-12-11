@@ -261,7 +261,7 @@ def objective_metrics(path: Path) -> dict:
 def configure_graph(base_graph: dict, final_prompt: str, config: dict, seed: int) -> dict:
     graph = copy.deepcopy(base_graph)
     # Avoid re-running Qwen/Ollama and avoid comparison/Instagram duplicate saves.
-    for output_node in ["3", "29", "41"]:
+    for output_node in ["3", "25", "29", "41"]:
         graph.pop(output_node, None)
 
     prompt = final_prompt
