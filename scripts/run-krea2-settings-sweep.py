@@ -347,12 +347,21 @@ def main() -> None:
             json.dumps({"seeds": SEEDS, "configs": matrix}, indent=2, ensure_ascii=False)
         )
 
-    history = get_json("/history")
-    base_graph, final_prompt = latest_corrected_graph(history)
-    (OUTPUT_ROOT / "base_api_prompt.json").write_text(
-        json.dumps(base_graph, indent=2, ensure_ascii=False)
-    )
-    (OUTPUT_ROOT / "fixed_compiled_prompt.txt").write_text(final_prompt)
+    # ComfyUI history is held in memory and disappears with the pod. Prefer a
+    # successful history entry when available, but make resumes reproducible
+    # from the graph and compiled prompt persisted beside the sweep outputs.
+    graph_cache = OUTPUT_ROOT / "base_api_prompt.json"
+    prompt_cache = OUTPUT_ROOT / "fixed_compiled_prompt.txt"
+    try:
+        history = get_json("/history")
+        base_graph, final_prompt = latest_corrected_graph(history)
+        graph_cache.write_text(json.dumps(base_graph, indent=2, ensure_ascii=False))
+        prompt_cache.write_text(final_prompt)
+    except RuntimeError:
+        if not graph_cache.exists() or not prompt_cache.exists():
+            raise
+        base_graph = json.loads(graph_cache.read_text())
+        final_prompt = prompt_cache.read_text()
 
     manifest_path = OUTPUT_ROOT / "manifest.jsonl"
     completed_keys = set()
