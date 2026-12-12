@@ -392,15 +392,15 @@
       },
       "widgets_values": [
         10,
-        1.0,
-        "lcm",
+        0.8,
+        "euler",
         "simple",
         1
       ],
       "widgets_values_named": {
         "steps": 10,
-        "cfg": 1.0,
-        "sampler_name": "lcm",
+        "cfg": 0.8,
+        "sampler_name": "euler",
         "scheduler": "simple",
         "batch_size": 1
       },
@@ -614,12 +614,12 @@
       },
       "widgets_values": [
         "famegrid_spicy.safetensors",
-        0.5,
+        0.7,
         "famegrid"
       ],
       "widgets_values_named": {
         "lora_name": "famegrid_spicy.safetensors",
-        "strength_model": 0.5,
+        "strength_model": 0.7,
         "trigger_words": "famegrid"
       }
     },
@@ -697,12 +697,12 @@
       },
       "widgets_values": [
         "realism_engine_krea2_v3.1.safetensors",
-        0.5,
+        0.7,
         ""
       ],
       "widgets_values_named": {
         "lora_name": "realism_engine_krea2_v3.1.safetensors",
-        "strength_model": 0.5,
+        "strength_model": 0.7,
         "trigger_words": ""
       }
     },
@@ -727,7 +727,7 @@
         "widget_ue_connectable": {}
       },
       "widgets_values": [
-        "FINAL KURVA MAKER \u00b7 KREA 2 TURBO \u00b7 BACKUP-FIRST ALEX FINISH\n\nThe proven pre-Alex workflow generates the complete photograph first. A second, restrained Krea edit then substitutes Alex's face and hair identity while treating the first render as authoritative for expression, eyewear, pose, clothing, lighting, texture, camera and background. Disable APPLY ALEX IDENTITY FINISH to recover the untouched backup result. Advanced Settings exposes REFERENCE BEHAVIOR, FIRST-PASS REFERENCE STRENGTH (2.0), PRESERVATION STRENGTH (2.0), and ALEX IDENTITY STRENGTH (3.0). LCM / Simple at 10 steps and CFG 1 is the saved production default. Select the Alex view closest to the intended head angle."
+        "FINAL KURVA MAKER \u00b7 KREA 2 TURBO \u00b7 BACKUP-FIRST ALEX FINISH\n\nThe proven pre-Alex workflow generates the complete photograph first. A second, restrained Krea edit then substitutes Alex's face and hair identity while treating the first render as authoritative for expression, eyewear, pose, clothing, lighting, texture, camera and background. Disable APPLY ALEX IDENTITY FINISH to recover the untouched backup result. Advanced Settings exposes REFERENCE BEHAVIOR, FIRST-PASS REFERENCE STRENGTH (2.0), PRESERVATION STRENGTH (3.0), and ALEX IDENTITY STRENGTH (4.0). Euler / Simple at 10 steps and CFG 0.8 is the temporary tested default. Select the Alex view closest to the intended head angle."
       ],
       "widgets_values_named": {
         "text": "FINAL KURVA MAKER \u00b7 KREA 2 TURBO\n\nCONTROL PANEL\nChoose an optional reference, write the request, inspect the final slider, and use Advanced Settings for seed, sampling, batch size, and three editable LoRA slots. Trigger text is added only while its LoRA strength is non-zero.\n\nPROMPT-ONLY MODE\nChoose [None \u2014 prompt-only mode] and describe the complete desired photograph. Krea2 generates a new generic fictional adult subject; the FLUX-trained Alex Sparks LoRA is deliberately not loaded because it is incompatible with Krea2.\n\nREFERENCE MODE\nUpload an image and move/zoom the permanently locked 4:5 crop. Describe only the desired changes. The selected pixels enter Qwen analysis, Krea2's VAE reference-token path, Krea2's grounded Qwen3-VL encoder, and the comparison viewer. General Edit V2 is active at the measured strength.\n\nOUTPUT\nThe diffusion render is a true native 1280 \u00d7 1600 image. FameGrid Color Finish runs after decode. A separate 1080 \u00d7 1350 Instagram delivery copy is saved with Lanczos. This workflow does not claim a resized image is native 4K; Krea2 Edit's documented reliable range is at or below about two megapixels.\n\nKNOWN LIMIT\nReference mode supplies identity and composition through Krea2 General Edit. A reusable Alex identity in prompt-only mode needs a Krea2-trained character LoRA; the existing alexsparks.safetensors is FLUX.2 Klein-specific."
@@ -4219,16 +4219,16 @@
           ]
         }
       ],
-      "title": "PRESERVATION STRENGTH \u00b7 default 2.0",
+      "title": "PRESERVATION STRENGTH \u00b7 default 3.0",
       "properties": {
         "Node name for S&R": "PrimitiveFloat",
         "cnr_id": "comfy-core"
       },
       "widgets_values": [
-        2.0
+        3.0
       ],
       "widgets_values_named": {
-        "value": 2.0
+        "value": 3.0
       },
       "color": "#493c5b",
       "bgcolor": "#31293e"
@@ -4266,16 +4266,16 @@
           ]
         }
       ],
-      "title": "ALEX IDENTITY STRENGTH \u00b7 default 3.0",
+      "title": "ALEX IDENTITY STRENGTH \u00b7 default 4.0",
       "properties": {
         "Node name for S&R": "PrimitiveFloat",
         "cnr_id": "comfy-core"
       },
       "widgets_values": [
-        3.0
+        4.0
       ],
       "widgets_values_named": {
-        "value": 3.0
+        "value": 4.0
       },
       "color": "#493c5b",
       "bgcolor": "#31293e"
@@ -4417,10 +4417,10 @@
         "cnr_id": "as-inf"
       },
       "widgets_values": [
-        "Balanced 75% \u2014 feathered"
+        "Inspired \u2014 beside"
       ],
       "widgets_values_named": {
-        "mode": "Balanced 75% \u2014 feathered"
+        "mode": "Inspired \u2014 beside"
       },
       "title": "REFERENCE BEHAVIOR \u00b7 Inspired / Balanced 50% / Balanced 75% / Feathered 75% / Close / Pixel-preserving"
     },
@@ -4500,12 +4500,12 @@
       },
       "widgets_values": [
         "KNP_v4.3_EXP.safetensors",
-        1.0,
+        0.0,
         ""
       ],
       "widgets_values_named": {
         "lora_name": "KNP_v4.3_EXP.safetensors",
-        "strength_model": 1.0,
+        "strength_model": 0.0,
         "trigger_words": ""
       }
     },
@@ -4595,10 +4595,10 @@
         "cnr_id": "comfy-core"
       },
       "widgets_values": [
-        0.35
+        0.0
       ],
       "widgets_values_named": {
-        "value": 0.35
+        "value": 0.0
       },
       "color": "#493c5b",
       "bgcolor": "#31293e"
