@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the feathered 75% Krea reference experiment from production workflow."""
+"""Build the Krea workflow with the user's 017 defaults and optional feather mode."""
 
 from __future__ import annotations
 
@@ -172,8 +172,25 @@ def build() -> dict:
     compiler["widgets_values"][0] = PROMPT_COMPILER
     compiler.setdefault("widgets_values_named", {})["system"] = PROMPT_COMPILER
 
-    behavior["widgets_values"] = ["Balanced 75% — feathered"]
-    behavior["widgets_values_named"] = {"mode": "Balanced 75% — feathered"}
+    behavior["widgets_values"] = ["Balanced 75% — stronger alignment"]
+    behavior["widgets_values_named"] = {"mode": behavior["widgets_values"][0]}
+    guide = (
+        "KREA 2 TURBO · CONFIGURATION 017\n\n"
+        "Choose a reference and crop it to 4:5. Leave the request blank to make "
+        "a variation, or describe the changes. With no reference, describe the full scene.\n\n"
+        "The first pass uses Balanced 75% stronger alignment at strength 2. "
+        "Feather width only affects the separate Feathered mode. "
+        "The optional second pass uses Alex's selected portrait. It can change "
+        "the whole photo, including lighting, expression and background. "
+        "Preservation starts at 2 and identity at 3.\n\n"
+        "Both passes use LCM, Simple, 10 steps and CFG 1. The seed starts fixed. "
+        "FameGrid color and sharpening follow the last pass. Reference color "
+        "match starts at 0.35 and saturation at 1."
+    )
+    node(workflow, 9)["widgets_values"] = [guide]
+    node(workflow, 9)["widgets_values_named"] = {"text": guide}
+    node(workflow, 38)["title"] = "FameGrid Color Finish · color and sharpening"
+    node(workflow, 56)["title"] = "APPLY ALEX IDENTITY FINISH · second pass"
     behavior["title"] = (
         "REFERENCE BEHAVIOR · Inspired / Balanced 50% / Balanced 75% / "
         "Feathered 75% / Close / Pixel-preserving"
@@ -211,7 +228,7 @@ def build() -> dict:
             }
         ],
         "outputs": [{"name": "FLOAT", "type": "FLOAT", "links": [120]}],
-        "title": "FEATHER BLEND WIDTH · 0 = hard edge, 0.25 = default",
+        "title": "FEATHER WIDTH · Feathered mode only",
         "properties": {
             "Node name for S&R": "PrimitiveFloat",
             "cnr_id": "comfy-core",
@@ -474,7 +491,18 @@ def validate(workflow: dict) -> None:
     link_ids = [item[0] for item in workflow["links"]]
     assert len(link_ids) == len(set(link_ids))
     assert max(link_ids) == workflow["last_link_id"]
-    assert node(workflow, 61)["widgets_values"][0] == "Balanced 75% — feathered"
+    assert node(workflow, 61)["widgets_values"] == ["Balanced 75% — stronger alignment"]
+    assert node(workflow, 4)["widgets_values"] == [10, 1.0, "lcm", "simple", 1]
+    assert node(workflow, 5)["widgets_values"] == [27012026, "fixed"]
+    assert [node(workflow, n)["widgets_values"][1] for n in (6, 7, 8, 62)] == [1, 0.5, 0.5, 1]
+    assert node(workflow, 56)["widgets_values"] == [True]
+    assert [node(workflow, n)["widgets_values"][0] for n in (58, 59, 60, 63, 64, 67, 68)] == [
+        2.0, 3.0, 2.0, 0.25, 0.35, True, 1.0
+    ]
+    for n in (4, 5, 6, 7, 8, 9, 56, 58, 59, 60, 61, 62, 63, 64, 67, 68):
+        item = node(workflow, n)
+        named = list(item["widgets_values_named"].values())
+        assert item["widgets_values"][:len(named)] == named, n
     assert node(workflow, 16)["inputs"][-1]["name"] == "ref_blend_width"
     assert node(workflow, 65)["widgets_values"][0] == "reinhard_lab"
     assert node(workflow, 66)["outputs"][0]["links"] == [127]
