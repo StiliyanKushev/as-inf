@@ -1,6 +1,8 @@
 # AS-INF ComfyUI / RunPod environment
 
 Portable deployment files for the current Krea 2 and FLUX.2 reference workflows.
+For the ongoing phone-photo comparisons, see [AlexLab](scripts/alexlab/README.md)
+and the [research notes](scripts/alexlab/sources.json).
 The repository contains workflows, pinned plugin revisions, integrity manifests,
 and scripts for recovering the existing RunPod network volume or provisioning a
 new one.

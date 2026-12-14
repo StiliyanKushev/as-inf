@@ -1,0 +1,83 @@
+# AlexLab
+
+The starting point is the [saved Krea graph](../../workflows/final-kurva-maker-krea2-prealex-alex-finish-feathered.json) at d71b560. Its filename predates these tests. The saved control uses a fixed quarter-width shift. The runner rejects feathered modes. Treat configuration 017 as a control, including its weaknesses.
+
+## Reproduce the experiments
+
+These are finite API jobs. They never provision a GPU, send a chat message or alter the saved workflow. Use Python 3.12 and run the commands below from the repository root. Start the project's pinned ComfyUI server with the patched Krea2 Edit, AS-INF and FameGrid nodes on loopback. Use a separate queue for experiments. First check the graphs without renting anything.
+
+```sh
+python3 -m unittest discover -s scripts/alexlab -v
+python3 scripts/alexlab/experiment.py --dry-run --suite ablate --batch A --scenes beach stairs plaza
+python3 scripts/alexlab/experiment.py --dry-run --suite composition --batch D --scenes beach stairs plaza
+```
+
+The versioned [model manifest](assets.json) supplies file sizes, source revisions and SHA-256 digests. The main deployment scripts install the existing style adapters. The command below retrieves only the public weights listed on its command line, skipping files that already verify. For a populated network volume, use the verification mode first.
+
+```sh
+python3 scripts/alexlab/assets.py --verify-only turbo krea_text krea_vae general
+python3 scripts/alexlab/assets.py identity id12
+```
+
+The default model directory is /workspace/ComfyUI/models. An optional --models directory can be registered with ComfyUI. When the shared volume is slow, staging.py can copy selected existing files into a temporary local cache with a generated paths.yaml. Check free disk, shared RAM and the container memory limit before using a RAM cache. Keep output files on persistent storage or copy them back and verify them before ending the rental.
+
+Place your three licensed, fully clothed adult scene photos in ComfyUI/input as alexlab_beach.png, alexlab_stairs.png and alexlab_plaza.png. The private pictures and render files stay outside Git. Copy the six assets/persona_refs PNGs there too. Use these exact aliases for the saved graph.
+
+| Input alias | Source in assets/persona_refs |
+|---|---|
+| alexsparks_front.png | persona_front_neutral.png |
+| alexsparks_three_quarter_left.png | persona_three_quarter_left.png |
+| alexsparks_three_quarter_right.png | persona_three_quarter_right.png |
+| alexlab_smile.png | persona_front_smile.png |
+
+The scripts use the prompt in fixed_compiled_prompt.txt for the 017 beach replay. The remaining descriptions are in experiment.py. These comparisons intentionally fix the text sent to the image model. They do not measure changes caused by Qwen or Ollama. A different scene, portrait, precision or ComfyUI revision can change the outcome even with the same seed.
+
+```sh
+python3 scripts/alexlab/experiment.py --suite ablate --batch A --scenes beach stairs plaza
+python3 scripts/alexlab/stage_inputs.py --batch A --scenes beach stairs plaza
+python3 scripts/alexlab/experiment.py --suite transfer --batch B --scenes beach stairs plaza
+python3 scripts/alexlab/experiment.py --suite wearing --batch C --scenes beach plaza
+python3 scripts/alexlab/experiment.py --suite composition --batch D --scenes beach stairs plaza
+```
+
+The default location is /workspace/ComfyUI/output/AlexLab-2026-12-14. The runner checks the queue, submits one case, waits for completion and records the graph, runtime, cache hits and file hashes. It refuses to overwrite a changed case and stops before submitting a new case after the time or count limit. A submission can finish beyond that limit. The limit does not stop or bill a pod. Inspect pending.json and the ComfyUI history after a disconnect. Never queue another chargeable run until the status of the first one is known.
+
+| Suite | Intervention | Readout |
+|---|---|---|
+| ablate | 017, isolated second-pass model, prompt, portrait and bare edit stack | Scene, identity, finishing, colour match, resized post |
+| transfer | Frozen 8-bit scene, full vs cropped portrait, explicit outfit text, two adapters | Wardrobe, expression, glasses, background changes |
+| wearing | Same scene and crop, eye-colour clause, short instructions, system text, face boost | Accessories and pose |
+| composition | General Edit only, spatial alignment and attention boost | New setting, seam and source copying |
+| glasses | Fixed first scene from seed 27012026. Vary only the identity seed, eye-colour clause and outfit text | Accessory retention, uncovered eyes control |
+| verify | Repeat the two 017 passes with the same text | First-pass seed variation, second-pass changes |
+| sample | Matched sampler, schedule and reference-strength settings | Test transfer of published recipes to editing |
+| camera and cam_edit | Plain prompt, phone cues, focus cues, negative conditioning and CFG | Compare unconditioned generation and editing separately |
+| styles | Different style LoRAs with the same General Edit first pass | Background texture, skin and clipping |
+| adapters and single | Dual conditioning with V2, V1.2, General Edit or other placements | Face consistency and pose, measured separately |
+| raw | Distilled and undistilled Krea settings | Separate checkpoint and compute effects where possible |
+
+The six paths in klein.py are standalone native FLUX.2 Klein tests. Copy the source and first-pass stages of the A control as alexlab_source_SCENE_SEED.png and alexlab_scene_SCENE_SEED.png respectively. Use the actual scene name and decimal seed. The local server default for this script is 127.0.0.1 port 18319. Use --only to select individual cases, and check the trained adapter against staging.py before running the trained variant.
+
+## Inspect without ranking
+
+Use ImageMagick 7, Liberation Sans, OpenCV, NumPy and Pillow. Example after copying results to the local lab directory.
+
+```sh
+lab="$HOME/Pictures/AlexLab-2026-12-14"
+python3 scripts/alexlab/measure.py "$lab" A B K --out ABK.csv
+python3 scripts/alexlab/sheets.py "$lab" A source scene identity grade final --variant control --heading "017 stages" --output stages.jpg
+```
+
+Use --reserve only for six independently saved *synthetic* Alex portraits disjoint from the input and training files. The check rejects identical file hashes. Near-duplicates or a shared generating process remain possible. The canonical portraits also appear in the training set. They are unsuitable as an independent test of the trained LoRA. The local face proxy uses the largest eligible central face, skips scene inputs, and stores no vectors. It can fail on sunglasses, strong rotation, small faces and crowds. Check the detected box. Colour, fine detail and face scores do not establish photographic realism. Inspect full frames at phone size and defects at native resolution. Record disagreements and cases without a preference.
+
+## Research register
+
+[Sources and test implications](sources.json) separate claims by authors, users, benchmarks and actual workflows. literature.py makes bounded, paced public requests and caches them under a local library path. It stops on rate limiting. Browser extracts and public source files were collected separately. The complete local register distinguishes links, search snippets, opened extracts and retrieved text. Its URL counts are not counts of independent validations.
+
+```sh
+python3 scripts/alexlab/literature.py "$lab/library" first
+python3 scripts/alexlab/literature.py "$lab/library" catalog
+python3 scripts/alexlab/literature.py "$lab/library" cards --limit 120
+```
+
+index.py checks every cited URL against the local cache. On a partial cache pass --notes followed by a local JSON file containing just the relevant annotations or an empty array. Do not publish the raw cache or personal media.

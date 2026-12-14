@@ -1,0 +1,428 @@
+[
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v9gj77/nolora_krea_2_turbo_smartphone_realism_in_6ish/",
+    "level": "Practitioner recipe",
+    "finding": "A Turbo user showed casual smartphone shots without style adapters, near two megapixels, Euler and Simple, roughly 8–11 steps and CFG 1.2. The prompt specifies ordinary surroundings and the negative prompt discourages portrait blur. This is a text-to-image report.",
+    "test": "Run the no-adapter text version. Then repeat in scene editing with only the required edit adapter. Isolate negative conditioning by comparing CFG 1.2 with and without it."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uxdifv/krea_2_turbo_native_samplerscheduler_benchmark/",
+    "level": "Community benchmark",
+    "finding": "A 396-combination sweep favored Euler with Beta for plain 2 MP and exp_heun_2_x0 with SGM Uniform for an adapter case. The discussion questions generalization from a single main prompt.",
+    "test": "Run these against LCM and Simple. Keep output resolution fixed, pair seeds and vary the setting across scenes. Distinguish the published text recipe from our transfer to editing."
+  },
+  {
+    "url": "https://github.com/lbouaraba/comfyui-krea2edit/issues/32",
+    "level": "Practitioner recipe",
+    "finding": "An editor reports that SA Solver improves copying pose, clothes and expression in single-image replacement. They use 8 steps, Simple and reference boost 0.9. No paired outcomes are posted.",
+    "test": "Try the complete combination. Compare Euler versus SA Solver at the same boost, then compare boosts within a sampler."
+  },
+  {
+    "url": "https://github.com/lbouaraba/comfyui-krea2edit/issues/28",
+    "level": "Small parameter sweep",
+    "finding": "A Blender interiors test found little movement when changing vision resolution from 512 to 1024. Longer prompts and lighting language made a bigger difference. One frame per cell with Raw, not a human photo test.",
+    "test": "Keep the actual text passed to the encoder. Hold it fixed for resolution tests and compare concise versus expanded instructions separately."
+  },
+  {
+    "url": "https://github.com/lbouaraba/comfyui-krea2edit/issues/35",
+    "level": "Controlled edge case",
+    "finding": "A user reports an eight-pixel right-edge streak at width 840 with beside placement. The same seed at 832 or aligned placement was clean. This is a boundary issue.",
+    "test": "Check width and height in multiples of 16 for inference. Our quarter-width interior seam at 1280 needs a different explanation."
+  },
+  {
+    "url": "https://github.com/krea-ai/krea-2/issues/15",
+    "level": "Controlled user report",
+    "finding": "On the same Turbo FP8 family, a custom character adapter swept over a fixed pub prompt reportedly damaged background figures at useful subject strengths. That adapter was trained on Raw and differs from the edit adapters here.",
+    "test": "Include a populated scene. Compare before and after the identity stage for face repetition or crowd damage. Also test a scene without people."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit",
+    "level": "Model author",
+    "finding": "Identity Edit and General Edit serve different objectives. The card gives distinct recipes for single-source restaging and dual-source identity transfer, including spatial placement and boost.",
+    "test": "Run the documented two-reference path and separate it from our second full-frame pass. Do not equate spatial displacement with percent similarity."
+  },
+  {
+    "url": "https://github.com/lbouaraba/comfyui-krea2edit",
+    "level": "Node author",
+    "finding": "The node maintains distinct spatial image latents and grounded vision-language inputs. These controls can pull in different directions.",
+    "test": "When cropping a portrait, change both paths. Inspect the graph before interpreting changes in identity or clothing."
+  },
+  {
+    "url": "https://github.com/lbouaraba/comfyui-krea2edit/blob/main/workflows/krea2_identity_edit.json",
+    "level": "Published workflow",
+    "finding": "The unified example is a concrete graph for reference placement, text conditioning and image encoding. It supplies more implementation detail than a gallery screenshot.",
+    "test": "Compare links, slot order, toggles, widget values and output sizes with our graph. Record deviations from the example."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/5",
+    "level": "Multiple accounts, mixed",
+    "finding": "Users reproduced soft output at some portrait sizes and several reported that rounding dimensions to 16 helped. The creator did not reproduce the original claim across all ratios.",
+    "test": "Treat dimension rounding as a check for corruption. It cannot explain every case of intentional-looking depth of field."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/34",
+    "level": "Model author, earlier version",
+    "finding": "An older report of weaker identity at higher resolution elicited a training-resolution explanation. It concerns a specific adapter generation.",
+    "test": "Compare a smaller native canvas with the 2 MP canvas. Retain the same display resolution for review."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/36",
+    "level": "Creator response and report",
+    "finding": "The author acknowledges weak separation between people, especially with several views on one reference sheet. The user reports only partial relief from prompt changes.",
+    "test": "Check sheet-based identity against a single face and mark spillover on bystanders separately from primary likeness."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/58",
+    "level": "User disagreement",
+    "finding": "Users describe mismatched skin or lighting after a clothing change. One contributor later revised their view after changing how multiple inputs are grounded.",
+    "test": "Compare face, exposed arms and neck under the same ambient light. Keep individual reference contributions independent if possible."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/59",
+    "level": "User disagreement",
+    "finding": "One tester loses small identity traits with V2. Another favors General Edit with a large face crop. A contributor also discusses vision resolution in thread 58.",
+    "test": "Compare V1.2, V2 and General Edit at the same pose and framing. Count the repeated advice once."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/60",
+    "level": "Recipe, first report",
+    "finding": "A tester combined V1.2 and V2 after a strength trade-off with a single identity reference. They used Turbo at eight steps.",
+    "test": "Test each component separately before blending. This is the same contributor as thread 63."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/61",
+    "level": "Two short reports",
+    "finding": "Facial expression and gaze can remain locked to the portrait even with low boost. There is no controlled comparison in this thread.",
+    "test": "Use a scene with sunglasses and a smile. Score glasses and expression separately from facial resemblance."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/63",
+    "level": "Recipe, follow-up",
+    "finding": "The first author from thread 60 proposes matched front, three-quarter and profile views plus a small amount of V2 over V1.2. Their later run used a custom checkpoint and a different sampler stack.",
+    "test": "Treat a blend on stock Turbo as an adaptation. Check a sheet for copied borders, duplicate faces and rigid pose. Hold out portraits not present on the sheet."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/65",
+    "level": "User report",
+    "finding": "An editor reports rightward bias when placing the reference beside the target, especially with wide compositions.",
+    "test": "Measure the subject location and clipping instead of assuming that an offset provides a clean similarity dial."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/67",
+    "level": "Conflicting reports",
+    "finding": "One person reports better camera movement with lower boost and beside or bag-of-features placement. Another reports weaker identity in the latter mode.",
+    "test": "Track framing freedom and likeness independently. Neither result alone makes a placement a good default."
+  },
+  {
+    "url": "https://github.com/krea-ai/krea-2",
+    "level": "Official implementation",
+    "finding": "Raw and Turbo have different sampling and guidance requirements. Turbo is designed for short sampling without conventional classifier-free guidance.",
+    "test": "Use the documented Turbo recipe for a baseline. Log actual sampler behavior rather than equating numbers across different APIs."
+  },
+  {
+    "url": "https://github.com/fblissjr/krea-explorations/blob/main/docs/turbo_lora_strength.md",
+    "level": "Reproducible parameter study",
+    "finding": "The experiments explore intermediate strengths of the Turbo adapter on Raw, including 0.6 with more steps. A blended model and a full Turbo checkpoint are different treatment groups.",
+    "test": "Run an intermediate-strength Raw path as a separate model comparison with timing. Keep an unblended control."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1urvw54/krea2_turbo_vs_krea2_raw_turbo_lora_comparison/",
+    "level": "Community comparison",
+    "finding": "An 80-image comparison used a different CFG, adapter strength and number of steps between quantized Turbo and Raw. Commenters differ on the preferred compromise.",
+    "test": "Do not attribute the full difference to the base checkpoint. Record quantization and compare matched settings where supported."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ulxqep/krea_2_simple_gen_workflow_with_good_settings_for/",
+    "level": "Practitioner recipe",
+    "finding": "An example combines a partially distilled Raw model, a Beta schedule and optional refinement.",
+    "test": "Keep the native image before adding a detail pass. Include one comparison where only the schedule changes."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1y3alcr/cheap_simple_trick_for_casual_realism_with_krea_2/",
+    "level": "Prompt anecdote",
+    "finding": "A user proposes leading with a casual phone description. No demonstration establishes that a camera brand alone is sufficient.",
+    "test": "Compare a short, concrete activity and environment with the identical request prefixed by phone language."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uhxi2p/krea_2_skin_texture_excessive_texture_moles_and/",
+    "level": "Disputed diagnosis",
+    "finding": "Reports of overdone pores and marks led to several proposed causes, including a VAE diagnosis that was subsequently walked back.",
+    "test": "Inspect matched face crops before and after finishing. Do not swap the VAE based on the original explanation."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uip316/krea_2_turbo_photography_causes_weird_skin_issues/",
+    "level": "Prompt anecdote",
+    "finding": "A tester associated explicit photography wording with worse-looking skin, in tension with advice to add camera keywords.",
+    "test": "Use the same subject and scene with a plain description as a control."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1v2ycn5/elusarcas_krea_2_smartphone_photography_slider/",
+    "level": "User report",
+    "finding": "A high-strength phone-photography slider example needed saturation correction according to the poster.",
+    "test": "Inspect the ungraded RGB output before attributing any improvement to a style adapter."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1ufksvg/galaxyace_lora_update_now_supports_krea_2/",
+    "level": "Adapter creator",
+    "finding": "GalaxyAce illustrates how a phone look can mean strong sensor or compression artifacts at high strengths. The creator recommends a milder use for casual detail.",
+    "test": "Separate the effect of strong degradation from that of imperfect framing and ordinary illumination."
+  },
+  {
+    "url": "https://huggingface.co/RunningHubAI/rh-krea2-mobile-snapshot-v1-lora",
+    "level": "Adapter creator",
+    "finding": "This smartphone snapshot adapter has a published starting strength of 0.7. The example is a product claim.",
+    "test": "Compare with a no-style-adapter control, keeping prompts and the identity pass fixed."
+  },
+  {
+    "url": "https://huggingface.co/reverentelusarca/elusarcas-krea2-smartphone-photography-lora",
+    "level": "Adapter creator",
+    "finding": "This style adapter targets phone photography. Its demonstrations and the community slider discussion concern the same model.",
+    "test": "Sweep a moderate strength and inspect color and focus before grading. Do not count the model page as a second independent review."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xx4lvj/seems_like_i_solved_krea_2_edit_pixel_drift/",
+    "level": "Implementation report",
+    "finding": "A user proposes suppressing drift during image edits with late reference-latent intervention. This can impede requested changes.",
+    "test": "Evaluate intact areas and edited regions separately. Check whether the technique simply restores the original person or garment."
+  },
+  {
+    "url": "https://github.com/FurrySphere/comfyui-krea2edit-advanced",
+    "level": "Community implementation",
+    "finding": "The fork exposes controls beyond the baseline Krea editing node for constraining latent changes.",
+    "test": "Inspect the code and compare the objective with a local edit. Avoid importing an unreviewed fork over the working installation."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v1lxpq/a_step_closer_to_consistency_workflow_included/",
+    "level": "Multi-model workflow",
+    "finding": "A community workflow divides image generation, edits and identity between models. The author also reports difficulty maintaining consistency.",
+    "test": "Evaluate an independent Klein identity finish on the identical saved scene. Do not credit a model for improvements introduced upstream."
+  },
+  {
+    "url": "https://github.com/Poshhha/anuxq-consistent-character-generation/blob/main/workflows/main/W1_V2_Epoch8_PuLID_MAIN.json",
+    "level": "Published workflow",
+    "finding": "The preferred graph uses Juggernaut XL v9, the creator’s epoch-eight adapter at 0.9 and PuLID v1.1 at 0.55 ending at 0.8. The sampler uses 25 DPM++ 2M steps with Karras and CFG 4.",
+    "test": "A run without a matching trained SDXL adapter only tests part of this recipe. Do not equate it with the original workflow."
+  },
+  {
+    "url": "https://github.com/kavyabarnadhya/ai-influencer",
+    "level": "Project readme",
+    "finding": "Ananya uses identity training with a named SDXL adapter, proposes a CLIP audit and describes other methods separately. The trained weights are excluded from the repository.",
+    "test": "Treat a substitute adapter or a post-generation swap as a separate experiment. An overall CLIP match does not establish facial fidelity."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xupar2/h3_vs_krea_2_vs_moss_192_prompts_to_compare_them/",
+    "level": "Cross-model gallery",
+    "finding": "The gallery reuses 192 prompts across H3, Krea and KroMoss DMD2. The last entry is a derivative. Opinion in the discussion differs on faces, expressions and fairness to each model.",
+    "test": "Test a common scene and a model-native version separately. Avoid describing the gallery as a comparison against original MOSS Base."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1y7snpk/moss_base_vs_sft_matched_pairs_same_seedprompt/",
+    "level": "Matched user comparison",
+    "finding": "The poster preferred the variation of MOSS Base over a polished look from SFT in selected pairs using CFG 4, 39 steps, er_sde, SGM Uniform and shift 5.",
+    "test": "Use both an official starting recipe and a matched pair. Aesthetic preference and specific visible failures get separate columns."
+  },
+  {
+    "url": "https://github.com/OpenMOSS/MOSS-Image/blob/main/USERGUIDE.md",
+    "level": "Official guide",
+    "finding": "The Base guide recommends at least 50 steps and CFG around 3 to 6, with adjustment for prompt length.",
+    "test": "Keep a full-length, undistilled baseline. Do not judge Base with a four-step Turbo recipe."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xe1nmu/a_few_tips_for_moss/",
+    "level": "Practitioner recipe",
+    "finding": "A user describes variant-specific MOSS distillation adapters and a separate guidance range for eight-step generation.",
+    "test": "Track model variant and adapter together. Do not compare accelerated SFT against a baseline and call the difference an SFT effect."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1x86z9k/moss_image_samplers_and_schedulers/",
+    "level": "Small community sweep",
+    "finding": "This sampler discussion uses SFT with an eight-step adapter at 0.7. Its prompt results may depend on that adapter.",
+    "test": "Record the distillation strength before using these observations. Exclude unsupported schedules from the native baseline."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1yknqks/moss_image_sft_samplerscheduler_for_realistic/",
+    "level": "Mixed practitioner advice",
+    "finding": "Participants suggest Euler and Simple but disagree over whether acceleration adapters destroy useful guidance. Another reports er_sde in a longer configuration.",
+    "test": "Include ordinary Euler at full step count. Treat fast settings as a separate family."
+  },
+  {
+    "url": "https://github.com/OpenMOSS/MOSS-Image/issues/35",
+    "level": "Controlled user experiment",
+    "finding": "A background-attention experiment found soft tool walls with and without people. The edit improved a sharpness metric on two held-out seeds but also changed faces and framing. The change was fit to one seed.",
+    "test": "Use specific background objects, empty-scene controls and separate checks for subject drift. Evidence on MOSS does not locate a cause in Krea."
+  },
+  {
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT/discussions/12",
+    "level": "Cross-post",
+    "finding": "This blur complaint repeats the same author and text as the Base and Comfy package threads. An earlier SFT thread is also from this author.",
+    "test": "Count this as one person's experience. Check model version and capture any prompt rewriting before attributing blur to the weights."
+  },
+  {
+    "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT/discussions/8",
+    "level": "Technical report",
+    "finding": "Users describe repeated colored vertical bands on smooth surfaces in SFT, a defect distinct from subject blur.",
+    "test": "Inspect flat sky and wall areas for periodic columns. Confirm with crops because repeating architectural elements can trigger the same metric."
+  },
+  {
+    "url": "https://blog.comfy.org/p/minimax-h3-image-is-now-available",
+    "level": "ComfyUI announcement",
+    "finding": "The local H3 model supports reference edits as well as native large outputs and is described as a six-step model. Native support is release-dependent.",
+    "test": "Inspect pinned node support and the official graph before any installation. Keep large output optional at feed size."
+  },
+  {
+    "url": "https://arxiv.org/abs/2502.11989",
+    "level": "Human study",
+    "finding": "A study of 50,444 participants found that scene complexity, display time, image selection and specific defects influenced judgments. It used earlier generators.",
+    "test": "Show the same full frame at a phone scale and at inspection scale. Keep failed seeds in the gallery so curation is visible."
+  },
+  {
+    "url": "https://arxiv.org/abs/2507.18640",
+    "level": "Human study",
+    "finding": "A separate online study with over 12,500 participants found that portraits were easier to judge than landscapes. Its success rate is specific to its sample.",
+    "test": "Keep face and background checks separate. A plausible background alone cannot validate a portrait."
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.07254",
+    "level": "Model comparison",
+    "finding": "In a study of 26 generators the authors found model-specific visual defaults and a shared tendency toward lifestyle and editorial aesthetics.",
+    "test": "Use plain, content-controlled prompts as well as phone prompts. Record what the model does without stylistic adjectives."
+  },
+  {
+    "url": "https://arxiv.org/abs/2512.11883",
+    "level": "Position paper",
+    "finding": "The authors argue that aligning models to generic aesthetic preferences can work against deliberately ordinary or unconventional user intent.",
+    "test": "Do not choose a default by maximizing a beauty or preference model. Keep the photographer's intent explicit in review."
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.10990",
+    "level": "Color benchmark",
+    "finding": "The authors separate perceived color fidelity from preference for strong contrast and saturation. Their metric and postprocessing concern text generation.",
+    "test": "Compare raw images and existing corrections before increasing saturation. Use corresponding scene regions and clipped highlights instead of a single global color score."
+  },
+  {
+    "url": "https://arxiv.org/abs/2507.03275",
+    "level": "Benchmark methodology",
+    "finding": "ConceptMix++ describes the bias that a single rigid prompt can introduce when different generators respond to different wording.",
+    "test": "Report fixed-prompt comparisons and family-specific prompt comparisons separately."
+  },
+  {
+    "url": "https://arxiv.org/abs/2510.14975",
+    "level": "Identity research",
+    "finding": "WithAnyone treats literal copying of the reference face as a failure even when face similarity is high. The approach trains on multiple appearances of the same subject.",
+    "test": "Use held-out identity angles and test whether expression, gaze and lighting still belong to the scene. A similarity score is only a diagnostic."
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.14770",
+    "level": "Identity research",
+    "finding": "AnyPhoto tackles binding individual reference faces to locations under a scene prompt. Strong identity conditioning can compromise other instructions.",
+    "test": "Inspect where the identity appears, especially with other people. Check pose and expression independently of the face match."
+  },
+  {
+    "url": "https://arxiv.org/abs/2509.18092",
+    "level": "Identity research",
+    "finding": "ComposeMe separates guidance for facial identity, hair and clothes rather than assuming an entire portrait encodes just the desired person.",
+    "test": "Compare portraits with different shirts and identical crops. Check whether cropping protects the requested clothing."
+  },
+  {
+    "url": "https://arxiv.org/abs/2607.25622",
+    "level": "Identity research",
+    "finding": "The authors distinguish face details from overall appearance in personalized generation. A face can match while other person-level cues drift.",
+    "test": "Track hair, age presentation, pose and clothing separately. Keep the face diagnostic independent of these checks."
+  },
+  {
+    "url": "https://arxiv.org/abs/2102.09000",
+    "level": "Photography review",
+    "finding": "A review of phone cameras covers image fusion, denoising and super-resolution. A phone image is already computationally processed.",
+    "test": "Avoid making global grain, softness or lens effects a requirement. Check shadows and highlights against the reference."
+  },
+  {
+    "url": "https://research.google/pubs/burst-photography-for-high-dynamic-range-and-low-light-imaging-on-mobile-cameras/",
+    "level": "Camera engineering",
+    "finding": "Mobile burst processing combines several exposures to manage noise and dynamic range. Noise depends on illumination.",
+    "test": "Inspect smooth walls and shadows independently of bright textured areas. Avoid interpreting added uniform grain as improved detail."
+  },
+  {
+    "url": "https://www.research.google/blog/portrait-mode-on-the-pixel-2-and-pixel-2-xl-smartphones/",
+    "level": "Camera engineering",
+    "finding": "Portrait simulation can add depth-dependent blur as a deliberate software effect. It represents one shooting mode.",
+    "test": "Pair scenes where the phone background should remain clear with one where it is already soft. Do not sharpen everything."
+  },
+  {
+    "url": "https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2025.1707336/full",
+    "level": "Human explanations",
+    "finding": "Observers in the study describe cues such as implausible perfection, as well as visual flaws. Findings depend on the stimulus categories and study design.",
+    "test": "Ask for a preference before revealing settings. Record what the observer actually noticed instead of inferring it from a sharpness score."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vleynm/krea_2_identity_edit_ruins_faces_clothing_when/",
+    "level": "Negative practitioner report",
+    "finding": "An Identity Edit v1.2 user describes identity loss, invented clothing textures and conspicuous edges. Boost, input order, a face extraction and more pixels did not settle it.",
+    "test": "Keep costume, edge integrity and identity separate. V1.2 and V2 need distinct rows."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1yknaky/i_ran_into_this_with_krea_2_identity_edit_v12_my/",
+    "level": "Practitioner report with a caveat",
+    "finding": "A Krea v1.2 user reports that the full sheet leaked clothing and a narrower hair and head crop reduced the effect. The replies also mention Klein and the risk of losing hair length.",
+    "test": "Test the same portrait with and without shoulders. Check hair length and expression as well as clothing."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uyp5z6/i_released_two_krea_2_functional_loras_identity/",
+    "level": "Adapter author",
+    "finding": "The author describes the dual image-conditioning path in ReID and recommends the supplied workflow. The reference cache affects attention, beyond a possible speedup.",
+    "test": "Test a dedicated ReID route with the documented reference cache. Count the announcement and model card as one source family."
+  },
+  {
+    "url": "https://huggingface.co/yijunwang2/krea2-reid",
+    "level": "Model and workflow author",
+    "finding": "Krea-2 ReID is trained for isolated reference attention. The ComfyUI recipe uses the Ostris nodes and a rank-32 adapter. Optional face cropping can reduce clothing transfer.",
+    "test": "Treat it as a new portrait-to-scene test with fixed scene text, using the official graph and checking its license."
+  },
+  {
+    "url": "https://github.com/ostris/ComfyUI-Krea2-Ostris-Edit",
+    "level": "Node implementation",
+    "finding": "This is a distinct implementation of Krea reference conditioning. Its controls should be checked against each adapter definition.",
+    "test": "Check the cache and latent encoding at inference time before comparing with the General Edit implementation."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1x47z40/fix_plastic_skin_krea_2_turbo_and_i2i_workflows/",
+    "level": "Workflow publication and discussion",
+    "finding": "The author reports a second pass in Z-Image Turbo to change skin texture without scaling. Another commenter describes using a similar finish on Krea. The written precision differs from the JSON.",
+    "test": "Keep image dimensions constant and measure facial, fabric and background changes. Use the actual graph as the reproducible arm."
+  },
+  {
+    "url": "https://github.com/H2logs/Fix-plastic-skin-improve-realism/blob/main/I2I_Z_image_turbo_realism.json",
+    "level": "Workflow inspection",
+    "finding": "The I2I file specifies BF16 Z-Image Turbo, the 4B Qwen encoder, AE, shift 3, five steps of DPM++ 2M SDE with Beta, CFG 1 and denoise 0.33.",
+    "test": "Run on a fixed saved frame against an AE round trip and a lower-denoise setting. Watch for drift in eyes, garments and signs."
+  },
+  {
+    "url": "https://github.com/H2logs/Fix-plastic-skin-improve-realism/blob/main/krea2_turbo_Realism_Zimage.json",
+    "level": "Workflow inspection",
+    "finding": "The combined graph uses a Krea Turbo INT8 source and a second Z Turbo BF16 sampler. Its downstream settings agree with the standalone graph.",
+    "test": "Count the two JSONs as one recipe. Reuse its last stage on our own fixed Krea inputs."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xq9ky5/need_help_making_my_krea_2_turbo_workflow/",
+    "level": "Negative practitioner report",
+    "finding": "Another Krea user documents washed-out metal and smooth skin in a pipeline with multiple LoRAs. The thread gives no matched ablation linking one of them to the damage.",
+    "test": "Compare the bare edit model, each style and their combination. Include metal rails and tile texture."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1utxevu/outfit_consistency_follow_up_summarizing_the_four/",
+    "level": "Secondary synthesis",
+    "finding": "The writer collects outfit consistency methods including angle-matched Klein references and a separate clothing edit. Advice is attributed to other users.",
+    "test": "Test a single matching view and two different views on a fixed scene. Inspect colour and trim independently."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qyno91/practical_way_to_fix_eyes_without_using_adetailer/",
+    "level": "Practitioner failure report",
+    "finding": "The original poster reports a tradeoff between a clean pupil and retained gaze and makeup when using a detailer.",
+    "test": "Inspect faces at viewing size and at native pixels. Changing identity or eye direction is a failure even if detail increases."
+  },
+  {
+    "url": "https://github.com/Carasibana/ComfyUI-H3-FaceRefine",
+    "level": "Scope exclusion",
+    "finding": "This project refines people in H3 video using per-frame detection, tracking and stitching.",
+    "test": "Exclude it from claims of native H3 Image support or single-frame model comparisons."
+  }
+]

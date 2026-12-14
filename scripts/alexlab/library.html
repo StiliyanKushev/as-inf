@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alex Lab · Research register</title>
+<style>
+:root{color-scheme:light;--text:#152b2a;--sub:#475e59;--line:#c8d6cb;--deep:#084739;--mint:#dff0dc;--paper:#f6f7f1}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:var(--paper);font:16px/1.53 system-ui,sans-serif}
+main,header>div{max-width:1280px;margin:auto;padding:30px 4vw}
+header{background:#0e322e;color:#f8faef}
+h1{font:normal clamp(40px,6vw,65px)/1.07 Georgia,serif;letter-spacing:-.03em;margin:9px 0 17px}
+nav,.line,fieldset{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+nav{letter-spacing:.11em;font:600 12px ui-monospace,monospace;text-transform:uppercase;color:#b1d6be}
+p{margin:7px 0 12px;max-width:80ch}
+header p{color:#d2e7db}
+a{color:var(--deep);text-decoration-thickness:1px;text-underline-offset:.2em;overflow-wrap:anywhere}
+header a{color:inherit}
+#counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;padding-top:15px}
+#counters b{display:block;color:#f9fbed;font-weight:500;line-height:1.15;font-size:30px}
+#counters div{font-size:14px;color:#c5ded1}
+fieldset{padding:0;margin:0;border:none;align-items:end;gap:10px}
+label{color:var(--sub);font-weight:550;font-size:13px;flex:1}
+input,select,button{background:#fff;border:1px solid #93ada2;border-radius:6px;min-height:43px;padding:8px 12px;font:inherit;color:var(--deep)}
+input,select{width:100%;margin-top:5px;font-size:15px;font-weight:400}
+label:first-child{flex:2}
+button{cursor:pointer}
+button:hover,button:focus{border-color:var(--deep);background:var(--mint)}
+#count{justify-content:space-between;margin:20px 0 8px;color:var(--sub)}
+article{display:grid;grid-template-columns:165px auto;gap:26px;padding:19px 0;border-top:1px solid var(--line);break-inside:avoid}
+article h2{line-height:1.26;font-size:19px;margin:2px 0 9px;font-weight:570}
+aside,small,summary{font-size:14px;color:var(--sub);overflow-wrap:anywhere}
+aside>div{padding:1px 0}
+.note{padding:2px 10px 3px;border-radius:6px;color:#234635;background:var(--mint);display:inline-block;font-size:13px}
+article p{max-width:90ch;margin:5px 0}
+.t{font-size:13px;color:var(--sub);margin-top:9px}
+details{margin:12px 0 24px;padding-top:6px}
+summary{cursor:pointer}
+#more{margin:14px 0}
+@media(max-width:750px){article{display:block}aside{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+label{flex:1 1 43%}label:first-child{flex-basis:100%}#counters{grid-template-columns:1fr 1fr}
+main,header>div{padding:22px 18px}}
+</style>
+<header><div>
+<nav>Alex Lab &nbsp; / &nbsp; 01 &nbsp; &nbsp; Field notes &nbsp; · &nbsp; ComfyUI</nav>
+<h1>What makes a photo<br>feel ordinary?</h1>
+<p>Find the experiments, failed recipes and papers behind the tests. Start with the annotated sources, then switch to all records to check the breadth of the search.</p>
+<div id="counters"></div>
+</div></header>
+<main>
+<fieldset>
+<label>Search titles, domains and notes<input id="q" type="search" placeholder="e.g. sunglasses, sampler or blur"></label>
+<label>Reading list<select id="type"><option value="notes">Annotated</option><option value="any">All records</option><option value="issues">Discussion threads</option><option value="file">Workflows and files</option><option value="papers">Research papers</option><option value="dups">Possible duplicates</option></select></label>
+<label>Topic<select id="topic"><option value="">All topics</option></select></label>
+<label>Access<select id="access"><option value="">Any depth</option></select></label>
+<button id="reset">Reset</button>
+</fieldset>
+<details><summary>How to read the counts and limitations</summary>
+<p>Retrieved text means a downloaded file or thread with visible posts. Opened extracts may be partial. Search extracts include article previews and rewritten research snippets. They are leads only. Some inaccessible sources may appear as links.</p>
+<p>The count merges URLs for the same Reddit thread, paper or default README. Reposts, cross-posts and copied methods may still appear under different URLs. A repeat flag indicates matching long text in at least two records. Counts of posts include the opening message. An account is not proof of an independent replication. Topic filters are keyword matches.</p>
+<p>The library contains links and original notes. Source files, excerpts and comments are kept in the local working folder. Each page opens its public source in a new tab.</p>
+<div id="breakdown"></div>
+</details>
+<div id="count" class="line" aria-live="polite"></div><section id="items"></section>
+<button id="more">Show more</button>
+</main>
+<script>
+const data=/*DATA*/null, {rows,stats}=data;
+const el=id=>document.getElementById(id);
+function tag(parent,name,txt,cls){
+ const node=document.createElement(name);if(txt!=null)node.textContent=txt;
+ if(cls)node.className=cls;parent.appendChild(node);return node
+}
+const fmt=n=>n.toLocaleString("en-US");
+for(const [n,label] of [[stats.annotated,'Annotated sources'],[stats.urls,'Distinct URLs'],[stats.access["Retrieved text"],'Retrieved texts'],[stats.access["Opened extract"],'Opened extracts'],[stats.access["Search extract"],'Search extracts']]){
+ const box=tag(el("counters"),"div");tag(box,"b",fmt(n||0));box.append(label)
+}
+for(const [name,n] of Object.entries(stats.threads)){
+ tag(el("breakdown"),"p",name+" · "+n+" threads with "+stats.posts_including_openers[name]+" posts from "+stats.author_handles[name]+" account handles.")
+}
+tag(el("breakdown"),"p",stats.curl_count+" direct HTTP requests in the public data log, including indexes, missing files and restricted pages. "+stats.web_groups+" browser result groups. Neither count is a count of successful replications.")
+for(const [id,values] of [["topic",rows.flatMap(r=>r.tags)],["access",rows.map(r=>r.access)]]){
+ for(const s of Array.from(new Set(values)).sort()){tag(el(id),"option",s).value=s}
+}
+const perpage=36;let shown=perpage;
+function render(reset=true){
+ if(reset)shown=perpage;
+ const q=el("q").value.toLowerCase().trim().split(/\s+/), type=el("type").value, topic=el("topic").value, depth=el("access").value;
+ const found=rows.filter(r=>(!depth||r.access===depth)&&(!topic||r.tags.includes(topic))&&
+ ({notes:r.annotation,any:true,issues:r.posts||r.site==="reddit.com",file:/file/.test(r.kind),papers:r.kind==="Paper"||r.site==="arxiv.org",dups:r.repeat})[type]&&
+ q.every(s=>(r.title+" "+r.url+" "+r.tags.join(" ")+" "+JSON.stringify(r.annotation||{})).toLowerCase().includes(s)));
+ el("count").textContent=fmt(found.length)+" results · showing "+fmt(Math.min(found.length,shown));
+ el("items").replaceChildren();
+ for(const r of found.slice(0,shown)){
+  const a=tag(el("items"),"article"),side=tag(a,"aside"),body=tag(a,"div");
+  tag(side,"div",r.site);tag(side,"div",r.access);
+  if(r.posts)tag(side,"div",r.posts+" posts · "+r.authors+" handles");
+  if(r.date)tag(side,"div",r.date);
+  if(r.repeat)tag(side,"div","Repeated text");
+  const heading=tag(body,"h2"),link=tag(heading,"a",r.title);
+  link.href=r.url;link.target="_blank";link.rel="noopener noreferrer";
+  if(r.annotation){
+   const n=r.annotation;tag(body,"span",n.level,"note");tag(body,"p",n.finding);
+   const p=tag(body,"p");tag(p,"strong","Test implication. ");p.append(n.test);
+  }
+  tag(body,"div",r.tags.join(" · "),"t")
+ }
+ el("more").hidden=found.length<=shown;
+ if(!found.length)tag(el("items"),"p","No matches. Try All records or clear a filter.")
+}
+for(const id of ["q","type","topic","access"])el(id).oninput=()=>render();
+el("reset").onclick=()=>{el("q").value="";for(const id of ["type","topic","access"])el(id).selectedIndex=0;render()};
+el("more").onclick=()=>{shown+=perpage;render(false)};
+if(!stats.annotated)el("type").value="any";
+render()
+</script>
+</html>

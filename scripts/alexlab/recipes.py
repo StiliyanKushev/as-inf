@@ -1,0 +1,297 @@
+"""Source-led tests. Paired treatments, one image per graph, no portrait retouching.
+
+See the notes in sources.json for reports and limitations. All variants pass
+through the same serial runner. Conditioning text and parameters are written to
+each case's prompt.json. Deliberately separate adaptation from replication.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from assets import TABLE
+from experiment import (GENERAL, ID_LORA, PHRASES, SHORT_ID, WARDROBE,
+                        change, config_graph, crop_portrait, frozen_scene, lora, no_style)
+
+
+def asset(key):
+    return Path(TABLE[key]["destination"]).name
+
+
+def node(kind, **kwargs):
+    return {"class_type": kind, "inputs": kwargs}
+
+
+# Text-only comparisons are independent of any Alex identity test.
+TEXT = {
+    "beach": ("A friend photographs an adult woman in a brick-red gathered long-sleeve dress "
+              "and sunglasses, one hand on her hip at a busy wooden beach bar. Noon sun falls "
+              "across her right arm. Palm trunks tied with rope, stools, adults talking and a "
+              "low thatch roof are visible across the frame. An empty table clips the left edge."),
+    "stairs": ("On a dim restaurant staircase a young adult woman in a long-sleeved black dress, "
+               "dark tights and boots has her hand on the rail and turns toward her friend, "
+               "one knee bent. Full length. Phone flash on her face, a hot rectangular window "
+               "above and to the left, dark walls, a few suspended brass discs on cords. "
+               "Broad steps with metal edges, deep shadow beneath the handrail."),
+    "plaza": ("Full length, an adult woman with straight blonde hair and dark sunglasses looks "
+              "down as she stands beside a blue tiled railing in a sleeveless white knit top, "
+              "white trousers, tan belt and trainers. One hand is up near her shoulder. Afternoon "
+              "sun. A brick arcade, canal, bridge, iron lamps and people across the square."),
+    "shop": ("In the neighborhood hardware store a 29-year-old woman with dark blonde hair "
+             "is trying to read the instructions on a small box. Her friend catches her glancing "
+             "back, halfway through saying something, eyebrows slightly raised. Faded blue jacket, "
+             "green T-shirt. Behind her, hooks of wrenches and pliers, little orange price labels, "
+             "open shelves, overhead fluorescent strip with one tube out. Framed from the knees up."),
+    "empty": ("In a neighborhood hardware store, a wall of tools, hooks of wrenches and pliers, "
+              "little orange price labels, open shelves, overhead fluorescent strip with one tube "
+              "out. The aisle is empty. A taped cardboard box is resting on the counter."),
+    "bus": ("A woman in her late twenties with dark blonde hair in a ponytail and a blue rain "
+            "jacket steps off a city bus, looking over her shoulder at a friend and smiling "
+            "with her mouth slightly open. Small shopping bag in one hand. Overcast afternoon. "
+            "Wet pavement, people in coats, another bus, glass storefronts and a traffic sign. "
+            "The friend has caught her mid-step, full length, from a few metres away."),
+    "kitchen": ("A candid picture of a woman in her late twenties with long honey-blonde hair, "
+                "a grey sweatshirt and a mug of tea. She squints into the window light, laughing, "
+                "one shoulder higher than the other. In a shared kitchen, a dish rack, paper bags, "
+                "spoons, magnets on the old fridge, a tea towel on the oven handle. Window light "
+                "on one side of her face and warm ceiling light on the other."),
+}
+PHONE = "A quick everyday phone picture taken by a friend, rear camera at 1x. "
+FOCUS = (" Ordinary photo mode. Background objects at the same distance have similar detail. "
+         "The things further away are smaller but still readable.")
+NEG = ("portrait mode, creamy bokeh, shallow focus, blurred background, studio portrait, "
+       "fashion campaign, skin retouch, airbrushing, artificial film grain, illustration")
+ALIGNED = "Close — aligned"
+SHIFTED = "Balanced 75% — stronger alignment"
+BESIDE = "Inspired — beside"
+
+
+def sample(g, idx, *, steps=8, cfg=1., sampler="euler", scheduler="simple", seed=None):
+    """Use the actual SA node for the community recipe, with explicit defaults."""
+    key = str(idx)
+    if sampler != "sa_node":
+        change(g, key, steps=steps, cfg=cfg, sampler_name=sampler, scheduler=scheduler)
+        if seed is not None:
+            change(g, key, seed=seed)
+        return
+    a = g[key]["inputs"]
+    g["640"] = node("SamplerSASolver", model=a["model"], eta=1., sde_start_percent=.2,
+                    sde_end_percent=.8, s_noise=1., predictor_order=3, corrector_order=4,
+                    use_pece=False, simple_order_2=False)
+    g["641"] = node("BasicScheduler", model=a["model"], steps=steps, denoise=a["denoise"],
+                    scheduler=scheduler)
+    g[key] = node("SamplerCustom", model=a["model"], positive=a["positive"], negative=a["negative"],
+                  latent_image=a["latent_image"], add_noise=True, cfg=cfg,
+                  noise_seed=a["seed"] if seed is None else seed, sampler=["640", 0], sigmas=["641", 0])
+
+
+def first(template, scene, seed, *, mode=BESIDE, boost=2., prompt=None, **sampling):
+    g = config_graph(template, scene, seed, prompt or PHRASES[scene])
+    no_style(g)
+    change(g, 61, mode=mode)
+    change(g, 60, value=boost)
+    sample(g, 36, **sampling)
+    return g
+
+
+def txt(template, scene, seed, *, prompt=None, negative="", **sampling):
+    g = config_graph(template, None, seed, prompt or TEXT[scene])
+    # Explicitly disconnect the switch and model chain. No dangling edit paths.
+    change(g, 36, positive=["30",0], negative=["31",0], model=["10",0],
+           latent_image=["15",0], denoise=1.)
+    change(g, 30, text=prompt or TEXT[scene])
+    change(g, 31, text=negative)
+    sample(g, 36, **sampling)
+    return g
+
+
+def scene_only(name, g):
+    return name, g, {"scene": ["37",0]}, ()
+
+
+def sampler_pairs(template, old, scene, seed):
+    """Published Turbo settings plus controls. Same baseline adapter and reference."""
+    for name, sampler, sched, steps, boost in (
+        ("base", "euler", "simple", 8, 2.),
+        ("lcm8", "lcm", "simple", 8, 2.),
+        ("lcm10", "lcm", "simple", 10, 2.),
+        ("beta", "euler", "beta", 8, 2.),
+        ("heun_sgm", "exp_heun_2_x0", "sgm_uniform", 8, 2.),
+        ("heun_simple", "exp_heun_2_x0", "simple", 8, 2.),
+        ("sgm", "euler", "sgm_uniform", 8, 2.),
+        ("sa", "sa_node", "simple", 8, 2.),
+        ("sa09", "sa_node", "simple", 8, .9),
+        ("base09", "euler", "simple", 8, .9),
+        ("general4", "euler", "simple", 8, 4.),
+    ):
+        yield scene_only(name, first(template, scene, seed, sampler=sampler,
+                                    scheduler=sched, steps=steps, boost=boost))
+
+
+def camera(template, old, scene, seed):
+    """Test actual text without an image, then test the same concepts during editing."""
+    base = TEXT[scene]
+    for name, prompt, steps, guide, neg, sched in (
+        ("plain", base, 8, 1., "", "simple"),
+        ("phone", PHONE+base, 8, 1., "", "simple"),
+        ("objects", PHONE+base+FOCUS, 8, 1., "", "simple"),
+        ("cfg", PHONE+base+FOCUS, 8, 1.2, "", "simple"),
+        ("negative", PHONE+base+FOCUS, 8, 1.2, NEG, "simple"),
+        ("eleven", PHONE+base+FOCUS, 11, 1.2, NEG, "simple"),
+        ("beta", base, 8, 1., "", "beta"),
+        ("negative_at_one", PHONE+base+FOCUS, 8, 1., NEG, "simple"),
+    ):
+        yield scene_only(name, txt(template, scene, seed, prompt=prompt, steps=steps,
+                                  cfg=guide, negative=neg, scheduler=sched))
+    g = txt(template, scene, seed, prompt=PHONE+base+FOCUS, cfg=1.2, negative=NEG)
+    change(g, 15, width=1008, height=1792)
+    yield scene_only("phone916", g)
+
+
+def camera_edit(template, old, scene, seed):
+    for name, caption, cfg, negative, mode in (
+        ("plain", False, 1., "", BESIDE),
+        ("objects", True, 1., "", BESIDE),
+        ("cfg", True, 1.2, "", BESIDE),
+        ("negative", True, 1.2, NEG, BESIDE),
+        ("negative_at_one", True, 1., NEG, BESIDE),
+        ("shift", True, 1.2, NEG, SHIFTED),
+        ("aligned", True, 1.2, NEG, ALIGNED),
+    ):
+        prompt = PHONE+PHRASES[scene]+FOCUS if caption else PHRASES[scene]
+        g = first(template, scene, seed, mode=mode, prompt=prompt, cfg=cfg)
+        change(g, 33, prompt=negative)
+        yield scene_only(name, g)
+
+
+def phone_style(template, old, scene, seed):
+    for name, adapter, strength in (
+        ("ge", None, 0.), ("slide08", "phone", .8), ("slide15", "phone", 1.5),
+        ("mobile07", "mobile", .7), ("seedra09", "seedra", .9),
+        ("fame", "fame", .5), ("engine", "engine", .5), ("pair", "pair", .5),
+    ):
+        g = first(template, scene, seed)
+        if adapter in ("phone", "mobile", "seedra"):
+            change(g, 16, model=lora(g, 518, ["6",0], asset(adapter), strength))
+        elif adapter:
+            if adapter in ("fame", "pair"):
+                change(g, 7, strength_model=strength)
+            if adapter in ("engine", "pair"):
+                change(g, 8, strength_model=strength)
+        yield scene_only(name, g)
+
+
+def verify_017(template, old, scene, seed):
+    """Repeat the production first pass without LLM re-sampling across seeds."""
+    p = (old/"fixed_compiled_prompt.txt").read_text() if scene == "beach" else PHRASES[scene]
+    g = config_graph(template, scene, seed, p)
+    yield "control", g, {"scene": ["37",0], "source": ["13",0], "identity": ["55",0]}, ()
+
+
+def glasses(template, old, scene, seed):
+    """Same saved scene. Only the eye description and wardrobe suffix vary.
+
+    The seed changes the identity pass alone. Include an uncovered-eye scene
+    and a pair without scene-specific hand-written clothing prompts.
+    """
+    from experiment import identity
+    for garment in (False, True):
+        for eyes in (False, True):
+            g = config_graph(template, scene, seed, PHRASES[scene])
+            frozen_scene(g, f"alexlab_A_{scene}_27012026.png")
+            identity(g, "identity")
+            crop_portrait(g)
+            prompt = g["52"]["inputs"]["prompt"]
+            if prompt.count(" pale clear blue eyes,") != 1:
+                raise ValueError("Check the eye-colour prompt before repeating this trial")
+            if not eyes:
+                prompt = prompt.replace(" pale clear blue eyes,", "")
+            if garment:
+                prompt += " " + WARDROBE[scene]
+            change(g, 52, prompt=prompt)
+            tag = ("outfit" if garment else "plain") + ("_blue" if eyes else "_omit")
+            yield tag, g, {"identity": ["55", 0]}, ()
+
+
+def second(template, scene, seed, *, adapter="identity", preserve=1., boost=2.,
+           source=None, crop=True, prompt=None, grounding=768, mode="beside (right of target)",
+           **sampling):
+    g = config_graph(template, scene, seed, PHRASES.get(scene,"Scene")) if scene in PHRASES else config_graph(template, None, seed, TEXT[scene])
+    frozen_scene(g, source or f"alexlab_A_{scene}_{seed}.png")
+    if crop:
+        crop_portrait(g)
+    change(g, 58, value=preserve)
+    change(g, 59, value=boost)
+    change(g, 51, ref_position=mode)
+    change(g, 52, prompt=prompt or (SHORT_ID+" "+WARDROBE[scene]), system_prompt="",
+           grounding_px=grounding)
+    change(g, 53, grounding_px=grounding)
+    weight={"identity": ID_LORA, "general": GENERAL, "id12": asset("id12"),
+            "mix":asset("id12")}[adapter]
+    model = lora(g, 501, ["10",0], weight)
+    if adapter=="mix":
+        model = lora(g, 503, model, ID_LORA, .05)
+    change(g, 51, model=model)
+    sample(g, 54, **sampling)
+    return g
+
+
+def adapters(template, old, scene, seed):
+    """V2 model-card settings. Compare adapters and placement strength."""
+    for name, adapter, preserve, boost in (
+        ("doc", "identity", 1., 2.), ("doc3", "identity", 1., 3.),
+        ("general", "general", 1., 2.), ("early", "id12", 1., 2.),
+        ("mix", "mix", 1., 2.), ("low", "identity", 1., 1.),
+        ("scene2", "identity", 2., 2.), ("scene4", "identity", 4., 2.),
+    ):
+        g = second(template, scene, seed, adapter=adapter, preserve=preserve, boost=boost)
+        yield name, g, {"identity": ["55",0]}, ()
+
+
+def single(template, old, scene, seed):
+    """Single Krea pass. Scene pixels as reference one, Alex as reference two."""
+    direction = ("Take a second casual photo of the adult woman from image 2 at another spot "
+                 "like image 1. Keep the pose, accessories, expression and lighting from image 1. "
+                 "New arrangement of furniture and different background people. ")
+    for name, adapter, preserve, mode in (
+        ("id_aligned", "identity", 1., "aligned (trained)"),
+        ("id_weak", "identity", .3, "aligned (trained)"),
+        ("id_beside", "identity", 1., "beside (right of target)"),
+        ("ge_aligned", "general", 1., "aligned (trained)"),
+        ("ge_weak", "general", .3, "aligned (trained)"),
+        ("ge_beside", "general", 1., "beside (right of target)"),
+    ):
+        g = second(template, scene, seed, adapter=adapter, preserve=preserve,
+                   prompt=direction + PHRASES[scene])
+        g["37"]=node("ImageScale", **g["13"]["inputs"])
+        change(g, 51, ref_position_a=mode)
+        yield name, g, {"identity": ["55",0]}, ()
+
+
+def raw(template, old, scene, seed):
+    """Check the strength sweep on a fixed prompt and one image-edit treatment."""
+    for name, mix, steps, guide, sampler, scheduler, edit in (
+        ("turbo", None, 8, 1., "euler", "simple", False),
+        ("eight", .8, 8, 1., "euler", "simple", False),
+        ("twelve", .6, 12, 1., "euler", "simple", False),
+        ("blend", .6, 16, 1.5, "euler", "beta", False),
+        ("raw", 0., 52, 3.5, "euler", "simple", False),
+        ("edit_turbo", None, 8, 1., "euler", "simple", True),
+        ("edit_mix", .6, 12, 1., "euler", "simple", True),
+        ("edit_raw", 0., 20, 3., "euler", "simple", True),
+    ):
+        if edit:
+            g = first(template, scene, seed, steps=steps, cfg=guide, sampler=sampler,
+                      scheduler=scheduler, boost=4.)
+        else:
+            g = txt(template, scene, seed, steps=steps, cfg=guide, sampler=sampler, scheduler=scheduler)
+        if mix is not None:
+            change(g, 10, unet_name=asset("raw"))
+            if mix:
+                model=lora(g, 505, ["10",0], asset("distill"), mix)
+                change(g, 6 if edit else 36, model=model)
+        yield scene_only(name, g)
+
+
+SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit,
+          "styles": phone_style, "verify": verify_017, "adapters": adapters,
+          "single": single, "raw": raw, "glasses": glasses}
