@@ -62,7 +62,25 @@ TQ asks five questions of the same Krea text encoder. A single prominent head co
 
 The simpler whole-frame question was sufficient on this set. A phrase denying eyewear is risky as an editing instruction since even mentioning it can add a pair. The control should omit that term completely on uncovered faces. Inspect the generated scene that is about to be edited so a requested removal in the first pass does not get reversed. Correct classification and correct editing are separate tests. In [work on captions](https://aclanthology.org/2024.emnlp-main.159/) the authors also distinguish open descriptions from question answering.
 
+### Hands, objects and the rest of the picture
+
+AW used plain Krea Turbo, 8 Euler steps and the simple schedule at 1088 × 1360. There are three scenes crossed with the same three seeds. In each pair, the only change in the API graph is a sentence in the positive text. The labels below record a visual inspection of the full pictures and crops. These are text-only tests of a possible first take before adding Alex.
+
+| What the photo should show | Name the objects | Describe the action |
+|---|---|---|
+| A hand lowering one pear through the bag opening | No clear example in three | Two misses and one ambiguous overlap. Two fruit visible in the third image |
+| A stream from the kettle spout to the mug | None of three | None of three |
+| Hand on a silver handle with the door ajar | Three visible grips, first opening angle unclear | Three visible grips on open doors |
+
+The kitchen determines whether the edit follows an event instead of merely rearranging objects. All three action images moved the spout over the mug and changed the direction of the kettle. Even at full size there was no continuous water column. The woman in the first control looked into the camera. The three action images all showed her looking down. In the shop the first control put a pear in each hand and the second added a phone. Every bakery photo appears to be taken from inside. The action images look like someone coming in or standing on the threshold, despite asking for a person on the way out. The grip and door check did not establish travel direction.
+
+These are correlated attempts at just three events. They motivate [another prompt comparison](recipes.py) using the position of one object relative to another. See the [contact checklist](https://ai.aivip100.com/guide-ai-hand-object-contact-image.html). Inspect the file pairs in `AW-shop.jpg`, `AW-bakery.jpg` and `AW-kitchen.jpg`, each with a separate `-detail.jpg` sheet in the local study folder.
+
 ### Head direction measurement
+
+As a second estimate, [direction.py](direction.py) projects the nose onto an eye-to-mouth axis in the generated image. Across 137 distinct scene files from the initial set, the two techniques returned usable measurements for 116. The strict thresholds kept 48, of which 39 pointed left and nine right. All 48 agreed with the other method on side and 44 had absolute yaw above 15°. Those thresholds were selected while looking at the same set. They declined 89 out of 137. Agreement is not ground truth. An excluded profile from P even had the opposite sign in its fitted 3D estimate on visual inspection.
+
+The [What'sUp benchmark](https://aclanthology.org/2023.emnlp-main.568/) isolates spatial relationships. [Newer work](https://arxiv.org/abs/2611.14060) tests sensitivity to left and right in visual tokens, including Qwen3-VL. Neither measures this local head edit. The useful question here is whether supplying the extra cue actually helps the final frame on a fixed first take.
 
 [Motion](motion.py) estimates rotation differences from three crop margins with [Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker) on generated scenes and edits. The transform belongs to the crop. Read the angles as approximations and keep the three-crop spread visible. The model's [limitations](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Blendshape%20V2.pdf) include low resolution, partial faces, extreme turns and lighting. Mouth coefficients are imperfect measures of visible movement. They say nothing about the subject's feelings. Eye direction under dark lenses remains unknown.
 

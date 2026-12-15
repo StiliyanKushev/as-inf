@@ -67,6 +67,8 @@ TITLES={
     "JV":"Krea · wording on nine more seeds",
     "JS":"Krea · six descriptions of midday light",
     "AW":"Krea · actions and objects in everyday snapshots",
+    "AX":"Krea · visible contact and viewpoint",
+    "TG":"Alex · same edit with and without a direction",
     "JZ":"Alex · compare less texture on a new take",
     "S":"Preserve the scene · first mask test",
     "S2":"Preserve the scene · 8-bit mask",
@@ -83,9 +85,24 @@ TITLES={
 STAGES={"source":"Reference","scene":"Scene","identity":"After identity","mask":"Edit area","texture":"After Z-Image",
         "grade":"After grading","final":"Final","post":"Post size","roundtrip":"Codec only"}
 PRIORITY=("identity","scene","final","post","grade","source")
+
+
+def first_view(outputs):
+    """A local identity edit can be a square intermediate crop.
+
+    The full image with that crop woven back in is saved under final. Preserve
+    the original comparison stage in groups that test ungraded full frames.
+    """
+    if "mask" in outputs and "final" in outputs:
+        return "final"
+    return next((s for s in PRIORITY if s in outputs),next(iter(outputs)))
+
+
 STAGES.update(wan="Wan 2.1",hd="HD VAE",real="Real VAE",fix="Texture Fix")
 LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "plain":"Scene only","phone":"Phone","objects":"Phone + depth cues",
+        "visible_state":"Describe the contact","viewpoint":"Contact and viewpoint",
+        "action":"Describe the action","visible":"No direction cue","nose":"Direction cue",
         "cfg":"Depth cues · CFG 1.2","negative":"CFG 1.2 + negative",
         "negative_at_one":"CFG 1 + negative","named_with":"Friend in both clauses",
         "named_without":"Friend in scene only","unnamed_with":"Friend in opening only",
@@ -134,6 +151,8 @@ def label(name):
 def has_source(row):
     """Only show a common scene if that photograph actually informed this case."""
     batch=row["batch"]
+    if batch=="TG":
+        return row["scene"]=="plaza"
     if batch=="JC":
         return row["variant"]!="text_only"
     if batch in ("TA","TB","TZ","TD","TM","TX","TP","TH"):
@@ -231,8 +250,9 @@ def assemble(root,batches,size=350):
         if len(data)==start:
             raise ValueError("No complete cases for "+batch)
     for row in data:
-        order=("final",*PRIORITY) if row.get("suite")=="adjacent_finish" else PRIORITY
-        row["default"]=next((s for s in order if s in row["outputs"]),next(iter(row["outputs"])))
+        row["default"]=first_view(row["outputs"])
+        if row.get("suite")=="action" and row["variant"]=="objects":
+            row["label"]="Objects only"
         row["previews"]={}
         row["info"]={}
         for stage,path in row["outputs"].items():

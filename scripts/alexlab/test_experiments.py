@@ -118,12 +118,36 @@ class Trials(unittest.TestCase):
                 self.assertIn(MOMENTS[scene][idx],graph["30"]["inputs"]["text"])
                 self.assertEqual(graph["36"]["inputs"]["model"],["10",0])
 
+    def test_contact_view(self):
+        from recipes import MOMENTS,CONTACT,contact,action
+        self.assertEqual(MOMENTS.keys(),CONTACT.keys())
+        for scene in MOMENTS:
+            a,b,c,d=[stage_graph(g,"Trial/T/x",out,extra)[0]
+                     for method in (action,contact)
+                     for _,g,out,extra in method(self.base,None,scene,SEEDS[0])]
+            for other in (b,c,d):
+                self.assertEqual(list(a),list(other))
+                self.assertEqual([k for k in a if a[k]!=other[k]],["30"])
+            visible,camera=CONTACT[scene]
+            text=c["30"]["inputs"]["text"]
+            self.assertIn(visible,text)
+            self.assertNotIn(camera,text)
+            self.assertEqual(text,d["30"]["inputs"]["text"].replace(camera+" ",""))
+
+    def test_local_edit_gallery(self):
+        from gallery import first_view
+        self.assertEqual(first_view({"scene","identity","final","mask"}),"final")
+        self.assertEqual(first_view({"scene","identity","mask"}),"identity")
+        self.assertEqual(first_view({"scene","final","identity","grade"}),"identity")
+        self.assertEqual(first_view({"scene","wan","hd"}),"scene")
+        self.assertEqual(first_view({"post","final"}),"final")
+
     def test_plans(self):
         original = json.dumps(self.base,sort_keys=True)
         for suite, make in {**SUITES, "ablate": ablations, "transfer": transfer,
                             "wearing": wearing, "composition": composition}.items():
             for scene in PHRASES:
-                if suite=="action":
+                if suite in ("action","contact"):
                     continue
                 if suite in ("observer","reference_words") and scene != "beach":
                     continue

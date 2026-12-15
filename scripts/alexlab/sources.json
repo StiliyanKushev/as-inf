@@ -2026,5 +2026,89 @@
     "level": "Community discussion of hand gestures",
     "finding": "One contributor reports more success in Krea when naming the extended fingers. Other replies flag poor reliability of automated grading.",
     "test": "Inspect hands at native size, log occlusion and do not infer an error from a hidden digit."
+  },
+  {
+    "url": "https://aclanthology.org/2023.emnlp-main.568/",
+    "level": "Benchmark and controlled counterexamples",
+    "finding": "What'sUp held objects constant while varying their positions. Several models with strong general answers missed these simple relations. The study predates Krea.",
+    "test": "Fix one scene when testing left and right. Separate the presence of glasses from whether the head points in the right direction."
+  },
+  {
+    "url": "https://arxiv.org/abs/2611.14060",
+    "level": "Position-code experiments, preprint",
+    "finding": "The authors vary positions without flipping pixels, including in Qwen3-VL-4B. Disrupting coordinates can also flip a binary answer, so a change alone does not demonstrate comprehension.",
+    "test": "Use visible landmarks on the generated first take as a cross-check. This paper measures relationships between objects, not face direction in our graph."
+  },
+  {
+    "url": "https://aclanthology.org/2025.acl-long.568/",
+    "level": "ACL benchmark",
+    "finding": "SPHERE tests spatial skills in isolation and in combination. Success on basic pointing questions did not ensure success across frames of reference.",
+    "test": "Name the edge of the picture. Avoid instructions relative to the person's own side and exclude eyes behind tinted glasses from gaze scoring."
+  },
+  {
+    "url": "https://github.com/opencv/opencv/blob/5.x/modules/objdetect/include/opencv2/objdetect/face.hpp",
+    "level": "Landmark interface",
+    "finding": "The OpenCV face detector defines eye, nose, mouth and box order. It does not supply a calibration from landmark displacement to angles.",
+    "test": "Use the five landmarks in a rotation-independent projection. Keep the nose displacement as a coarse side cue and compare with a second method and visual checks."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vm5zkw/psa_h3_always_sees_direction_from_the_cameras/",
+    "level": "Cross-model anecdote with counterexamples",
+    "finding": "H3 users disagree on whether a directional prompt means screen or person coordinates. One commenter reports different behavior with possessives.",
+    "test": "Avoid ambiguous wording for the Krea and Klein trial. H3 is a different model and task."
+  },
+  {
+    "url": "https://ai.aivip100.com/guide-ai-hand-object-contact-image.html",
+    "level": "Illustrated production checklist",
+    "finding": "Check which fingers go behind the object, how it is supported and the continuity of the outline on both sides of the grip.",
+    "test": "Separate touch, occlusion, grip and whether the requested event took place. Describe a visible overlap and the camera position as separate interventions."
+  },
+  {
+    "url": "https://freeimggen.com/blog/why-ai-struggles-with-hands/",
+    "level": "Vendor demonstration, 36 single prompts",
+    "finding": "In this Z-Image Turbo display, six of twelve overlapping two-hand examples failed the digit check while isolated hands and single-object grips fared better. Small, hand-scored batches with different prompts.",
+    "test": "Keep the hands separated for the first contact tests. A grip can be legible even when the object is in the wrong place."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ukxk2t/krea2_realism_no_lora_images/",
+    "level": "Krea thread and unsuccessful reproduction",
+    "finding": "The author used a Q4 GGUF and 14 Euler ancestral steps on beta. A reply supplied a 704 by 1152, four-image INT8 graph that did not reproduce the look after matching the sampler.",
+    "test": "Test the schedule on our actual FP8 setup. Avoid attributing the difference to precision, phone tags or seed in isolation."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wrwrz2/i_ran_a_controlled_krea_2_charactertraining_test/",
+    "level": "User LoRA training comparison, four runs",
+    "finding": "One creator reports that higher training resolution increased recurring accessory leakage on a 35-image dataset. Evaluation used a refiner and FaceDetailer.",
+    "test": "Check for accessories that arrived from a portrait rather than the scene. The result cannot select a training resolution for Alex."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1xmpvcq/krea_2_general_edit_v2_what_results_are_people/",
+    "level": "Conflicting community reports",
+    "finding": "The original poster struggles to match Krea text-only quality with General Edit V2. A reply prefers Identity Edit on dual references but reports multiple retries.",
+    "test": "Compare consistent subjects and scene preservation across seeds and count failures. One selected image could hide the cost of retries."
+  },
+  {
+    "url": "https://www.getaiti.com/articles/010-qwen-image-vs-krea2/",
+    "level": "Workflow comparison with an important confound",
+    "finding": "The six same-seed comparisons use a Krea Anime variant and Qwen Turbo. Their headline about needing extra weights for photography should not be applied to stock Krea Turbo.",
+    "test": "Inspect model filenames before treating this as evidence for or against photographic adapters."
+  },
+  {
+    "url": "https://note.com/truenorthai/n/n13f4cbfbb708",
+    "level": "Single-author aspect sweep",
+    "finding": "The author observes abrupt layout changes at specific size and aspect combinations in Krea multi-view character sheets.",
+    "test": "Keep aspect ratio fixed for the initial size trial. Do not extrapolate multi-view ceilings to single subjects."
+  },
+  {
+    "url": "https://pubmed.ncbi.nlm.nih.gov/37030806/",
+    "level": "Psychophysical colour evaluation",
+    "finding": "The authors evaluate smartphone photos and transformations and show differences among ways of predicting perceived colour distance.",
+    "test": "Use colour measurements on matched regions as diagnostics, alongside user comparisons. A number from a single patch cannot stand in for viewing the entire photo."
+  },
+  {
+    "url": "https://note.com/juicy_toad3463/n/n146c9f8fd0a3",
+    "level": "Subjective step-by-step demonstration",
+    "finding": "A creator separates eye and nose proportions, gloss, fabric, camera and composition and tries edits while preserving other attributes.",
+    "test": "For a fixed persona check drift in facial proportions separately from texture. Altering the character to hit a generic average is inappropriate for this brief."
   }
 ]

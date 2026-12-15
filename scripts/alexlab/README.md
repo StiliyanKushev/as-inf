@@ -311,6 +311,19 @@ To reproduce the integrated test, follow the export steps for TB and add `--subj
 python3 scripts/alexlab/take_trial.py --root "$root" --lab "$lab" --base-url "$url" --suite detail --batch TH --scenes beach plaza stairs generic --dry-run
 ~~~
 
+### Check which way Alex faces
+
+The two prompts in each TG pair describe exactly the same outfit from a fixed, generated scene. One adds the direction of the nose in the picture. The distance from the nose landmark to the line through the midpoints of the eyes and mouth gives a coarse direction in units of eye separation. A weak, inconsistent or ambiguous observation abstains. Use the same detector on three sizes and mirrored copies. This does not measure gaze. See the [landmark interface](https://github.com/opencv/opencv/blob/5.x/modules/objdetect/include/opencv2/objdetect/face.hpp) and [tests of spatial language](https://aclanthology.org/2025.acl-long.568/).
+
+Use the completed bakery and plaza frames from TB and the bus frame from L. This is a separate study of an edit cue, with hand-written clothing prompts and the front identity portrait throughout. There are two turns to picture left and one to picture right. Score the absolute change from the first head angle against the paired no-cue edit. Check direction, visible lenses, expression, resemblance, seams and bystanders independently.
+
+~~~sh
+python scripts/alexlab/turn_trial.py --root "$root" --lab "$lab" --base-url "$url" --batch TG --dry-run
+python scripts/alexlab/direction.py "$lab" "$lab/motion-TG.csv" --out "$lab/dir-TG.csv"
+~~~
+
+The second command is an offline audit after render and motion analysis. It deduplicates identical first takes. Use another motion CSV to check the cue on another collection.
+
 ### Action in an ordinary picture
 
 The action test AW pairs a description of objects with one describing the same person using them. Three places and three shared seeds give nine pairs. The two prompt versions in each pair use the same local Turbo model, plain Euler sampling and no edit or style adapters. The idea comes from a [five-frame comparison with rejected photos](https://note.com/veluna/n/n300fea72a4a9) and a [Krea example involving an incorrectly used object](https://note.com/redbickey/n/nb750eeebaac3). This uses original scenes and a different model configuration.
@@ -320,6 +333,12 @@ python3 scripts/alexlab/experiment.py --base-url "$url" --output "$lab/.." --bat
 ~~~
 
 The criteria to check are the presence of the hand and key prop in the frame, visible contact, whether the action makes physical sense and whether the subject looks into the lens. Count a hidden grip as unclear. Check action-specific evidence separately. The pear should meet the bag opening, the stream should connect spout and mug, and the bakery door should be visibly ajar with a hand on its handle.
+
+AX repeats the same nine situations with a visible relation and then adds a clause about viewpoint or relative position. See a [hand contact checklist](https://ai.aivip100.com/guide-ai-hand-object-contact-image.html). Keep the same criteria. At the bakery check from which side we see the doorway, and whether a foot is on each side of the threshold. In the shop look for fingers holding a single fruit partly hidden by the rim. In the kitchen check whether the water begins at the spout and reaches the inside of the mug.
+
+~~~sh
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$lab/.." --batch AX --suite contact --scenes shop bakery kitchen --seeds 27012026 13042024 31102025 --width 1088 --cooldown 35 --dry-run
+~~~
 
 ### Input colour and real camera check
 

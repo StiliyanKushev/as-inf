@@ -12,6 +12,28 @@ class Spatial(unittest.TestCase):
     def setUp(self):
         self.base=np.random.default_rng(42).integers(0,256,(800,640),np.uint8)
 
+    def test_direction(self):
+        from direction import offset,direction
+        from turn_trial import cue
+        a=np.array([[12,10],[40,10],[18,26],[14,38],[38,38]],float)
+        dx,f=offset(a)
+        self.assertAlmostEqual(dx,-8/28)
+        self.assertAlmostEqual(f,16/28)
+        mirror=a[[1,0,2,4,3]]*[-1,1]+[50,0]
+        np.testing.assert_allclose(offset(mirror),[-dx,f])
+        rot=np.array([[.8,-.6],[.6,.8]])
+        np.testing.assert_allclose(offset(a@rot*2+[60,0]),[dx,f])
+        with self.assertRaises(ValueError):
+            offset(np.zeros((5,2)))
+        good=dict(n=6,dx=dx,pixels=121,mirror_gap=.03,fraction=f,dxmax=dx+.04,dxmin=dx-.04)
+        self.assertEqual(direction(good),"left")
+        for key,bad in (("mirror_gap",.4),("dx",-.1),("dxmax",.01),("pixels",50),
+                        ("fraction",.91),("dx",-1.02),("n",2)):
+            self.assertEqual(direction({**good,key:bad}),"")
+        self.assertIn("left edge",cue(direction(good)))
+        with self.assertRaises(ValueError):
+            cue("")
+
     def test_self(self):
         from scene_match import match
         d=match(self.base,self.base)

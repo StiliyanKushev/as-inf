@@ -572,6 +572,32 @@ def action(template,old,scene,seed):
         yield scene_only(label,txt(template,scene,seed,prompt=text))
 
 
+CONTACT={
+    "shop":(
+        "The rim of the open brown paper bag hides the lower half of a yellow pear. "
+        "Her fingers curl around the visible top of the pear, her other hand grips the bag.",
+        "The open brown paper bag is in front of her waist, close to the camera."),
+    "kitchen":(
+        "Her hand grips a tilted steel kettle. A narrow continuous stream of water connects "
+        "the raised spout to the inside of a blue mug on the counter.",
+        "Seen side on, the kettle spout is directly above the open blue mug."),
+    "bakery":(
+        "The door is half open. One hand wraps around the silver handle, a paper bag under "
+        "her other arm. She faces the street, one foot on the pavement, the other still inside.",
+        "The camera is on the pavement outside, looking into the bakery."),
+}
+
+
+def contact(template,old,scene,seed):
+    head,_,_,tail=MOMENTS[scene]
+    visible,view=CONTACT[scene]
+    for label,conditions in (("visible_state",[visible]),("viewpoint",[visible,view])):
+        # Preserve the surrounding scene cues, including possible competing cues
+        # about the street behind her. Score framing separately from contact.
+        text=" ".join((head,*conditions,tail))
+        yield scene_only(label,txt(template,scene,seed,prompt=text))
+
+
 def camera(template, old, scene, seed):
     """Test actual text without an image, then test the same concepts during editing."""
     base = TEXT[scene]
@@ -748,6 +774,7 @@ def raw(template, old, scene, seed):
 
 
 SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit, "action": action,
+          "contact": contact,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
           "repeat_controls": repeat_controls, "adjacent":adjacent, "singular":singular, "timing":timing,
           "channel_controls":channel_controls,"margins":margins,"caption_test":caption_test,
