@@ -108,6 +108,101 @@ def scene_only(name, g):
     return name, g, {"scene": ["37",0]}, ()
 
 
+def compact_edit(g):
+    """Disconnect zero-weight adapters before ComfyUI validates their filenames.
+
+    Only valid for a fixed scene, a fixed prompt and General Edit with no trigger.
+    The enabled edit weights and all three reference branches stay intact.
+    """
+    if any(g[str(k)]["inputs"]["strength_model"] != 0 for k in (7,8,62)):
+        raise ValueError("This graph still uses a style adapter")
+    if g["6"]["inputs"]["trigger_words"].strip() or not g["1"]["inputs"]["image"]:
+        raise ValueError("Expected an unprefixed General Edit scene")
+    text = g["28"]["inputs"]["prompt"]
+    if not isinstance(text,str):
+        raise ValueError("Expected literal conditioning text")
+    if g["16"]["inputs"]["model"] == ["62",0]:
+        change(g,16,model=["6",0])
+    change(g,17,on_false=["10",0])
+    change(g,32,prompt=text)
+    change(g,30,text=text)
+    return g
+
+
+def observer(template, old, scene, seed):
+    """2 by 2. A named photographer in the camera clause and in the action."""
+    if scene != "beach":
+        return
+    natural = TEXT[scene].replace("A friend photographs an adult","An adult")
+    # Keep one grammatical subject and avoid making a camera a prop.
+    for label, intro in (("named","A friend photographs an adult"),
+                         ("unnamed","An adult")):
+        body = natural.replace("An adult",intro,1)
+        for prefix, clause in (("with","A quick everyday phone picture taken by a friend, rear camera at 1x. "),
+                               ("without","A quick everyday phone picture, rear camera at 1x. ")):
+            yield scene_only(label+"_"+prefix,txt(template,scene,seed,prompt=clause+body+FOCUS))
+
+
+def reference_words(template, old, scene, seed):
+    """Compare wording in the edit branch against a short clothing-only request."""
+    if scene != "beach":
+        return
+    text=PHRASES[scene]
+    neutral=text.replace("A friend takes the picture on the sand,", "She stands on the sand,")
+    for name,p in (
+        ("named",text),
+        ("neutral",neutral),
+        ("camera",PHONE+neutral),
+        ("no_friend","A quick everyday phone picture, rear camera at 1x. "+neutral),
+        ("no_device","An ordinary snapshot. "+neutral),
+        ("short",text.split(" A friend")[0]),
+    ):
+        yield scene_only(name,compact_edit(first(template,scene,seed,prompt=p)))
+
+
+def edit_focus(template, old, scene, seed):
+    for n,g,s,x in camera_edit(template,old,scene,seed):
+        yield n,compact_edit(g),s,x
+
+
+def native_styles(template, old, scene, seed):
+    """Test the same named style LoRAs with and without the GE adapter."""
+    for edit in (False,True):
+        if edit and scene not in PHRASES:
+            continue
+        prefix = "A quick everyday phone picture, rear camera at 1x. "
+        if edit:
+            content = PHRASES[scene].replace("A friend takes the picture on the sand,",
+                                             "She stands on the sand,")
+        else:
+            content = TEXT[scene].replace("A friend photographs an adult", "An adult")
+        p = prefix+content+FOCUS
+        for name,adapter,k in (("plain",None,0.),("slider08","phone",.8),
+                               ("slider15","phone",1.5),("mobile07","mobile",.7),
+                               ("seedra09","seedra",.9)):
+            if edit:
+                g=compact_edit(first(template,scene,seed,prompt=p))
+                idx, base = 16, ["6",0]
+            else:
+                g=txt(template,scene,seed,prompt=p)
+                idx, base = 36, ["10",0]
+            if adapter:
+                change(g,idx,model=lora(g,518,base,asset(adapter),k))
+            yield scene_only(("edit_" if edit else "text_")+name,g)
+
+
+def quant(template, old, scene, seed):
+    """Independently change the generator and text encoder checkpoint precision."""
+    for gen in ("turbo","turbo_bf16"):
+        for te in ("krea_text","krea_text_bf16"):
+            p=TEXT[scene].replace("A friend photographs an adult", "An adult")
+            g=txt(template,scene,seed,prompt=p)
+            change(g,10,unet_name=asset(gen))
+            change(g,11,clip_name=asset(te))
+            yield scene_only(("bf" if gen.endswith("bf16") else "fp")+"_"+
+                             ("bf" if te.endswith("bf16") else "fp"),g)
+
+
 def sampler_pairs(template, old, scene, seed):
     """Published Turbo settings plus controls. Same baseline adapter and reference."""
     for name, sampler, sched, steps, boost in (
@@ -293,5 +388,7 @@ def raw(template, old, scene, seed):
 
 
 SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit,
+          "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
+          "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}

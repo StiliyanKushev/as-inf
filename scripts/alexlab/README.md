@@ -99,11 +99,27 @@ python3 scripts/alexlab/gallery.py "$lab" E F G C B K A D archive
 
 Include only batches that exist locally. The gallery checks graph and PNG hashes for current trials. The archive uses a separate CSV inventory. Open index.html locally, select a stage or scene, pin two pictures and compare at full size. Hiding the labels shuffles the cards. The private images, prompts, metrics and web caches stay outside the repository.
 
+## Camera tests
+
+Batch L uses text only. P repeats the photographer wording at three seeds. R checks a related wording change with a reference image. U checks guidance in that edit path. Run separate batches for native_styles and quant when checking style adapters and precision. Each command below prints its plan before any GPU work. These examples assume the earlier setup and a local test server with the pinned nodes.
+
+```sh
+test_args=(--base-url http://127.0.0.1:18319 --output "$lab/.." --limit 18 --seconds 4800 --cooldown 45 --dry-run)
+python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch L --suite camera --scenes beach kitchen bus --only plain phone objects cfg negative negative_at_one
+python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch P --suite observer --scenes beach --seeds 27012026 13042024 31102025
+python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch R --suite reference_words --scenes beach --seeds 27012026 13042024 31102025
+python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch U --suite edit_focus --scenes beach stairs plaza --only plain objects cfg negative negative_at_one
+```
+
+--cooldown sets a gap between new jobs in seconds. Use it for local testing if needed. No gap is added for previously verified files. The batch limit only controls submissions. The server and any rented machine remain active after the batch. Close an idle rental immediately.
+
 Use --reserve only for six independently saved *synthetic* Alex portraits disjoint from the input and training files. The check rejects identical file hashes. Near-duplicates or a shared generating process remain possible. The canonical portraits also appear in the training set. They are unsuitable as an independent test of the trained LoRA. The local face proxy uses the largest eligible central face, skips scene inputs, and stores no vectors. It can fail on sunglasses, strong rotation, small faces and crowds. Check the detected box. Colour, fine detail and face scores do not establish photographic realism. Inspect full frames at phone size and defects at native resolution. Record disagreements and cases without a preference.
 
 ## Research register
 
 [Sources and test implications](sources.json) separate claims by authors, users, benchmarks and actual workflows. literature.py makes bounded, paced public requests and caches them under a local library path. It stops on rate limiting. Browser extracts and public source files were collected separately. The complete local register distinguishes links, search snippets, opened extracts and retrieved text. Its URL counts are not counts of independent validations.
+
+The second search pass uses `python3 scripts/alexlab/related.py "$lab/library"` for more camera styles and identity methods. The searches can surface mirrors of the same model. Keep the primary card and treat reposts as pointers. The source index collapses exact duplicates, but manual review is still necessary when multiple sources describe a single experiment.
 
 ```sh
 python3 scripts/alexlab/literature.py "$lab/library" first

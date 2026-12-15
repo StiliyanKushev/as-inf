@@ -42,6 +42,8 @@ class Trials(unittest.TestCase):
         for suite, make in {**SUITES, "ablate": ablations, "transfer": transfer,
                             "wearing": wearing, "composition": composition}.items():
             for scene in PHRASES:
+                if suite in ("observer","reference_words") and scene != "beach":
+                    continue
                 cases = set()
                 for name, g, stages, extra in make(self.base, DEFAULT_OLD, scene, SEEDS[0]):
                     with self.subTest(suite=suite, scene=scene, variant=name):
@@ -60,6 +62,13 @@ class Trials(unittest.TestCase):
                             self.assertEqual(api["36"]["inputs"]["model"],["10",0])
                             self.assertNotIn("1", api)
                             self.assertNotIn("28", api)
+                        if suite in ("reference_words","edit_focus","native_styles"):
+                            for k in ("7","8","62","28"):
+                                self.assertNotIn(k,api)
+                            if "16" in api:
+                                self.assertEqual(api["6"]["inputs"]["strength_model"],1.)
+                                self.assertIsInstance(api["32"]["inputs"]["prompt"],str)
+                                self.assertEqual(api["32"]["inputs"]["image"],["13",0])
                         if suite == "transfer":
                             self.assertNotIn("36",api)
                             self.assertEqual(api["37"]["class_type"], "LoadImage")
@@ -185,6 +194,19 @@ class Trials(unittest.TestCase):
             for name in ("..", "dir/file", "", "a b", "foo.."):
                 with self.assertRaises(ValueError):
                     check_name(name)
+
+    def test_idle_limit(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(ValueError):
+                Session("http://127.0.0.1:8188",d,"Run","B",2,3,cooldown=-1)
+            session=Session("http://127.0.0.1:8188",d,"Run","B",2,3,cooldown=45)
+            session.count=1
+            session.ready_at=session.stop_at+5
+            with patch.object(session,"request") as send, patch("runner.time.sleep") as wait:
+                with self.assertRaisesRegex(SystemExit,"Cooldown"):
+                    session.run("n",{"1":{"class_type":"Fixture","inputs":{}}},{"photo":["1",0]}, {})
+                send.assert_not_called()
+                wait.assert_not_called()
 
 
 if __name__ == "__main__":

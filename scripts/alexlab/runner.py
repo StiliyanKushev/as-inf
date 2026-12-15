@@ -112,7 +112,7 @@ def stage_graph(graph, rel, stages, extra=()):
 
 
 class Session:
-    def __init__(self, base_url, output, folder, batch, limit, seconds):
+    def __init__(self, base_url, output, folder, batch, limit, seconds, *, cooldown=0):
         self.base = base_url.rstrip("/")
         self.output = Path(output).resolve()
         self.rel = Path(check_name(folder)) / check_name(batch)
@@ -123,6 +123,10 @@ class Session:
             raise ValueError("Use a positive case limit and time budget")
         self.root.mkdir(parents=True, exist_ok=True)
         self.limit = limit
+        if not isinstance(cooldown,int) or cooldown < 0:
+            raise ValueError("Cooldown must be a nonnegative number of seconds")
+        self.cooldown = cooldown
+        self.ready_at = 0.
         self.stop_at = time.monotonic() + seconds
         self.count = 0
 
@@ -163,6 +167,13 @@ class Session:
         if self.done(target, digest):
             print("verified", case, flush=True)
             return
+        if self.cooldown and self.count and self.count < self.limit:
+            remaining = self.ready_at - time.monotonic()
+            if remaining > 0 and self.ready_at < self.stop_at:
+                print(utc(),"Cooling down for",round(remaining),"seconds",flush=True)
+                time.sleep(remaining)
+            elif remaining > 0:
+                raise SystemExit("Cooldown would exceed the batch time budget")
         if self.count >= self.limit or time.monotonic() >= self.stop_at:
             raise SystemExit("Stopped before submitting another case at the configured batch limit")
         if (target / "pending.json").exists():
@@ -182,6 +193,7 @@ class Session:
             print("node validation", str(response["node_errors"])[:800], flush=True)
         print(utc(), "started", case, prompt_id, flush=True)
         self.collect(target, keys, result, extra)
+        self.ready_at = time.monotonic() + self.cooldown
 
     def recover(self, case, prompt_id, params):
         """Recover a specifically identified request from this ComfyUI's live history."""

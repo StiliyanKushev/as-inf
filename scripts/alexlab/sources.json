@@ -568,5 +568,83 @@
     "level": "User hardware benchmark",
     "finding": "A 3090 user timed INT8 against FP8 at eight ER SDE steps and reported about 1.9 times the throughput. The subjective same-seed comparison cannot exclude small skin and hair defects.",
     "test": "Separate speed measurements from artifact testing. Our GPU is a 3090 Ti and our main comparison uses BF16."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1up6wzq/krea_v2_understands_camera_settings/",
+    "level": "Paired prompts, limited transfer",
+    "finding": "A fruit-tray example changes focal length and aperture together. Viewers see a difference in composition but question the physical equivalence. There are no human identity references.",
+    "test": "Change one camera term at a time in a fixed scene. Check whether a smaller aperture instruction changes blur independently of subject size."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1um9ici/krea_2_realism_test/",
+    "level": "Published prompts only",
+    "finding": "The poster explicitly asks for older mobile hardware and names both foreground and distant landmarks in view. The complete graph and rejected seeds are missing.",
+    "test": "Compare specific depth landmarks with generic deep-focus instructions. Inspect new foreground props and unintended night filters."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1v7sdez/it_turns_out_that_krea_2_identity_edit_lora_can/",
+    "level": "Practitioner demonstration",
+    "finding": "A Krea Identity Edit user gets localized changes by labeling the input. This also raises a confound when a scene input contains screenshot text or navigation icons.",
+    "test": "Use clean crops without UI furniture. Do not mix hand-labeled inputs into the camera tests."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v3akl6/krea_2_identity_edit_beforeafters/",
+    "level": "Single-image user example",
+    "finding": "A V1.2 editor reports strong scene retention from one-sentence edits. The examples lack a simultaneous identity and setting change.",
+    "test": "Use a short wardrobe edit as a control and check if it merely preserves more of the original while missing the edit."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1uwb3bs/looking_for_a_genuinely_working_imagetoimage/",
+    "level": "Reported failures across models",
+    "finding": "The author reports flat texture after a short Klein replacement, ghosting with an SDXL chain and scene leakage from Qwen editing. Several uncontrolled changes separate these observations.",
+    "test": "Check each claimed failure on independent frames. Test secondary processing against a codec-only baseline on the same Klein result."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xem0d0/update_comfyuimossimageeditnative_now_supports/",
+    "level": "Implementation author, reported trials",
+    "finding": "The developer reports testing over 300 MOSS edits. They prefer different guidance for chinoll and HQ weights, SFT, strength 1, layer 22, and separate aspect-preserving references. The full trial set is unavailable.",
+    "test": "Use the current published JSON to check which guidance and LoRA version each edit uses. Keep subject and scene roles consistent."
+  },
+  {
+    "url": "https://huggingface.co/thatboymentor/SEEDRAAI-REAL-Natural-Photography-Krea2",
+    "level": "Adapter author",
+    "finding": "The creator recommends beginning at 0.9 and adding no trigger. Product examples do not test background preservation in our edit pipeline.",
+    "test": "Include at 0.9 in the adapter comparison. Keep the text and all other weights unchanged."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/samplers.py",
+    "level": "Pinned implementation, line 610",
+    "finding": "At CFG 1, the standard sampling path drops the unconditional branch when the CFG1 optimization is enabled. A custom sampler or patch may change that.",
+    "test": "Compare decoded pixels at CFG 1 with and without negative conditioning, then repeat above one. Keep the positive prompt constant."
+  },
+  {
+    "url": "https://github.com/PedroMarinhoDev/ComfyUI-Moss-Image-Edit-Native/blob/main/README.md",
+    "level": "Implementation notes",
+    "finding": "The developer recommends SFT, layer 22, Euler Simple over 30 steps and different guidance by adapter. The chinoll model and later HQ adapters use distinct input formats.",
+    "test": "Report exact weights, scheduler and format. Treat each two-image adapter as a separate intervention."
+  },
+  {
+    "url": "https://github.com/PedroMarinhoDev/ComfyUI-Moss-Image-Edit-Native/blob/main/example_workflows/moss_image_edit_multi_reference.json",
+    "level": "Two-input graph",
+    "finding": "The saved two-image example has BF16 SFT, BF16 Qwen, CFG 5, SLG layer 22 and Euler Simple. It transfers a garment from the second image.",
+    "test": "Test changing identities with the same model settings separately. Our encoder and two-image implementation differ."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_moss_image_edit.json",
+    "level": "ComfyUI edit template",
+    "finding": "The stock one-image edit graph uses quantized SFT and Qwen, Euler Normal 30, CFG 4, SLG 22 and rank-64 weights at strength one.",
+    "test": "Use the same edit format and comment on changed precision. Check the image dimensions and count before interpreting a multi-reference test."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_moss_image_t2i.json",
+    "level": "ComfyUI generation template",
+    "finding": "Inside the stock SFT graph, ER SDE Simple runs at 25 steps, CFG 2.5. The layer-22 negative guidance ends halfway.",
+    "test": "Compare the same caption and seeds using the bundled guidance path. Do not copy identity-edit parameters into text-only trials."
+  },
+  {
+    "url": "https://www.reddit.com/r/KLING/comments/1r7r6dl/image_prompt_help/",
+    "level": "Cross-model anecdote",
+    "finding": "A different model puts a visible phone in a supposed first-person selfie. The poster describes the result as a third person photographing a selfie.",
+    "test": "Count visible phones and additional photographers separately. This account motivates a test and supplies no direct Krea evidence."
   }
 ]

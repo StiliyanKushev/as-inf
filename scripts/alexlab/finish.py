@@ -153,6 +153,7 @@ def main():
     parser.add_argument("--only", nargs="+")
     parser.add_argument("--seconds", type=int, default=1200)
     parser.add_argument("--limit", type=int, default=18)
+    parser.add_argument("--cooldown", type=int, default=0)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--require-study-inputs", action="store_true")
     args = parser.parse_args()
@@ -187,7 +188,8 @@ def main():
         for case in planned:
             print(case[0],len(case[1]))
         return
-    session = Session(args.base_url,args.output,args.folder,args.batch,args.limit,args.seconds)
+    session = Session(args.base_url,args.output,args.folder,args.batch,args.limit,args.seconds,
+                      cooldown=args.cooldown)
     for case in planned:
         session.run(*case)
 

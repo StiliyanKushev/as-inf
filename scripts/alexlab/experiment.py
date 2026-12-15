@@ -199,13 +199,14 @@ def main():
     parser.add_argument("--seeds", nargs="+", type=int, default=[SEEDS[0]])
     parser.add_argument("--only", nargs="+")
     parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--cooldown", type=int, default=0, help="Idle seconds between submissions")
     parser.add_argument("--seconds", type=int, default=2400)
     parser.add_argument("--base-url", default="http://127.0.0.1:8188")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     template = graph_from_ui(json.loads(args.workflow.read_text()))
     job = None if args.dry_run else Session(args.base_url, args.output, args.folder,
-                                           args.batch, args.limit, args.seconds)
+                                           args.batch, args.limit, args.seconds, cooldown=args.cooldown)
     suite = {"ablate": ablations, "transfer": transfer, "wearing": wearing,
              "composition": composition, **SUITES}[args.suite]
     planned = []
