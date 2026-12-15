@@ -1,0 +1,130 @@
+{
+  "ASInfKeepScene": {
+    "inputs": {
+      "scene": [
+        "IMAGE",
+        false
+      ],
+      "edited": [
+        "IMAGE",
+        false
+      ],
+      "context_colour": [
+        "FLOAT",
+        false
+      ],
+      "edge_px": [
+        "INT",
+        false
+      ],
+      "manual_mask": [
+        "MASK",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "image",
+        "IMAGE"
+      ],
+      [
+        "edit_area",
+        "MASK"
+      ]
+    ]
+  },
+  "ImageScale": {
+    "inputs": {
+      "image": [
+        "IMAGE",
+        false
+      ],
+      "upscale_method": [
+        "COMBO",
+        false
+      ],
+      "width": [
+        "INT",
+        false
+      ],
+      "height": [
+        "INT",
+        false
+      ],
+      "crop": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ]
+  },
+  "LoadImage": {
+    "inputs": {
+      "image": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ],
+      [
+        "MASK",
+        "MASK"
+      ]
+    ]
+  },
+  "MaskToImage": {
+    "inputs": {
+      "mask": [
+        "MASK",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ]
+  },
+  "PreviewImage": {
+    "inputs": {
+      "images": [
+        "IMAGE",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "images",
+        "IMAGE"
+      ]
+    ]
+  },
+  "SaveImage": {
+    "inputs": {
+      "images": [
+        "IMAGE",
+        false
+      ],
+      "filename_prefix": [
+        "STRING",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "images",
+        "IMAGE"
+      ]
+    ]
+  }
+}

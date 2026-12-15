@@ -56,6 +56,34 @@ This agrees with a quarter-width positional shift. Parts of the old scene can fo
 
 The first J run used the same camera, subject description, green clothes and request for a second shot for three different positions. With seed 27012026, aligned weight 2 preserved even the screenshot arrow, with 85 of the 96 possible side tiles returning close to their original position. Beside produced two women in near-identical poses. The quarter shift placed the figure in two positions at different angles, keeping 47 matching tiles together at a horizontal displacement of 164. Only the beside pair triggered the updated gallery warning. Visual review remains necessary.
 
+Separating the early and late sampling steps gave another control. Use the same eight-step Euler schedule and initial noise throughout. In the first part, include both grounded vision and the aligned reference with General Edit. In the second part use the original Turbo model and plain text with the remaining noise. In the beach trial, cutting over after steps 2, 4 and 6 gave 1, 1 and 13 direct tile matches, respectively. Using reference conditioning for all 8 gave 85. The dress neckline changed after 2. The hand, sunglasses and single subject survived after 4. After 6 some bystanders remained close to the same places. This varies several forms of conditioning together. It does not isolate a particular module. A control split between steps 4 and 5 without an input change was close to the continuous render, with an average absolute channel difference of 0.26 on an 8-bit scale. It was not pixel identical.
+
+## What changed the shadows and the white clothing?
+
+On the plaza scene a reviewer singled out the hard shadow on the paving between the shoes, and a yellow tint. We checked the saved PNGs at the same scale. The table reports a single physical detail on one scene. The lightness of the white fabric can change separately from its tint. Positive b* shifts toward yellow. These values depend on the encoding of the input photograph.
+
+| Stage | White knit b* | White trousers b* | Jump across the shadow, code values out of 255 | Edge width at 1088 px |
+|---|---:|---:|---:|---:|
+| 4∶5 source supplied to Krea | −1.0 | −1.7 | 61.3 | 3.8 px |
+| Krea first pass | +3.2 | +2.2 | 63.2 | 3.9 px |
+| Krea identity alone | +4.3 | +3.5 | 64.0 | 5.3 px |
+| Krea identity plus existing colour filters | +2.7 | +1.7 | 62.3 | 5.1 px |
+| Klein identity from first pass | +9.4 | +7.7 | 78.5 | 1.9 px |
+| Klein through Z codec alone | +9.4 | +7.7 | 76.5 | 1.9 px |
+| Klein through Z at 0.33 | +12.0 | +7.5 | 70.8 | 1.3 px |
+
+[The diagnostic](plaza_light.py) samples 39 parallel lines across one shadow, measures 20–80% widths and compensates for the slope. We used different coordinates on the original because Krea moved the subject. These are measurements of rendered images at posting scale. The reference itself includes phone processing, compression and resizing. Outdoor sunlight can produce strong contrast. The useful question is how much the *same* edge changes between these passes.
+
+The larger shift here coincided with the full-frame Klein edit. The direction is consistent with [other editors' reports of lighting drift](https://www.reddit.com/r/comfyui/comments/1qutb2l/help_with_keeping_original_lighting_and_colors_in/). The Z round trip by itself did little to this edge. Diffusion at 0.33 changed the nearby grout and the mark on the stone. Recolouring the whole photo alone would leave these changes.
+
+### Keeping an already generated scene
+
+[The local composite](keep-scene.json) uses the entire first render during identity generation. Only afterwards does it accept the edit within the two head and hair silhouettes plus a short boundary transition. It can correct colour from areas close to the head, motivated by [interactive portrait harmonization](https://arxiv.org/abs/2203.08216). This is a simple CPU approximation. It does not use a trained relighting network.
+
+* S used a floating-point boundary. The saved 8-bit masks rounded a few very faint opacities down to zero. Four of 18 files changed 1–3 pixels there by a single code value. S2 quantizes the mask before the composite. In all 18 S2 comparisons, every pixel outside the saved edit area was identical to the first render. Between 94.6 and 95.3 percent of the image was protected. These are composites of nine existing full edits, not 18 additional independent generations.
+* Three UI exports in ComfyUI 0.43 reproduced the corresponding S2 Klein + colour outputs pixel-for-pixel and wrote 1080 × 1350 copies. The native output in this test was 1280 × 1600. The independent identity edit ran at 1088 × 1360. It is scaled to the generated frame before compositing.
+* The reviewer preferred the first pass when inspecting the shadow. Among the localized plaza edits they accepted the Z 0.33 + local colour variant over the one using Klein alone. The stairwell still had excessive face light. The beach necklace could lose a shadow cast by the newly generated hair. Keeping the rest of the picture exactly does not establish lighting consistency. Review at both sizes.
+
 ## Where the choices came from
 
 - A [community Turbo phone recipe](https://www.reddit.com/r/StableDiffusion/comments/1v9gj77/nolora_krea_2_turbo_smartphone_realism_in_6ish/) motivated L. The four-by-five scenes are our own. [Pinned sampler code](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/samplers.py#L610) explains the CFG 1 result.

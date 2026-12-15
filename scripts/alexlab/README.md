@@ -177,6 +177,35 @@ python3 scripts/alexlab/literature.py "$lab/library" cards --limit 120
 
 index.py checks every cited URL against the local cache. On a partial cache pass --notes followed by a local JSON file containing just the relevant annotations or an empty array. Do not publish the raw cache or personal media.
 
+## Keep the first render after adding Alex
+
+The [scene preservation workflow](keep-scene.json) compares two saved versions of **one generated take**. The first input is the new Krea render before the identity step. The second is a matching full-frame edit, e.g. the native Klein or Z-Image output. The original photograph from which Krea took inspiration belongs further upstream. Feeding it in place of the first render will reintroduce the source people and can misalign the mask.
+
+The included [optional node](../../custom_nodes/as_inf_scene_lock) needs NumPy and OpenCV with DNN and YuNet in the ComfyUI interpreter. We tested OpenCV 5.0.0 on Linux. No OpenCV packages or files in the user's regular ComfyUI were changed during these trials. From this checkout use the interpreter that runs the target ComfyUI.
+
+```sh
+python scripts/alexlab/setup_lock.py /path/to/ComfyUI
+python scripts/alexlab/setup_lock.py /path/to/ComfyUI --verify-only
+```
+
+Restart that ComfyUI and import the workflow. The installer will only add missing files and verify existing ones. It fetches a [small YuNet detector](https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet) and [MediaPipe segmentation weights](https://huggingface.co/senty-au/selfie_multiclass_256x256-ONNX) under `models/alexlab`. The two models total about 16 MiB. At run time, automatic mask detection reads the local files, with no recognition model or embeddings. A manual mask skips both models.
+
+* **White marks the area of change.** Inspect the mask. Only one prominent woman should be included. If automatic detection misses a strand or picks the wrong subject, connect the first input's MASK output to `manual_mask` and draw on the first input. Include both hairstyles. A manual mask must be at the scene dimensions. A black or all-white mask is rejected.
+* **context_colour** adjusts the edit using the colour difference in the surrounding region and a few lightness bands. Try 0 and 1 before selecting intermediate values. The mask and context remain independent. Check the join at the hair, shoulder and neck. Local colour cannot repair clipped highlights or invent a missing cast shadow.
+* **edge_px** is the outer width of a short mask transition in pixels at the initial frame size. It does not change the diffusion grid or run a blur over the full scene. The native output keeps unmasked pixels exactly. The separate posting copy resamples the complete frame to 1080 × 1350.
+
+The generic UI expects the two uploads. An example with known inputs and a verified replay of the original set can be built with the following commands. Replace SCENE with beach, plaza or stairs. Supply the scene as `alexlab_scene_SCENE_27012026.png`, its Klein pass as `alexlab_K_SCENE_27012026.png` and the two Z variants as `alexlab_z15_SCENE_27012026.png` and `alexlab_z33_SCENE_27012026.png` under the test server's input folder.
+
+```sh
+lab="$HOME/Pictures/AlexLab-2026-12-14"
+python scripts/alexlab/lock_ui.py --schema scripts/alexlab/lock_nodes.json --scene plaza --variant z33_match --out "$lab/workflows/lock-plaza-z33.json"
+python scripts/alexlab/finish.py --output "$lab/.." --inputs "$lab/local/input" --batch S2 --suite keep_scene --require-study-inputs --dry-run
+python scripts/alexlab/check_lock.py "$lab" S2 --inputs "$lab/local/input" --out "$lab/S2-check.csv"
+python scripts/alexlab/plaza_light.py "$lab" --out "$lab/plaza-light.csv"
+```
+
+Remove `--dry-run` to submit the test cases before running the pixel check. The plaza light script is for the inspected scene in batches A, K and Z only. The six other portraits used by `measure.py` are optional for diagnostics and never enter the scene preservation workflow.
+
 ## Check repeated details
 
 These are local inspection aids. The tests use OpenCV and NumPy. Both diagnostics analyze 640-pixel-wide copies in memory. They preserve the original files. The gallery flags candidates when settings are visible. Blind review hides the flags.

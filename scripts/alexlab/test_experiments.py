@@ -124,6 +124,38 @@ class Trials(unittest.TestCase):
             self.assertEqual(trial,orig)
         self.assertEqual(list(exposure("beach",SEEDS[0])),[])
 
+    def test_wording_and_timing(self):
+        grids={name:stage_graph(g,"Trial/T/x",stages)[0] for name,g,stages,_ in
+               SUITES["singular"](self.base,DEFAULT_OLD,"beach",SEEDS[0])}
+        self.assertEqual(len(grids),6)
+        for mode in ("quarter","beside"):
+            p=grids[mode+"_second"].copy()
+            for label in ("moment","plain"):
+                q=grids[mode+"_"+label]
+                self.assertNotEqual(p["32"],q["32"])
+                for graph in (p,q):
+                    self.assertEqual(graph["32"]["inputs"]["prompt"],graph["30"]["inputs"]["text"])
+                self.assertEqual({k for k in p if p[k]!=q[k]},{"30","32"})
+        for label,g,outputs,_ in SUITES["timing"](self.base,DEFAULT_OLD,"stairs",SEEDS[0]):
+            p=stage_graph(g,"Trial/T/x",outputs)[0]
+            if label!="aligned":
+                self.assertEqual(p["721"]["inputs"]["end_at_step"],int(label[-1]))
+                self.assertEqual(p["36"]["inputs"]["start_at_step"],int(label[-1]))
+                self.assertEqual(p["36"]["inputs"]["positive"],["30",0])
+                self.assertEqual(p["36"]["inputs"]["model"],["10",0])
+
+    def test_scene_lock_ui(self):
+        import lock_ui
+        root=Path(__file__).parent
+        spec=json.loads((root/"lock_nodes.json").read_text())
+        g=lock_ui.graph_for()
+        ui=lock_ui.workflow(g,spec,"generic-k_match")
+        self.assertEqual(ui,json.loads((root/"keep-scene.json").read_text()))
+        self.assertEqual(graph_from_ui(ui),g)
+        self.assertEqual(g["110"]["inputs"]["images"],["102",0])
+        self.assertEqual(g["111"]["inputs"]["image"],["102",0])
+        self.assertEqual(g["103"]["inputs"]["mask"],["102",1])
+
     def test_adjacent(self):
         grids={name:stage_graph(g,"Trial/T/x",stages)[0] for name,g,stages,_ in
                SUITES["adjacent"](self.base,DEFAULT_OLD,"beach",SEEDS[0])}
@@ -321,7 +353,7 @@ class Trials(unittest.TestCase):
             self.assertGreater(spec["bytes"],0)
             path = Path(spec["destination"])
             self.assertFalse(path.is_absolute() or ".." in path.parts)
-            self.assertEqual(path.suffix,".safetensors")
+            self.assertEqual(path.suffix,".onnx" if spec is TABLE["selfie"] else ".safetensors")
 
     def test_serial(self):
         with tempfile.TemporaryDirectory() as d:

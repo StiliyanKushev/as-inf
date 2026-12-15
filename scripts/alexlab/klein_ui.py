@@ -76,7 +76,9 @@ def make(graph, spec, tag, *, layout=LAYOUT, panels=None, family="klein-finish")
     for i, (key, n) in enumerate(graph.items()):
         x,y,w,h,title,*colour=layout[key]
         typ=n["class_type"]
-        props={"Node name for S&R":typ,"cnr_id":"comfy-core"}
+        props={"Node name for S&R":typ}
+        if not typ.startswith(("ASInf","Krea2Edit")):
+            props["cnr_id"]="comfy-core"
         outs=[dict(name=name,type=t,links=[]) for name,t in spec[typ]["outputs"]]
         obj=dict(id=int(key), type=typ, title=title, pos=[x,y],size=[w,h],flags={},
                  mode=0,order=i,properties=props,inputs=[],outputs=outs,widgets_values=[],

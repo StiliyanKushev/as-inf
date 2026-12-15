@@ -1,0 +1,457 @@
+{
+  "id": "c0d7df6f-e6db-5e4c-9669-5576f0448942",
+  "revision": 0,
+  "last_node_id": 112,
+  "last_link_id": 7,
+  "nodes": [
+    {
+      "id": 100,
+      "type": "LoadImage",
+      "title": "01   /   Generated first take",
+      "pos": [
+        40,
+        100
+      ],
+      "size": [
+        366,
+        546
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "first_render.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "first_render.png"
+      },
+      "color": "#213c50",
+      "bgcolor": "#315574"
+    },
+    {
+      "id": 101,
+      "type": "LoadImage",
+      "title": "02   /   Full-frame edit",
+      "pos": [
+        445,
+        100
+      ],
+      "size": [
+        366,
+        546
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 1,
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "edited.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "edited.png"
+      },
+      "color": "#213c50",
+      "bgcolor": "#315574"
+    },
+    {
+      "id": 102,
+      "type": "ASInfKeepScene",
+      "title": "03   /   Protect the scene",
+      "pos": [
+        856,
+        100
+      ],
+      "size": [
+        355,
+        210
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 2,
+      "properties": {
+        "Node name for S&R": "ASInfKeepScene"
+      },
+      "inputs": [
+        {
+          "name": "scene",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "edited",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            5,
+            6
+          ]
+        },
+        {
+          "name": "edit_area",
+          "type": "MASK",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "widgets_values": [
+        1.0,
+        14
+      ],
+      "widgets_values_named": {
+        "context_colour": 1.0,
+        "edge_px": 14
+      },
+      "color": "#503d2c",
+      "bgcolor": "#674d3b"
+    },
+    {
+      "id": 103,
+      "type": "MaskToImage",
+      "title": "View mask",
+      "pos": [
+        856,
+        370
+      ],
+      "size": [
+        350,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 3,
+      "properties": {
+        "Node name for S&R": "MaskToImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 105,
+      "type": "PreviewImage",
+      "title": "White marks the area of change",
+      "pos": [
+        856,
+        518
+      ],
+      "size": [
+        350,
+        474
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 4,
+      "properties": {
+        "Node name for S&R": "PreviewImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 110,
+      "type": "SaveImage",
+      "title": "04   /   Protected result  ·  full size",
+      "pos": [
+        1260,
+        100
+      ],
+      "size": [
+        476,
+        671
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 5,
+      "properties": {
+        "Node name for S&R": "SaveImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "AlexPreserve/native"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "AlexPreserve/native"
+      },
+      "color": "#234536",
+      "bgcolor": "#355c49"
+    },
+    {
+      "id": 111,
+      "type": "ImageScale",
+      "title": "Posting copy  ·  centre crop",
+      "pos": [
+        1260,
+        822
+      ],
+      "size": [
+        476,
+        182
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 6,
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "widgets_values": [
+        "lanczos",
+        1080,
+        1350,
+        "center"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "lanczos",
+        "width": 1080,
+        "height": 1350,
+        "crop": "center"
+      }
+    },
+    {
+      "id": 112,
+      "type": "SaveImage",
+      "title": "05   /   Post  ·  1080 × 1350",
+      "pos": [
+        1784,
+        100
+      ],
+      "size": [
+        480,
+        671
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 7,
+      "properties": {
+        "Node name for S&R": "SaveImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "AlexPreserve/post"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "AlexPreserve/post"
+      },
+      "color": "#234536",
+      "bgcolor": "#355c49"
+    }
+  ],
+  "links": [
+    [
+      1,
+      100,
+      0,
+      102,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      101,
+      0,
+      102,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      102,
+      1,
+      103,
+      0,
+      "MASK"
+    ],
+    [
+      4,
+      103,
+      0,
+      105,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      102,
+      0,
+      110,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      102,
+      0,
+      111,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      111,
+      0,
+      112,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "LOCAL EDIT   /   Two versions of the same generated photo  ·  4∶5",
+      "bounding": [
+        0,
+        0,
+        1240,
+        1064
+      ],
+      "color": "#3b7382",
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "OUTPUT   /   Inspect hair, neck and lighting before posting",
+      "bounding": [
+        1245,
+        0,
+        1064,
+        1064
+      ],
+      "color": "#4f7554",
+      "font_size": 25,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.53,
+      "offset": [
+        126,
+        102
+      ]
+    }
+  },
+  "version": 0.4
+}

@@ -414,12 +414,6 @@
     "test": "Exclude it from claims of native H3 Image support or single-frame model comparisons."
   },
   {
-    "url": "https://www.reddit.com/r/comfyui/comments/1qutb2l/help_with_keeping_original_lighting_and_colors_in/",
-    "level": "Failure report",
-    "finding": "A Klein user reports changes in contrast, light and face rendering during small unrelated edits. They also tried a colour correction.",
-    "test": "Save the ungraded result. Examine the direction of light at the neck and shoulders, and whether a flash or shadow changed."
-  },
-  {
     "url": "https://www.reddit.com/r/StableDiffusion/comments/1yj8xba/gaze_and_head_turn_are_separate_channels_three/",
     "level": "Practitioner demonstration",
     "finding": "The author treats head orientation, gaze and hand gesture separately when staging a portrait. There is no Alex-specific validation.",
@@ -822,18 +816,6 @@
     "test": "Include a concise two-input prompt. Compare patches on the same frame and judge full-frame illumination separately."
   },
   {
-    "url": "https://www.reddit.com/r/StableDiffusion/comments/1udgwdy/has_anyone_had_any_luck_keeping_lightingcolors/",
-    "level": "Colour drift report",
-    "finding": "An illustration-to-photo user finds Klein changes the scene light. Replies suggest colour transfer or different weights, with no controlled natural-photo checks.",
-    "test": "Treat grade and face illumination as separate variables. A global colour match does not specify the direction of a shadow."
-  },
-  {
-    "url": "https://www.reddit.com/r/StableDiffusion/comments/1x8ij95/how_can_i_make_flux2_klein_9b_consistently_match/",
-    "level": "Across-image repeatability complaint",
-    "finding": "A user reports that the same prompt and Klein checkpoint produce different lighting on a different photograph.",
-    "test": "Check daylight and indoor results independently. A visible issue can survive a repeated prompt."
-  },
-  {
     "url": "https://www.reddit.com/r/StableDiffusion/comments/1v1xchf/why_preserve_the_face_prompts_fail_in_edit_models/",
     "level": "Editing scope hypothesis",
     "finding": "A practitioner argues that prompts which mention everything to preserve can provoke larger repaints than a tightly scoped request.",
@@ -934,5 +916,77 @@
     "level": "Post-edit correction design",
     "finding": "This tool estimates translation, zoom and colour changes on an unchanged background and blends local changes into the original image.",
     "test": "Useful as an example of registration diagnostics. Reinstating a photographed background contradicts the request for a distinct second take."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1qutb2l/help_with_keeping_original_lighting_and_colors_in/",
+    "level": "Editing report · follow-up",
+    "finding": "Hair and clothing changes with Klein also changed colour, contrast and lighting. The author describes partial help from colour matching and a quality cost with a consistency adapter.",
+    "test": "Test photo lighting with an unchanged location. Check the original shadow transition and white fabric independently."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1udgwdy/has_anyone_had_any_luck_keeping_lightingcolors/",
+    "level": "Independent failure report",
+    "finding": "An illustration-to-photo user distinguished the position of highlights and shadows from the overall palette. Matching colour alone did not reproduce the original lighting.",
+    "test": "The source domain differs. Check both measured shadow profiles and neutral surfaces after the identity step."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1x8ij95/how_can_i_make_flux2_klein_9b_consistently_match/",
+    "level": "Practitioner question",
+    "finding": "A user applying one edit instruction across photos reported different shadow and lighting behaviour.",
+    "test": "This is a symptom and a motivation for trials across locations. It provides no validation for the listed fixes."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1qkgc4y/flux2_klein_9b_distilled_image_edit_image_gets/",
+    "level": "Repeated edits · discussion",
+    "finding": "The author observed saturation growing over a sequence of Klein edits. Replies proposed carrying the latent between steps.",
+    "test": "Separate a codec-only round trip from a full sampling pass on the same input. A claim about the cause still needs a control."
+  },
+  {
+    "url": "https://arxiv.org/abs/2203.08216",
+    "level": "Portrait harmonization · paper",
+    "finding": "Allows users to guide an adjustment from selected background regions and introduces a luminance matching objective.",
+    "test": "Compare adjustments inferred from the surroundings of the head with global colour matching. The small CPU baseline does not reproduce this network."
+  },
+  {
+    "url": "https://arxiv.org/abs/2312.03698",
+    "level": "Intrinsic harmonization · paper",
+    "finding": "The authors separate initial illumination estimation from a learned refinement of foreground shading.",
+    "test": "A chromatic correction cannot reconstruct missing shadow geometry. Inspect the neck and direction of light."
+  },
+  {
+    "url": "https://arxiv.org/abs/2609.10811",
+    "level": "Overpainting · preprint",
+    "finding": "Proposes distinct areas where change is required, optional or forbidden. The training method differs from standard inpainting.",
+    "test": "Check an explicit support mask and conservation outside it. Use a short boundary transition only on the composite."
+  },
+  {
+    "url": "https://github.com/Magirad/F2_k_Spectral_Graft",
+    "level": "Community implementation",
+    "finding": "The author describes a masked region editor for Klein based on frequency-domain changes to attention value features.",
+    "test": "Compare to a simpler full-context edit with local output. This repository description makes no independent quality guarantee."
+  },
+  {
+    "url": "https://huggingface.co/senty-au/selfie_multiclass_256x256-ONNX",
+    "level": "Segmentation model card",
+    "finding": "A small CPU-friendly MediaPipe conversion outputs six channels including hair, face, accessories and clothing. The author notes the limitation at fine hair boundaries.",
+    "test": "Feed RGB crops in NHWC order and normalize the logits. Check both silhouettes and inspect hair edges manually."
+  },
+  {
+    "url": "https://huggingface.co/fashn-ai/fashn-human-parser",
+    "level": "Alternative parsing model",
+    "finding": "A clothing-oriented SegFormer with 18 semantic classes has its own preprocessing and model terms.",
+    "test": "Consider a larger parser only if the cheaper mask misses the long hair or unrelated clothing."
+  },
+  {
+    "url": "https://github.com/fashn-AI/fashn-human-parser",
+    "level": "Author implementation",
+    "finding": "The package describes the original preprocessing for its B4 model and separates it from generic Transformers use.",
+    "test": "This is the same developer as the model card. Do not count as another independent replication."
+  },
+  {
+    "url": "https://research.google/blog/live-hdr-and-dual-exposure-controls-on-pixel-4-and-4a/",
+    "level": "Mobile camera implementation",
+    "finding": "The Pixel team describes variable dynamic range and controls over brightness and shadows in a computational photo pipeline.",
+    "test": "A shadow can be visible but less contrasty in the phone output. Measure shape separately from contrast on the saved references."
   }
 ]

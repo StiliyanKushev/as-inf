@@ -273,9 +273,32 @@ def adjacent(template,old,scene,seed):
         elif label=="beside_first4":
             split_euler(g,4,"beside")
             change(g,722,ref_position="aligned (trained)")
-        elif label[-1] in "246":
+        elif label[-1] in "23456":
             split_euler(g,int(label[-1]),label[:-1])
         yield scene_only(label,g)
+
+
+def timing(template,old,scene,seed):
+    """Keep 8 steps, vary the number of steps with full reference conditioning."""
+    for stop in (2,3,4,5,6,8):
+        g=compact_edit(first(template,scene,seed,mode=ALIGNED,boost=2.,
+                             prompt=ADJACENT[scene]+NEXT))
+        if stop<8:
+            split_euler(g,stop,"text")
+        yield scene_only(f"text{stop}" if stop<8 else "aligned",g)
+
+
+def singular(template,old,scene,seed):
+    """Same image, placement and seed. Change only the sentence about a second take."""
+    for alignment,mode in (("quarter",SHIFTED),("beside",BESIDE)):
+        for caption,clause in (
+            ("second",NEXT),
+            ("moment",NEXT.replace("A second photograph a moment later","A moment later")),
+            ("plain",""),
+        ):
+            p=ADJACENT[scene]+clause
+            g=compact_edit(first(template,scene,seed,mode=mode,boost=2.,prompt=p))
+            yield scene_only(f"{alignment}_{caption}",g)
 
 
 def edit_focus(template, old, scene, seed):
@@ -524,7 +547,7 @@ def raw(template, old, scene, seed):
 
 SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
-          "repeat_controls": repeat_controls, "adjacent":adjacent,
+          "repeat_controls": repeat_controls, "adjacent":adjacent, "singular":singular, "timing":timing,
           "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}

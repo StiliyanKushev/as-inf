@@ -36,12 +36,15 @@ TITLES={
     "MT":"MOSS · text and phone lighting",
     "I":"Klein · light across three seeds",
     "J":"Krea · a second shot at the same spot",
+    "JT":"Krea · wording and duplicate subjects",
     "J2":"Krea · a second shot across locations",
     "J3":"Krea · a second shot across seeds",
+    "S":"Preserve the scene · first mask test",
+    "S2":"Preserve the scene · 8-bit mask",
     "W":"Krea · partial distillation",
     "archive":"Earlier beach sweep",
 }
-STAGES={"source":"Reference","scene":"Scene","identity":"After identity",
+STAGES={"source":"Reference","scene":"Scene","identity":"After identity","mask":"Edit area",
         "grade":"After grading","final":"Final","post":"Post size","roundtrip":"Codec only"}
 PRIORITY=("identity","scene","final","post","grade","source")
 LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
@@ -67,6 +70,7 @@ LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "z33blank":"No prompt · 0.33","z33phone":"Phone · 0.33","z33inner":"Inner prompt · 0.33",
         "direct":"Direct","direct_two":"Direct · two views","restage":"Text and portrait",
         "same4":"Split control · 4 + 4","text2":"Text after step 2","text4":"Text after step 4",
+        "text3":"Text after step 3","text5":"Text after step 5",
         "text6":"Text after step 6","weak4":"Weaken after step 4","beside4":"Beside after step 4",
         "beside_first4":"Align after step 4","tiny":"Aligned · 0.015","half":"Aligned · 0.5",
         "one":"Aligned · 1","tenth":"Aligned · 0.1","no_clause":"Omit second shot text",
@@ -89,7 +93,7 @@ def has_source(row):
     if batch in ("W","TE","T"):
         return row["variant"].startswith("edit_")
     return batch in ("A","B","C","D","E","F","G","H","Z","R","V","M","I",
-                     "J","J2","J3","U")
+                     "J","JT","J2","J3","U","S","S2")
 
 
 def repeat_hint(r):

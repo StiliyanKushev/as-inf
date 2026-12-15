@@ -162,7 +162,25 @@ def zfinish(scene, seed):
         yield name, graph, {"source":["100",0], "roundtrip":["81",0], "final":["65",0]}
 
 
-SUITES = {"pose": pose, "structure": structure, "zfinish": zfinish, "exposure":exposure}
+def keep_scene(scene,seed):
+    """CPU composition of previously sampled, complete frames. Seed identifies inputs."""
+    if seed!=FIXED:
+        raise ValueError("This comparison uses the fixed seed renders")
+    for source in ("K","z33","z15"):
+        for correction in (0.,1.):
+            graph={
+                "100":node("LoadImage",image=f"alexlab_scene_{scene}_{FIXED}.png"),
+                "101":node("LoadImage",image=f"alexlab_{source}_{scene}_{FIXED}.png"),
+                "102":node("ASInfKeepScene",scene=["100",0],edited=["101",0],
+                           context_colour=correction,edge_px=14),
+                "103":node("MaskToImage",mask=["102",1]),
+            }
+            token=source.lower()+("_match" if correction else "_keep")
+            yield token,graph,{"final":["102",0],"mask":["103",0]}
+
+
+SUITES = {"pose": pose, "structure": structure, "zfinish": zfinish, "exposure":exposure,
+          "keep_scene":keep_scene}
 
 
 def main():
