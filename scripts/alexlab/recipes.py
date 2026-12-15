@@ -372,6 +372,22 @@ def singular(template,old,scene,seed):
             yield scene_only(f"{alignment}_{caption}",g)
 
 
+def decoder_test(template,old,scene,seed):
+    """Branch four ways at the last sampled tensor. Leave reference encoding alone."""
+    split=4 if scene=="stairs" else 5
+    g=compact_edit(first(template,scene,seed,mode=ALIGNED,boost=2.,
+                         prompt=ADJACENT[scene]+NEXT))
+    split_euler(g,split,"text")
+    outputs={"scene":["37",0]}
+    if g["37"]["inputs"]!={"vae":["12",0],"samples":["36",0]}:
+        raise ValueError("Check reference VAE and sampler")
+    for k,name in enumerate(("wan","hd","real"),371):
+        g[str(k)]=node("VAELoader",vae_name=asset(name+"_vae"))
+        g[str(k+3)]=node("VAEDecode",samples=["36",0],vae=[str(k),0])
+        outputs[name]=[str(k+3),0]
+    yield f"text{split}",g,outputs,()
+
+
 def plaza_sun(template,old,scene,seed):
     """Keep the plaza framing and vary only the phrase about the noon sun."""
     if scene!="plaza":
@@ -658,6 +674,7 @@ SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit,
           "repeat_controls": repeat_controls, "adjacent":adjacent, "singular":singular, "timing":timing,
           "channel_controls":channel_controls,"margins":margins,"caption_test":caption_test,
           "doubling":doubling,"plaza_sun":plaza_sun,
+          "decode":decoder_test,
           "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}

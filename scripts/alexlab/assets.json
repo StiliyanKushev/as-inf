@@ -1,4 +1,28 @@
 {
+  "wan_vae": {
+    "repo": "Comfy-Org/Wan_2.1_ComfyUI_repackaged",
+    "revision": "d6258323e18f14c60d37899da97ca555f3118259",
+    "path": "split_files/vae/wan_2.1_vae.safetensors",
+    "bytes": 253815318,
+    "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
+    "destination": "vae/wan_2.1_vae.safetensors"
+  },
+  "real_vae": {
+    "repo": "artsyww/KREA2REALVAE",
+    "revision": "55a3e8648f2eba2d9b4890b1c9ccaf187b630468",
+    "path": "krea2RealVae_v10.safetensors",
+    "bytes": 507591212,
+    "sha256": "0dbbe0baeca04c2b98d2f3809c6f595608939809c88b695ba971368f17c874b8",
+    "destination": "vae/krea2RealVae_v10.safetensors"
+  },
+  "hd_vae": {
+    "repo": "wikeeyang/Krea2-Turbo-HD-V1",
+    "revision": "4ebaa9abc4145ad1176099e5d7f8d491fc016e34",
+    "path": "Krea2-HD-vae.safetensors",
+    "bytes": 507591324,
+    "sha256": "3401bbf1953cdc920c3d20ec178cb0368f5527a96cb78abe30904b27a82361f2",
+    "destination": "vae/Krea2-HD-vae.safetensors"
+  },
   "selfie": {
     "repo": "senty-au/selfie_multiclass_256x256-ONNX",
     "revision": "6db8421a7150ac20558f2c24675078eb3a1a04d0",

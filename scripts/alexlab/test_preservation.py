@@ -49,6 +49,21 @@ class Preservation(unittest.TestCase):
         with self.assertRaises(ValueError):
             standard(self.base[:50])
 
+    def test_pixel_grid(self):
+        from decoder_check import parity
+        y,x=np.mgrid[:256,:320].astype(np.float32)
+        flat=90.+.125*x+.0625*y
+        self.assertAlmostEqual(parity(flat)["x_median_abs"],0.)
+        for key,pattern in (("x",x),("y",y),("xy",x+y)):
+            result=parity(flat+(1.-2.*(pattern%2))*.875)
+            self.assertEqual(result["flat"],result["tiles"])
+            for k in ("x","y","xy"):
+                self.assertAlmostEqual(result[k+"_signed"],.875 if k==key else 0.)
+            self.assertAlmostEqual(parity(flat-(1.-2.*(pattern%2))*.875)[key+"_signed"],-.875)
+        self.assertEqual(parity(flat*0.)["flat"],0)
+        with self.assertRaises(ValueError):
+            parity(flat,31)
+
     def test_shadow(self):
         from plaza_light import shadow
         for w in (1088,1080):

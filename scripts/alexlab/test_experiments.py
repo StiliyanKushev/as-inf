@@ -267,6 +267,24 @@ class Trials(unittest.TestCase):
             self.assertEqual({k for k in g if control[k]!=g[k]},{"30","32"})
             self.assertEqual(g["30"]["inputs"]["text"],g["32"]["inputs"]["prompt"])
 
+    def test_decoders(self):
+        for scene in PHRASES:
+            args=self.base,DEFAULT_OLD,scene,SEEDS[0]
+            (label,g,out,_),=SUITES["decode"](*args)
+            self.assertEqual(len(out),4)
+            all_nodes=stage_graph(g,"Trial/T/x",out)[0]
+            controls={v:stage_graph(other,"Trial/T/x",outputs)[0]
+                      for v,other,outputs,_ in SUITES["timing"](*args)}
+            baseline=controls[label]
+            self.assertEqual(baseline,{k:all_nodes[k] for k in baseline})
+            self.assertEqual(all_nodes["12"]["inputs"]["vae_name"],"qwen_image_vae.safetensors")
+            for name,(node,_) in out.items():
+                b=all_nodes[node]["inputs"]
+                self.assertEqual(b["samples"],["36",0])
+                kind="krea" if name=="scene" else name
+                self.assertEqual(all_nodes[b["vae"][0]]["inputs"]["vae_name"],
+                                 Path(TABLE[kind+"_vae"]["destination"]).name)
+
     def test_captioned_take(self):
         from recipes import ADJACENT, NEXT
         from describe import REQUESTS

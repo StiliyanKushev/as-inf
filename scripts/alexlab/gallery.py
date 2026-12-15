@@ -51,6 +51,7 @@ TITLES={
     "JB":"Alex · new takes across seeds",
     "J5":"Alex · the five-step reference selected for the beach and plaza",
     "JD":"Krea · captioning and scene detail",
+    "VD":"Krea · four decoders from one sample",
     "JN":"Krea · duplicate foreground on the bridge",
     "JV":"Krea · wording on nine more seeds",
     "JS":"Krea · six descriptions of midday light",
@@ -70,6 +71,7 @@ TITLES={
 STAGES={"source":"Reference","scene":"Scene","identity":"After identity","mask":"Edit area","texture":"After Z-Image",
         "grade":"After grading","final":"Final","post":"Post size","roundtrip":"Codec only"}
 PRIORITY=("identity","scene","final","post","grade","source")
+STAGES.update(wan="Wan 2.1",hd="HD VAE",real="Real VAE")
 LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "plain":"Scene only","phone":"Phone","objects":"Phone + depth cues",
         "cfg":"Depth cues · CFG 1.2","negative":"CFG 1.2 + negative",
@@ -118,7 +120,7 @@ def has_source(row):
     batch=row["batch"]
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch in ("JM","OM","OR","CG","JV","JS","SL","SC","SR","SX","SB","SQ"):
+    if batch in ("JM","OM","OR","CG","JV","JS","VD","SL","SC","SR","SX","SB","SQ"):
         return True
     if batch=="K":
         return row["variant"]!="restage"

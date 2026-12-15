@@ -244,6 +244,18 @@ python3 scripts/alexlab/grade_checks.py "$lab" --out "$lab/CG-patches.csv"
 
 Each grade starts from the same saved identity result. The control round trip should be pixel identical. Recheck the regions in grade_checks.py if the pose, seed, crop or input file changes. The black and white pixel measures in the two tables use different definitions. One is based on lightness in a 640-pixel analysis copy. The other detects any channel near its minimum or maximum at native resolution.
 
+### Different decoders with one common sampled image
+
+VD keeps Qwen Image as the input VAE. It takes the final latent from the 4-step (stairs) or 5-step (beach and plaza) reference stage followed by the remaining text-only steps. Each sampler output feeds four decodes in the same graph. This isolates reconstruction. An end-to-end substitution could also change the encoded reference.
+
+~~~sh
+python3 scripts/alexlab/assets.py --models "$root/models" krea_vae wan_vae real_vae hd_vae
+python3 scripts/alexlab/experiment.py --output "$lab/.." --batch VD --base-url "$url" --cooldown 30 --seconds 4800 --suite decode --scenes beach stairs plaza --seeds 27012026 13042024 31102025 --width 1024 --dry-run
+python3 scripts/alexlab/decoder_check.py "$lab" --phones "$phones" --out "$lab/decoder.csv"
+~~~
+
+Remove --dry-run to submit nine cases after staging the models and three scenes. The audit verifies the default branch against J2 and J3 and expects those files locally. The scene stage is Qwen. The other three outputs are wan, real and hd. With --controls-only, the audit uses only the phone files. They are read locally for image statistics. No external camera files are submitted to a model.
+
 ### Outdoor shade at posting size
 
 The six CPU runs below all use the same few images. Each treatment compares exposure, edge settings or both, and contributes no new seed. Use a private CPU ComfyUI session with an input directory shared with the lab. Its output parent is the directory above the lab. Copy the full as_inf_scene_lock package from this checkout and restart that session first. These tests use no detector weights and require the J2, JA, J5 and CG image files. Use the same Lanczos implementation for all posting copies.

@@ -1564,5 +1564,53 @@
     "level": "Imaging research in remote sensing",
     "finding": "The authors combine intensity and chromaticity evidence with a shadow model. They identify dark objects as a problem for intensity tests alone.",
     "test": "Compare raw channel differences with differences normalized for local brightness. Limits on bright or very dark regions may still miss valid shadows."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uxz17t/krea_2_vae_comparison/",
+    "level": "Four decoder comparison",
+    "finding": "A user compared Qwen, Wan 2.1, Krea HD and Real. They saw deeper shadows with HD and a different rendering with Real. Other commenters disagreed on which texture felt preferable.",
+    "test": "Branch once after sampling and decode all four from the same tensor. Check both direct PNGs and posting-size copies. Leave the input encoder fixed."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1umwhq7/2px_pixel_grid_on_krea2_from_vae_and_how_to/",
+    "level": "Artifact report and counterexample",
+    "finding": "Participants identify a regular two-pixel pattern at large zoom and report that aggressive removal can soften hair and sharp edges.",
+    "test": "Measure repeating horizontal, vertical and checkerboard variation on flat patches. Treat faint regular texture separately from isolated coloured spots."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ue8rns/krea_2_uses_a_terrible_vae_but_luckily_for_us_pid/",
+    "level": "Methodological objection",
+    "finding": "The thread compares a VAE with a larger pixel-space pipeline. A respondent points out that the latter adds synthesis, resizing and extra compute. Another still prefers the final image.",
+    "test": "Separate reconstruction from generating more detail. Compare decoders at native size, then apply identical post resizes."
+  },
+  {
+    "url": "https://huggingface.co/wikeeyang/Krea2-Turbo-HD-V1",
+    "level": "HD decoder author description",
+    "finding": "The author describes an HD VAE trained alongside a variant of Turbo, with increased contrast and detail and intended compatibility with Qwen-Image and Wan 2.1.",
+    "test": "Keep the diffusion model fixed to isolate the decoder. Test shadow clipping and texture separately from the training partner model."
+  },
+  {
+    "url": "https://huggingface.co/artsyww/KREA2REALVAE",
+    "level": "Third-party decoder files",
+    "finding": "One public Krea Real VAE safetensors download is listed. There is little model documentation at this source.",
+    "test": "Record its hash, avoid unsupported claims about training or rights and check its actual parameters and outputs."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ybvxae/krea_2_lora_for_the_character_qwen_for_the_scene/",
+    "level": "Practitioner failure report",
+    "finding": "The poster gets better subject fidelity with a character adapter, but a masked second pass at 0.4 keeps much of the prior person. The proposed alternative is still untested in the post.",
+    "test": "Distinguish a changed room from a changed pose. Compare scene retention and persona resemblance under different insertion choices."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ug31c1/krea2_turbo_fp8_character_test_1000_prompts_1/",
+    "level": "Wide prompt sweep with one seed",
+    "finding": "The poster tests many character names against one request template on a uniform background with a fixed seed and Euler.",
+    "test": "The number of prompts does not measure variance across seeds, complex backgrounds or fidelity to a new reference portrait."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xufdvb/after_12_hours_of_tests_and_tweaks_h3image_hits/",
+    "level": "Trainer release notes and user discussion",
+    "finding": "The trainer author changes both the schedule and identity evaluator while experimenting on H3 Image.",
+    "test": "Do not compare absolute likeness scores produced by different recognition backends. Inspect expressions and keep the held-out portraits fixed."
   }
 ]
