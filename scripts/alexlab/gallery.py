@@ -59,18 +59,37 @@ LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "aligned_low":"Aligned 0.2","aligned1":"Aligned 1","aligned2":"Aligned 2","shifted":"75% overlap",
         "beside2":"Beside 2","beside6":"Beside 6","roles":"Explicit image roles","short":"Conditional glasses",
         "light":"Describe the light","left":"Left portrait","right":"Right portrait","single":"One enlarged view",
+        "finish":"Edit template","reversed":"Reversed picture order","community":"Alternative schedule",
         "implicit":"No glasses instruction","grid":"Four views","grid_simple":"Four views · Simple",
         "grid_label":"Four views · short text","one_label":"One view · short text",
         "second_crop":"Krea + Klein · crop","second_full":"Krea + Klein · full",
         "z33":"Realism · 0.33","z22":"Realism · 0.22","z15":"Realism · 0.15",
         "z33blank":"No prompt · 0.33","z33phone":"Phone · 0.33","z33inner":"Inner prompt · 0.33",
         "direct":"Direct","direct_two":"Direct · two views","restage":"Text and portrait",
+        "same4":"Split control · 4 + 4","text2":"Text after step 2","text4":"Text after step 4",
+        "text6":"Text after step 6","weak4":"Weaken after step 4","beside4":"Beside after step 4",
+        "beside_first4":"Align after step 4","tiny":"Aligned · 0.015","half":"Aligned · 0.5",
+        "one":"Aligned · 1","tenth":"Aligned · 0.1","no_clause":"Omit second shot text",
+        "soft256":"VAE input · 256 px","soft128":"VAE input · 128 px","soft64":"VAE input · 64 px",
+        "flash":"Flash only","both":"Flash and window","neither":"No light clause",
+        "window":"Window only","available":"Ambient light","brief":"Short instruction",
         "trained":"Trained LoRA","id_smile":"Smile portrait","clean_stack":"General Edit only"}
 SCENES=["beach","stairs","plaza","shop","empty","kitchen","bus"]
 
 
 def label(name):
     return LABELS.get(name,name.replace("_"," ").capitalize())
+
+
+def has_source(row):
+    """Only show a common scene if that photograph actually informed this case."""
+    batch=row["batch"]
+    if batch=="K":
+        return row["variant"]!="restage"
+    if batch in ("W","TE","T"):
+        return row["variant"].startswith("edit_")
+    return batch in ("A","B","C","D","E","F","G","H","Z","R","V","M","I",
+                     "J","J2","J3","U")
 
 
 def inside(root,value):
@@ -157,6 +176,17 @@ def assemble(root,batches,size=350):
         row["id"]=hashlib.sha256(key.encode()).hexdigest()[:10]
     if len({r["id"] for r in data})!=len(data):
         raise ValueError("Duplicate cases")
+    # Z's own "source" output is the Klein frame. Keep the actual initial photo
+    # a distinct pointer, without counting one extra saved file for every case.
+    originals={r["scene"]:r["outputs"]["source"] for r in data if r["batch"]=="A"
+               and r["variant"]=="control" and r["seed"]=="27012026" and "source" in r["outputs"]}
+    for r in data:
+        if has_source(r) and r["scene"] in originals:
+            r["original"]=originals[r["scene"]]
+        if r["batch"]=="V" and r["variant"]=="half":
+            r["label"]="Half overlap"
+        if r["batch"]=="R" and r["variant"]=="short":
+            r["label"]="Clothing only"
     data.sort(key=lambda r:(batches.index(r["batch"]), SCENES.index(r["scene"]) if r["scene"] in SCENES else 100,
                             r["seed"]!="27012026",r["seed"],r["variant"]))
     return data

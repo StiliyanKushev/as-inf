@@ -36,6 +36,12 @@ The staircase exposes a possible cost. At 0.33 the median similarity to six addi
 
 The reviewer declined both staircase treatments, citing mismatched face lighting in each and a different face at 0.33. On the first seed, the median cheek lightness in a fixed region was 60.6 on the saved first scene, 87.6 after Klein, 85.7 after 0.15 and 82.0 after 0.33. The exposed shoulder also changed by about 21 points after Klein, and the hand by 9.3. The four regions were checked visually across these frames. A hair strand crosses the last shoulder patch. This illustrates why trying to remove the problem only at the end could miss the larger shift upstream.
 
+The reviewer also said the outputs felt too much like face substitutions on the source. Identity evaluations deliberately reused one generated picture. This is a separate issue from whether that picture was sufficiently distinct from the original. Compare the original with the first stage before evaluating Alex.
+
+## What happened with MOSS
+
+M tested a 896 × 1120 SFT model and the rank-64 edit LoRA. One seed per scene was used. The base picture, identity crop and basic instructions were those used for the Klein comparison. The input order was reversed in the third treatment with image labels adjusted. In all three plaza edits the raised hand dropped. In all three stair edits the face became very bright. Both daylight scenes kept a dark ponytail. Median face similarity against the reserve portraits stayed below 0.19 in all nine edits. Sunglasses, pose, highlights and small faces all affect this statistic. The independent kitchen test produced an image with window light and a laugh but an ambiguous grip on the cup. These checks cover one adapter, three sampled editing routes and a small canvas. They leave the base model and other adapters open.
+
 ## Does a change of position create a new setting?
 
 In D, General Edit was active, with no style stacks. Euler, simple, eight steps, CFG 1, reference strength 2. Each location used one fixed seed. The numbers below show the horizontal motion in pixels of the largest group of matching edge tiles. A 640-pixel-wide analysis copy gives a quarter width of 160. The number in parentheses is the count of tiles in that group.

@@ -155,6 +155,14 @@ class Trials(unittest.TestCase):
                 self.assertEqual(g["16"]["inputs"]["source_image"],["713",0])
                 self.assertEqual(g["32"]["inputs"]["image"],["13",0])
 
+    def test_gallery_provenance(self):
+        from gallery import has_source
+        for batch,variant,expected in (("Z","z33",True),("K","restage",False),
+                                       ("K","second_crop",True),("P","named_with",False),
+                                       ("J","text2",True),("MT","plain",False),
+                                       ("W","turbo",False),("W","edit_sde",True)):
+            self.assertEqual(has_source(dict(batch=batch,variant=variant)),expected)
+
     def test_moss(self):
         from moss import trials, NEG
         import copy

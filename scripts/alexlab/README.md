@@ -100,6 +100,8 @@ python3 scripts/alexlab/z_ui.py --schema scripts/alexlab/z_nodes.json --out "$la
 
 ## Inspect without ranking
 
+Open an eligible photograph and choose **Compare with original**. The left side shows the 4∶5 source crop from A and the right side shows the selected stage. Drag the divider or use the arrow keys while the slider has focus. Next and Prev keep the divider at the same percentage. A text-only result has no source comparison. For Z, the input stage is the earlier Klein edit and the slider still compares with the original scene. Include batch A when building the gallery to enable that link.
+
 Use ImageMagick 7, Liberation Sans, OpenCV, NumPy and Pillow. Example after copying results to the local lab directory.
 
 ```sh
