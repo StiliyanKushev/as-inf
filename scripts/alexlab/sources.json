@@ -468,12 +468,6 @@
     "test": "Exclude it from portrait realism claims even though the headline names a tested generator."
   },
   {
-    "url": "https://www.reddit.com/r/comfyui/comments/1rv6juw/fixing_the_plastic_look_in_flux2_klein_9b_with/",
-    "level": "Low-confidence report",
-    "finding": "The poster attributes better detail to a Klein consistency LoRA and links a commercial editing service. Several variables could affect the examples.",
-    "test": "Test weight zero and one on the same latent before drawing conclusions. Treat copying and detail as different questions."
-  },
-  {
     "url": "https://arxiv.org/abs/2412.13155",
     "level": "Evaluation study",
     "finding": "F-Bench separates face-generation, personalization and restoration issues and introduces annotated face quality data.",
@@ -988,5 +982,89 @@
     "level": "Mobile camera implementation",
     "finding": "The Pixel team describes variable dynamic range and controls over brightness and shadows in a computational photo pipeline.",
     "test": "A shadow can be visible but less contrasty in the phone output. Measure shape separately from contrast on the saved references."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1sojzpl/flux2_klein_9b_lcs_consistency_lora_20260415/",
+    "level": "Adapter author",
+    "finding": "The April 2026 LCS release names Klein 9B Base as the training model and weight 1 as the starting point. The author suggests adding an acceleration adapter to Base for short runs.",
+    "test": "Treat a four-step trial on the already distilled 9B as a compatibility check. Keep controls on the identical checkpoint."
+  },
+  {
+    "url": "https://huggingface.co/lrzjason/Consistance_Edit_Lora",
+    "level": "Release manifest",
+    "finding": "The repository includes 4B, preview 9B and final 9B files. The short card does not provide an evaluation on this persona.",
+    "test": "Pin the dated April 15 9B release and record the precise revision and digest."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1rv6juw/fixing_the_plastic_look_in_flux2_klein_9b_with/",
+    "level": "Conflicting reports",
+    "finding": "The poster shows a consistency adapter and links a commercial tool. Users in the replies reported lost quality at several weights. This earlier thread predates the April release.",
+    "test": "Separate earlier consistency releases from the new adapter. Keep the unmodified model, 0.5 and 1 on identical inputs."
+  },
+  {
+    "url": "https://huggingface.co/wikeeyang/Flux2-Klein-9B-True-V2/discussions/8",
+    "level": "Independent troubleshooting",
+    "finding": "A user of a different Klein fine-tune reports visible colour drift with an example LCS workflow. The reply suggests scene-dependent adjustment.",
+    "test": "The shared initials do not prove that the weights, custom nodes or base were the same. Check more than one light source."
+  },
+  {
+    "url": "https://arxiv.org/abs/2608.18593",
+    "level": "Research · scene changes",
+    "finding": "ReX-Shot addresses camera and focal-length changes by coupling geometry with photographic effects. A view change can alter both framing and light.",
+    "test": "Evaluate relative placement and lighting after a scene variation separately. Our split-step test has no reconstruction of 3D geometry."
+  },
+  {
+    "url": "https://arxiv.org/abs/2512.12598",
+    "level": "Research · staging",
+    "finding": "This formulation splits preserving a scene from inserting an actor at the correct relation to a landmark.",
+    "test": "Check the rail grip, which side of the bar, and scale relative to steps independently of identity."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1y4cxme/how_i_kept_one_aigenerated_room_consistent_across/",
+    "level": "Workflow and negative results",
+    "finding": "An author moving between eight room cameras kept large geometry in a 3D render. Small polygonal props and line drawings carried into the output too literally. Unseen walls drifted.",
+    "test": "Record large spatial anchors separately from removable props. The report concerns a room and defined camera views."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1v1lly1/a_step_closer_to_consistency_workflow_included/",
+    "level": "Practitioner workflow",
+    "finding": "A user built pose and camera variants with Klein after making alternate wardrobe and location inputs in Qwen Edit. They aimed for starting frames for video.",
+    "test": "A pool of full frames is useful for review. A set of similar faces in one post is weak evidence of a stable identity across seeds."
+  },
+  {
+    "url": "https://huggingface.co/yijunwang2/krea2-anygles",
+    "level": "Camera adapter · creator",
+    "finding": "The target viewpoint is controlled by a rendered human surface-normal map. The comparison adapter did not receive that same conditioning. This path requires the separately licensed SAM 3D Body checkpoint.",
+    "test": "A change in camera angle and an adjacent moment are distinct tasks. Loading this as a conventional LoRA would omit its key inputs."
+  },
+  {
+    "url": "https://github.com/alexw5702-afk/krea2-anygles/blob/main/krea2_anygles_workflow.json",
+    "level": "Inspected graph",
+    "finding": "The published 13-node graph uses a dedicated camera, encoder and model patch. The included example rotates 50 degrees with eight Euler steps, simple scheduling and CFG 1.",
+    "test": "Do not infer that the standard reference loader can recreate the example. Camera control would be a separate branch."
+  },
+  {
+    "url": "https://huggingface.co/blog/OzzyGT/using-krea-with-reference-images",
+    "level": "Implementation walkthrough",
+    "finding": "The author contrasts vision-only conditioning with a separate style adapter. Vision alone can lose local contents and needs text for missing details.",
+    "test": "Isolate the grounded encoder with the original Turbo model. Compare a grounded tail, a text tail and full reference conditioning."
+  },
+  {
+    "url": "https://github.com/EricRollei/Krea2_ComfyUI_Advanced/blob/main/docs/IMAGE_TO_IMAGE.md",
+    "level": "Implementation notes",
+    "finding": "This workflow has separate paths for a re-noised initial image and a visual prompt. Starting later in the noise schedule can preserve structure with the visual prompt supplying content.",
+    "test": "Compare a re-noised canvas separately from removing the aligned reference mid-sampling. Both can preserve layout through quite different mechanisms."
+  },
+  {
+    "url": "https://www.imatest.com/imaging/sharpening/",
+    "level": "Imaging reference",
+    "finding": "An edge can have a fast central rise, overshoot or a halo after sharpening. Measurements depend on edge contrast and radius.",
+    "test": "Check slope as well as a wider transition. The hand-picked shoe shadow is neither a calibration chart nor a camera MTF measurement."
+  },
+  {
+    "url": "https://github.com/Manuil1/ComfyUI-Camera-ISP/blob/main/README.md",
+    "level": "Creator workflow",
+    "finding": "The supplied camera workflow combines Z-Image, upscaling, sharpening and simulated grain. It makes several changes together.",
+    "test": "Save a clean base and isolate sharpness before introducing sensor effects. Additional sharpening could aggravate the reported edge."
   }
 ]

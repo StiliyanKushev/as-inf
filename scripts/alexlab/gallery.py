@@ -35,12 +35,14 @@ TITLES={
     "M":"MOSS · two-image editing",
     "MT":"MOSS · text and phone lighting",
     "I":"Klein · light across three seeds",
+    "IC":"Klein · consistency adapter and light",
     "J":"Krea · a second shot at the same spot",
     "JT":"Krea · wording and duplicate subjects",
     "J2":"Krea · a second shot across locations",
     "J3":"Krea · a second shot across seeds",
     "S":"Preserve the scene · first mask test",
     "S2":"Preserve the scene · 8-bit mask",
+    "SE":"Edge study · posting resolution",
     "W":"Krea · partial distillation",
     "archive":"Earlier beach sweep",
 }
@@ -71,11 +73,16 @@ LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "direct":"Direct","direct_two":"Direct · two views","restage":"Text and portrait",
         "same4":"Split control · 4 + 4","text2":"Text after step 2","text4":"Text after step 4",
         "text3":"Text after step 3","text5":"Text after step 5",
+        "soft75":"Isolated edges · 0.75","soft95":"Isolated edges · 0.95",
+        "soft120":"Isolated edges · 1.20","global":"Global softening · 0.75",
         "text6":"Text after step 6","weak4":"Weaken after step 4","beside4":"Beside after step 4",
         "beside_first4":"Align after step 4","tiny":"Aligned · 0.015","half":"Aligned · 0.5",
         "one":"Aligned · 1","tenth":"Aligned · 0.1","no_clause":"Omit second shot text",
         "soft256":"VAE input · 256 px","soft128":"VAE input · 128 px","soft64":"VAE input · 64 px",
         "flash":"Flash only","both":"Flash and window","neither":"No light clause",
+        "plain_light":"No adapter · light prompt","plain_short":"No adapter · no light clause",
+        "lcs05_light":"LCS 0.5 · light prompt","lcs05_short":"LCS 0.5 · no light clause",
+        "lcs10_light":"LCS 1 · light prompt","lcs10_short":"LCS 1 · no light clause",
         "window":"Window only","available":"Ambient light","brief":"Short instruction",
         "trained":"Trained LoRA","id_smile":"Smile portrait","clean_stack":"General Edit only"}
 SCENES=["beach","stairs","plaza","shop","empty","kitchen","bus"]
@@ -93,7 +100,7 @@ def has_source(row):
     if batch in ("W","TE","T"):
         return row["variant"].startswith("edit_")
     return batch in ("A","B","C","D","E","F","G","H","Z","R","V","M","I",
-                     "J","JT","J2","J3","U","S","S2")
+                     "J","JT","J2","J3","U","S","S2","SE","IC")
 
 
 def repeat_hint(r):

@@ -5,6 +5,7 @@ import argparse
 from pathlib import Path
 from experiment import SEEDS, PHRASES, WARDROBE
 from klein import build, node
+from recipes import asset
 from runner import Session, sha
 
 FIXED = SEEDS[0]
@@ -132,6 +133,24 @@ def exposure(scene, seed):
         yield label,build(request,seed,refs),{"identity":["36",0]}
 
 
+def consistency(scene,seed):
+    """Compatibility trial on distilled Klein. The adapter was trained on Base."""
+    refs=[(f"alexlab_scene_{scene}_{FIXED}.png",1.),("persona_front_neutral.png","crop")]
+    # 3 x 2 design. Do not mix in Alex or any other LoRA. The short form
+    # drops exactly the final lighting sentence but keeps the pose instructions.
+    prefix,lighting=WARDROBE[scene].rstrip(".").rsplit(". ",1)
+    if not lighting.startswith(("The flash ","Noon sun ","Direct sun ")):
+        raise ValueError(f"Check the last sentence for {scene}")
+    for token,strength in (("plain",0.),("lcs05",.5),("lcs10",1.)):
+        for suffix,request in (("light",WARDROBE[scene]),("short",prefix+".")):
+            graph=build(ORIGINAL+request,seed,refs)
+            if strength:
+                graph["15"]=node("LoraLoaderModelOnly",model=["10",0],
+                                 lora_name=asset("lcs"),strength_model=strength)
+                graph["34"]["inputs"]["model"]=["15",0]
+            yield token+"_"+suffix,graph,{"identity":["36",0]}
+
+
 def zfinish(scene, seed):
     """BF16 adaptation of the H2logs Z-Image Turbo graph at the original 1088×1360."""
     for name, strength, prompt in (
@@ -179,8 +198,25 @@ def keep_scene(scene,seed):
             yield token,graph,{"final":["102",0],"mask":["103",0]}
 
 
+def edge_controls(scene,seed):
+    """Same saved, local identity edit. Compare post filters at fixed display size."""
+    if seed!=FIXED:
+        raise ValueError("This comparison uses the fixed seed renders")
+    for label,mode,r in (("lanczos","off",.9),("area","off",.9),
+                         ("global","global",.75),("soft75","isolated",.75),
+                         ("soft95","isolated",.95),("soft120","isolated",1.20)):
+        graph={
+            "100":node("LoadImage",image=f"alexlab_S2_{scene}_{FIXED}.png"),
+            "111":node("ImageScale",image=["100",0],width=1080,height=1350,
+                       upscale_method="area" if label=="area" else "lanczos",crop="center"),
+            "112":node("ASInfEdgeControl",image=["111",0],mode=mode,radius=r,amount=1.),
+            "113":node("MaskToImage",mask=["112",1]),
+        }
+        yield label,graph,{"post":["112",0],"mask":["113",0]}
+
+
 SUITES = {"pose": pose, "structure": structure, "zfinish": zfinish, "exposure":exposure,
-          "keep_scene":keep_scene}
+          "keep_scene":keep_scene,"edge_controls":edge_controls,"consistency":consistency}
 
 
 def main():

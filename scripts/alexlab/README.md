@@ -206,6 +206,22 @@ python scripts/alexlab/plaza_light.py "$lab" --out "$lab/plaza-light.csv"
 
 Remove `--dry-run` to submit the test cases before running the pixel check. The plaza light script is for the inspected scene in batches A, K and Z only. The six other portraits used by `measure.py` are optional for diagnostics and never enter the scene preservation workflow.
 
+## Check flash wording, colour and hard edges
+
+Batch I tests the last lighting sentence in the stair prompt with fixed generated scenes. Batch IC crosses an [LCS adapter](https://huggingface.co/lrzjason/Consistance_Edit_Lora) with that last sentence on three scenes. The [release announcement](https://www.reddit.com/r/StableDiffusion/comments/1sojzpl/flux2_klein_9b_lcs_consistency_lora_20260415/) specifies Base. IC checks compatibility with our existing distilled checkpoint. Install the optional adapter with `python3 scripts/alexlab/assets.py --models /path/to/ComfyUI/models lcs`.
+
+Batch SE needs the additional S2 `z33_match` outputs, copied as `alexlab_S2_SCENE_27012026.png` under the test server's input folder. It compares two resizing routes, a global adjustment and three local adjustments on the 1080 × 1350 grid. The optional edge node defaults to off. The effect mask shows filter weight, including areas where actual 8-bit pixels can be unchanged. The pixel audit reads the images themselves.
+
+```sh
+python scripts/alexlab/finish.py --output "$lab/.." --inputs "$lab/local/input" --batch I --suite exposure --scenes stairs --seeds 27012026 13042024 31102025 --seconds 3600 --cooldown 35 --require-study-inputs --dry-run
+python scripts/alexlab/finish.py --output "$lab/.." --inputs "$lab/local/input" --batch IC --suite consistency --seconds 3600 --cooldown 35 --require-study-inputs --dry-run
+python scripts/alexlab/finish.py --output "$lab/.." --inputs "$lab/local/input" --batch SE --suite edge_controls --seconds 360 --require-study-inputs --dry-run
+python scripts/alexlab/stair_light.py "$lab" I --out "$lab/stairs.csv"
+python scripts/alexlab/edge_check.py "$lab" --out "$lab/edge-review.csv"
+```
+
+Inspect the dry runs before submitting them. The diagnostics expect the matching completed batches and the archived A calibration frames. Review the regions visually first. A relocated face or sleeve can invalidate a measurement.
+
 ## Check repeated details
 
 These are local inspection aids. The tests use OpenCV and NumPy. Both diagnostics analyze 640-pixel-wide copies in memory. They preserve the original files. The gallery flags candidates when settings are visible. Blind review hides the flags.

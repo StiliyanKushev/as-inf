@@ -49,6 +49,46 @@ class Preservation(unittest.TestCase):
         with self.assertRaises(ValueError):
             standard(self.base[:50])
 
+    def test_shadow(self):
+        from plaza_light import shadow
+        for w in (1088,1080):
+            y,x=np.ogrid[:w*5//4,:w]
+            for source in (False,True):
+                dark_side=y < .73*(x-(724-279*source)*w/1088)+(1152+source*8)*w/1088
+                img=np.where(dark_side,70,130).astype(np.uint8)
+                result=shadow(cv2.cvtColor(img,cv2.COLOR_GRAY2BGR),source)
+                self.assertEqual(result["n"],39)
+                self.assertAlmostEqual(result["difference"],60)
+                self.assertGreater(result["peak_vertical_slope"],38)
+                self.assertLess(result["edge20_80_px"],1.5)
+
+    def test_isolated_edges(self):
+        from custom_nodes.as_inf_scene_lock.edge import adjust
+        img=np.full((256,1088,3),170,np.uint8)
+        img[:,:320]=110
+        img[:,702::4]=100
+        image,mask=adjust(img)
+        self.assertGreater(mask[:,320].min(),.80)
+        self.assertAlmostEqual(float(mask[:,780:990].max()),0.)
+        self.assertTrue(np.all(image[:,800:990]==img[:,800:990]))
+        self.assertTrue(np.all(image[:,319]>img[:,319]))
+        self.assertTrue(np.all(image[:,320]<img[:,320]))
+        untouched,_=adjust(img,protect=np.ones(mask.shape,np.float32))
+        self.assertTrue(np.array_equal(untouched,img))
+
+    def test_stage_boundary(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("PyTorch unavailable")
+        from custom_nodes.as_inf_scene_lock import StoredPixels, EdgeControl
+        x=torch.tensor([[[[.971,.0301,1.05],[0,1.0,-.8]]]])
+        out,=StoredPixels().apply(x)
+        self.assertTrue(torch.equal(StoredPixels().apply(out)[0],out))
+        self.assertTrue(np.array_equal((out.numpy()*255).astype(np.uint8),
+                                        np.clip(x.numpy()*255,0,255).astype(np.uint8)))
+        self.assertTrue(torch.equal(EdgeControl().apply(x,"off",1,.5)[0],x))
+
     def test_preserve_tensor(self):
         try:
             import torch

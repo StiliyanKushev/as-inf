@@ -61,12 +61,20 @@ def transition(values, lo=.20, hi=.80):
 
 def shadow(img,source=False):
     """One diagonal shadow cast between the shoes, with no railing or shoe pixels."""
+    h,w=img.shape[:2]
+    if w*5!=h*4 or w not in (1080,1088):
+        raise ValueError("Check shadow sampling scale")
     yprime=cv.cvtColor(img,cv.COLOR_BGR2GRAY).astype(np.float32)
     # Vertical transects across an edge with a local slope of about 0.73.
-    xs=np.arange(793,832,dtype=np.float32)
+    # Scale the line location, but never resize the posting file a second
+    # time. Sample actual pixel columns and whole one-row increments.
+    scale=w/1088.
+    xs=np.arange(793,832,dtype=np.float32)-(279 if source else 0)
+    xs=np.rint((xs+.5)*scale-.5)
     dy=np.arange(-20,21,dtype=np.float32)
-    ys=1152+.73*(xs-724)+(8 if source else 0)
-    grid_x,grid_y=np.broadcast_arrays(xs[:,None]-(279 if source else 0),ys[:,None]+dy)
+    ref_x=(xs+.5)/scale-.5+(279 if source else 0)
+    ys=(1152.5+.73*(ref_x-724)+(8 if source else 0))*scale-.5
+    grid_x,grid_y=np.broadcast_arrays(xs[:,None],ys[:,None]+dy)
     yy=cv.remap(yprime,grid_x,grid_y,cv.INTER_LINEAR)
     sm=cv.GaussianBlur(yy,(3,1),sigmaX=.66)
     width=np.array([transition(p) for p in sm])/np.hypot(1,.73)
@@ -75,8 +83,13 @@ def shadow(img,source=False):
         raise ValueError("Too few valid transects. Inspect the patch.")
     low,high=np.median(yy[:,:7]),np.median(yy[:,-7:])
     q1,q2,q3=np.nanpercentile(width,[25,50,75])
+    # Pre-smoothing code-value slope measures the tight centre of a transition.
+    # The shoulders can have the same 20-80 width while its centre is steeper.
+    peak=np.median(np.max(np.diff(yy[:,12:29],axis=1),axis=1))
+    inner=np.nanmedian([transition(p,.3,.7) for p in yy])/np.hypot(1,.73)
     return dict(dark_y=low,sun_y=high,difference=high-low,
-                edge20_80_px=q2,edge25=q1,edge75=q3,n=valid.sum())
+                edge20_80_px=q2,edge25=q1,edge75=q3,n=valid.sum(),
+                peak_vertical_slope=peak,inner30_70_px=inner)
 
 
 def stats(img,source=False):

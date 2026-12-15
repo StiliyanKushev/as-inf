@@ -59,5 +59,61 @@ class KeepScene:
         return torch.stack(imgs),torch.stack(alphas)
 
 
-NODE_CLASS_MAPPINGS={"ASInfKeepScene":KeepScene}
-NODE_DISPLAY_NAME_MAPPINGS={"ASInfKeepScene":"AlexLab · Keep generated scene"}
+class StoredPixels:
+    """Reproduce the 8-bit stage boundary used in saved-file experiments."""
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required":{"image":("IMAGE",)}}
+
+    RETURN_TYPES=("IMAGE",)
+    FUNCTION="apply"
+    CATEGORY="AlexLab"
+
+    def apply(self,image):
+        import torch
+        return ((image*255).clamp(0,255).to(torch.uint8).float()/255.,)
+
+
+class EdgeControl:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required":{"image":("IMAGE",),"mode":(["off","isolated","global"],),
+                        "radius":("FLOAT",{"default":.9,"min":.1,"max":2.,"step":.05}),
+                        "amount":("FLOAT",{"default":1.,"min":0.,"max":1.,"step":.05})},
+            "optional":{"protect":("MASK",)}
+        }
+
+    RETURN_TYPES=("IMAGE","MASK")
+    RETURN_NAMES=("image","influence")
+    FUNCTION="apply"
+    CATEGORY="AlexLab"
+    DESCRIPTION=("Optional study of steep luminance edges. Isolated targets single edges. "
+                 "Global is a softening control. A white protection mask blocks changes.")
+
+    def apply(self,image,mode,radius,amount,protect=None):
+        import torch
+        from .edge import adjust
+        if image.ndim!=4 or image.shape[-1]!=3 or not len(image):
+            raise ValueError("Supply RGB images")
+        if protect is not None and (protect.ndim!=3 or len(protect) not in (1,len(image))):
+            raise ValueError("Supply a matching protection mask")
+        if mode=="off" or amount==0:
+            return image,torch.zeros_like(image[:,:,:,0])
+        images,fields=[],[]
+        for i,original in enumerate(image.detach().cpu()):
+            inp=(original*255).clamp(0,255).to(torch.uint8)
+            mask=protect[i%len(protect)].detach().cpu().numpy() if protect is not None else None
+            pixels,influence=adjust(inp.numpy(),mode,radius,amount,mask)
+            edit=torch.from_numpy(pixels)
+            # Preserve the incoming floats where no stored value would change.
+            images.append(torch.where(edit!=inp,edit.float()/255.,original))
+            fields.append(torch.from_numpy(influence))
+        return torch.stack(images),torch.stack(fields)
+
+
+NODE_CLASS_MAPPINGS={"ASInfKeepScene":KeepScene,"ASInfStoredPixels":StoredPixels,
+                     "ASInfEdgeControl":EdgeControl}
+NODE_DISPLAY_NAME_MAPPINGS={"ASInfKeepScene":"AlexLab · Keep generated scene",
+                            "ASInfStoredPixels":"AlexLab · PNG precision",
+                            "ASInfEdgeControl":"AlexLab · Edge study"}

@@ -239,6 +239,14 @@
     "sha256": "8e4eeda70dd5037ab1ba2bef6b417f9f901e26093117cf397f741fc1fdaaf3f1",
     "destination": "diffusion_models/krea2_turbo_int8_convrot.safetensors"
   },
+  "lcs": {
+    "repo": "lrzjason/Consistance_Edit_Lora",
+    "revision": "825b73f9952186f807acb44f05dec4ec5044f394",
+    "path": "f2k_9B_lcs_consist_20260415.safetensors",
+    "bytes": 348167344,
+    "sha256": "16c454cb57d3d22c7a61d9ec8ed73036028cde9409588edc37f101bdbf35d338",
+    "destination": "loras/f2k_9B_lcs_consist_20260415.safetensors"
+  },
   "bf16": {
     "repo": "Comfy-Org/Krea-2",
     "revision": "588feaf955b08b9ac4723eeb751752ab045dba71",

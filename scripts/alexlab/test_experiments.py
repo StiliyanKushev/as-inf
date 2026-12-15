@@ -124,6 +124,28 @@ class Trials(unittest.TestCase):
             self.assertEqual(trial,orig)
         self.assertEqual(list(exposure("beach",SEEDS[0])),[])
 
+    def test_consistency(self):
+        from finish import consistency
+        from copy import deepcopy
+        for scene in PHRASES:
+            grid={name:api for name,api,stages in consistency(scene,SEEDS[0])}
+            self.assertEqual(len(grid),6)
+            orig=next(api for name,api in variants(scene,SEEDS[0]) if name=="second_crop")
+            self.assertEqual(grid["plain_light"],orig)
+            for name,api in grid.items():
+                trial=deepcopy(api)
+                if name.startswith("lcs"):
+                    lora=trial.pop("15")["inputs"]
+                    self.assertIn("f2k_9B_lcs_consist_20260415",lora["lora_name"])
+                    self.assertEqual(lora["strength_model"],.5 if "05" in name else 1.)
+                    self.assertEqual(trial["34"]["inputs"]["model"],["15",0])
+                    trial["34"]["inputs"]["model"]=lora["model"]
+                if name.endswith("_short"):
+                    text=trial["13"]["inputs"]["text"]
+                    self.assertEqual(text,orig["13"]["inputs"]["text"].rstrip(".").rsplit(". ",1)[0]+".")
+                    trial["13"]=orig["13"]
+                self.assertEqual(trial,orig)
+
     def test_wording_and_timing(self):
         grids={name:stage_graph(g,"Trial/T/x",stages)[0] for name,g,stages,_ in
                SUITES["singular"](self.base,DEFAULT_OLD,"beach",SEEDS[0])}

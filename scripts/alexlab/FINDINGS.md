@@ -38,6 +38,18 @@ The reviewer declined both staircase treatments, citing mismatched face lighting
 
 The reviewer also said the outputs felt too much like face substitutions on the source. Identity evaluations deliberately reused one generated picture. This is a separate issue from whether that picture was sufficiently distinct from the original. Compare the original with the first stage before evaluating Alex.
 
+### Testing the flash instruction separately
+
+I kept one generated stair scene, one cropped portrait, and the same pose and clothing instructions. The table shows median cheek lightness L* on a 0–100 scale. The first render measured 60.6. Each row uses a different seed for the four-step Klein edit. The six other variants in this batch tested a short instruction and a description of ambient light.
+
+| Finish seed | Flash and window | Flash alone | Window alone | Neither clause |
+|---|---:|---:|---:|---:|
+| 27012026 | 86.6 | 94.7 | 66.1 | 69.4 |
+| 13042024 | 71.3 | 69.7 | 65.6 | 69.6 |
+| 31102025 | 74.3 | 79.0 | 64.1 | 68.1 |
+
+With the flash clause the first seed produced a very bright face. The other seeds produced bright flares at the hairline, including a streak in front of one eye. None of the six window-only or neither frames showed those flares. The second row's cheek reading alone would have missed the problem. Some shoulder samples landed on sleeves, so the shoulder comparison is excluded here. The window-only version stayed closer to the first render's cheek lightness in all three pairs compared with neither clause, but still added a bright rim to the hair. These results concern one picture. Use a short identity edit with the already established light as a starting point.
+
 ## What happened with MOSS
 
 M tested a 896 × 1120 SFT model and the rank-64 edit LoRA. One seed per scene was used. The base picture, identity crop and basic instructions were those used for the Klein comparison. The input order was reversed in the third treatment with image labels adjusted. In all three plaza edits the raised hand dropped. In all three stair edits the face became very bright. Both daylight scenes kept a dark ponytail. Median face similarity against the reserve portraits stayed below 0.19 in all nine edits. Sunglasses, pose, highlights and small faces all affect this statistic. The independent kitchen test produced an image with window light and a laugh but an ambiguous grip on the cup. These checks cover one adapter, three sampled editing routes and a small canvas. They leave the base model and other adapters open.
@@ -83,6 +95,24 @@ The larger shift here coincided with the full-frame Klein edit. The direction is
 * S used a floating-point boundary. The saved 8-bit masks rounded a few very faint opacities down to zero. Four of 18 files changed 1–3 pixels there by a single code value. S2 quantizes the mask before the composite. In all 18 S2 comparisons, every pixel outside the saved edit area was identical to the first render. Between 94.6 and 95.3 percent of the image was protected. These are composites of nine existing full edits, not 18 additional independent generations.
 * Three UI exports in ComfyUI 0.43 reproduced the corresponding S2 Klein + colour outputs pixel-for-pixel and wrote 1080 × 1350 copies. The native output in this test was 1280 × 1600. The independent identity edit ran at 1088 × 1360. It is scaled to the generated frame before compositing.
 * The reviewer preferred the first pass when inspecting the shadow. Among the localized plaza edits they accepted the Z 0.33 + local colour variant over the one using Klein alone. The stairwell still had excessive face light. The beach necklace could lose a shadow cast by the newly generated hair. Keeping the rest of the picture exactly does not establish lighting consistency. Review at both sizes.
+
+### Why the edge still looked sharp
+
+The viewer flagged the shadow again after we restored the pixels outside the head. Our initial width check missed a difference. A similar overall width can hide a steeper centre. In response we added peak rise per row before smoothing, plus 30–70% width. These are exploratory measurements chosen after seeing this picture. The [imaging reference](https://www.imatest.com/imaging/sharpening/) explains the distinction between an edge profile and perceived sharpness.
+
+SE compared six 1080 × 1350 exports per scene. The table reports the actual posting grid. The two comparison frames were downsampled once with the same Lanczos implementation. A changed pixel means at least one of its saved 8-bit channels differs from the unfiltered S2 posting file.
+
+| Plaza picture | Peak rise per row | Inner width, px | Wider 20–80% width, px | Changed pixels |
+|---|---:|---:|---:|---:|
+| Source | 13.1 | 1.70 | 3.64 | — |
+| First generated shot | 18.9 | 1.18 | 4.02 | — |
+| S2 after localized identity | 18.9 | 1.18 | 4.02 | 0% |
+| Global luma softening, 0.75 | 13.3 | 1.74 | 4.10 | 71.0% |
+| Selected edges, 0.75 | 14.1 | 1.62 | 4.12 | 1.2% |
+| Selected edges, 0.95 | 12.5 | 1.86 | 4.67 | 1.6% |
+| Selected edges, 1.20 | 11.0 | 2.18 | 4.92 | 2.0% |
+
+The [optional filter](../../custom_nodes/as_inf_scene_lock/edge.py) looks for isolated, medium-contrast brightness transitions. It can affect other contours. At 0.95 the sampled knit and tile patches stayed unchanged. Within the eyewear patch 1.7% of pixels changed by at most three levels. Across the beach and stairs 2.7% and 1.5% changed, respectively. The plaza shadow remained about 63 levels darker than the lit area. Its peak moved toward the source while the broad width moved away. This small, local effect may be hard to see on a phone. It cannot correct shadow direction, missing contact shadows, lighting geometry or a copied background.
 
 ## Where the choices came from
 
