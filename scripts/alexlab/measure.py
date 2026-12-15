@@ -50,7 +50,31 @@ def read(path):
     return img
 
 
-class Portrait:
+class Locations:
+    """Local geometry only. Does not load identification weights."""
+    def __init__(self, tool_dir):
+        detector = next(models(tool_dir))
+        self.det = cv.FaceDetectorYN.create(detector, "", (512, 512), 0.75)
+
+    def prominent(self, bgr):
+        """Return plausible central faces by size. No identity processing here."""
+        h, w = bgr.shape[:2]
+        for width in (512, 896):
+            size = (width, round(h * width / w))
+            self.det.setInputSize(size)
+            _, faces = self.det.detect(cv.resize(bgr, size, interpolation=cv.INTER_AREA))
+            if faces is None:
+                continue
+            faces[:, :14] *= w / width
+            # Reject very small and off-center detections to avoid background guests.
+            eligible = [f for f in faces if f[2] >= .052*w and f[3] >= .05*h
+                        and .14*w <= f[0]+f[2]/2 <= .86*w and f[1]+f[3]/2 <= .68*h]
+            if eligible:
+                return sorted(eligible,key=lambda x: float(x[2]*x[3]),reverse=True)
+        return []
+
+
+class Portrait(Locations):
     def __init__(self, tool_dir, refs, reserve=None):
         detector, recognizer = models(tool_dir)
         self.det = cv.FaceDetectorYN.create(detector, "", (512, 512), 0.75)
@@ -81,23 +105,6 @@ class Portrait:
                 self.reserve.append(feat)
             if len(self.reserve) != 6:
                 raise ValueError(f"Expected six separate reference candidates in {reserve}")
-
-    def prominent(self, bgr):
-        """Return plausible central faces by size. No identity processing here."""
-        h, w = bgr.shape[:2]
-        for width in (512, 896):
-            size = (width, round(h * width / w))
-            self.det.setInputSize(size)
-            _, faces = self.det.detect(cv.resize(bgr, size, interpolation=cv.INTER_AREA))
-            if faces is None:
-                continue
-            faces[:, :14] *= w / width
-            # Reject very small and off-center detections to avoid background guests.
-            eligible = [f for f in faces if f[2] >= .052*w and f[3] >= .05*h
-                        and .14*w <= f[0]+f[2]/2 <= .86*w and f[1]+f[3]/2 <= .68*h]
-            if eligible:
-                return sorted(eligible,key=lambda x: float(x[2]*x[3]),reverse=True)
-        return []
 
     def features(self, bgr):
         faces=self.prominent(bgr)

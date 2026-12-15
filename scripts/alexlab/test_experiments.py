@@ -22,10 +22,13 @@ class Trials(unittest.TestCase):
         self.base = graph_from_ui(json.loads(DEFAULT.read_text()))
 
     def test_omni(self):
-        from omni import build, FRAMES, routes, IDS
-        for suite in ("identity","retake"):
+        from omni import build, FRAMES, routes, IDS, input_case
+        for suite,size in (("identity",6),("retake",6),("eyewear",8),("direct",4)):
             trials = dict(routes(suite))
-            self.assertEqual(len(trials),6)
+            self.assertEqual(len(trials),size)
+            self.assertEqual(input_case(suite,"beach")[-1],"source" if suite=="direct" else "scene")
+            if suite=="direct":
+                self.assertFalse(any(o["route"]=="grid" for o in trials.values()))
             for name, cfg in trials.items():
                 with self.subTest(suite=suite, name=name):
                     g = build("beach","before.png",71,**cfg)
@@ -47,6 +50,8 @@ class Trials(unittest.TestCase):
                     self.assertEqual(a["model"],["15",0])
                     self.assertEqual("24" in api,cfg.get("crop",False))
                     self.assertEqual(a["prompt"].startswith("New picture."),route=="compose")
+                    if suite=="eyewear":
+                        self.assertIn("dark sunglasses",a["prompt"])
                     for j in range(n):
                         self.assertEqual(api[str(21+j)]["inputs"]["image"],IDS[j])
         for width in (0, 892, 1108, 3200):

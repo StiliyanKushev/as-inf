@@ -36,6 +36,8 @@ TITLES={
     "OM":"Krea 2 Omni · Alex views and photo adapters",
     "CG":"Colours · six treatments on the same saved edit",
     "OR":"Krea 2 Omni · scene placement and new shots",
+    "OG":"Krea 2 Omni · eyewear instructions",
+    "OD":"Krea 2 Omni · direct new shot from the photo",
     "MT":"MOSS · text and phone lighting",
     "MB":"MOSS · Base and SFT at two schedules",
     "I":"Klein · light across three seeds",
@@ -121,7 +123,7 @@ def has_source(row):
     batch=row["batch"]
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch in ("JM","OM","OR","CG","JV","JS","JF","VD","SL","SC","SR","SX","SB","SQ"):
+    if batch in ("JM","OM","OR","OG","OD","CG","JV","JS","JF","VD","SL","SC","SR","SX","SB","SQ"):
         return True
     if batch=="K":
         return row["variant"]!="restage"

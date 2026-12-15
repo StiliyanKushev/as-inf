@@ -20,6 +20,24 @@ class Spatial(unittest.TestCase):
         self.assertEqual(d["source_cluster"],96)
         self.assertEqual(d["source_dx"],0)
 
+    def test_eyeglass_area(self):
+        from eyewear import EYEGLASSES, crop, fraction
+        image=np.zeros((100,100,3),np.uint8)
+        patch,origin=crop(image,(0,0,20,20))
+        self.assertEqual(patch.shape,(40,40,3))
+        self.assertEqual(origin,(-10,-11,40))
+        labels=np.zeros((40,40),np.uint8)
+        labels[17:21,10:30]=EYEGLASSES
+        labels[32:36,10:30]=EYEGLASSES
+        labels[16:18,:4]=EYEGLASSES
+        self.assertEqual(fraction(labels,origin,(0,0,20,20)),.2)
+        self.assertEqual(fraction(np.repeat(np.repeat(labels,2,axis=0),2,axis=1),
+                                  origin,(0,0,20,20)),.2)
+        with self.assertRaises(ValueError):
+            crop(image,(40,10,0,15))
+        with self.assertRaises(ValueError):
+            crop(image,(-100,0,10,15))
+
     def test_colour_distributions(self):
         from take_colour import describe
         x=np.full((640,512,3),128,np.uint8)

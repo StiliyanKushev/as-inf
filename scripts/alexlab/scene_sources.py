@@ -75,8 +75,27 @@ DECODING = (
 ).split()
 
 
+ATTRIBUTES = (
+    "klein-preserve klein-expression klein-pose klein-emotion klein-sunglasses klein-eyes "
+    "klein-eyeglasses klein-headswap klein-inpaint klein-head-swap klein-keep "
+    "klein-reference klein-attribute klein-character-consistency klein-outfit "
+    "flux2-identity flux-2-klein-identity klein-similarity klein-same-person "
+    "krea2-expression krea2-pose krea2-emotion krea2-glasses krea2-identity "
+    "krea-2-identity krea2-person krea2-head krea2-facial krea2-inpaint "
+    "qwen-image-edit-expression qwen-image-edit-head qwen-image-edit-swap "
+    "qwen-image-edit-consistency qwen-edit-pose qwen-edit-viewpoint qwen-image-eyes "
+    "qwen-edit-preservation qwen-image-identity qwen-image-edit-angle qwen-image-glasses "
+    "z-image-identity z-image-expression zimage-identity z-image-omni-portrait "
+    "moss-image-character moss-image-identity moss-image-preserve moss-image-person "
+    "portrait-consistency portrait-identity expression-transfer facial-expression-edit "
+    "head-replacement identity-preserving identity-transfer image-identity eye-direction "
+    "face-parsing celebAMask-HQ face-occlusion occlusion-segmentation glasses-segmentation "
+    "sunglasses-segmentation facial-parsing glasses-detection human-parsing"
+).split()
+
+
 def collect(client, root, samples=120, topic="scene"):
-    queries = {"scene":QUERIES,"exposure":EXPOSURE,"decoding":DECODING}[topic]
+    queries = {"scene":QUERIES,"exposure":EXPOSURE,"decoding":DECODING,"attributes":ATTRIBUTES}[topic]
     style = (re.compile(STYLE.pattern + "|night|shadow|tone|flash|swap|candid|amateur|"
                         "illumination|color|colour|snapshot|digicam|image-klein|style",re.I)
              if topic=="exposure" else STYLE)
@@ -84,6 +103,10 @@ def collect(client, root, samples=120, topic="scene"):
     if topic=="decoding":
         target=re.compile(TARGET.pattern+"|wan.?2.?1|pixeldit|qwen.?image|pid.?qwen",re.I)
         style=re.compile(STYLE.pattern+"|vae|detail|texture|fix|upscale|decoder|hd|omni|pid|pixeldit",re.I)
+    if topic=="attributes":
+        extra="|image.?edit|pars(ing|er)|occlusion|eyeglass|glasses|celebamask|head.?swap"
+        target=re.compile(TARGET.pattern+extra,re.I)
+        style=re.compile(STYLE.pattern+extra+"|expression|emotion|accessor|eyes|head|eye.?direction",re.I)
     pool={}
     for q in queries:
         url=f"api/models?search={quote(q)}&sort=downloads&direction=-1&limit=100"
@@ -118,6 +141,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("library",type=Path)
     p.add_argument("--limit",type=int,default=325)
-    p.add_argument("--topic",choices=("scene","exposure","decoding"),default="scene")
+    p.add_argument("--topic",choices=("scene","exposure","decoding","attributes"),default="scene")
     args=p.parse_args()
     collect(Public(args.library,args.limit),args.library,topic=args.topic)

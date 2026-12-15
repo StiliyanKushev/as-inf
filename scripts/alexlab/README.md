@@ -220,9 +220,22 @@ The [Omni v1 node](https://github.com/cebeuq/krea-2-omni/blob/main/comfyui/krea2
 python3 scripts/alexlab/assets.py --models "$root/models" turbo krea_text krea_vae omni larp_real larp_trim
 python3 scripts/alexlab/omni.py --root "$root" --lab "$lab" --base-url "$url" --batch OM --suite identity --dry-run
 python3 scripts/alexlab/omni.py --root "$root" --lab "$lab" --base-url "$url" --batch OR --suite retake --dry-run
+python3 scripts/alexlab/omni.py --root "$root" --lab "$lab" --base-url "$url" --batch OD --suite direct --dry-run
+python3 scripts/alexlab/omni.py --root "$root" --lab "$lab" --base-url "$url" --batch OG --suite eyewear --dry-run
 ```
 
 The dry run verifies and stages the earlier PNG files. Remove `--dry-run` only when ready to submit. OM compares one or three portraits, the two additional adapters on the [release page](https://huggingface.co/cebeuq/krea-2-omni-v1), and the head crop. Giving the model more views also reduces its area allowance per image. OR varies the scene placement and number of portraits. The new-picture condition changes the prompt and the input order to follow the method's own format. The grid and shifted pair share the same words. Neither experiment uses the original screenshot as the scene to edit.
+
+OD supplies the original 4∶5 reference from A in place of the first scene from J2. Only the shifted and new-picture modes are used. Compare the same named outputs of OR and OD. The source render in A was saved at 1280 × 1600, so the node resizes the input in OD. The test compares two practical paths with their respective resizes. OG keeps the J2 scene and varies wording for the two outdoor cases. Compare to OM one and three on the same initial conditions.
+
+### Accessory checks
+
+```sh
+python3 scripts/alexlab/eyewear.py "$lab" E OM --install --stages identity --out "$lab/glasses.csv"
+python3 scripts/alexlab/eyewear.py "$lab" JA J5 K --out "$lab/other-glasses.csv"
+```
+
+The first command downloads two [yakhyo parsers](https://github.com/yakhyo/face-parsing/releases/tag/weights), checks both hashes, and uses OpenCV 5 on CPU. Omit `--install` for local checks. The outputs are the area of class 6 around the eyes divided by the estimated box area of the central face. The crop is only used for measurement. E was the calibration set. Mark over 0.04 in both columns for review as likely eyewear. Inspect disagreements, transparent frames, absent detections and crowded shots manually. The models share a labelling convention and can share mistakes. This check does not tell us if the frames, tint or expression stayed the same. Files named source and reference are excluded.
 
 Each case saves the exact input hashes and the conditioner description including reference sizes in `result.json`. Check the 4∶5 dimensions and layout there. At the default 1024 × 1280, the Omni area setting is 1.25 in units of 1024². The identity pass uses eight Euler steps, simple, CFG 1, fixed seed and FP8 Turbo. The edit adapter has strength 1. The source remains available in the gallery to judge the cumulative difference.
 

@@ -35,7 +35,7 @@ BASE = {"one": (1, 0), "three": (3, 0), "three_real": (3, 1),
         "three_both": (3, 2), "one_both": (1, 2), "three_crop": (3, 0)}
 
 
-def words(scene, count, route, retake):
+def words(scene, count, route, retake, emphasis="default"):
     refs = "Picture 2" if count == 1 else "Pictures 2-4"
     if route == "compose":
         people = "Picture 1" if count == 1 else "Pictures 1-3"
@@ -43,6 +43,25 @@ def words(scene, count, route, retake):
                 f"and clothes of Picture {count+1}. " + ADJACENT[scene])
     edit = (f"Replace the foreground woman in Picture 1 with the same adult person from {refs}, "
             "matching her face, nose, lips and long dark blonde hair. ")
+    if emphasis != "default":
+        if route != "grid" or retake or scene == "stairs":
+            raise ValueError("Eyewear trial requires an existing outdoor scene")
+        # None of these prompts gives an eye colour. Test order and wording of the request.
+        gear = "She wears the dark sunglasses of Picture 1, completely covering both eyes. "
+        keep = ("Keep everything else from Picture 1, including " + SCENE[scene] +
+                ". Keep the original framing, lighting, pose and background.")
+        if emphasis == "before":
+            return gear + edit + keep
+        if emphasis == "after":
+            return edit + keep + " " + gear.strip()
+        if emphasis == "wear":
+            return (f"The adult woman from {refs} is wearing the same dark sunglasses "
+                    "as in Picture 1. " + keep)
+        if emphasis == "uniform":
+            return (f"The foreground woman from Picture 1 now resembles {refs}. "
+                    "Same dark sunglasses, same hairstyle, same clothing, posture and expression. "
+                    "Keep the lighting and background of Picture 1.")
+        raise ValueError(emphasis)
     if retake:
         return (edit + "A moment later from nearly the same spot. Keep " + SCENE[scene] +
                 ". Match the lighting, framing and pose. Background visitors have moved.")
@@ -51,7 +70,7 @@ def words(scene, count, route, retake):
 
 
 def build(scene, base, seed, *, count=3, effects=0, crop=False, route="grid",
-          retake=False, width=1024, full_precision=False):
+          retake=False, width=1024, full_precision=False, emphasis="default"):
     if count not in (1,3) or effects not in (0,1,2) or width%64 or not 640<=width<=1536:
         raise ValueError("Check reference count, photo stack and 4:5 width")
     height = width*5//4
@@ -77,7 +96,7 @@ def build(scene, base, seed, *, count=3, effects=0, crop=False, route="grid",
         portraits.append([k,0])
     images = portraits + [["20",0]] if route=="compose" else [["20",0]] + portraits
     g["30"] = node("Krea2OmniConditioning", model=model, clip=["11",0], vae=["12",0],
-                   prompt=words(scene,count,route,retake), mode=FRAMES[route],
+                   prompt=words(scene,count,route,retake,emphasis), mode=FRAMES[route],
                    megapixels=width*height/(1024*1024), aspect_ratio="4:5",
                    **{f"image_{k}":src for k,src in enumerate(images,1)})
     g["31"] = node("PreviewAny", source=["30",4])
@@ -92,12 +111,24 @@ def routes(suite):
     if suite == "identity":
         for key,(n,effects) in BASE.items():
             yield key, dict(count=n, effects=effects, crop=key.endswith("_crop"))
-    elif suite == "retake":
+    elif suite == "eyewear":
+        for key in ("before","after","wear","uniform"):
+            for n in (1,3):
+                yield f"{key}_{n}",dict(count=n,emphasis=key)
+    elif suite in ("retake","direct"):
         for route in FRAMES:
+            if suite=="direct" and route=="grid":
+                continue
             for n in (1,3):
                 yield f"{route}_{n}",dict(count=n, route=route, retake=True)
     else:
         raise ValueError(suite)
+
+
+def input_case(suite,scene):
+    if suite=="direct":
+        return "A",scene,SEEDS[0],"control","source"
+    return "J2",scene,SEEDS[0],"text4" if scene=="stairs" else "text5","scene"
 
 
 def main():
@@ -106,7 +137,7 @@ def main():
     parser.add_argument("--lab", type=Path, required=True)
     parser.add_argument("--batch", required=True)
     parser.add_argument("--base-url", default="http://127.0.0.1:18319")
-    parser.add_argument("--suite", choices=["identity","retake"], default="identity")
+    parser.add_argument("--suite", choices=["identity","retake","direct","eyewear"], default="identity")
     parser.add_argument("--scenes", nargs="+", choices=list(SCENES), default=list(SCENES))
     parser.add_argument("--only", nargs="+")
     parser.add_argument("--width", type=int, default=1024)
@@ -119,15 +150,16 @@ def main():
     args = parser.parse_args()
     lab = args.lab.resolve()
     cases=[]
-    if args.batch in ("J2","J3"):
+    if args.batch in ("A","J2","J3"):
         parser.error("Use a separate batch")
     plan = dict(routes(args.suite))
     if args.only and set(args.only)-plan.keys():
         parser.error("Unknown variant")
     for scene in args.scenes:
-        cutoff = 4 if scene=="stairs" else 5
-        variant = "text"+str(cutoff)
-        path = reuse(args.root,"J2",scene,SEEDS[0],variant,lab=lab)
+        if args.suite=="eyewear" and scene=="stairs":
+            continue
+        origin=input_case(args.suite,scene)
+        path = reuse(args.root,*origin,lab=lab)
         for key,options in plan.items():
             if args.only and key not in args.only:
                 continue
@@ -135,10 +167,11 @@ def main():
                       **options)
             files = [n["inputs"]["image"] for n in g.values() if n["class_type"]=="LoadImage"]
             params = dict(suite="omni_"+args.suite,scene=scene,variant=key,seed=args.seed,
-                          origin=f"J2/{scene}-{SEEDS[0]}-{variant}", node_revision=NODE_REVISION,
+                          origin=f"{origin[0]}/{scene}-{origin[2]}-{origin[3]}",
+                          origin_stage=origin[4],node_revision=NODE_REVISION,
                           images={k:sha(args.root/"input"/k) for k in files}, width=args.width,
                           height=args.width*5//4)
-            stages = {"scene":["20",0],"identity":["37",0]}
+            stages = {origin[4]:["20",0],"identity":["37",0]}
             cases.append((f"{scene}-{args.seed}-{key}",g,stages,params,("31",)))
     if len(cases)!=len({p[0] for p in cases}) or not 1<=len(cases)<=args.limit:
         parser.error("Empty, duplicate or oversized batch")

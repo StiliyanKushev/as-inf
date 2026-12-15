@@ -28,6 +28,12 @@ These were exploratory tests on a fictional adult persona. Three original scenes
 
 R repeats the beach edit on three matched seeds at 1024 × 1280. A visible foreground photographer appeared 3/3 times with the sentence specifying that a friend takes the picture and 0/3 when that clause instead described where the subject stood. The other four treatments also had no foreground photographer. In particular, mentioning a friend in a camera description did not guarantee the artifact. The active description of a second person seems more consequential on these inputs. Some backgrounds repeat. In the first seed, the short clothing request reproduced a group at the bar twice. The second seed repeats palm detail, which deserves separate review from people.
 
+### Counting missing eyewear
+
+[Two foreground parsers](eyewear.py) reproduce the 12 manual labels in E, where the accessory covers between 5.59% and 20.82% of the nominal face rectangle on outputs with glasses. The three missing pairs score zero. Using 4% as a threshold was a choice after inspection. These 12 images are calibration, and the methods share their class definitions. Clear lenses and edge views remain uncertain.
+
+The [Omni v1](https://huggingface.co/cebeuq/krea-2-omni-v1) comparison OM starts with the generated J2 take. There is no eye-colour instruction. The prompt explicitly asks to keep sunglasses on the beach. The single view, three views, cropped three views and three variations with the recommended photographic adapters all lost the glasses in one seed. Visual inspection and both parsers agree. The short Klein instructions in J5 kept them on that same first render. This implicates the edit stage on this seed. The two pipelines also have different wording and latent sizes, so this alone does not establish a general model advantage.
+
 ## Interpreting the human comparisons
 
 The reviewer preferred the Klein finish in two early pairs. In the first pair, the finish, grade and visibility of the eyes differed together. In the other, the reviewer pointed to lighting and an overly centered face. The matched beach and plaza comparisons subsequently favored the 0.33 Z-Image final pass, with the presentation order reversed. The second vote is inferred from the reply referring to the first image as more plastic. These are informal preferences from one viewer on a phone. They do not measure fooling a panel of independent observers.
