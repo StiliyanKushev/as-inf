@@ -218,8 +218,9 @@ def sampler_pairs(template, old, scene, seed):
         ("base09", "euler", "simple", 8, .9),
         ("general4", "euler", "simple", 8, 4.),
     ):
-        yield scene_only(name, first(template, scene, seed, sampler=sampler,
-                                    scheduler=sched, steps=steps, boost=boost))
+        g = first(template, scene, seed, sampler=sampler,
+                  scheduler=sched, steps=steps, boost=boost)
+        yield scene_only(name, compact_edit(g))
 
 
 def camera(template, old, scene, seed):

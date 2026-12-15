@@ -56,8 +56,8 @@ def finish_graph(scene="beach", seed=FIXED, generic=False):
     return g
 
 
-def schema(info):
-    types={n["class_type"] for n in finish_graph().values()}
+def schema(info, graph=None):
+    types={n["class_type"] for n in (finish_graph() if graph is None else graph).values()}
     spec={}
     for typ in sorted(types):
         obj=info[typ]
@@ -70,11 +70,11 @@ def schema(info):
     return spec
 
 
-def make(graph, spec, tag):
+def make(graph, spec, tag, *, layout=LAYOUT, panels=None, family="klein-finish"):
     nodes={}
     links=[]
     for i, (key, n) in enumerate(graph.items()):
-        x,y,w,h,title,*colour=LAYOUT[key]
+        x,y,w,h,title,*colour=layout[key]
         typ=n["class_type"]
         props={"Node name for S&R":typ,"cnr_id":"comfy-core"}
         outs=[dict(name=name,type=t,links=[]) for name,t in spec[typ]["outputs"]]
@@ -110,13 +110,13 @@ def make(graph, spec, tag):
         if n["class_type"]=="LoadImage":
             dest["widgets_values"].append("image")
     groups=[]
-    for i,(title,box,c) in enumerate((
+    for i,(title,box,c) in enumerate(panels or (
         ("ALEX   /   Identity finish     ·     4∶5 first render + square portrait",
          [0,0,2300,815],"#3b7382"),
         ("PIPES   /   Two references    ·    FLUX.2 Klein 9B    ·    4 steps",
          [0,840,2300,890],"#665379")),1):
         groups.append(dict(id=i,title=title,bounding=box,color=c,font_size=25,flags={}))
-    ui=dict(id=str(uuid.uuid5(uuid.NAMESPACE_URL,"as-inf/klein-finish/"+tag)),
+    ui=dict(id=str(uuid.uuid5(uuid.NAMESPACE_URL,"as-inf/"+family+"/"+tag)),
             revision=0,last_node_id=max(map(int,nodes)),last_link_id=len(links),
             nodes=list(nodes.values()),links=links,groups=groups,config={},
             extra={"ds":dict(scale=.53,offset=[126,102])},version=.4)

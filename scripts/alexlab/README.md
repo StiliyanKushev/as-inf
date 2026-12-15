@@ -86,6 +86,18 @@ In Bash, remove --dry-run to submit one batch at a time. Each job is limited to 
 
 Z adapts [H2logs' workflow](https://github.com/H2logs/Fix-plastic-skin-improve-realism/blob/main/I2I_Z_image_turbo_realism.json). Its outer controls set INT8 ConvRot and the word realism. Our variant uses the pinned BF16 weights z_turbo, z_text and z_vae. It saves the source, an encode/decode control and a same-size sampled image to separate codec changes from sampler effects.
 
+### Try the optional finish in the UI
+
+Open [z-finish.json](z-finish.json) in a separate tab. Choose a saved 4∶5 image in the blue node. The exact test used the native 1088 × 1360 Klein result as a PNG. Leave the seed fixed and try denoise 0.15 and 0.33. Inspect both at the same zoom. The left green node saves the native diffusion result and the right one saves a posting copy. Only the posting copy uses a Lanczos resize and a center crop if necessary. The VAE can trim odd input dimensions. Use a width divisible by 32 and a height divisible by 8 when comparing.
+
+The older ComfyUI AuraFlow node has only the shift control. The newer node adds a sampling option whose default is flow. The UI leaves that optional input unset for compatibility. Rebuild either the general workflow or the pinned beach example with the commands below.
+
+```sh
+python3 scripts/alexlab/assets.py --models "$lab/scratch/models" z_turbo z_text z_vae
+python3 scripts/alexlab/z_ui.py --schema scripts/alexlab/z_nodes.json --out "$lab/workflows/z-generic.json"
+python3 scripts/alexlab/z_ui.py --schema scripts/alexlab/z_nodes.json --out "$lab/workflows/z-beach.json" --scene beach
+```
+
 ## Inspect without ranking
 
 Use ImageMagick 7, Liberation Sans, OpenCV, NumPy and Pillow. Example after copying results to the local lab directory.
@@ -107,9 +119,11 @@ Batch L uses text only. P repeats the photographer wording at three seeds. R che
 test_args=(--base-url http://127.0.0.1:18319 --output "$lab/.." --limit 18 --seconds 4800 --cooldown 45 --dry-run)
 python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch L --suite camera --scenes beach kitchen bus --only plain phone objects cfg negative negative_at_one
 python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch P --suite observer --scenes beach --seeds 27012026 13042024 31102025
-python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch R --suite reference_words --scenes beach --seeds 27012026 13042024 31102025
+python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch R --suite reference_words --width 1024 --scenes beach --seeds 27012026 13042024 31102025
 python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch U --suite edit_focus --scenes beach stairs plaza --only plain objects cfg negative negative_at_one
 ```
+
+The diagnostic option --width 1024 projects the reference and the target to the same 1024 × 1280 canvas. The saved production workflow keeps its own 1280 × 1600 dimensions. Compare treatments within one canvas before checking transfer to the larger one.
 
 --cooldown sets a gap between new jobs in seconds. Use it for local testing if needed. No gap is added for previously verified files. The batch limit only controls submissions. The server and any rented machine remain active after the batch. Close an idle rental immediately.
 

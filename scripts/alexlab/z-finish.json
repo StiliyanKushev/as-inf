@@ -1,0 +1,738 @@
+{
+  "id": "f7b3b2c5-364d-5cd6-97ad-f2cb22a26315",
+  "revision": 0,
+  "last_node_id": 100,
+  "last_link_id": 14,
+  "nodes": [
+    {
+      "id": 100,
+      "type": "LoadImage",
+      "title": "01   /   Saved 4∶5 image",
+      "pos": [
+        40,
+        100
+      ],
+      "size": [
+        435,
+        624
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "finished.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "finished.png"
+      },
+      "color": "#213c50",
+      "bgcolor": "#315574"
+    },
+    {
+      "id": 62,
+      "type": "CLIPLoader",
+      "title": "Qwen 3   ·   4B",
+      "pos": [
+        40,
+        1140
+      ],
+      "size": [
+        390,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 1,
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            1,
+            2
+          ]
+        }
+      ],
+      "widgets_values": [
+        "qwen_3_4b.safetensors",
+        "lumina2",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen_3_4b.safetensors",
+        "type": "lumina2",
+        "device": "default"
+      }
+    },
+    {
+      "id": 63,
+      "type": "VAELoader",
+      "title": "Image VAE",
+      "pos": [
+        40,
+        1360
+      ],
+      "size": [
+        390,
+        95
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 2,
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            5,
+            11
+          ]
+        }
+      ],
+      "widgets_values": [
+        "ae.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "ae.safetensors"
+      }
+    },
+    {
+      "id": 66,
+      "type": "UNETLoader",
+      "title": "Z-Image Turbo BF16",
+      "pos": [
+        40,
+        940
+      ],
+      "size": [
+        390,
+        118
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 3,
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "widgets_values": [
+        "z_image_turbo_bf16.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "z_image_turbo_bf16.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    {
+      "id": 67,
+      "type": "CLIPTextEncode",
+      "title": "02   /   Detail prompt",
+      "pos": [
+        525,
+        100
+      ],
+      "size": [
+        362,
+        163
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 4,
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "widgets_values": [
+        "realism"
+      ],
+      "widgets_values_named": {
+        "text": "realism"
+      },
+      "color": "#503d2c",
+      "bgcolor": "#674d3b"
+    },
+    {
+      "id": 71,
+      "type": "CLIPTextEncode",
+      "title": "Empty conditioning",
+      "pos": [
+        530,
+        1150
+      ],
+      "size": [
+        320,
+        150
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 5,
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "text": ""
+      }
+    },
+    {
+      "id": 70,
+      "type": "ModelSamplingAuraFlow",
+      "title": "Sampling shift",
+      "pos": [
+        530,
+        940
+      ],
+      "size": [
+        320,
+        100
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 6,
+      "properties": {
+        "Node name for S&R": "ModelSamplingAuraFlow",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "widgets_values": [
+        3.0
+      ],
+      "widgets_values_named": {
+        "shift": 3.0
+      }
+    },
+    {
+      "id": 80,
+      "type": "VAEEncode",
+      "title": "Encode saved pixels",
+      "pos": [
+        530,
+        1392
+      ],
+      "size": [
+        320,
+        100
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 7,
+      "properties": {
+        "Node name for S&R": "VAEEncode",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "pixels",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 69,
+      "type": "KSampler",
+      "title": "03   /   Denoise   ·   try 0.15 to 0.33",
+      "pos": [
+        525,
+        325
+      ],
+      "size": [
+        362,
+        365
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 8,
+      "properties": {
+        "Node name for S&R": "KSampler",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 6
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 7
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 8
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "widgets_values": [
+        27012026,
+        "fixed",
+        5,
+        1.0,
+        "dpmpp_2m_sde",
+        "beta",
+        0.33
+      ],
+      "widgets_values_named": {
+        "seed": 27012026,
+        "steps": 5,
+        "cfg": 1.0,
+        "sampler_name": "dpmpp_2m_sde",
+        "scheduler": "beta",
+        "denoise": 0.33
+      },
+      "color": "#503d2c",
+      "bgcolor": "#674d3b"
+    },
+    {
+      "id": 65,
+      "type": "VAEDecode",
+      "title": "Decode result",
+      "pos": [
+        1000,
+        1050
+      ],
+      "size": [
+        320,
+        106
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 9,
+      "properties": {
+        "Node name for S&R": "VAEDecode",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 10
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            12,
+            13
+          ]
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 83,
+      "type": "SaveImage",
+      "title": "04   /   Same size   ·   check the face",
+      "pos": [
+        956,
+        100
+      ],
+      "size": [
+        470,
+        660
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 10,
+      "properties": {
+        "Node name for S&R": "SaveImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "AlexTexture/native"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "AlexTexture/native"
+      },
+      "color": "#234536",
+      "bgcolor": "#355c49"
+    },
+    {
+      "id": 84,
+      "type": "ImageScale",
+      "title": "4∶5 center crop   ·   Lanczos",
+      "pos": [
+        1500,
+        1050
+      ],
+      "size": [
+        370,
+        195
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 11,
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "widgets_values": [
+        "lanczos",
+        1080,
+        1350,
+        "center"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "lanczos",
+        "width": 1080,
+        "height": 1350,
+        "crop": "center"
+      }
+    },
+    {
+      "id": 85,
+      "type": "SaveImage",
+      "title": "05   /   Posting copy   ·   1080 × 1350",
+      "pos": [
+        1494,
+        100
+      ],
+      "size": [
+        470,
+        660
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 12,
+      "properties": {
+        "Node name for S&R": "SaveImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "AlexTexture/post"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "AlexTexture/post"
+      },
+      "color": "#234536",
+      "bgcolor": "#355c49"
+    }
+  ],
+  "links": [
+    [
+      1,
+      62,
+      0,
+      67,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      62,
+      0,
+      71,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      66,
+      0,
+      70,
+      0,
+      "MODEL"
+    ],
+    [
+      4,
+      100,
+      0,
+      80,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      63,
+      0,
+      80,
+      1,
+      "VAE"
+    ],
+    [
+      6,
+      70,
+      0,
+      69,
+      0,
+      "MODEL"
+    ],
+    [
+      7,
+      67,
+      0,
+      69,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      8,
+      71,
+      0,
+      69,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      9,
+      80,
+      0,
+      69,
+      3,
+      "LATENT"
+    ],
+    [
+      10,
+      69,
+      0,
+      65,
+      0,
+      "LATENT"
+    ],
+    [
+      11,
+      63,
+      0,
+      65,
+      1,
+      "VAE"
+    ],
+    [
+      12,
+      65,
+      0,
+      83,
+      0,
+      "IMAGE"
+    ],
+    [
+      13,
+      65,
+      0,
+      84,
+      0,
+      "IMAGE"
+    ],
+    [
+      14,
+      84,
+      0,
+      85,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "ALEX   /   Optional texture pass     ·     saved 4∶5 photo",
+      "bounding": [
+        0,
+        0,
+        2020,
+        825
+      ],
+      "color": "#3b7382",
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "PIPES   /   Z-Image Turbo     ·     5 steps",
+      "bounding": [
+        0,
+        851,
+        2020,
+        726
+      ],
+      "color": "#665379",
+      "font_size": 25,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.53,
+      "offset": [
+        126,
+        102
+      ]
+    }
+  },
+  "version": 0.4
+}

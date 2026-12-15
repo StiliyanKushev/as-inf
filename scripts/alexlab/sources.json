@@ -646,5 +646,71 @@
     "level": "Cross-model anecdote",
     "finding": "A different model puts a visible phone in a supposed first-person selfie. The poster describes the result as a third person photographing a selfie.",
     "test": "Count visible phones and additional photographers separately. This account motivates a test and supplies no direct Krea evidence."
+  },
+  {
+    "url": "https://remix.camera/blog/flux-dev-vs-krea-2-character-lora",
+    "level": "Creator comparison",
+    "finding": "The same 46 photographs and 35 prompt texts fed three routes. The publisher preferred its Krea style stack on selfies by 9 points to 6. The scoring combines appearance and adherence.",
+    "test": "Count unobscured eyes, lighting and wardrobe separately. A prompt and a seed only pair conditions within a model."
+  },
+  {
+    "url": "https://remix.camera/blog/instafame-0-5-vs-1-0-blind-test",
+    "level": "Same publisher, strength follow-up",
+    "finding": "One blinded owner gave one style setting 7 outright wins, the other 5 and 8 ties. The pose group tied. Only six pairs were shown.",
+    "test": "Keep an explicit tie option. Test the base against the style treatment separately for environmental pictures."
+  },
+  {
+    "url": "https://civitaiarchive.com/models/3012015?modelVersionId=3512791",
+    "level": "Adapter author, archived card",
+    "finding": "The phone-look recipe uses Krea Raw, a 0.85 Turbo LoRA, another 0.85 style LoRA, an alternate VAE and SeedVR2. Its small reported likeness change has no uncertainty estimate.",
+    "test": "Avoid attributing its entire gallery look to one file. Repeat on the same latent with and without the post-process."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vcxql0/what_is_your_preferred_realism_lora_stack_for/",
+    "level": "Unresolved Krea failure",
+    "finding": "A trained-character user reports changes in build and height with realism stacks despite keeping a similar face. Later activation is suggested without an A/B result.",
+    "test": "Compare silhouette, sleeve edges and stance across matched style pairs."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1y3uhfy/krea_2_character_lora_olive_skin_always_comes_out/",
+    "level": "Reported single-character control",
+    "finding": "A creator still saw unusually smooth skin with the custom character weight switched off on Krea Turbo. The synthetic training set is a confound for matching the identity.",
+    "test": "Check a subject-free scene, a plain text portrait and an adapter render independently."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v5oayu/krea_2_usdu_skin_cracks_weird_textures/",
+    "level": "Krea tiled upscale failure",
+    "finding": "The poster tried several strengths and two VAEs while investigating fractured skin. Others proposed tile scale and stacked sharpening. The thread gives no decisive attribution.",
+    "test": "Keep native frames. Check for artifacts that first appear in the detail or final grade stage."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1sabvae/how_to_get_rid_of_ai_skin/",
+    "level": "Separate editor report",
+    "finding": "After producing a rotation dataset, a user lost skin detail seen in the original portrait. Replies suggest a shorter low-denoise pass and disagree about the right stage.",
+    "test": "Retain a low-strength and a no-sampling control next to 0.33."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1sew3er/are_there_any_good_img2img_workflows_for_zimage/",
+    "level": "Community troubleshooting",
+    "finding": "One answer suggests a milder second diffusion pass for an already noisy result. Another route includes a learned upscaler at a different resolution.",
+    "test": "Hold dimensions fixed when checking actual changes in the face."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1t12tz1/remade_the_gatekept_advanced_face_detail_workflow/",
+    "level": "Community reconstruction",
+    "finding": "A recreation splits character generation, face detail and upscaling. The description includes author guesses about the original upscale subgraph.",
+    "test": "Test a supplied executable graph separately from attempts to reconstruct its advertised appearance."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1x8e3dd/moss_prompting_tips/",
+    "level": "MOSS prompting discussion",
+    "finding": "Participants suggest everyday camera and exposure phrases or a longer automatic scene rewrite. They give no blinded comparison on the same identity.",
+    "test": "Try a literal short scene before camera language and an automatic rewrite. Review camera props in frame."
+  },
+  {
+    "url": "https://civarchive.com/models/2268008?modelVersionId=3371723",
+    "level": "Adapter card, archived",
+    "finding": "A creator reports training a MOSS and a Krea variant with the same collection of phone photos. The recommended strengths differ by version and architecture.",
+    "test": "Verify the file family and version before using a recommendation. Test each family against a bare checkpoint."
   }
 ]

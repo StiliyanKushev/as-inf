@@ -62,7 +62,7 @@ class Trials(unittest.TestCase):
                             self.assertEqual(api["36"]["inputs"]["model"],["10",0])
                             self.assertNotIn("1", api)
                             self.assertNotIn("28", api)
-                        if suite in ("reference_words","edit_focus","native_styles"):
+                        if suite in ("reference_words","edit_focus","native_styles","sample"):
                             for k in ("7","8","62","28"):
                                 self.assertNotIn(k,api)
                             if "16" in api:
@@ -92,6 +92,18 @@ class Trials(unittest.TestCase):
                 self.assertEqual(api["32"]["class_type"], "Flux2Scheduler")
                 self.assertEqual(api["30"]["inputs"]["noise_seed"],SEEDS[0])
                 self.assertEqual("15" in api, name=="trained")
+
+    def test_smaller_canvas(self):
+        from experiment import set_canvas
+        import copy
+        g = copy.deepcopy(self.base)
+        for w in (0, -64, 1079):
+            with self.assertRaises(ValueError):
+                set_canvas(g, w)
+        self.assertEqual(set_canvas(g, 1024), 1280)
+        for key in ("13", "15"):
+            n = g[key]["inputs"]
+            self.assertEqual([n["width"], n["height"]], [1024, 1280])
 
     def test_eye_control(self):
         pairs = {}
@@ -139,6 +151,25 @@ class Trials(unittest.TestCase):
             self.assertEqual(next(n for n in ui["nodes"] if n["id"]==30)["widgets_values"],
                              [SEEDS[0],"fixed"])
             self.assertEqual(len(ui["links"]),len({edge[0] for edge in ui["links"]}))
+
+    def test_optional_z_ui(self):
+        from z_ui import graph_for, workflow
+        from runner import prune
+        from finish import zfinish
+        here = Path(__file__).parent
+        spec = json.loads((here/"z_nodes.json").read_text())
+        self.assertEqual(workflow(graph_for(),spec,"generic-z33"),
+                         json.loads((here/"z-finish.json").read_text()))
+        for scene in PHRASES:
+            for name, old, _ in zfinish(scene, SEEDS[0]):
+                if name not in ("z15","z22","z33"):
+                    continue
+                g = graph_for(scene, name)
+                self.assertEqual(prune(g,["65"]),prune(old,["65"]))
+                self.assertEqual(graph_from_ui(workflow(g,spec,scene+"-"+name)),g)
+                self.assertEqual(g["83"]["inputs"]["images"],["65",0])
+                self.assertEqual(g["84"]["inputs"]["image"],["65",0])
+                self.assertEqual(g["84"]["inputs"]["crop"],"center")
 
     def test_gallery_paths(self):
         with tempfile.TemporaryDirectory() as d:

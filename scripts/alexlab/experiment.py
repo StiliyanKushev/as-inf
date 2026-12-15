@@ -49,6 +49,16 @@ def fixed_text(g, text):
     change(g, 28, prompt=text.strip().removeprefix("famegrid\n\n"))
 
 
+def set_canvas(g, width):
+    """Keep the scene projection and empty target at the same exact 4:5 ratio."""
+    if width <= 0 or width % 64:
+        raise ValueError("Choose a positive multiple of 64 for the width")
+    height = width * 5 // 4
+    for k in (13, 15):
+        change(g, k, width=width, height=height)
+    return height
+
+
 def config_graph(template, scene, seed, prompt, *, full=False):
     g = copy.deepcopy(template)
     if scene:
@@ -199,6 +209,7 @@ def main():
     parser.add_argument("--seeds", nargs="+", type=int, default=[SEEDS[0]])
     parser.add_argument("--only", nargs="+")
     parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--width", type=int, help="Override the 4:5 source and rendering width together")
     parser.add_argument("--cooldown", type=int, default=0, help="Idle seconds between submissions")
     parser.add_argument("--seconds", type=int, default=2400)
     parser.add_argument("--base-url", default="http://127.0.0.1:8188")
@@ -218,6 +229,8 @@ def main():
                 tag = f"{scene}-{seed}-{name}"
                 params = dict(suite=args.suite, scene=scene, seed=seed, variant=name,
                               workflow_sha256=sha(args.workflow))
+                if args.width is not None:
+                    params.update(width=args.width, height=set_canvas(g, args.width))
                 planned.append((tag, g, stages, params, extra))
     if not planned or len({p[0] for p in planned}) != len(planned):
         parser.error("Choose at least one case and remove duplicate seeds or scenes")

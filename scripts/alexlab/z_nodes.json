@@ -1,0 +1,248 @@
+{
+  "CLIPLoader": {
+    "inputs": {
+      "clip_name": [
+        "COMBO",
+        false
+      ],
+      "type": [
+        "COMBO",
+        false
+      ],
+      "device": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "CLIP",
+        "CLIP"
+      ]
+    ]
+  },
+  "CLIPTextEncode": {
+    "inputs": {
+      "text": [
+        "STRING",
+        false
+      ],
+      "clip": [
+        "CLIP",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "CONDITIONING",
+        "CONDITIONING"
+      ]
+    ]
+  },
+  "ImageScale": {
+    "inputs": {
+      "image": [
+        "IMAGE",
+        false
+      ],
+      "upscale_method": [
+        "COMBO",
+        false
+      ],
+      "width": [
+        "INT",
+        false
+      ],
+      "height": [
+        "INT",
+        false
+      ],
+      "crop": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ]
+  },
+  "KSampler": {
+    "inputs": {
+      "model": [
+        "MODEL",
+        false
+      ],
+      "seed": [
+        "INT",
+        true
+      ],
+      "steps": [
+        "INT",
+        false
+      ],
+      "cfg": [
+        "FLOAT",
+        false
+      ],
+      "sampler_name": [
+        "COMBO",
+        false
+      ],
+      "scheduler": [
+        "COMBO",
+        false
+      ],
+      "positive": [
+        "CONDITIONING",
+        false
+      ],
+      "negative": [
+        "CONDITIONING",
+        false
+      ],
+      "latent_image": [
+        "LATENT",
+        false
+      ],
+      "denoise": [
+        "FLOAT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "LATENT",
+        "LATENT"
+      ]
+    ]
+  },
+  "LoadImage": {
+    "inputs": {
+      "image": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ],
+      [
+        "MASK",
+        "MASK"
+      ]
+    ]
+  },
+  "ModelSamplingAuraFlow": {
+    "inputs": {
+      "model": [
+        "MODEL",
+        false
+      ],
+      "shift": [
+        "FLOAT",
+        false
+      ],
+      "sampling": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "MODEL",
+        "MODEL"
+      ]
+    ]
+  },
+  "SaveImage": {
+    "inputs": {
+      "images": [
+        "IMAGE",
+        false
+      ],
+      "filename_prefix": [
+        "STRING",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "images",
+        "IMAGE"
+      ]
+    ]
+  },
+  "UNETLoader": {
+    "inputs": {
+      "unet_name": [
+        "COMBO",
+        false
+      ],
+      "weight_dtype": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "MODEL",
+        "MODEL"
+      ]
+    ]
+  },
+  "VAEDecode": {
+    "inputs": {
+      "samples": [
+        "LATENT",
+        false
+      ],
+      "vae": [
+        "VAE",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ]
+  },
+  "VAEEncode": {
+    "inputs": {
+      "pixels": [
+        "IMAGE",
+        false
+      ],
+      "vae": [
+        "VAE",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "LATENT",
+        "LATENT"
+      ]
+    ]
+  },
+  "VAELoader": {
+    "inputs": {
+      "vae_name": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "VAE",
+        "VAE"
+      ]
+    ]
+  }
+}
