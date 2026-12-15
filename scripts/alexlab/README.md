@@ -58,6 +58,17 @@ The default location is /workspace/ComfyUI/output/AlexLab-2026-12-14. The runner
 
 The six paths in klein.py are standalone native FLUX.2 Klein tests. Copy the source and first-pass stages of the A control as alexlab_source_SCENE_SEED.png and alexlab_scene_SCENE_SEED.png respectively. Use the actual scene name and decimal seed. The local server default for this script is 127.0.0.1 port 18319. Use --only to select individual cases, and check the trained adapter against staging.py before running the trained variant.
 
+## Open the separate identity editor
+
+[Klein finish](klein-finish.json) is a native ComfyUI second pass. This uses the K second_crop design. It does not create a new setting or new background people by itself. Use a generated first render, with the outfit and overall composition already in place.
+
+1. Choose a 4∶5 first render in the left input. The workflow expects first_render.png until you select one.
+2. Select [the 1024 px neutral portrait](../../assets/persona_refs/persona_front_neutral.png) in the second input. The crop is specific to this image. If using another square portrait, check the hairline, eyes and chin against the 640 px crop at x 192 and y 16.
+3. Keep the general instruction or add the visible clothes, hairstyle, gaze and lighting. For sunglasses, describe the sunglasses. Avoid specifying eye colour when the eyes are hidden.
+4. Run once. Look in AlexFinish for the native 1088 × 1360 output and the 1080 × 1350 downsample. Both use the same render. The panel defaults to a fixed seed.
+
+The checkpoints are flux-2-klein-9b.safetensors, qwen_3_8b_fp4mixed.safetensors and flux2-vae.safetensors. The generic version omits scene-specific text. Reproduce the study instruction using `python3 scripts/alexlab/klein_ui.py --schema scripts/alexlab/klein_nodes.json --scene stairs --out /tmp/klein-stairs.json`. Use beach or plaza for the other scenes. These versions expect the original saved scene filenames. Only the small public node schema is checked in.
+
 ## Fixed-frame follow-ups
 
 F, G and H read the same 8-bit scene PNG from batch A for each location. Store the files under the server's input directory with names such as `alexlab_scene_beach_27012026.png`. Copy the persona images there from `assets/persona_refs`. For Z, use K's second_crop **identity** output as `alexlab_K_beach_27012026.png` and likewise for the other two locations. The fixed input and the test seed have different purposes. Adjust the paths to match the server.

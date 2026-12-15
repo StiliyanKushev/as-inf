@@ -12,6 +12,7 @@ from experiment import (DEFAULT, DEFAULT_OLD, PHRASES, SEEDS, ablations, wearing
 from klein import variants
 from finish import pose, structure, zfinish
 from gallery import inside
+from klein_ui import finish_graph, make
 from recipes import SUITES
 from runner import check_name, graph_from_ui, sha, Session, stage_graph
 
@@ -116,6 +117,19 @@ class Trials(unittest.TestCase):
                 if name=="z33":
                     self.assertEqual(prompt["67"]["inputs"]["text"],"realism")
                     self.assertEqual(prompt["69"]["inputs"]["denoise"],.33)
+
+    def test_klein_ui(self):
+        here = Path(__file__).parent
+        spec = json.loads((here/"klein_nodes.json").read_text())
+        generic = make(finish_graph(generic=True), spec, "generic")
+        self.assertEqual(generic,json.loads((here/"klein-finish.json").read_text()))
+        for scene in PHRASES:
+            g = finish_graph(scene)
+            ui = make(g,spec,scene)
+            self.assertEqual(graph_from_ui(ui),g)
+            self.assertEqual(next(n for n in ui["nodes"] if n["id"]==30)["widgets_values"],
+                             [SEEDS[0],"fixed"])
+            self.assertEqual(len(ui["links"]),len({edge[0] for edge in ui["links"]}))
 
     def test_gallery_paths(self):
         with tempfile.TemporaryDirectory() as d:
