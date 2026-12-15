@@ -54,6 +54,8 @@ In D, General Edit was active, with no style stacks. Euler, simple, eight steps,
 
 This agrees with a quarter-width positional shift. Parts of the old scene can follow that shift precisely. A smaller group of matches does not guarantee a better picture. The beside stairwell lost the expected stair layout. The direct beach shot changed some of the image while reproducing specific people. A separate within-image inspection caught the same cluster of people twice on the left of archived configuration 043, seed 13042024. Both defects are worth checking at full resolution.
 
+The first J run used the same camera, subject description, green clothes and request for a second shot for three different positions. With seed 27012026, aligned weight 2 preserved even the screenshot arrow, with 85 of the 96 possible side tiles returning close to their original position. Beside produced two women in near-identical poses. The quarter shift placed the figure in two positions at different angles, keeping 47 matching tiles together at a horizontal displacement of 164. Only the beside pair triggered the updated gallery warning. Visual review remains necessary.
+
 ## Where the choices came from
 
 - A [community Turbo phone recipe](https://www.reddit.com/r/StableDiffusion/comments/1v9gj77/nolora_krea_2_turbo_smartphone_realism_in_6ish/) motivated L. The four-by-five scenes are our own. [Pinned sampler code](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/samplers.py#L610) explains the CFG 1 result.

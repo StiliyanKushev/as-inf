@@ -155,7 +155,7 @@ function draw(){
   actions.append(anchor('Open PNG ↗',t.r.outputs[t.stage]),pinButton(t));
   if(!blind&&t.r.graph)actions.append(anchor('API graph ↗',t.r.graph));
   if(!blind&&t.r.params)pane.append(el('small',Object.entries(t.r.params).map(([k,x])=>k+' '+x).join(' · ')));
-  if(!blind&&+info.match_tiles>=5 && Math.abs(+info.offset_y)<=5 && +info.best>=.85){
+  if(!blind&&info.repetition){
    pane.append(el('small','Check repeated details '+Math.round(+info.offset_x/6.4)+'% of the width apart. Repeating patterns can be intentional.'));
   }
   pane.append(steps,actions);v.append(pane)

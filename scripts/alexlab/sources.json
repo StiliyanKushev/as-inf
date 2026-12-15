@@ -898,5 +898,41 @@
     "level": "Interactive demo implementation",
     "finding": "This compatibility change introduces explicit reference placement. Its note describes freeing pose constraints when placing the input beside the target.",
     "test": "Distinguish location of reference tokens from the attention multiplier. No visual similarity percentage is implied."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/54",
+    "level": "Independent user colour complaint",
+    "finding": "A user observed a source-dependent warm cast in Krea edits despite a colour-preservation instruction. This thread has no successful follow-up.",
+    "test": "Sample neutral tiles in a saved scene, before the final grade or any colour transfer. Verbal requests alone are an uncertain control."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/6",
+    "level": "Early publisher discussion",
+    "finding": "A pose-transfer request elicited a reply about missing training data at the time. The author distinguished two-person poses from single-subject use.",
+    "test": "Do not assume the edit adapter is a joint-level pose controller. The exchange predates later versions."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/51",
+    "level": "Individual follow-up workflow",
+    "finding": "One commenter uses a separate detail pass at 0.42 denoise. The proposed simultaneous 0.5 plus 0.5 combination was not validated.",
+    "test": "Keep regional identity changes separate from the main scene. Require an actual test of light continuity and compare to no regional processing."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/39",
+    "level": "Training data request",
+    "finding": "The creator solicited matched source, instruction and result triplets with alternate angles or groups of people.",
+    "test": "Evaluate alternate takes and bystander changes as separate targets. A call for data does not document what entered the final model."
+  },
+  {
+    "url": "https://github.com/xducer/comfyui-gg-krea2/blob/main/docs/edit-prep.md",
+    "level": "Third-party Krea workflow documentation",
+    "finding": "This implementation shows an aligned scene, a beside portrait, identity and general edit each at 0.5, Euler and Normal with nine steps, plus a separate rebalance setting. The author cautions that strong adapters change texture.",
+    "test": "Compare the adapter mix as a factor before adding custom rebalance. Grounding and the VAE source affect different parts of the graph."
+  },
+  {
+    "url": "https://github.com/einhorn13/comfyui-editdriftfix/blob/main/README.md",
+    "level": "Post-edit correction design",
+    "finding": "This tool estimates translation, zoom and colour changes on an unchanged background and blends local changes into the original image.",
+    "test": "Useful as an example of registration diagnostics. Reinstating a photographed background contradicts the request for a distinct second take."
   }
 ]

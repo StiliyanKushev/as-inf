@@ -163,6 +163,15 @@ class Trials(unittest.TestCase):
                                        ("W","turbo",False),("W","edit_sde",True)):
             self.assertEqual(has_source(dict(batch=batch,variant=variant)),expected)
 
+    def test_check_repeat(self):
+        from gallery import repeat_hint
+        self.assertFalse(repeat_hint({}))
+        r=dict(match_tiles="10",offset_y="6",best="0.9547",y_span="432")
+        self.assertTrue(repeat_hint(r))
+        self.assertFalse(repeat_hint({**r,"best":"0.86"}))
+        self.assertFalse(repeat_hint({**r,"y_span":"78"}))
+        self.assertTrue(repeat_hint({**r,"offset_y":"-4","best":"0.86","match_tiles":"5"}))
+
     def test_moss(self):
         from moss import trials, NEG
         import copy

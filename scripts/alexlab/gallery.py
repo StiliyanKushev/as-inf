@@ -92,6 +92,18 @@ def has_source(row):
                      "J","J2","J3","U")
 
 
+def repeat_hint(r):
+    n=int(r.get("match_tiles") or 0)
+    if n<5:
+        return False
+    score=float(r["best"])
+    aligned=abs(int(r["offset_y"]))<=5 and score>=.85
+    # A full-height repeated figure can be a few pixels above or below the first.
+    # Exploratory second rule prompted by the first J/beside trial, not validated.
+    long=n>=8 and int(r["y_span"])>180 and score>=.90
+    return aligned or long
+
+
 def inside(root,value):
     p=root/value
     if not p.resolve().is_relative_to(root.resolve()) or not p.is_file():
@@ -172,6 +184,7 @@ def assemble(root,batches,size=350):
             row["info"][stage]={k:r[k] for k in ("width","height","side_ratio","face_luma",
                                                  "alex_reserve","dark_pct","light_pct","match_tiles",
                                                  "offset_x","offset_y","best","y_span") if r.get(k)}
+            row["info"][stage]["repetition"]=repeat_hint(r)
         key="/".join([row["batch"],row["scene"],row["seed"],row["variant"]])
         row["id"]=hashlib.sha256(key.encode()).hexdigest()[:10]
     if len({r["id"] for r in data})!=len(data):
