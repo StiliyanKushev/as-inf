@@ -1,6 +1,8 @@
 """AlexLab full-frame identity composite. Optional and separate from the main workflow."""
 from pathlib import Path
 
+from .brief import FinishPrompt, TakePrompt, TakeSettings
+
 
 class KeepScene:
     @classmethod
@@ -149,9 +151,14 @@ class ShadowExposure:
         return torch.stack(images),torch.stack(fields)
 
 
-NODE_CLASS_MAPPINGS={"ASInfKeepScene":KeepScene,"ASInfStoredPixels":StoredPixels,
+NODE_CLASS_MAPPINGS={"ASInfTakeSettings":TakeSettings,"ASInfTakePrompt":TakePrompt,
+                     "ASInfFinishPrompt":FinishPrompt,
+                     "ASInfKeepScene":KeepScene,"ASInfStoredPixels":StoredPixels,
                      "ASInfEdgeControl":EdgeControl,"ASInfShadowExposure":ShadowExposure}
-NODE_DISPLAY_NAME_MAPPINGS={"ASInfKeepScene":"AlexLab · Keep generated scene",
+NODE_DISPLAY_NAME_MAPPINGS={"ASInfTakeSettings":"AlexLab · Scene settings",
+                            "ASInfTakePrompt":"AlexLab · Scene request",
+                            "ASInfFinishPrompt":"AlexLab · Identity details",
+                            "ASInfKeepScene":"AlexLab · Keep generated scene",
                             "ASInfStoredPixels":"AlexLab · PNG precision",
                             "ASInfEdgeControl":"AlexLab · Edge study",
                             "ASInfShadowExposure":"AlexLab · Shadow exposure"}

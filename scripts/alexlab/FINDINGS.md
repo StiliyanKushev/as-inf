@@ -34,6 +34,20 @@ R repeats the beach edit on three matched seeds at 1024 × 1280. A visible foreg
 
 The [Omni v1](https://huggingface.co/cebeuq/krea-2-omni-v1) comparison OM starts with the generated J2 take. There is no eye-colour instruction. The prompt explicitly asks to keep sunglasses on the beach. The single view, three views, cropped three views and three variations with the recommended photographic adapters all lost the glasses in one seed. Visual inspection and both parsers agree. The short Klein instructions in J5 kept them on that same first render. This implicates the edit stage on this seed. The two pipelines also have different wording and latent sizes, so this alone does not establish a general model advantage.
 
+### Three portraits and two photographic adapters
+
+The Omni node reported one 768 × 768 portrait or three 624 × 624 portraits per 1024 × 1280 scene. OM used manual grid placement, FP8 Krea 2 Turbo and eight Euler steps at CFG 1.0. These are the medians against the same six held-out synthetic views per generated subject. Higher scores indicate resemblance under this measurement. They cannot establish photographic realism.
+
+| Scene | One | Three | Three, cropped | Three with Realism | Three with both | One with both |
+|---|---:|---:|---:|---:|---:|---:|
+| Beach | .618 | .671 | .629 | .682 | .658 | .593 |
+| Plaza | .417 | .471 | .420 | .501 | .479 | .394 |
+| Stairs | .545 | .602 | .581 | .558 | .574 | .532 |
+
+Using three portraits increased the number in all three pairs without the photographic adapters. The per-view framing and pixel budget also changed. The beach scene lost the sunglasses in all six edits. Five plaza edits kept them. With three portraits plus both photo adapters, the head turned toward the camera and the glasses vanished. The same adapters with a single portrait kept them. All six stair edits avoided adding eyewear. The checks cover just one base image per scene and a single finish seed. Manual review agreed with the two accessory parsers on all 18 cases. The portrait comparisons can favour exposed eyes and forward-facing heads.
+
+The first take still matters. For instance, the darker stair treads and the hand placement were already visible in the generated scene. Side areas changed further after Omni. This is a whole-image edit. The J5 masked alternative preserves the remaining pixels of that take, but can retain existing defects as well.
+
 ## Interpreting the human comparisons
 
 The reviewer preferred the Klein finish in two early pairs. In the first pair, the finish, grade and visibility of the eyes differed together. In the other, the reviewer pointed to lighting and an overly centered face. The matched beach and plaza comparisons subsequently favored the 0.33 Z-Image final pass, with the presentation order reversed. The second vote is inferred from the reply referring to the first image as more plastic. These are informal preferences from one viewer on a phone. They do not measure fooling a panel of independent observers.

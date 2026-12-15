@@ -1648,5 +1648,65 @@
     "level": "Semantic parser with public code",
     "finding": "The parser offers an eyeglasses class, along with separate eye, brow, hair and mouth labels and a choice of ONNX backbones.",
     "test": "Check its mistakes against manual accessory labels before using it as a counter or a source of edit masks."
+  },
+  {
+    "url": "https://note.com/sakurano723/n/nc3396122dced",
+    "level": "Japanese practitioner comparison",
+    "finding": "Testing grain, camera descriptions and softer rendering across ChatGPT, Grok and Muse, the author reports a weak grain setting for close shots could be excessive on full bodies. Preferences also changed with the generator.",
+    "test": "Compare subtle grain at a fixed final size. A single noise amplitude may fail across framing and skin size. Keep grain off in the control."
+  },
+  {
+    "url": "https://www.reddit.com/r/generativeAI/comments/1vf62nj/realistic_ai_skin_comes_from_shared_flash/",
+    "level": "User explanation with two examples",
+    "finding": "The author studies where flash highlights, eye shadows and skin tones fall relative to other objects. Requesting realistic skin had previously produced an oily appearance.",
+    "test": "Compare joint light cues to the initial scene. In our stair case naming flash could itself cause a flare."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1rm8456/i_built_a_custom_node_for_physicsbased/",
+    "level": "Public physical post-processing proposal",
+    "finding": "The proposed node pairs a depth estimate with the picture and simulates several optical effects. Each can change the same pixel.",
+    "test": "Separate lens softness, light spread and noise. Reject additional blur unless it has a photographic reference."
+  },
+  {
+    "url": "https://github.com/rakshazi/krea2-prompting/blob/main/references/photoreal.md",
+    "level": "Model-specific prompt guide",
+    "finding": "The guide prioritizes light, materials and framing, with descriptive lens and film examples. It includes both deep and shallow focus terms.",
+    "test": "Use only observable light and clothing details in a controlled prompt. Measure if a lens instruction changes background legibility."
+  },
+  {
+    "url": "https://github.com/aoleg/photographic-styles-and-wildcards-for-Krea-2/blob/main/README.md",
+    "level": "Reusable prompting formats",
+    "finding": "The author maintains prose snippets in CSV and wildcard formats for language-encoder workflows, including a YAML version.",
+    "test": "Copy neither an entire style nor multiple modifiers into a control. Compare individual descriptions separately and log the expanded string."
+  },
+  {
+    "url": "https://arxiv.org/abs/2610.28195",
+    "level": "Controlled preference bias study",
+    "finding": "Face attractiveness can change human quality votes, model rankings and reward metrics even when the real and generated labels point in the opposite direction.",
+    "test": "Ask separately about plausibility, resemblance and attractiveness, and keep the same framing in identity comparisons."
+  },
+  {
+    "url": "https://arxiv.org/abs/2311.10931",
+    "level": "Difficult real-image set",
+    "finding": "The authors selected 510 genuine pictures with a synthetic appearance to study detection mistakes.",
+    "test": "Do not label an image synthetic from smoothness alone. Review capture context and multiple scene cues."
+  },
+  {
+    "url": "https://github.com/Gourieff/ComfyUI-ReActor/issues/173",
+    "level": "Accessory mask failure report",
+    "finding": "The author shows that a point-based segmentation prompt covered glasses rather than the intended head. They report a different prompt hint helped.",
+    "test": "Inspect a displayed edit mask. This failure mode is distinct from an unmasked model removing eyewear."
+  },
+  {
+    "url": "https://github.com/yakhyo/face-parsing/blob/main/onnx_inference.py",
+    "level": "Parser reference implementation",
+    "finding": "The reference uses 512-square RGB with channel normalization, then assigns one class per pixel.",
+    "test": "Match the input conversion for both parsers before using their eyeglasses areas. Count disagreement and crowded shots."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1qznc0z/zimage_base_simple_workflow_for_high_quality/",
+    "level": "Base model user workflow",
+    "finding": "The Z-Image Base walkthrough changes from beta to normal on a short final sampling pass, using RES4LYF res_2s and CFG near four.",
+    "test": "Treat it as a different model and sampler. Reusing the Turbo low-noise recipe cannot establish how this Base configuration behaves."
   }
 ]

@@ -19,7 +19,7 @@ def main():
     dst=root/"custom_nodes"/src.name
     if not ((root/"main.py").is_file() and (root/"custom_nodes").is_dir()):
         parser.error("Choose the ComfyUI root containing main.py and custom_nodes")
-    codefiles=["keep.py","edge.py","shade.py","__init__.py"]
+    codefiles=["keep.py","edge.py","shade.py","brief.py","__init__.py"]
     sys.path.insert(0,str(src))
     from keep import DIGESTS
     for name in codefiles:
