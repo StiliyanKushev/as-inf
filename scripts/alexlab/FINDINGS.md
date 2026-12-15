@@ -111,6 +111,10 @@ At the beach the three-step versions change how the neckline sits and lose the h
 
 The [seed study](https://arxiv.org/abs/2405.14828) motivated a check with the same two seeds under a change of wording and a change of conditioning. It does not show that another model or canvas would duplicate a subject at the same seed.
 
+The two JN replays of the five-step image matched their respective J3 pictures pixel for pixel. On seed 31102025 all five variants containing “A second photograph a moment later” doubled the woman. Changing the opening to “A moment later” while keeping everything else the same gave one subject. Dropping the extra instruction altogether or specifying one woman also gave a single subject. The remaining comparisons include full alignment, removing the separate sentence about visitors, and leaving only the grounded text encoder or the image patch active for the last three steps. Those still doubled her. Seed 13042024 gave one woman in all eight.
+
+The change from “second” to “moment” shifted the number of near-position tile matches from 6 to 7 on the failing seed and 17 to 16 on the comparison seed. Full alignment produced 84 and 95. This small study points toward a wording interaction with the seed. The two seeds were selected after viewing the problem. A separate list of nine test seeds is recorded in commit 815b8f1.
+
 ### Checking the automatic scene text
 
 The [description audit](describe.py) runs the saved 4B Krea text encoder through the local ComfyUI 0.43 TextGenerate node. This reuses the loaded model as in [KreaReason](https://github.com/shootthesound/ComfyUI-KreaReason). It is a lab alternative to the earlier larger captioner. We inspected its text before any rendering.
@@ -134,6 +138,8 @@ All six matched pairs had identical uncomposited Klein input pixels. All 12 comp
 J5 repeats the pairs for the beach and plaza at five steps. Every pixel outside the saved edit masks matched the first generation, covering 93.0% to 95.1% of the frame. The first generation already changed some background details and softened or removed some of the original lights. Keeping it fixed through later stages cannot recover them. Across four pairs the median similarity to the six synthetic holdouts again fell with Z at 0.33. For example, on the beach with the short prompt the measurement moved from .37 to .20 and the shape and colour of the lips visibly changed. The sunglasses remained visible. The reviewer tentatively preferred the short prompt with Z in the earlier stairwell crop. Keep both versions for review.
 
 In a subsequent beach comparison with the same four frames in view (the screenshot, five-step first render and both finishes), the reviewer preferred the short prompt with Z for the smile. That is the output whose similarity measure dropped to .20. The vote concerns the expression in this particular shot. It says little about matching the six neutral and angled portraits.
+
+The reviewer also chose Z on the matched plaza comparison. A and B were reversed between the two grids. Both preferences are for one fixed seed. The reviewer still found the shadows in the first plaza render too sharp.
 
 ## What did real phone files change?
 
@@ -208,6 +214,27 @@ SE compared six 1080 × 1350 exports per scene. The table reports the actual pos
 | Selected edges, 1.20 | 11.0 | 2.18 | 4.92 | 2.0% |
 
 The [optional filter](../../custom_nodes/as_inf_scene_lock/edge.py) looks for isolated, medium-contrast brightness transitions. It can affect other contours. At 0.95 the sampled knit and tile patches stayed unchanged. Within the eyewear patch 1.7% of pixels changed by at most three levels. Across the beach and stairs 2.7% and 1.5% changed, respectively. The plaza shadow remained about 63 levels darker than the lit area. Its peak moved toward the source while the broad width moved away. This small, local effect may be hard to see on a phone. It cannot correct shadow direction, missing contact shadows, lighting geometry or a copied background.
+
+### The sharp edge on the new plaza take
+
+These are trials on a second framing. [The measurement code](check_shadows.py) checks file hashes before using new coordinates for a 39-column stretch of the floor between the shoes. It verifies all 250 bottom rows are identical after resizing J2 and the selected J5 edit. The discrepancy was already present before Alex was applied. A screenshot cannot tell us the original optical blur, focus, application processing, compression or camera distance. The source and new takes differ in those as well as paving and stance.
+
+| Same posting size, one seed | Gap in brightness | Peak per row | Inner width, px | Wider width, px |
+|---|---:|---:|---:|---:|
+| Cropped reference | 61.2 | 13.1 | 1.70 | 3.64 |
+| J2 scene and J5 with Alex | 81.0 | 33.6 | 0.84 | 1.62 |
+| CG full colour match | 81.8 | 33.4 | 0.85 | 1.66 |
+| SL original isolated edges | 81.0 | 32.5 | 0.89 | 1.71 |
+| SL guided exposure only | 66.4 | 27.0 | 0.87 | 1.73 |
+| SB edges with bright areas protected | 81.0 | 16.2 | 1.77 | 3.08 |
+| SB exposure and edges | 66.4 | 13.4 | 1.77 | 3.12 |
+| SQ colour, exposure and edges | 65.5 | 14.6 | 1.68 | 2.90 |
+
+The [darktable manual](https://docs.darktable.org/usermanual/5.6/en/module-reference/processing-modules/tone-equalizer/) and [photographers' examples](https://discuss.pixls.us/t/tone-equalizer-proposal/49314) prompted an SDR exposure experiment. A [self-guided filter](https://viplab.fudan.edu.cn/vip/attachments/download/3277/Guided_Image_Filter.pdf) selects zones where the same linear RGB multiplier applies. At up to 0.75 stops, simple and guided lifts produced very similar results at this edge. Both can misinterpret a dark material as shade. For example, the median level of a black dress patch on the stairs rose from 11 to 16. The guided lift alone changed at least one stored colour channel in 60% of the plaza and 86% of the stairwell. This is a broad change.
+
+The original edge treatment discounted the orange tile as a change of material. Normalizing the colour differences for brightness (SR) helped, but changed 17.7% of the sampled white trouser fold. SB uses the same relative colour test, restricts it by surrounding brightness and uses a 1.5 pixel radius. That edge pass alone changed 2.71% of plaza pixels, none in the selected shirt or trouser patches. The exposure and edge treatment combined changed 0.09% of the trouser patch. Other edges can still be affected. A protection mask can exclude individual regions.
+
+The parameters were adjusted while looking at this particular edge. These numbers measure the fit to one example. All shared columns on the same boundary are correlated. [Research on shadow perception](https://people.csail.mit.edu/gdp/papers/shadows.pdf) connects transition width to light geometry and surface distance. A convincing photograph needs a range of widths. [Cast and attached shadows](https://github.com/cvlab-stonybrook/ShadowDetectionAttached) are distinct phenomena. Neither experimental control understands geometry. Leave them off by default, especially in dim indoor shots.
 
 ## Where the choices came from
 

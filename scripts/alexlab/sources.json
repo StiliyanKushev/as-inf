@@ -1450,5 +1450,119 @@
     "level": "Skin colour implementation",
     "finding": "The code modifies hue and limits gains in colour intensity for a subset of colours. It explicitly leaves their lightness exposed to the grading step.",
     "test": "Compare cheek and shoulder brightness at the same positions. Increasing this setting alone cannot restore the original exposure."
+  },
+  {
+    "url": "https://arxiv.org/abs/2305.04745",
+    "level": "Research on softening portrait light",
+    "finding": "The authors vary the apparent diffusion of light on a portrait using learned changes to hard shadows and highlights while retaining general illumination.",
+    "test": "Test a hard boundary and local contrast separately. This is portrait work, so it supplies no guarantee for a cast shadow on tiled pavement."
+  },
+  {
+    "url": "https://arxiv.org/abs/2604.05180",
+    "level": "Multi-instance editing study",
+    "finding": "The authors report excess changes and misalignment when editing multiple subjects with similar appearances. Their benchmark tests instance-specific editing.",
+    "test": "Avoid interpreting successful global editing as evidence that the intended person alone changed. Check nearby subjects and hands."
+  },
+  {
+    "url": "https://qualcomm-ai-research.github.io/disco/",
+    "level": "Group-generation research",
+    "finding": "The authors separate repeated faces in a group from the wrong number of subjects. Their proposed remedy involves training.",
+    "test": "A generated headcount warning leaves many other crowd defects untested. Track repeated spatial patterns and visually compare small groups as well."
+  },
+  {
+    "url": "https://research.google/blog/hdr-photo-editing-with-machine-learning/",
+    "level": "HDR pipeline documentation",
+    "finding": "Google explains that a display's HDR image can be obtained from a standard rendition and a spatially varying gain map.",
+    "test": "A screenshot only supplies the displayed rendition. Preserve the SDR file and do not infer the original camera's full lighting from those pixels."
+  },
+  {
+    "url": "https://docs.darktable.org/usermanual/5.6/en/module-reference/processing-modules/tone-equalizer/",
+    "level": "Editing manual",
+    "finding": "The tone equalizer changes exposure in linear RGB, grouped by a guided monochrome mask of broad lighting regions.",
+    "test": "Compare region-guided exposure with an ordinary tone curve at the same shadow lift. Treat the screen capture as an SDR signal."
+  },
+  {
+    "url": "https://discuss.pixls.us/t/tone-equalizer-proposal/49314",
+    "level": "Field discussion with examples",
+    "finding": "Users describe one failure where a simple shadow lift flattens texture and another where an overly broad mask produces bright and dark fringes.",
+    "test": "Measure texture in neighbouring sun and shade, and look for halos on saturated tiles or dark posts."
+  },
+  {
+    "url": "https://discuss.pixls.us/t/tone-equalizer-how-to-raise-shadows/55307",
+    "level": "First-person comparison",
+    "finding": "A photographer trying to replicate a Capture One edit in darktable encounters unexpectedly interacting controls. The discussion connects those controls to the mask histogram.",
+    "test": "Use a small number of explicit exposure settings and check which surfaces they actually change before exposing a new workflow control."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1f74qvm/",
+    "level": "Practitioner suggestion outside Krea",
+    "finding": "One commenter who also saw unwanted dramatic lighting describes prompting ambient shadows. Others recommend an amateur-photo adapter for a different model.",
+    "test": "Change only the noon lighting phrase in the first pass, without changing the model or adding style adapters."
+  },
+  {
+    "url": "https://arxiv.org/abs/2606.26738",
+    "level": "HDR benchmark paper",
+    "finding": "The authors study light probes in 1,000 pairs with real lighting changes. They account for edits to white balance and find differences among models.",
+    "test": "Keep exposure, chromatic shifts and changes to the light source separate in the evaluation."
+  },
+  {
+    "url": "https://arxiv.org/abs/2609.10787",
+    "level": "Lighting evaluation method",
+    "finding": "The authors inpaint test objects and compare their estimated light direction, colour and distribution against controlled photographs.",
+    "test": "Material changes confound a direct pixel comparison. Treat a shoe-shadow line as evidence about that boundary alone."
+  },
+  {
+    "url": "https://arxiv.org/abs/2610.30740",
+    "level": "Shadow reasoning benchmark",
+    "finding": "A controlled test separates reading existing shadows from judging their physical validity. The authors report near-chance results for most evaluated vision-language models on validity.",
+    "test": "Do not use a model's visual endorsement as evidence that the scene lighting is physically correct. Inspect contact, direction and softness separately with a human reviewer."
+  },
+  {
+    "url": "https://viplab.fudan.edu.cn/vip/attachments/download/3277/Guided_Image_Filter.pdf",
+    "level": "Image filtering research",
+    "finding": "He, Sun and Tang describe a local linear model and regularized filter with a closed-form coefficient for each window.",
+    "test": "Use a luminance-only self-guided base as one candidate exposure map. The model's edge selectivity does not by itself identify shadows."
+  },
+  {
+    "url": "https://people.csail.mit.edu/gdp/papers/shadows.pdf",
+    "level": "Perception research",
+    "finding": "The authors vary depth cues including shadow displacement and the transition at a shadow boundary. The transition depends on both light geometry and distance from the receiving surface.",
+    "test": "Avoid forcing the entire picture to the same edge width. Compare shadows at similar positions and inspect foot contact separately."
+  },
+  {
+    "url": "https://photo.stackexchange.com/questions/139741/how-do-i-avoid-harsh-shadows-when-taking-portraits-outdoors-at-midday",
+    "level": "Outdoor photography advice",
+    "finding": "Photographers describe direct overhead sun, using shade, adding reflected fill and diffusing light as different choices for midday portraits.",
+    "test": "Use reflected light and thin haze as separate tests. Avoid solving a pavement shadow by turning the whole picture into a studio portrait."
+  },
+  {
+    "url": "https://github.com/cvlab-stonybrook/ShadowDetectionAttached",
+    "level": "Research implementation",
+    "finding": "The model separates cast shadows from those on unlit surfaces, with illumination and surface normals for refinement. The authors distinguish reported and corrected evaluation protocols.",
+    "test": "Treat a change to the pavement and a change to the subject as different tests. A luminance rule is only a selection heuristic."
+  },
+  {
+    "url": "https://github.com/harrytea/Detect-AnyShadow",
+    "level": "Video research implementation",
+    "finding": "An interactive tool propagates shadow masks in video using user cues. Its workflow and models assume a sequence.",
+    "test": "A single still needs separate validation. Try a rough user-supplied mask if an automatic adjustment spills onto other objects."
+  },
+  {
+    "url": "https://github.com/google/portrait-shadow-manipulation",
+    "level": "Data-generation code",
+    "finding": "The public code demonstrates a method for synthesizing shadows with a portrait mask and bounding box. The authors describe silhouette and noise inputs.",
+    "test": "The repository gives no direct pavement treatment for this workflow. Test the imaging issue on its own."
+  },
+  {
+    "url": "https://github.com/VanLinLin/DenseSR",
+    "level": "Shadow removal project",
+    "finding": "The authors publish weights for shadow removal using depth and training on several datasets.",
+    "test": "Removal is a different objective from softening a transition while retaining distinct ground contact. Examine the no-edit control."
+  },
+  {
+    "url": "https://www.mdpi.com/2072-4292/8/6/484",
+    "level": "Imaging research in remote sensing",
+    "finding": "The authors combine intensity and chromaticity evidence with a shadow model. They identify dark objects as a problem for intensity tests alone.",
+    "test": "Compare raw channel differences with differences normalized for local brightness. Limits on bright or very dark regions may still miss valid shadows."
   }
 ]

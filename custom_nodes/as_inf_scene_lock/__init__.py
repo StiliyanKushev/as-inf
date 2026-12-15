@@ -78,7 +78,7 @@ class EdgeControl:
     @classmethod
     def INPUT_TYPES(cls):
         return {
-            "required":{"image":("IMAGE",),"mode":(["off","isolated","global"],),
+            "required":{"image":("IMAGE",),"mode":(["off","isolated","global","relative","shade"],),
                         "radius":("FLOAT",{"default":.9,"min":.1,"max":2.,"step":.05}),
                         "amount":("FLOAT",{"default":1.,"min":0.,"max":1.,"step":.05})},
             "optional":{"protect":("MASK",)}
@@ -89,7 +89,8 @@ class EdgeControl:
     FUNCTION="apply"
     CATEGORY="AlexLab"
     DESCRIPTION=("Optional study of steep luminance edges. Isolated targets single edges. "
-                 "Global is a softening control. A white protection mask blocks changes.")
+                 "Relative checks colour ratios. Shade limits it to darker edges. Global is a softening "
+                 "control. A white protection mask blocks changes.")
 
     def apply(self,image,mode,radius,amount,protect=None):
         import torch
@@ -112,8 +113,45 @@ class EdgeControl:
         return torch.stack(images),torch.stack(fields)
 
 
+class ShadowExposure:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required":{"image":("IMAGE",),"mode":(["off","curve","guided"],),
+                        "stops":("FLOAT",{"default":.5,"min":0.,"max":1.,"step":.05}),
+                        "radius":("INT",{"default":9,"min":1,"max":60})},
+            "optional":{"mask":("MASK",)}
+        }
+
+    RETURN_TYPES=("IMAGE","MASK")
+    RETURN_NAMES=("image","influence")
+    FUNCTION="apply"
+    CATEGORY="AlexLab"
+    DESCRIPTION=("Raise darker tones and retain highlights. Dark materials can also lighten. "
+                 "An optional white mask selects where to act. Off preserves the input.")
+
+    def apply(self,image,mode,stops,radius,mask=None):
+        import torch
+        from .shade import apply
+        if image.ndim!=4 or image.shape[-1]!=3 or not len(image):
+            raise ValueError("Supply RGB images")
+        if mask is not None and (mask.ndim!=3 or len(mask) not in (1,len(image))
+                                 or mask.shape[1:]!=image.shape[1:3]):
+            raise ValueError("Supply matching masks")
+        if mode=="off" or stops==0:
+            return image,torch.zeros_like(image[:,:,:,0])
+        images,fields=[],[]
+        for i,original in enumerate(image.detach().cpu().float()):
+            area=mask[i%len(mask)].detach().cpu().float().numpy() if mask is not None else None
+            result,weight=apply(original.numpy(),mode,stops,radius,area)
+            images.append(torch.from_numpy(result))
+            fields.append(torch.from_numpy(weight))
+        return torch.stack(images),torch.stack(fields)
+
+
 NODE_CLASS_MAPPINGS={"ASInfKeepScene":KeepScene,"ASInfStoredPixels":StoredPixels,
-                     "ASInfEdgeControl":EdgeControl}
+                     "ASInfEdgeControl":EdgeControl,"ASInfShadowExposure":ShadowExposure}
 NODE_DISPLAY_NAME_MAPPINGS={"ASInfKeepScene":"AlexLab · Keep generated scene",
                             "ASInfStoredPixels":"AlexLab · PNG precision",
-                            "ASInfEdgeControl":"AlexLab · Edge study"}
+                            "ASInfEdgeControl":"AlexLab · Edge study",
+                            "ASInfShadowExposure":"AlexLab · Shadow exposure"}

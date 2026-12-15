@@ -97,6 +97,8 @@ class Trials(unittest.TestCase):
                     continue
                 if suite=="margins" and scene=="plaza":
                     continue
+                if suite=="plaza_sun" and scene!="plaza":
+                    continue
                 cases = set()
                 for name, g, stages, extra in make(self.base, DEFAULT_OLD, scene, SEEDS[0]):
                     with self.subTest(suite=suite, scene=scene, variant=name):
@@ -252,6 +254,18 @@ class Trials(unittest.TestCase):
         for label in ("vision_tail","patch_tail"):
             self.assertEqual(trials[label]["721"],base["721"])
             self.assertEqual(trials[label]["36"]["inputs"]["start_at_step"],5)
+
+    def test_plaza_sun(self):
+        args=self.base,DEFAULT_OLD,"plaza",31102025
+        def cases(suite):
+            return {v:stage_graph(g,"Trial/T/x",out)[0] for v,g,out,_ in SUITES[suite](*args)}
+        trials=cases("plaza_sun")
+        control=cases("doubling")["moment"]
+        self.assertEqual(len(trials),6)
+        self.assertEqual(trials.pop("noon"),control)
+        for g in trials.values():
+            self.assertEqual({k for k in g if control[k]!=g[k]},{"30","32"})
+            self.assertEqual(g["30"]["inputs"]["text"],g["32"]["inputs"]["prompt"])
 
     def test_captioned_take(self):
         from recipes import ADJACENT, NEXT

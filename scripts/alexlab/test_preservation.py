@@ -62,6 +62,83 @@ class Preservation(unittest.TestCase):
                 self.assertGreater(result["peak_vertical_slope"],38)
                 self.assertLess(result["edge20_80_px"],1.5)
 
+    def test_shade(self):
+        from custom_nodes.as_inf_scene_lock.shade import apply, smooth_guide
+        x=np.tile(np.linspace(0,1,320,dtype=np.float32)[None,:,None],(96,1,3))
+        y=np.full((120,100),.265,np.float32)
+        self.assertTrue(np.allclose(smooth_guide(y,7),y,atol=2e-6))
+        self.assertTrue(np.array_equal(apply(x)[0],x))
+        self.assertTrue(np.array_equal(apply(x,"curve",0.)[0],x))
+        selected=np.ones(x.shape[:2],np.float32)
+        selected[30:]=0.
+        for mode in ("curve","guided"):
+            out,gain=apply(x,mode,1.,9,selected)
+            self.assertTrue(np.array_equal(x[30:],out[30:]))
+            self.assertTrue(np.array_equal(x[:,200:],out[:,200:]))
+            self.assertTrue(np.all(out>=x))
+            self.assertTrue(np.all(np.diff(out[0,:,0])>=-1e-6))
+            self.assertTrue(np.all(out[:30,10:65]>x[:30,10:65]))
+            self.assertEqual(out.max(),1.)
+            self.assertFalse(gain[30:].any())
+            self.assertLessEqual(gain.max(),1.)
+            self.assertTrue(np.array_equal(out[:,:,0],out[:,:,2]))
+        for bad in (dict(mode="unknown"),dict(stops=1.1),dict(radius=0),
+                    dict(mask=selected[:-1]),dict(mask=selected*np.nan)):
+            with self.assertRaises(ValueError):
+                apply(x,**bad)
+
+    def test_shadow_node_batch(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("ComfyUI needs torch")
+        from custom_nodes.as_inf_scene_lock import ShadowExposure
+        node=ShadowExposure()
+        frame=torch.full((2,32,24,3),.2)
+        a,_=node.apply(frame,"off",1.,9)
+        self.assertIs(a,frame)
+        protect=torch.ones((2,32,24))
+        protect[1]=0.
+        out,gain=node.apply(frame,"guided",.5,9,protect)
+        self.assertTrue((out[0]>frame[0]).all())
+        self.assertTrue(torch.equal(out[1],frame[1]))
+        self.assertFalse(gain[1].any())
+        broad,_=node.apply(frame,"guided",.5,9,protect[:1])
+        self.assertTrue(torch.equal(broad[1],out[0]))
+        with self.assertRaises(ValueError):
+            node.apply(frame,"guided",.5,9,protect[:,:20])
+
+    def test_shadow_modes(self):
+        from shadow_trials import MODES,graph
+        from custom_nodes.as_inf_scene_lock.edge import adjust
+        brick=np.tile(np.array([[66,51,46],[161,124,99]],np.uint8),(48,1,1)).repeat(544,axis=1)
+        old,weak=adjust(brick,"isolated",1.35)
+        _,strong=adjust(brick,"relative",1.35)
+        self.assertLess(float(weak[15,544]),.1)
+        self.assertGreater(float(strong[15,544]),.9)
+        self.assertTrue(np.array_equal(brick[:,650:],old[:,650:]))
+        bright=np.tile(np.array([[151]*3,[212]*3],np.uint8),(48,1,1)).repeat(544,axis=1)
+        guarded,mask=adjust(bright,"shade",1.5)
+        self.assertTrue(np.array_equal(guarded,bright))
+        self.assertFalse(mask.any())
+        _,keep=adjust(brick,"shade",1.5)
+        self.assertGreater(float(keep[15,544]),.9)
+        from plaza_light import shadow
+        y,x=np.ogrid[:1350,:1080]
+        step=y<(.64*(x*1088/1080-500)+1216.5)*1080/1088-.5
+        frame=cv2.cvtColor(np.where(step,52,133).astype(np.uint8),cv2.COLOR_GRAY2BGR)
+        profile=shadow(frame,adjacent=True)
+        self.assertEqual(profile["difference"],81.)
+        self.assertEqual(profile["n"],39)
+        with self.assertRaises(ValueError):
+            shadow(frame,True,adjacent=True)
+        for key in MODES:
+            g,out=graph("trial.png",key,edge_mode="relative")
+            self.assertEqual(out,{"post":["13",0]})
+            self.assertEqual(g["11"]["inputs"]["width"],1080)
+            self.assertEqual(g["13"]["inputs"]["mode"],"relative" if key.endswith("edge") else "off")
+            self.assertEqual(g["12"]["inputs"]["mode"],"off" if key in ("neutral","edge") else key.split("_")[0])
+
     def test_isolated_edges(self):
         from custom_nodes.as_inf_scene_lock.edge import adjust
         img=np.full((256,1088,3),170,np.uint8)

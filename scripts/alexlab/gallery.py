@@ -53,10 +53,17 @@ TITLES={
     "JD":"Krea · captioning and scene detail",
     "JN":"Krea · duplicate foreground on the bridge",
     "JV":"Krea · wording on nine more seeds",
+    "JS":"Krea · six descriptions of midday light",
     "JZ":"Alex · compare less texture on a new take",
     "S":"Preserve the scene · first mask test",
     "S2":"Preserve the scene · 8-bit mask",
     "SE":"Edge study · posting resolution",
+    "SL":"Shadow exposure · original edge check",
+    "SC":"Shadow exposure · colour transfer first",
+    "SR":"Shadow exposure · relative colour edges",
+    "SX":"Shadow exposure · relative edges with colour transfer",
+    "SB":"Shadow exposure · protect bright folds",
+    "SQ":"Shadow exposure · protect bright folds after colour transfer",
     "W":"Krea · partial distillation",
     "archive":"Earlier beach sweep",
 }
@@ -111,7 +118,7 @@ def has_source(row):
     batch=row["batch"]
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch in ("JM","OM","OR","CG","JV"):
+    if batch in ("JM","OM","OR","CG","JV","JS","SL","SC","SR","SX","SB","SQ"):
         return True
     if batch=="K":
         return row["variant"]!="restage"
@@ -224,6 +231,10 @@ def assemble(root,batches,size=350):
     originals={r["scene"]:r["outputs"]["source"] for r in data if r["batch"]=="A"
                and r["variant"]=="control" and r["seed"]=="27012026" and "source" in r["outputs"]}
     for r in data:
+        if r["batch"] in ("SL","SC","SR","SX","SB","SQ","CG") and r["variant"]=="neutral":
+            r["label"]="No extra adjustment"
+        if r["batch"]=="JS" and r["variant"]=="phone":
+            r["label"]="Phone lifts dark areas"
         if r["batch"]=="JM":
             r["original"]=r["outputs"]["source"]
         elif has_source(r) and r["scene"] in originals:

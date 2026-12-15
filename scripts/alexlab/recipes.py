@@ -372,6 +372,24 @@ def singular(template,old,scene,seed):
             yield scene_only(f"{alignment}_{caption}",g)
 
 
+def plaza_sun(template,old,scene,seed):
+    """Keep the plaza framing and vary only the phrase about the noon sun."""
+    if scene!="plaza":
+        raise ValueError("This prompt is calibrated for the outdoor plaza")
+    for label,description in (
+        ("noon","Noon light"),
+        ("ambient","Natural ambient shadows"),
+        ("sky","Noon sun, blue skylight fills the shadows"),
+        ("bounce","Noon sun, light from the pale ground bounces into the shade"),
+        ("haze","Noon sun through a thin veil of haze, faint soft-edged shadows"),
+        ("phone","Noon sun, the phone lifts dark areas slightly, detail in the shade"),
+    ):
+        p=ADJACENT[scene].replace("Noon light",description)+MOMENT
+        g=compact_edit(first(template,scene,seed,mode=ALIGNED,boost=2.,prompt=p))
+        split_euler(g,5,"text")
+        yield scene_only(label,g)
+
+
 def doubling(template,old,scene,seed):
     """Reproduce a double subject and isolate language from conditioning."""
     for label,clause,stop,tail in (
@@ -639,7 +657,7 @@ SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
           "repeat_controls": repeat_controls, "adjacent":adjacent, "singular":singular, "timing":timing,
           "channel_controls":channel_controls,"margins":margins,"caption_test":caption_test,
-          "doubling":doubling,
+          "doubling":doubling,"plaza_sun":plaza_sun,
           "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}

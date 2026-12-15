@@ -244,6 +244,31 @@ python3 scripts/alexlab/grade_checks.py "$lab" --out "$lab/CG-patches.csv"
 
 Each grade starts from the same saved identity result. The control round trip should be pixel identical. Recheck the regions in grade_checks.py if the pose, seed, crop or input file changes. The black and white pixel measures in the two tables use different definitions. One is based on lightness in a 640-pixel analysis copy. The other detects any channel near its minimum or maximum at native resolution.
 
+### Outdoor shade at posting size
+
+The six CPU runs below all use the same few images. Each treatment compares exposure, edge settings or both, and contributes no new seed. Use a private CPU ComfyUI session with an input directory shared with the lab. Its output parent is the directory above the lab. Copy the full as_inf_scene_lock package from this checkout and restart that session first. These tests use no detector weights and require the J2, JA, J5 and CG image files. Use the same Lanczos implementation for all posting copies.
+
+~~~sh
+alexlab_shadow_trial() {
+    python3 scripts/alexlab/shadow_trials.py --lab "$lab" --root "$root" --base-url http://127.0.0.1:18321 "$@"
+}
+alexlab_shadow_trial --batch SL
+alexlab_shadow_trial --batch SC --scenes plaza --input cg100
+alexlab_shadow_trial --batch SR --edge-mode relative --edge 1.35
+alexlab_shadow_trial --batch SX --edge-mode relative --edge 1.35 --scenes plaza --input cg100 --only edge guided_edge
+alexlab_shadow_trial --batch SB --edge-mode shade --edge 1.5 --only neutral guided edge guided_edge
+alexlab_shadow_trial --batch SQ --edge-mode shade --edge 1.5 --scenes plaza --input cg100 --only neutral guided edge guided_edge
+python3 scripts/alexlab/check_shadows.py "$lab" --out "$lab/shadows.csv"
+~~~
+
+The recorded inspection regions in check_shadows.py are valid only on the exact named PNGs. For a fresh render on another machine, inspect the crop and supply new geometry and hashes if the images differ. The shadow exposure node defaults to off. A white mask selects where to apply the exposure. The existing edge control uses the opposite convention on its protect socket, where white areas stay untouched. Radius for exposure controls the guided map, while radius for the edge control determines the width of local softening.
+
+For a separate GPU comparison, JS reuses the JN moment prompt and changes only the short phrase about midday light. The three seeds include both a previously problematic case and a prior control. This is exploratory.
+
+~~~sh
+python3 scripts/alexlab/experiment.py --output "$lab/.." --batch JS --base-url "$url" --cooldown 30 --seconds 4800 --suite plaza_sun --scenes plaza --width 1024 --seeds 27012026 13042024 31102025 --dry-run
+~~~
+
 ### Indoor exposure and an alternative editor
 
 ~~~sh

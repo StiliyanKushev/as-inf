@@ -59,7 +59,7 @@ def transition(values, lo=.20, hi=.80):
     return width if width>0 else np.nan
 
 
-def shadow(img,source=False):
+def shadow(img,source=False,*,adjacent=False):
     """One diagonal shadow cast between the shoes, with no railing or shoe pixels."""
     h,w=img.shape[:2]
     if w*5!=h*4 or w not in (1080,1088):
@@ -69,15 +69,22 @@ def shadow(img,source=False):
     # Scale the line location, but never resize the posting file a second
     # time. Sample actual pixel columns and whole one-row increments.
     scale=w/1088.
-    xs=np.arange(793,832,dtype=np.float32)-(279 if source else 0)
+    if source and adjacent:
+        raise ValueError("Choose one framing")
+    # The second take has a different angle. Avoid the grout lines beside
+    # this part of the edge. The endpoints were selected on the untreated PNG.
+    xs=(np.arange(501,540,dtype=np.float32) if adjacent else
+        np.arange(793,832,dtype=np.float32)-(279 if source else 0))
     xs=np.rint((xs+.5)*scale-.5)
     dy=np.arange(-20,21,dtype=np.float32)
     ref_x=(xs+.5)/scale-.5+(279 if source else 0)
-    ys=(1152.5+.73*(ref_x-724)+(8 if source else 0))*scale-.5
+    slope=.64 if adjacent else .73
+    ys=((1216.5+slope*(ref_x-500)) if adjacent else
+        (1152.5+slope*(ref_x-724)+(8 if source else 0)))*scale-.5
     grid_x,grid_y=np.broadcast_arrays(xs[:,None],ys[:,None]+dy)
     yy=cv.remap(yprime,grid_x,grid_y,cv.INTER_LINEAR)
     sm=cv.GaussianBlur(yy,(3,1),sigmaX=.66)
-    width=np.array([transition(p) for p in sm])/np.hypot(1,.73)
+    width=np.array([transition(p) for p in sm])/np.hypot(1,slope)
     valid=np.isfinite(width)
     if valid.sum()<len(xs)*.65:
         raise ValueError("Too few valid transects. Inspect the patch.")
@@ -86,7 +93,7 @@ def shadow(img,source=False):
     # Pre-smoothing code-value slope measures the tight centre of a transition.
     # The shoulders can have the same 20-80 width while its centre is steeper.
     peak=np.median(np.max(np.diff(yy[:,12:29],axis=1),axis=1))
-    inner=np.nanmedian([transition(p,.3,.7) for p in yy])/np.hypot(1,.73)
+    inner=np.nanmedian([transition(p,.3,.7) for p in yy])/np.hypot(1,slope)
     return dict(dark_y=low,sun_y=high,difference=high-low,
                 edge20_80_px=q2,edge25=q1,edge75=q3,n=valid.sum(),
                 peak_vertical_slope=peak,inner30_70_px=inner)
