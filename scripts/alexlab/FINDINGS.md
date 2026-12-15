@@ -48,6 +48,8 @@ Using three portraits increased the number in all three pairs without the photog
 
 The first take still matters. For instance, the darker stair treads and the hand placement were already visible in the generated scene. Side areas changed further after Omni. This is a whole-image edit. The J5 masked alternative preserves the remaining pixels of that take, but can retain existing defects as well.
 
+The staircase comparison in review 20 showed the initial photo, the generated four-step reference take and two finishes of that take. The reviewer preferred JA with the short instruction and Z at .33 over the three-portrait Omni result. The latter also changes texture in the dark wall. This compares whole workflows. It cannot isolate the effect of the portrait count, the model or the local compositing.
+
 ## Interpreting the human comparisons
 
 The reviewer preferred the Klein finish in two early pairs. In the first pair, the finish, grade and visibility of the eyes differed together. In the other, the reviewer pointed to lighting and an overly centered face. The matched beach and plaza comparisons subsequently favored the 0.33 Z-Image final pass, with the presentation order reversed. The second vote is inferred from the reply referring to the first image as more plastic. These are informal preferences from one viewer on a phone. They do not measure fooling a panel of independent observers.
@@ -175,6 +177,22 @@ J5 repeats the pairs for the beach and plaza at five steps. Every pixel outside 
 In a subsequent beach comparison with the same four frames in view (the screenshot, five-step first render and both finishes), the reviewer preferred the short prompt with Z for the smile. That is the output whose similarity measure dropped to .20. The vote concerns the expression in this particular shot. It says little about matching the six neutral and angled portraits.
 
 The reviewer also chose Z on the matched plaza comparison. A and B were reversed between the two grids. Both preferences are for one fixed seed. The reviewer still found the shadows in the first plaza render too sharp.
+
+### Five decoders on each of nine sampled scenes
+
+VD tests a [community comparison](https://www.reddit.com/r/StableDiffusion/comments/1uxz17t/krea_2_vae_comparison/) and the [Texture Fix author's matched samples](https://huggingface.co/madebyollin/texture-fix-vae-for-qwen-image-1-and-krea-2). There are three places × three seeds. For each of those nine prompts we encoded the source once and sampled once, then decoded the final latent five ways. In all nine the stock output is pixel-identical to the earlier J2 or J3 control. All 45 original PNGs are 1024 × 1280.
+
+| Output decoder | Alternation X | Alternation Y | Stairwell nearly black | Mean absolute channel change |
+|---|---:|---:|---:|---:|
+| Stock Qwen | .258 | .292 | 9.38% | 0 |
+| Wan 2.1 | .006 | .046 | 8.97% | 2.18 |
+| HD | .035 | .004 | 48.00% | 7.64 |
+| Real v10 | .033 | .009 | 14.55% | 3.90 |
+| Texture Fix | .026 | .019 | 9.69% | 2.25 |
+
+These are medians over images. Only the near-black column restricts the sample to the three stairs cases. It counts pixels below 5 in an 8-bit grayscale conversion. Channel changes are relative to the stock image. The X and Y columns give the absolute value of the mean signed amplitude at a period of two pixels, in 8-bit levels. [The implementation](decoder_check.py) uses the same low-detail tile locations across decoders at each size. At native dimensions the 21 camera comparison photos had medians .015 and .015. They differ in subject matter, exposure, size and prior processing. They are context for interpreting scale.
+
+The HD result loses dark dress and tread detail on the stairs. The other three alternatives attenuate the stock pattern with less tonal change. The stock signal is a small fraction of one grey level, and the difference shrinks further after compression. Following the original frequencies after the 1080 × 1350 Lanczos resize gave stock X/Y .201/.220, falling to .034/.031 with a local quality-90 JPEG. Texture Fix gave .021/.012 and .010/.002 respectively. Sampling at exactly two output pixels would miss much of the original signal after the resize. The JPEG exercise does not reproduce Instagram's compression. A periodic component is also distinct from isolated coloured specks or an unnatural arm shadow.
 
 ## What did real phone files change?
 

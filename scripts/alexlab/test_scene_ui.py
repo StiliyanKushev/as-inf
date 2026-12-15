@@ -1,5 +1,7 @@
 """First scene and optional local portrait controls."""
+import json
 import sys
+import tempfile
 from pathlib import Path
 import unittest
 
@@ -49,3 +51,86 @@ class Brief(unittest.TestCase):
             for wrong in (True,0,8,2.1):
                 with self.assertRaises(ValueError):
                     s.dimensions(wrong,size)
+
+
+class TakeGraph(unittest.TestCase):
+    def setUp(self):
+        import take_ui
+        self.module=take_ui
+        self.spec=json.loads(Path(take_ui.__file__).with_name("take_nodes.json").read_text())
+
+    def test_widget_roundtrip(self):
+        from runner import graph_from_ui
+        for compare in (True,False):
+            for size,n in ((1024,1),(1088,5),(1280,7)):
+                g=self.module.graph(width=size,comparer=compare,steps=n,use_identity=False)
+                ui=self.module.workflow(g,self.spec,"fixture")
+                self.assertEqual(graph_from_ui(ui),g)
+                self.assertEqual("236" in g,compare)
+                self.assertEqual(g["203"]["inputs"]["reference_steps"],n)
+                self.assertEqual(g["223"]["inputs"]["end_at_step"],["203",0])
+                self.assertEqual(g["224"]["inputs"]["start_at_step"],["203",0])
+                self.assertEqual(g["224"]["inputs"]["add_noise"],"disable")
+                self.assertEqual(g["223"]["inputs"]["return_with_leftover_noise"],"enable")
+                self.assertEqual(g["225"]["inputs"]["model"],["210",0])
+                self.assertEqual(g["233"]["inputs"]["on_false"],["100",0])
+                self.assertEqual(g["90"]["inputs"]["on_false"],["60",0])
+                self.assertFalse(g["230"]["inputs"]["value"])
+                self.assertEqual(g["94"]["inputs"]["mode"],"off")
+                self.assertEqual(g["234"]["inputs"]["mode"],"off")
+                self.assertEqual(g["98"]["inputs"]["width"],1080)
+                self.assertEqual(g["98"]["inputs"]["height"],1350)
+
+    def test_new_take_layout(self):
+        g=self.module.graph()
+        ui=self.module.workflow(g,self.spec,"generic")
+        for i,node in enumerate(ui["nodes"]):
+            x,y=node["pos"]
+            w,h=node["size"]
+            for later in ui["nodes"][i+1:]:
+                a,b=later["pos"]
+                c,d=later["size"]
+                self.assertTrue(x+w<=a or a+c<=x or y+h+28<=b or b+d+28<=y,
+                                (node["id"],later["id"]))
+
+    def test_browser_export(self):
+        from take_trial import checked_export,options,trial
+        g=self.module.graph()
+        g["236"]["inputs"]["rgthree_comparer"]={"images":[{"name":"A"},{"name":"B"}]}
+        self.assertEqual(checked_export(g,"generic"),g)
+        for plan in options("decode","beach"):
+            out,stages,_=trial(g,"beach",*plan,None)
+            self.assertEqual(out["227"]["inputs"]["vae"],["240",0])
+            self.assertEqual(out["214"]["inputs"]["vae"],["212",0])
+            self.assertEqual("texture" in stages,plan[2])
+        for bad in (-1,1.05,True,float("nan")):
+            g["200"]["inputs"]["crop_x"]=bad
+            with self.assertRaises(ValueError):
+                checked_export(g,"generic")
+        for key in ("211","210","200","236"):
+            g=self.module.graph()
+            del g[key]["class_type"]
+            with self.assertRaises(ValueError):
+                checked_export(g,"generic")
+
+
+class Guard(unittest.TestCase):
+    def test_scope_and_headroom(self):
+        from guarded_comfy import verify_scope,GIB
+        with tempfile.TemporaryDirectory() as root:
+            d=Path(root)/"alexlab-test.scope"
+            d.mkdir()
+            vals={"cgroup.procs":1234,"memory.max":24*GIB,"memory.high":18*GIB,
+                  "memory.swap.max":0,"memory.oom.group":1}
+            for name,val in vals.items():
+                (d/name).write_text(str(val))
+            self.assertEqual(verify_scope(d,1234,40<<20),(24*GIB,18*GIB))
+            with self.assertRaises(RuntimeError):
+                verify_scope(d,1234,34<<20)
+            for name,val in (("cgroup.procs",123),("memory.max",25*GIB),
+                             ("memory.high",24*GIB),("memory.swap.max",100),
+                             ("memory.oom.group",0)):
+                (d/name).write_text(str(val))
+                with self.assertRaises(RuntimeError):
+                    verify_scope(d,1234,40<<20)
+                (d/name).write_text(str(vals[name]))

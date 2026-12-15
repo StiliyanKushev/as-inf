@@ -1708,5 +1708,83 @@
     "level": "Base model user workflow",
     "finding": "The Z-Image Base walkthrough changes from beta to normal on a short final sampling pass, using RES4LYF res_2s and CFG near four.",
     "test": "Treat it as a different model and sampler. Reusing the Turbo low-noise recipe cannot establish how this Base configuration behaves."
+  },
+  {
+    "url": "https://github.com/fblissjr/krea-explorations/blob/main/docs/krea2_vae.md",
+    "level": "Four prompts and two seeds with matched latent crops",
+    "finding": "A third-party workflow found slightly crisper hair and leaves with Real, with less change on metal. The authors did not test a long RAW run.",
+    "test": "Repeat the decoder comparison at held latents. Quantify lost dark pixels alongside any texture difference."
+  },
+  {
+    "url": "https://github.com/lunaaispace-eng/ComfyUI-DeGrid",
+    "level": "Node author and diagnostic proposal",
+    "finding": "The tool estimates regular two-pixel alternation from four pixel phases. Its author recommends testing before any resize and inspecting the removed content for hair or fabric.",
+    "test": "Look at phase consistency in flatter areas and how the signal shifts after resizing. A correction near a fraction of a pixel level can be hard to see."
+  },
+  {
+    "url": "https://github.com/skatardude10/ComfyUI-Optical-Realism",
+    "level": "Post-processing example with dependencies",
+    "finding": "This pack combines a depth map, edge light, distortion and simulated optics. The examples also mention upscaling. The examples cannot isolate which step made the difference.",
+    "test": "Test grain and mild tone controls separately. Avoid adding depth blur or barrel distortion to photos that were sharp to begin with."
+  },
+  {
+    "url": "https://github.com/ostris/ComfyUI-Krea2-Ostris-Edit/issues/1",
+    "level": "Author reply to a broken user workflow",
+    "finding": "One report of a strong checkerboard was traced to an edit path requiring compatible adapter training. Bypassing the patch leaves only the vision route.",
+    "test": "Keep gross panel artifacts distinct from a faint periodic pattern. Check adapter compatibility before treating a bad generation as a decoder issue."
+  },
+  {
+    "url": "https://github.com/fblissjr/krea-explorations/issues/1",
+    "level": "Two developers comparing conditioning methods",
+    "finding": "A participant saw one projector intervention sharpen fine detail while an RMS-normalized activation change softened it in a one-prompt comparison.",
+    "test": "Keep the image conditioning path fixed in a decoding experiment. The two interventions require a separate baseline and more than a single seed."
+  },
+  {
+    "url": "https://arxiv.org/abs/2206.00812",
+    "level": "Noise modelling in rendered sRGB",
+    "finding": "The authors describe how image processing changes noise compared with its raw-sensor distribution.",
+    "test": "When working after decoding, measure neighbour correlation, light levels and residual colour. Uniform film grain is only a comparison."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2023/papers/Fu_sRGB_Real_Noise_Synthesizing_With_Neighboring_Correlation-Aware_Noise_Model_CVPR_2023_paper.pdf",
+    "level": "CVPR study of sRGB noise",
+    "finding": "Experiments on synthesizing camera noise found neighbouring pixel correlation and signal dependency worth modelling for denoising.",
+    "test": "Measure adjacent pixel correlation at equal post sizes. These experiments on denoising cannot determine if grain improves a portrait."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/ICCV2023/papers/Fang_SQAD_Automatic_Smartphone_Camera_Quality_Assessment_and_Benchmarking_ICCV_2023_paper.pdf",
+    "level": "Camera measurements on 29 smartphones",
+    "finding": "The study treats resolution, colour error, noise, dynamic range, point spread and aliasing separately. It uses calibrated targets and natural scenes.",
+    "test": "Our gallery has no test chart. Use separate diagnostics and avoid treating high-frequency content as a scalar camera score."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2024/papers/Flepp_Real-World_Mobile_Image_Denoising_Dataset_with_Efficient_Baselines_CVPR_2024_paper.pdf",
+    "level": "Real mobile denoising pairs",
+    "finding": "This paper covers 20 mobile sensors and many capture conditions. Several algorithms trade detail against smoothness.",
+    "test": "Compare camera groups and lighting when possible. A handful of processed public photos cannot represent all iPhone modes."
+  },
+  {
+    "url": "https://mucollective.northwestern.edu/files/2025-photorealism.pdf",
+    "level": "Human judgement study with over 50,000 participants",
+    "finding": "Recognition of generated images depended strongly on scene complexity. Group scenes could expose failures hidden in close portraits.",
+    "test": "Judge the face, hands and overall composition separately. Include crowds and a distant shot before adopting a close portrait result."
+  },
+  {
+    "url": "https://arxiv.org/abs/2406.08651",
+    "level": "Annotated guide to visual failures",
+    "finding": "The authors separate implausible anatomy, style, function, physics and context across examples of generated and authentic photos.",
+    "test": "Look at straps, rail contact, shadow attachment and bystander interaction even when the main face passes inspection."
+  },
+  {
+    "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control",
+    "level": "Host resource controls",
+    "finding": "The manual defines a pressure threshold, a hard limit and a separate swap limit for a control group.",
+    "test": "Check the actual server process belongs to its own scope, read back the limits and record peak usage throughout the experiment."
+  },
+  {
+    "url": "https://github.com/comfy-org/ComfyUI/issues/16415",
+    "level": "Fast storage policy report",
+    "finding": "A user measured repeated storage reads with automatic streaming on a machine that had ample RAM.",
+    "test": "Measure latency and system RAM together. Prefer safe local operation even if the limited server spends more time on disk."
   }
 ]

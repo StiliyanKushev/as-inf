@@ -2,6 +2,24 @@
 
 The starting point is the [saved Krea graph](../../workflows/final-kurva-maker-krea2-prealex-alex-finish-feathered.json) at d71b560. Its filename predates these tests. The saved control uses a fixed quarter-width shift. The runner rejects feathered modes. Treat configuration 017 as a control, including its weaknesses.
 
+## Run under a memory cap on the lab PC
+
+The three-model trial crossed a desktop's memory limit while loading Z-Image after Krea and Klein. The kernel reported an out-of-memory kill of Python with about 48 GiB anonymous resident and all 16 GiB swap already used. Preserve intermediate PNGs. Launch the private ComfyUI server with its own limit, separate from the terminal that supervises experiments.
+
+[guarded_comfy.py](guarded_comfy.py) is the launcher tested with Linux cgroup v2, a systemd user session, the private 0.43.0 checkout and the local GPU. Here `core` points to that checkout and `python` to its Python executable. Set the normal model paths and custom node allowlist for that checkout. On this Distrobox setup the actual systemd hierarchy is visible below `/run/host/sys/fs/cgroup`. On a native system use `/sys/fs/cgroup`. Verify the slice path for the local system.
+
+```sh
+scope="alexlab-check-$$"
+base="/run/host/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/app.slice"
+systemd-run --user --scope --quiet --unit="$scope" -p MemoryMax=24G -p MemoryHigh=18G \
+  -p MemorySwapMax=0 -p OOMPolicy=kill "$python" scripts/alexlab/guarded_comfy.py \
+  --scope-path "$base/$scope.scope" --core "$core" --check-only -- --port 18319
+```
+
+Remove `--check-only` for the real launch. The check verifies membership, available memory and read-back of the limits. The helper supplies the verified directory to the lab process if its container cannot resolve the host cgroup namespace. It enables disk-backed loading, disables pinned memory and asynchronous offload, and reserves VRAM on the 3090 Ti. See [systemd resource controls](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control) and [the Linux memory controller](https://docs.kernel.org/admin-guide/cgroup-v2.html).
+
+Use the scope's `memory.peak`, `memory.swap.peak`, `memory.stat` and `memory.events` during the run. Protecting the desktop can terminate an oversized job. The cap only covers memory charged to the scope. It cannot reserve the whole machine against other programs. A new execution backend or memory policy can also change the pixels for a fixed seed. Keep new comparisons together and repeat the controls.
+
 ## Reproduce the experiments
 
 These are finite API jobs. They never provision a GPU, send a chat message or alter the saved workflow. Use Python 3.12 and run the commands below from the repository root. Start the project's pinned ComfyUI server with the patched Krea2 Edit, AS-INF and FameGrid nodes on loopback. Use a separate queue for experiments. First check the graphs without renting anything.
@@ -57,6 +75,29 @@ The default location is /workspace/ComfyUI/output/AlexLab-2026-12-14. The runner
 | raw | Distilled and undistilled Krea settings | Separate checkpoint and compute effects where possible |
 
 The six paths in klein.py are standalone native FLUX.2 Klein tests. Copy the source and first-pass stages of the A control as alexlab_source_SCENE_SEED.png and alexlab_scene_SCENE_SEED.png respectively. Use the actual scene name and decimal seed. The local server default for this script is 127.0.0.1 port 18319. Use --only to select individual cases, and check the trained adapter against staging.py before running the trained variant.
+
+## Open New Take
+
+The [separate research graph](new-take.json) has a 4∶5 photo crop, a request box, two seeds, a first-take preview, two optional finishing steps and an image comparison. It is an experiment on ComfyUI 0.43.0. It has no dependency on Ollama. The earlier saved workflow is unchanged.
+
+1. Select the inspiration photo. Leave the request blank for the scene experiment. Add a change to the request if needed. With no photo the field is the full scene. A blank field and no photo gives a bakery example.
+2. The guidance number controls how many of eight steps use the photograph. Five is the first value to compare. Try four for a screenshot that also copies interface elements. This is a timing control. It does not specify a similarity percentage.
+3. Check the first take before enabling Alex. The identity pass uses a separate portrait with an initial crop for the included 1024 × 1024 front view. A replacement portrait may need a different crop. Accessories can be described automatically or overridden in the details field. Explicit details replace the automatic outfit description.
+4. The optional Z-Image pass changes face detail and can change identity. It defaults to off. With Alex off the graph uses the first scene directly. The shadow lift and edge treatment also default to off.
+5. The first take, native composite and 1080 × 1350 post are saved in `AlexLabTake`. The default scene is 1088 × 1360. The posting size is an enlargement for the optional 1024 × 1280 scene size. The identity editor works at 1088 × 1360, even when the scene size is changed.
+
+Install the project's optional reference and scene lock nodes with their face detection and segmentation weights, Krea2 Edit, and rgthree-comfy. Stage `assets/persona_refs/persona_front_neutral.png` in the input directory under the same name. The model names are in the workflow. ComfyUI may validate the models of disabled branches before running. For installations without rgthree, generate the plain preview variant.
+
+```sh
+python3 scripts/alexlab/take_ui.py --schema scripts/alexlab/take_nodes.json --no-comparer --out /tmp/new-take-plain.json
+```
+
+For browser replay, generate one UI file per test scene with `--scene beach`, `--scene stairs`, `--scene plaza` and one without the flag. After loading each fresh file in ComfyUI and waiting for the crop to populate, save the API output of `app.graphToPrompt()` under `$lab/meta/export-take-{scene}.json`. Use `generic` as the fourth name. The [bounded runner](take_trial.py) verifies the browser graph, keeps the actual crop and saves additional stages for measurement.
+
+```sh
+python3 scripts/alexlab/take_trial.py --lab "$lab" --root "$lab/local" --batch TB \
+  --suite check --scenes beach stairs plaza generic --cooldown 35 --dry-run
+```
 
 ## Open the separate identity editor
 

@@ -55,6 +55,11 @@ TITLES={
     "JD":"Krea · captioning and scene detail",
     "JF":"Krea · omit only the focus or visitor clause",
     "VD":"Krea · five decoders from one sample",
+    "TA":"New take · workflow from the browser",
+    "TB":"New take · 24 GiB host RAM cap",
+    "TZ":"New take · separate Z-Image replay",
+    "TD":"New take · alternate scene decoder and Alex",
+    "TM":"New take · repeat the manual prompt",
     "JN":"Krea · duplicate foreground on the bridge",
     "JV":"Krea · wording on nine more seeds",
     "JS":"Krea · six descriptions of midday light",
@@ -111,7 +116,7 @@ LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "lcs10_light":"LCS 1 · light prompt","lcs10_short":"LCS 1 · no light clause",
         "window":"Window only","available":"Ambient light","brief":"Short instruction",
         "trained":"Trained LoRA","id_smile":"Smile portrait","clean_stack":"General Edit only"}
-SCENES=["beach","stairs","plaza","shop","empty","kitchen","bus"]
+SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus"]
 
 
 def label(name):
@@ -123,6 +128,8 @@ def has_source(row):
     batch=row["batch"]
     if batch=="JC":
         return row["variant"]!="text_only"
+    if batch in ("TA","TB","TZ","TD","TM"):
+        return row["scene"]!="bakery"
     if batch in ("JM","OM","OR","OG","OD","CG","JV","JS","JF","VD","SL","SC","SR","SX","SB","SQ"):
         return True
     if batch=="K":

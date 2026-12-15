@@ -70,7 +70,10 @@ def schema(info, graph=None):
     return spec
 
 
-def make(graph, spec, tag, *, layout=LAYOUT, panels=None, family="klein-finish"):
+def make(graph, spec, tag, *, layout=LAYOUT, panels=None, family="klein-finish", converted=None):
+    # A linked widget retains a value in the frontend's positional list even
+    # when only the link reaches the API. Omitting it shifts every later value.
+    converted=dict(converted or {})
     # Switches have a dynamic schema. Save the concrete socket type in the
     # workflow, including when a second switch consumes the first.
     types={}
@@ -93,7 +96,9 @@ def make(graph, spec, tag, *, layout=LAYOUT, panels=None, family="klein-finish")
         x,y,w,h,title,*colour=layout[key]
         typ=n["class_type"]
         props={"Node name for S&R":typ}
-        if not typ.startswith(("ASInf","Krea2Edit")):
+        if typ=="Image Comparer (rgthree)":
+            props.update(cnr_id="rgthree-comfy",comparer_mode="Slide")
+        elif not typ.startswith(("ASInf","Krea2Edit")):
             props["cnr_id"]="comfy-core"
         outs=[dict(name=name,type=output_type(key,j),links=[])
               for j,(name,_) in enumerate(spec[typ]["outputs"])]
@@ -117,19 +122,36 @@ def make(graph, spec, tag, *, layout=LAYOUT, panels=None, family="klein-finish")
                 out=nodes[source]["outputs"][port]
                 if kind=="COMFY_MATCHTYPE_V3":
                     kind=output_type(key,0)
+                if kind=="*":
+                    kind=out["type"]
                 if out["type"]!=kind:
                     raise ValueError(f"Wrong type on {key}.{name}")
                 lid=len(links)+1
                 links.append([lid,int(source),port,int(key),len(dest["inputs"]),kind])
-                dest["inputs"].append(dict(name=name,type=kind,link=lid))
+                entry=dict(name=name,type=kind,link=lid)
+                if (key,name) in converted:
+                    entry["widget"]={"name":name}
+                    # Preserve the hidden fallback for a user disconnecting this input.
+                    # The link takes precedence during graph export.
+                    fallback=converted.pop((key,name))
+                    dest["widgets_values"].append(fallback)
+                    dest["widgets_values_named"][name]=fallback
+                    if control:
+                        dest["widgets_values"].append("fixed")
+                dest["inputs"].append(entry)
                 out["links"].append(lid)
             else:
                 dest["widgets_values"].append(v)
                 dest["widgets_values_named"][name]=v
                 if control:
                     dest["widgets_values"].append("fixed")
-        if n["class_type"]=="LoadImage":
+        if n["class_type"]=="LoadImage" or n["class_type"].startswith("ASInfOptionalReferenceCrop"):
             dest["widgets_values"].append("image")
+        if n["class_type"]=="Image Comparer (rgthree)":
+            dest["widgets_values"].append([dict(name=k,selected=True,url="") for k in ("A","B")])
+            dest["widgets_values_named"]["rgthree_comparer"]=dest["widgets_values"][0]
+    if converted:
+        raise ValueError(f"No link for converted widgets {list(converted)}")
     groups=[]
     for i,(title,box,c) in enumerate(panels or (
         ("ALEX   /   Identity finish     ·     4∶5 first render + square portrait",
