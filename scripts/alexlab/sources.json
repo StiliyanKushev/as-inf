@@ -550,5 +550,23 @@
     "level": "Workflow inspection",
     "finding": "The top-level widgets select INT8 ConvRot in both the Krea and Z-Image subgraphs. The Z-Image widget values match the standalone version except for the seed.",
     "test": "Count this as the same recipe. Read all exposed inputs before interpreting the internal defaults."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1xghii2/moss_image_edit_vs_krea_2_edit/",
+    "level": "User comparison",
+    "finding": "The MOSS Edit vs Krea comparison uses a version 5 HQ adapter for MOSS and an identity adapter for Krea. This pair does not isolate a difference between the two base models.",
+    "test": "Distinguish HQ from the official rank-64 MOSS edit adapter. Keep pose, light and face cues separate."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1x8ss37/does_mossimage_produce_more_realistic_image/",
+    "level": "Mixed user reports",
+    "finding": "Contributors disagree about MOSS image realism and several flag variability between seeds. They use different prompts, adapters and subjects.",
+    "test": "Compare all three seeds, including faulty outputs. Test human poses directly."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ues7xu/krea_2_turbo_on_a_3090_int8_is_19_faster_than_fp8/",
+    "level": "User hardware benchmark",
+    "finding": "A 3090 user timed INT8 against FP8 at eight ER SDE steps and reported about 1.9 times the throughput. The subjective same-seed comparison cannot exclude small skin and hair defects.",
+    "test": "Separate speed measurements from artifact testing. Our GPU is a 3090 Ti and our main comparison uses BF16."
   }
 ]
