@@ -36,6 +36,20 @@ class Spatial(unittest.TestCase):
         self.assertEqual(check(zero)["match_tiles"],0)
         self.assertEqual(match(zero,zero)["source_tiles"],0)
 
+    def test_patch_exposure(self):
+        from stair_light import sample, compare
+        gray=np.full((1360,1088,3),130,np.uint8)
+        ref=sample(gray)
+        bright=gray.copy()
+        bright[450:490,805:845]=255
+        diff={r["region"]:r for r in compare(sample(bright),ref)}
+        self.assertAlmostEqual(diff["cheek"]["white_pct"],100.)
+        self.assertGreater(diff["cheek"]["change_vs_shoulder"],40)
+        self.assertEqual(diff["hand"]["change_vs_shoulder"],0)
+        self.assertEqual(diff["shoulder"]["delta_L"],0)
+        with self.assertRaises(ValueError):
+            sample(gray[:1088])
+
     def test_copy(self):
         from repeats import check
         repeated=self.base.copy()

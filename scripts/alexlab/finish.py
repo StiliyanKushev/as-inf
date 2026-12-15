@@ -107,6 +107,31 @@ def structure(scene,seed):
         yield name,g,{"identity":["36",0]}
 
 
+def exposure(scene, seed):
+    """Keep the saved stair frame and identity input fixed across prompt treatments."""
+    if scene != "stairs":
+        return
+    refs = [(f"alexlab_scene_{scene}_{FIXED}.png",1.), ("persona_front_neutral.png","crop")]
+    prefix,light = WARDROBE[scene].split(" The flash ")
+    flash = "The flash hits the front of her face"
+    window = "the window lights the edge of her hair."
+    assert light == "hits the front of her face and "+window
+    # The 2x2 shares the entire wardrobe, hairstyle, pose and final period.
+    # A separate exact replay checks for version changes before drawing conclusions.
+    common = ORIGINAL+prefix
+    for label,request in (
+        ("both",common+" "+flash+" and "+window),
+        ("flash",common+" "+flash+"."),
+        ("window",common+" "+window.capitalize()),
+        ("neither",common),
+        ("brief","Use the face and hair colour of the adult woman in image 2 for "
+                 "the foreground woman in image 1."),
+        ("available",common+" Her face and shoulder share the same soft amber light. "
+                  "Her cheeks stay in shadow. The brightest object is the window."),
+    ):
+        yield label,build(request,seed,refs),{"identity":["36",0]}
+
+
 def zfinish(scene, seed):
     """BF16 adaptation of the H2logs Z-Image Turbo graph at the original 1088×1360."""
     for name, strength, prompt in (
@@ -137,7 +162,7 @@ def zfinish(scene, seed):
         yield name, graph, {"source":["100",0], "roundtrip":["81",0], "final":["65",0]}
 
 
-SUITES = {"pose": pose, "structure": structure, "zfinish": zfinish}
+SUITES = {"pose": pose, "structure": structure, "zfinish": zfinish, "exposure":exposure}
 
 
 def main():

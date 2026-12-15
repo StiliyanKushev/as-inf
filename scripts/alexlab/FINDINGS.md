@@ -24,11 +24,17 @@ These were exploratory tests on a fictional adult persona. Three original scenes
 | Can a negative prompt affect the default Turbo path? | L varies negative text alone at CFG 1, then 1.2, on beach, kitchen and bus | The three CFG 1 pairs were pixel-identical. At 1.2 all three changed. Mean absolute differences were 24.26, 17.83 and 35.12 out of 255. | This is text-to-image with standard ComfyUI guidance. Editing, custom patches and higher guidance require separate checks. |
 | Can the prompt introduce a visible phone? | P crosses two opening clauses and two ways to introduce the main subject on three beach seeds | The action “a friend photographs” put a visible phone in 5/6 frames. Starting the action with the woman yielded 0/6. Describing the camera as a phone in the first sentence was common to all 12. | Only one scene. Heading and pose also changed. The 12 frames share just three seeds. |
 
+### Rechecking the photographer with an image
+
+R repeats the beach edit on three matched seeds at 1024 × 1280. A visible foreground photographer appeared 3/3 times with the sentence specifying that a friend takes the picture and 0/3 when that clause instead described where the subject stood. The other four treatments also had no foreground photographer. In particular, mentioning a friend in a camera description did not guarantee the artifact. The active description of a second person seems more consequential on these inputs. Some backgrounds repeat. In the first seed, the short clothing request reproduced a group at the bar twice. The second seed repeats palm detail, which deserves separate review from people.
+
 ## Interpreting the human comparisons
 
 The reviewer preferred the Klein finish in two early pairs. In the first pair, the finish, grade and visibility of the eyes differed together. In the other, the reviewer pointed to lighting and an overly centered face. The matched beach and plaza comparisons subsequently favored the 0.33 Z-Image final pass, with the presentation order reversed. The second vote is inferred from the reply referring to the first image as more plastic. These are informal preferences from one viewer on a phone. They do not measure fooling a panel of independent observers.
 
 The staircase exposes a possible cost. At 0.33 the median similarity to six additional synthetic portraits moved from 0.593 to 0.417. At 0.15 it was 0.550. For the other two scenes the score was similar or slightly higher at 0.33. The metric is a warning to inspect the small, brightly lit stair face, with no universal threshold. The six other portraits have no exact-file overlap with the training set but share a synthetic origin. Eyewear and angle affect face embeddings. The identity model's own training portraits would be an even weaker independent check.
+
+The reviewer declined both staircase treatments, citing mismatched face lighting in each and a different face at 0.33. On the first seed, the median cheek lightness in a fixed region was 60.6 on the saved first scene, 87.6 after Klein, 85.7 after 0.15 and 82.0 after 0.33. The exposed shoulder also changed by about 21 points after Klein, and the hand by 9.3. The four regions were checked visually across these frames. A hair strand crosses the last shoulder patch. This illustrates why trying to remove the problem only at the end could miss the larger shift upstream.
 
 ## Does a change of position create a new setting?
 

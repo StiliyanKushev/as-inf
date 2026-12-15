@@ -31,7 +31,26 @@ QUERIES = (
     "instafame phone-look skin-realism natural-photography realistic-snapshot "
     "photo-refiner snapshot-lora identity-preservation image-harmonization"
 ).split()
-TARGET = re.compile(r"krea|moss|klein|flux[. _-]?2|z[. _-]?image|qwen[. _-]?image|"
+EXPOSURE = (
+    "klein-relight klein-flash klein-night klein-harmonize klein-face-swap "
+    "klein-snapshot klein-nostalgia klein-style-transfer klein-color klein-shadow "
+    "flux2-relight flux2-face-swap flux-2-relight klein-character-swap "
+    "flux-3-image-klein flux3-klein klein-face-consistency klein-natural "
+    "krea2-digicam krea2-flash krea2-camera krea-2-portrait krea2-pov krea2-photo "
+    "krea2-night krea2-flashlight krea2-relight krea2-amateur krea2-candid "
+    "z-image-flash z-image-digicam z-image-night z-image-relight z-image-phone "
+    "zimage-flash moss-image-flash moss-image-skin moss-image-portrait "
+    "moss-image-camera moss-image-swap moss-image-iphone moss-image-light "
+    "qwen-image-relight qwen-image-edit-relight qwen-image-flash qwen-image-swap "
+    "lighting-consistency relight-portrait face-relighting portrait-relighting "
+    "portrait-lighting shadow-removal skin-tone light-transfer ic-light "
+    "light-control illumination-transfer illumination-harmonization light-matching "
+    "photo-harmonization snapshot-photography flash-photography on-camera-flash "
+    "amateur-flash direct-flash camera-flash hard-flash night-snapshot "
+    "h3-image-portrait h3-image-swap h3-image-style h3-image-identity "
+    "h3-image-realism h3-image-person h3-image-candid h3-image-edit h3-image-lighting"
+).split()
+TARGET = re.compile(r"krea|moss|klein|flux[. _-]?[23]|z[. _-]?image|qwen[. _-]?image|"
                     r"h3[. _-]?image|photomaker|controlnet|re[-_]?light|harmoniz", re.I)
 STYLE = re.compile(r"consisten|control|identity|pose|reference|photo|camera|human|real|"
                    r"background|light|depth|layout|scene|portrait|face|context|swap|"
@@ -40,15 +59,19 @@ OUT = re.compile(r"vide[o0]|child|girl|gguf|mlx|[. _-](q[248]|fp[48]|int[48])\b|
                  r"manhwa|manga|anime|cartoon|fantasy|game|naked|adult[-_]|violent", re.I)
 
 
-def collect(client, root, samples=120):
+def collect(client, root, samples=120, topic="scene"):
+    queries = EXPOSURE if topic == "exposure" else QUERIES
+    style = (re.compile(STYLE.pattern + "|night|shadow|tone|flash|swap|candid|amateur|"
+                        "illumination|color|colour|snapshot|digicam|image-klein|style",re.I)
+             if topic=="exposure" else STYLE)
     pool={}
-    for q in QUERIES:
+    for q in queries:
         url=f"api/models?search={quote(q)}&sort=downloads&direction=-1&limit=100"
         for m in client.get(url,"catalog") or ():
             mid=m["id"]
             if not re.fullmatch(r"[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+",mid):
                 continue
-            if SKIP.search(mid) or OUT.search(mid) or not STYLE.search(mid):
+            if SKIP.search(mid) or OUT.search(mid) or not style.search(mid):
                 continue
             if not TARGET.search(mid+" "+" ".join(m.get("tags",[])[:14])):
                 continue
@@ -59,10 +82,10 @@ def collect(client, root, samples=120):
         return m["likes"]+m["downloads"]**.5
     # Cover less discussed controls before filling the sample with popular variants.
     entries=sorted(pool.values(),key=score,reverse=True)
-    by_query=[next((e for e in entries if q in e["queries"]),None) for q in QUERIES]
+    by_query=[next((e for e in entries if q in e["queries"]),None) for q in queries]
     keep=list(dict.fromkeys(e["id"] for e in by_query+entries if e))[:samples]
-    save(root/"catalog-scene.json",dict(in_scope=entries,queries=QUERIES,sampled=keep))
-    print("Scene control candidates",len(entries),"sampled",len(keep),flush=True)
+    save(root/f"catalog-{topic}.json",dict(in_scope=entries,queries=queries,sampled=keep))
+    print(topic,"candidates",len(entries),"sampled",len(keep),flush=True)
     client.cards(keep)
     for name in keep:
         if client.total>=client.limit:
@@ -75,5 +98,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("library",type=Path)
     p.add_argument("--limit",type=int,default=325)
+    p.add_argument("--topic",choices=("scene","exposure"),default="scene")
     args=p.parse_args()
-    collect(Public(args.library,args.limit),args.library)
+    collect(Public(args.library,args.limit),args.library,topic=args.topic)

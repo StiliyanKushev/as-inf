@@ -129,9 +129,39 @@ The diagnostic option --width 1024 projects the reference and the target to the 
 
 Use --reserve only for six independently saved *synthetic* Alex portraits disjoint from the input and training files. The check rejects identical file hashes. Near-duplicates or a shared generating process remain possible. The canonical portraits also appear in the training set. They are unsuitable as an independent test of the trained LoRA. The local face proxy uses the largest eligible central face, skips scene inputs, and stores no vectors. It can fail on sunglasses, strong rotation, small faces and crowds. Check the detected box. Colour, fine detail and face scores do not establish photographic realism. Inspect full frames at phone size and defects at native resolution. Record disagreements and cases without a preference.
 
+### A second shot, with the original clothes
+
+The `adjacent` suite uses a fixed description of the same view at approximately the same instant, no requested recolour, General Edit v2, Euler and Simple, CFG 1, eight steps. The first stage has no Alex references. Inspect the result beside A's **source** output. D and R used different instructions, so their outputs do not isolate wording.
+
+~~~sh
+python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch J --suite adjacent --scenes beach --width 1024
+python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch V --suite repeat_controls --scenes beach --width 1024
+~~~
+
+- `aligned`, `beside` and `quarter` change the token grid. `one`, `half`, `tenth` and `tiny` keep the grid aligned while changing the reference attention factor. These are factors, not probabilities.
+- `soft256`, `soft128` and `soft64` remove fine detail from the VAE reference before it is resampled to the target grid. The separate visual-language encoder sees the original at its usual setting. Check for blur and copied silhouettes.
+- `same4` splits the unchanged schedule after step four. Compare against `aligned` to quantify numerical change from splitting. `text2`, `text4` and `text6` switch from the edit branch to text alone after the indicated number of steps. `weak4` keeps visual conditioning with reduced reference weight. `beside4` and `beside_first4` change placement in opposite directions. The second segment continues with the remaining noise and adds none.
+- `no_clause` leaves out the second-shot sentence. V is a separate ablation against the red dress R control.
+
+### Indoor exposure and an alternative editor
+
+~~~sh
+python3 scripts/alexlab/finish.py --output "$lab/.." --batch I --inputs "$lab/local/input" --scenes stairs --suite exposure --seeds 27012026 13042024 31102025 --require-study-inputs --seconds 3600 --cooldown 45 --dry-run
+python3 scripts/alexlab/stair_light.py "$lab" K Z I --out stair-light.csv
+python3 scripts/alexlab/assets.py --models "$lab/scratch/models" moss_sft moss_text moss_vae moss_edit
+python3 scripts/alexlab/moss.py --lab "$lab" --batch MT --scenes kitchen --only plain --dry-run
+python3 scripts/alexlab/moss.py --lab "$lab" --batch M --scenes beach stairs plaza --only finish community reversed --require-study-inputs --dry-run
+~~~
+
+The first four I variants cross flash and window clauses. Keep the two alternative prompts separate from that factorial comparison. The lighting diagnostic uses fixed elliptical samples of the first stair render and reports median CIELAB lightness and chroma coordinates. Check that the samples still fall on cheek, forehead, shoulder, hand and wall in every comparison. Hair, pose changes and an open hand can invalidate these measurements.
+
+The MOSS run is independent of Klein. It uses ComfyUI 0.43 stock nodes and the same two PNG inputs. The edit request and the photograph order must agree. The default 896 × 1120 canvas is an exploratory test. The official and community schedules differ in several controls, including CFG and negative text. See [the edit template](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_moss_image_edit.json) and [the community workflow](https://github.com/PedroMarinhoDev/ComfyUI-Moss-Image-Edit-Native/blob/main/example_workflows/moss_image_edit_multi_reference.json). The testing server must know the model directories before running either path.
+
 ## Research register
 
 For public discussions of scene control, camera and pose, run `python3 scripts/alexlab/scene_sources.py "$lab/library"`. Its search stage saves a sample plan separately from the first two catalogues. The global request limit applies even when the last entries in that sample have no discussions yet.
+
+The second topic `--topic exposure` samples reports on lighting, face harmonisation, phone snapshots and flash. One author's posts on several sites do not supply independent evidence. The index distinguishes downloaded texts, extracts of pages opened in the browser, and unverified search leads.
 
 [Sources and test implications](sources.json) separate claims by authors, users, benchmarks and actual workflows. literature.py makes bounded, paced public requests and caches them under a local library path. It stops on rate limiting. Browser extracts and public source files were collected separately. The complete local register distinguishes links, search snippets, opened extracts and retrieved text. Its URL counts are not counts of independent validations.
 

@@ -193,9 +193,100 @@ def repeat_controls(template, old, scene, seed):
         yield scene_only(name,g)
 
 
+# Adjacent-frame study. No clothing recolour, explicit photographer, style stack,
+# positional warp, identity portrait or automatic prompt writer in the first stage.
+ADJACENT = {
+    "beach": ("An ordinary phone photo of an adult woman in dark sunglasses and a sage-green "
+              "gathered dress with long sleeves at a busy outdoor beach bar. One hand on her hip, "
+              "the other down, her head turned toward the camera with a slight smile. Strong "
+              "afternoon sun and hard shadows. Sand, palm trunks, rope, wooden stools and a "
+              "thatch roof. The people at the counter are legible in the background."),
+    "stairs": ("An ordinary phone photo of an adult woman looking back toward the camera "
+               "on a dim indoor staircase. Her hand rests on the brass rail, one knee bent. "
+               "Short black off-shoulder dress, long sleeves, black tights and ankle boots. "
+               "Warm light, a bright window over the upper landing, hanging gold discs on the "
+               "left and dark steps with metal edges on the right."),
+    "plaza": ("An ordinary phone photo of an adult woman looking down to the side in dark "
+              "sunglasses. Full length, white high-neck sleeveless top, belted white trousers "
+              "and trainers. She stands by a blue ceramic railing, one hand raised beside her "
+              "shoulder. Noon light, canal, bridge, brick arches, iron lamps and blue sky."),
+}
+NEXT = (" A second photograph a moment later, from almost the same spot. Keep the pose, "
+        "framing, colours and focus. Small movements in her hands and hair. Other visitors "
+        "stand in new positions.")
+
+
+def split_euler(g, n, tail):
+    """Keep 8 Euler steps. Only change the role of the reference after n of them.
+
+    Both halves share the same schedule. No new noise on the second segment.
+    Test 'same' against the unbroken eight-step path before attributing drift.
+    """
+    a = g["36"]["inputs"]
+    if not (a["steps"]==8 and a["cfg"]==1. and a["sampler_name"]=="euler"
+            and a["scheduler"]=="simple" and 0<n<8):
+        raise ValueError("Unexpected split schedule")
+    shared = {k:a[k] for k in ("model","steps","cfg","sampler_name","scheduler",
+                                "positive","negative")}
+    shared["noise_seed"]=a["seed"]
+    g["721"]=node("KSamplerAdvanced",**shared,add_noise="enable",
+                  latent_image=a["latent_image"], start_at_step=0, end_at_step=n,
+                  return_with_leftover_noise="enable")
+    if tail=="beside":
+        g["722"]=node("Krea2EditModelPatch",**g["16"]["inputs"])
+        change(g,722,ref_position="beside (right of target)")
+        shared["model"]=["722",0]
+    elif tail=="weak":
+        g["722"]=node("Krea2EditModelPatch",**g["16"]["inputs"])
+        change(g,722,ref_boost=.1)
+        shared["model"]=["722",0]
+    elif tail=="text":
+        shared.update(model=["10",0],positive=["30",0],negative=["31",0])
+    elif tail!="same":
+        raise ValueError(tail)
+    g["36"]=node("KSamplerAdvanced",**shared,add_noise="disable",latent_image=["721",0],
+                 start_at_step=n,end_at_step=8,return_with_leftover_noise="disable")
+
+
+def adjacent(template,old,scene,seed):
+    """Keep the original canvas and camera. Each treatment changes one link or value."""
+    for label,mode,boost in (
+        ("aligned",ALIGNED,2.), ("beside",BESIDE,2.), ("quarter",SHIFTED,2.),
+        ("one",ALIGNED,1.), ("half",ALIGNED,.5), ("tenth",ALIGNED,.1),
+        ("tiny",ALIGNED,.015), ("same4",ALIGNED,2.),
+        ("text2",ALIGNED,2.), ("text4",ALIGNED,2.), ("text6",ALIGNED,2.),
+        ("weak4",ALIGNED,2.), ("beside4",ALIGNED,2.),
+        ("beside_first4",BESIDE,2.),
+        ("soft256",ALIGNED,2.), ("soft128",ALIGNED,2.),
+        ("soft64",ALIGNED,2.), ("no_clause",ALIGNED,2.),
+    ):
+        p=ADJACENT[scene]+(NEXT if label!="no_clause" else "")
+        g=compact_edit(first(template,scene,seed,mode=mode,boost=boost,prompt=p))
+        if label.startswith("soft"):
+            # Keep the original in both VL encoders. Reduce fine-scale detail only
+            # in the reference image passed through the VAE edit branch.
+            width=int(label[4:])
+            g["713"]=node("ImageScale",image=["13",0],upscale_method="area",
+                          width=width,height=width*5//4,crop="disabled")
+            change(g,14,pixels=["713",0])
+            change(g,16,source_image=["713",0])
+        elif label=="beside_first4":
+            split_euler(g,4,"beside")
+            change(g,722,ref_position="aligned (trained)")
+        elif label[-1] in "246":
+            split_euler(g,int(label[-1]),label[:-1])
+        yield scene_only(label,g)
+
+
 def edit_focus(template, old, scene, seed):
     for n,g,s,x in camera_edit(template,old,scene,seed):
-        yield n,compact_edit(g),s,x
+        compact_edit(g)
+        # R showed that this action routinely adds a visible photographer.
+        for key, field in ((32, "prompt"),(30,"text")):
+            p=g[str(key)]["inputs"][field]
+            change(g,key,**{field:p.replace("A friend takes the picture on the sand,",
+                                             "She stands on the sand,")})
+        yield n,g,s,x
 
 
 def native_styles(template, old, scene, seed):
@@ -402,17 +493,27 @@ def raw(template, old, scene, seed):
         ("turbo", None, 8, 1., "euler", "simple", False),
         ("eight", .8, 8, 1., "euler", "simple", False),
         ("twelve", .6, 12, 1., "euler", "simple", False),
+        ("twelve_sde", .6, 12, 1., "er_sde", "simple", False),
+        ("turbo12", None, 12, 1., "euler", "simple", False),
+        ("turbo_sde", None, 12, 1., "er_sde", "simple", False),
         ("blend", .6, 16, 1.5, "euler", "beta", False),
         ("raw", 0., 52, 3.5, "euler", "simple", False),
         ("edit_turbo", None, 8, 1., "euler", "simple", True),
+        ("edit_turbo12", None, 12, 1., "euler", "simple", True),
         ("edit_mix", .6, 12, 1., "euler", "simple", True),
+        ("edit_sde", .6, 12, 1., "er_sde", "simple", True),
         ("edit_raw", 0., 20, 3., "euler", "simple", True),
     ):
         if edit:
-            g = first(template, scene, seed, steps=steps, cfg=guide, sampler=sampler,
-                      scheduler=scheduler, boost=4.)
+            if scene not in PHRASES:
+                continue
+            _,p,_=observer_phrases(scene)
+            g = compact_edit(first(template, scene, seed, prompt=p, steps=steps,
+                                   cfg=guide, sampler=sampler, scheduler=scheduler, boost=2.))
         else:
-            g = txt(template, scene, seed, steps=steps, cfg=guide, sampler=sampler, scheduler=scheduler)
+            p=TEXT[scene].replace("A friend photographs an adult", "An adult")
+            g = txt(template, scene, seed, prompt=p, steps=steps, cfg=guide,
+                    sampler=sampler, scheduler=scheduler)
         if mix is not None:
             change(g, 10, unet_name=asset("raw"))
             if mix:
@@ -423,7 +524,7 @@ def raw(template, old, scene, seed):
 
 SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
-          "repeat_controls": repeat_controls,
+          "repeat_controls": repeat_controls, "adjacent":adjacent,
           "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}

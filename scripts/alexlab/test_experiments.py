@@ -62,13 +62,27 @@ class Trials(unittest.TestCase):
                             self.assertEqual(api["36"]["inputs"]["model"],["10",0])
                             self.assertNotIn("1", api)
                             self.assertNotIn("28", api)
-                        if suite in ("reference_words","edit_focus","native_styles","sample"):
+                        if suite in ("reference_words","edit_focus","native_styles","sample","raw"):
                             for k in ("7","8","62","28"):
                                 self.assertNotIn(k,api)
                             if "16" in api:
                                 self.assertEqual(api["6"]["inputs"]["strength_model"],1.)
                                 self.assertIsInstance(api["32"]["inputs"]["prompt"],str)
                                 self.assertEqual(api["32"]["inputs"]["image"],["13",0])
+                        if suite in ("raw","edit_focus"):
+                            self.assertNotIn("A friend takes the picture on the sand,",json.dumps(api))
+                        if suite == "raw":
+                            if name.startswith("edit_"):
+                                self.assertEqual(api["16"]["inputs"]["model"],["6",0])
+                                entry = "6"
+                            else:
+                                entry = "36"
+                            if "turbo" in name:
+                                self.assertNotIn("505",api)
+                                self.assertEqual(api[entry]["inputs"]["model"],["10",0])
+                            elif name not in ("raw","edit_raw"):
+                                self.assertEqual(api[entry]["inputs"]["model"],["505",0])
+                                self.assertEqual(api["505"]["inputs"]["model"],["10",0])
                         if suite == "transfer":
                             self.assertNotIn("36",api)
                             self.assertEqual(api["37"]["class_type"], "LoadImage")
@@ -92,6 +106,80 @@ class Trials(unittest.TestCase):
                 self.assertEqual(api["32"]["class_type"], "Flux2Scheduler")
                 self.assertEqual(api["30"]["inputs"]["noise_seed"],SEEDS[0])
                 self.assertEqual("15" in api, name=="trained")
+
+    def test_light_factorial(self):
+        from finish import exposure
+        from copy import deepcopy
+        grid={name:api for name,api,stages in exposure("stairs",SEEDS[0])}
+        self.assertEqual(len(grid),6)
+        orig=next(api for name,api in variants("stairs",SEEDS[0]) if name=="second_crop")
+        self.assertEqual(grid["both"],orig)
+        for label,api in grid.items():
+            trial=deepcopy(api)
+            prompt=trial["13"]["inputs"]["text"]
+            if label in ("flash","window","both","neither"):
+                self.assertEqual("flash" in prompt,label in ("both","flash"))
+                self.assertEqual("window" in prompt,label in ("both","window"))
+            trial["13"]=orig["13"]
+            self.assertEqual(trial,orig)
+        self.assertEqual(list(exposure("beach",SEEDS[0])),[])
+
+    def test_adjacent(self):
+        grids={name:stage_graph(g,"Trial/T/x",stages)[0] for name,g,stages,_ in
+               SUITES["adjacent"](self.base,DEFAULT_OLD,"beach",SEEDS[0])}
+        self.assertEqual(len(grids),18)
+        for label,g in grids.items():
+            if label.startswith("soft"):
+                self.assertNotIn("721",g)
+            self.assertNotIn("62",g)
+            self.assertNotIn("28",g)
+            self.assertNotRegex(json.dumps(g),r"\bred dress\b|\bbrick[- ]red\b")
+            self.assertIn("sage-green",g["32"]["inputs"]["prompt"])
+            if "721" in g:
+                a,b=g["721"]["inputs"],g["36"]["inputs"]
+                self.assertEqual(a["end_at_step"],b["start_at_step"])
+                self.assertEqual(a["steps"],b["end_at_step"])
+                self.assertEqual(a["return_with_leftover_noise"],"enable")
+                self.assertEqual((b["add_noise"],b["latent_image"]),("disable",["721",0]))
+                self.assertEqual(a["noise_seed"],b["noise_seed"])
+                if label.startswith("text"):
+                    self.assertEqual(b["model"],["10",0])
+                    self.assertEqual(b["positive"],["30",0])
+                    self.assertEqual(g["30"]["inputs"]["text"],g["32"]["inputs"]["prompt"])
+                elif label=="same4":
+                    self.assertEqual(a["model"],b["model"])
+                    self.assertEqual(a["positive"],b["positive"])
+                else:
+                    self.assertEqual(b["model"],["722",0])
+            if "713" in g:
+                self.assertEqual(g["16"]["inputs"]["source_image"],["713",0])
+                self.assertEqual(g["32"]["inputs"]["image"],["13",0])
+
+    def test_moss(self):
+        from moss import trials, NEG
+        import copy
+        examples={name:g for name,g,_ in trials("beach",SEEDS[0],896)}
+        for name,g in examples.items():
+            p=stage_graph(g,"Lab/M",{"scene":["37",0]})[0]
+            self.assertEqual(p["15"]["inputs"],dict(width=896,height=1120,batch_size=1))
+            self.assertEqual(p["36"]["inputs"]["seed"],SEEDS[0])
+            if name in ("plain","phone"):
+                self.assertEqual(p["36"]["inputs"]["steps"],25)
+                self.assertNotIn("16",p)
+                continue
+            self.assertEqual(p["17"]["inputs"]["single_layers"],"22")
+            for idx in ("20","21"):
+                x=p[idx]["inputs"]
+                self.assertEqual(x["edit_format"],"Moss-Image-Edit")
+                self.assertEqual(x["images.image_0"],["101",0])
+                self.assertEqual("images.image_1" in x,name not in ("dress","scene"))
+                self.assertEqual(x["vae"],["12",0])
+        ctrl=copy.deepcopy(examples["finish"])
+        self.assertEqual(ctrl["21"]["inputs"]["prompt"],NEG)
+        ctrl["21"]["inputs"]["prompt"]=""
+        self.assertEqual(examples["blank_negative"],ctrl)
+        self.assertEqual(examples["reversed"]["101"]["class_type"],"ImageCrop")
+        self.assertEqual(examples["finish"]["101"]["class_type"],"ImageScale")
 
     def test_repeat_controls(self):
         def cases(suite):

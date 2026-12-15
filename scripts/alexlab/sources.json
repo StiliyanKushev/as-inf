@@ -516,12 +516,6 @@
     "test": "Do not assume genuine phone photos must be grainy or blurry. Compare flash and outdoor daylight separately."
   },
   {
-    "url": "https://arxiv.org/abs/2609.11134",
-    "level": "Dataset caveat",
-    "finding": "LAION-Mobile studies detectors on computationally processed phone photographs. Its coverage of recent handsets is limited.",
-    "test": "Avoid using detector outputs as the target or ground truth for human judgement."
-  },
-  {
     "url": "https://arxiv.org/abs/2205.13489",
     "level": "Colour perception study",
     "finding": "The authors study colour differences on complex smartphone photographs, where simple patch comparisons have limited scope.",
@@ -760,5 +754,149 @@
     "level": "OpenCV technical reference",
     "finding": "The available template matching functions include mean-centred normalized correlation.",
     "test": "Match high-pass tiles away from their own locations. Use the result as a pointer for inspection because repeated architecture is common."
+  },
+  {
+    "url": "https://huggingface.co/thedeoxen/Krea-2-pose-controlnet",
+    "level": "Pose adapter author",
+    "finding": "A pose skeleton is the only control input to the Ostris Krea edit encoder. The example uses Euler and simple with about ten steps. The card explicitly separates pose control from photo fusion.",
+    "test": "Test genuine new settings by combining a drawn skeleton with a scene description and a separate identity stage. Keep the same pose map for all models."
+  },
+  {
+    "url": "https://huggingface.co/thedeoxen/MOSS-Image-pose-control-lora",
+    "level": "Pose adapter author",
+    "finding": "The MOSS SFT pose LoRA uses a single DWPose image and the ai-toolkit format, KV cache enabled. Its example uses 30 Euler steps, simple and CFG 4.",
+    "test": "Match the edit format to the adapter. The ordinary MOSS Edit recipe uses a different reference convention."
+  },
+  {
+    "url": "https://huggingface.co/ai-characters/Smartphone-Snapshot-Photo-Reality_for_MOSS-Image-Base",
+    "level": "Adapter author",
+    "finding": "The example uses a one-megapixel MOSS Base image with DPM++ 2M, SGM Uniform, 50 steps and CFG 3.",
+    "test": "Treat the full Base configuration as its own test. Applying the same LoRA to SFT or sampling it like Turbo would be a different claim."
+  },
+  {
+    "url": "https://huggingface.co/LAXMAYDAY/krea2-scene-linear-hdr-lora",
+    "level": "Specialized HDR model card",
+    "finding": "The intended output is a linear scene file via an intermediate log transfer function and decoder. Its graph uses 28 steps and CFG 5.5.",
+    "test": "This addresses radiometric output. Exclude it from an ordinary sRGB phone-look stack unless the tone mapping is also tested."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1ww5vdo/krea_2_control_background_works_but_the_generated/",
+    "level": "Practitioner failure with settings",
+    "finding": "Depth at 0.70 on Krea Raw, Turbo 0.60, multiple style adapters and identity kept the seaside structures but distorted the subject on an eight-step 1024 × 1280 run.",
+    "test": "Start with blank style slots and compare the same source with and without pose or depth. The suggested fixes are unconfirmed."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1x4pap3/krea_2_character_lora_how_can_i_change_poses/",
+    "level": "Character creator's carousel problem",
+    "finding": "A Krea 2 character LoRA user reports that asking for another pose also moves the background and light.",
+    "test": "Score the camera, light and people behind the subject separately. A series of posts needs stronger spatial invariance than a new inspired location."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xax3y9/moss_and_sameimage_consistency/",
+    "level": "Same-canvas consistency failure",
+    "finding": "The poster reports that a MOSS split scene loses identity when the poses diverge. A commenter suggests conditioning the second on the completed first image.",
+    "test": "Check consistency across two explicitly conditioned, separate images. This observation is about joint panels, not the edit LoRA."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xj1xxe/kreamossmix_workflow_one_model_composes_the_other/",
+    "level": "Four-way creator graph and demonstration",
+    "finding": "The author runs each model alone and both orders of MOSS and Krea. The Raw recipe includes 0.60 Turbo and er_sde. The example uses one prompt, one seed and extra VAE processing on the Krea path.",
+    "test": "Test the recipe paired against Euler with the same VAE, resolution and step count. The example alone cannot isolate the effect of the model."
+  },
+  {
+    "url": "https://huggingface.co/chinoll/Moss-Image-Edit",
+    "level": "Edit adapter publisher",
+    "finding": "The card describes base or SFT, one to four inputs, and explicit role assignment in the text.",
+    "test": "Check that the stock edit node receives both images in order. Compare scene-first against the reversed ordering with the text updated."
+  },
+  {
+    "url": "https://github.com/Chenkin-x/Moss-Image-Edit/blob/main/README.en.md",
+    "level": "Source training repository",
+    "finding": "Training and inference are documented separately. The examples describe editing appearance and context with multiple reference images.",
+    "test": "The adapter and base are different weights. Record both and distinguish this method from using a different MOSS edit adapter or running text-only."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qym96o/my_experiments_with_face_swapping_in_flux2_klein/",
+    "level": "Klein demonstration and dissent",
+    "finding": "A user describes short multi-image instructions with the stock template. A viewer points to a different skin tone between neck and face and inconsistent illumination.",
+    "test": "Include a concise two-input prompt. Compare patches on the same frame and judge full-frame illumination separately."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1udgwdy/has_anyone_had_any_luck_keeping_lightingcolors/",
+    "level": "Colour drift report",
+    "finding": "An illustration-to-photo user finds Klein changes the scene light. Replies suggest colour transfer or different weights, with no controlled natural-photo checks.",
+    "test": "Treat grade and face illumination as separate variables. A global colour match does not specify the direction of a shadow."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1x8ij95/how_can_i_make_flux2_klein_9b_consistently_match/",
+    "level": "Across-image repeatability complaint",
+    "finding": "A user reports that the same prompt and Klein checkpoint produce different lighting on a different photograph.",
+    "test": "Check daylight and indoor results independently. A visible issue can survive a repeated prompt."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v1xchf/why_preserve_the_face_prompts_fail_in_edit_models/",
+    "level": "Editing scope hypothesis",
+    "finding": "A practitioner argues that prompts which mention everything to preserve can provoke larger repaints than a tightly scoped request.",
+    "test": "Test a short positive change request against a longer one with the same input and seed. The causal explanation is speculative."
+  },
+  {
+    "url": "https://arxiv.org/abs/2609.17740",
+    "level": "Analytical relighting preprint",
+    "finding": "The method adjusts shadows over a face using a proxy for geometry, deriving illumination cues from the surroundings. The analytical demonstration uses a synthetic surface.",
+    "test": "Use the shoulder, hair rim, hand and surrounding scene as independent checks. Do not treat the toy example as evidence of a practical automatic fix."
+  },
+  {
+    "url": "https://arxiv.org/abs/2312.06886",
+    "level": "Portrait harmonization research",
+    "finding": "Relightful Harmonization explicitly uses background illumination for foreground relighting, including light direction as distinct from overall brightness.",
+    "test": "Check light direction and local exposure after editing. This paper studies portrait composites rather than Klein."
+  },
+  {
+    "url": "https://arxiv.org/abs/2510.20887",
+    "level": "Adapter confounding research",
+    "finding": "The authors describe a training shortcut between identity and incidental expression, pose or light when reconstruction pairs come from one image.",
+    "test": "Test the same person's reference across light changes, and use multiple scenes for training comparisons. The paper does not measure our LoRA."
+  },
+  {
+    "url": "https://arxiv.org/abs/2610.39344",
+    "level": "Adjacent research task",
+    "finding": "This benchmark replaces an expression using a second photo of the same subject. Both identity inputs are the same person under different capture conditions.",
+    "test": "Distinguish a same-person alternate take from changing a source subject into Alex."
+  },
+  {
+    "url": "https://arxiv.org/abs/2609.11134",
+    "level": "Mobile domain shift",
+    "finding": "The authors investigate ordinary smartphone photos affected by computational processing as a distinct domain for synthetic-media detectors.",
+    "test": "Use human judgments of exposure, motion and focus. A detector number is not a suitable photo-quality metric here."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1yefj1e/h3image_edit_adds_grain_halos_and_repaints_areas/",
+    "level": "One H3 Image user's controls",
+    "finding": "A user reports grain, grid lines, halos and area changes even in a nominally unchanged H3 Image edit. A shown sequence includes a style adapter.",
+    "test": "If testing H3, keep a no-change baseline and look at blank walls and high-contrast edges in addition to the face."
+  },
+  {
+    "url": "https://arxiv.org/abs/2504.15723",
+    "level": "Method inspiration",
+    "finding": "Stage-wise latent injection separates early shape guidance from later attributes using inversion and specialized embeddings.",
+    "test": "Try full-grid early conditioning followed by changed conditioning on the same noise path. The Krea experiment does not implement the paper."
+  },
+  {
+    "url": "https://github.com/comfy-nodes/ComfyUI-Krea2Edit/blob/main/README.md",
+    "level": "Node mechanics",
+    "finding": "The Krea edit package explains its separate appearance input through the VAE and semantic description through Qwen3-VL.",
+    "test": "Vary one reference path at a time. Reducing the VAE input resolution should not also change the text encoder's copy."
+  },
+  {
+    "url": "https://github.com/comfy-nodes/ComfyUI-Krea2Edit/blob/main/CHANGELOG.md",
+    "level": "Specific edge bug history",
+    "finding": "The changelog ties a prior band duplication to outpainting geometry and centering. This finding is specific to that operation.",
+    "test": "Check matched aspect ratios, actual reference grids and output correlations first. A repeated person inside a same-size image may have a different cause."
+  },
+  {
+    "url": "https://huggingface.co/spaces/AlexSinHF/Krea-2-identity-loras/commit/23277060a5e8e098311bb553320f061b4255ce76",
+    "level": "Interactive demo implementation",
+    "finding": "This compatibility change introduces explicit reference placement. Its note describes freeing pose constraints when placing the input beside the target.",
+    "test": "Distinguish location of reference tokens from the attention multiplier. No visual similarity percentage is implied."
   }
 ]

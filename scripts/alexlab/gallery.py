@@ -34,6 +34,11 @@ TITLES={
     "V":"Krea · repeated scenes and reference placement",
     "M":"MOSS · two-image editing",
     "MT":"MOSS · text and phone lighting",
+    "I":"Klein · light across three seeds",
+    "J":"Krea · a second shot at the same spot",
+    "J2":"Krea · a second shot across locations",
+    "J3":"Krea · a second shot across seeds",
+    "W":"Krea · partial distillation",
     "archive":"Earlier beach sweep",
 }
 STAGES={"source":"Reference","scene":"Scene","identity":"After identity",
