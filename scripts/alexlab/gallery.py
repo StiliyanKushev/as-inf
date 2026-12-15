@@ -45,6 +45,7 @@ TITLES={
     "JM":"Krea · screenshot margin and navigation arrows",
     "JA":"Alex · new takes with local colour and lighting cues",
     "JB":"Alex · new takes across seeds",
+    "J5":"Alex · the five-step reference selected for the beach and plaza",
     "S":"Preserve the scene · first mask test",
     "S2":"Preserve the scene · 8-bit mask",
     "SE":"Edge study · posting resolution",
@@ -109,7 +110,7 @@ def has_source(row):
     if batch in ("W","TE","T"):
         return row["variant"].startswith("edit_")
     return batch in ("A","B","C","D","E","F","G","H","Z","R","V","M","I",
-                     "J","JT","J2","J3","JA","JB","U","S","S2","SE","IC")
+                     "J","JT","J2","J3","JA","JB","J5","U","S","S2","SE","IC")
 
 
 def repeat_hint(r):

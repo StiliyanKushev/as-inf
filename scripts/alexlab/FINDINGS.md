@@ -99,6 +99,10 @@ J2 holds the 1024 × 1280 canvas and seed 27012026 fixed. Values count direct ma
 
 All four beach repetitions that overlap J matched exactly at the pixel level. On the stairs the figure at the upper landing became another woman in black at three, and the navigation arrow appeared again at five. The plaza at two changed the top, both arms, the hairstyle and shoes. At four the middle of the bridge and people on it have moved. The railing and general viewpoint remain. At five the plaza resumed more of the original hand gesture. The arrow persisted in the full beach and stair controls. These inputs were screenshots. The top landing in the original already contains a more distant figure in red.
 
+The reviewer compared the actual reference with three, four and five steps in a phone-size grid. They preferred five for both beach and plaza. The other beach takes looked more pastel to them. They also flagged remaining issues across the plaza examples. There was no stairwell vote. Five was in the same position in both grids, one seed each. Vary layout and seed in further reviews.
+
+The [colour audit](take_colour.py) downsamples all frames to the same size and computes CIELAB chroma, C* = √(a*² + b*²), over the frame. The beach median was 19.9 in the reference. For three, four and five steps respectively it was 10.6, 12.7 and 15.1. The plaza reference was 9.5 and the trials were 9.1, 9.0 and 8.8. A single fixed saturation multiplier would have a different effect in these two settings. Changes in how much of the frame is occupied by a palm tree, the sky or white trousers can also change the statistics. This measures a difference in the palette, not the intrinsic colour of any one object.
+
 ### Checking the automatic scene text
 
 The [description audit](describe.py) runs the saved 4B Krea text encoder through the local ComfyUI 0.43 TextGenerate node. This reuses the loaded model as in [KreaReason](https://github.com/shootthesound/ComfyUI-KreaReason). It is a lab alternative to the earlier larger captioner. We inspected its text before any rendering.
@@ -110,6 +114,14 @@ The [description audit](describe.py) runs the saved 4B Krea text encoder through
 | Same crops, two questions about visible elements without a focus request | 0 of 6 | 3 of 4 |
 
 The first prompt also described a low angle in all three locations, both before and after cropping. The shorter question about visible elements invented the position of a hidden hand. The four-sentence question retained both pairs of sunglasses but mislocated the raised hand at the plaza. The questions have differences beyond the single word “focus”. These findings support manually inspecting the generated description and testing it at a fixed seed. They do not establish that the text alone causes blur. A separate three-caption test on the newly generated J2 frames correctly mentioned eyewear on the beach and plaza and omitted eyewear in the stairwell. It described both hands on the hip at the beach.
+
+### Alex on a new take
+
+JA starts with the four-step cutoffs in J2. The short version names the outfit, pose and visible eyewear where applicable. A second version describes the tones that should already be present. Both have a direct edit and a version with the Z-Image pass. The first and composite outputs are 1024 × 1280. The posting file is enlarged by about 5.5%. The editor still runs at 1088 × 1360.
+
+On the stairs the second version specified a dim warm face with a cheek shadow and an unchanged wall and dress. A sharply edged orange band appeared across her jaw, cheek and hair. It was present in the Klein output before Z-Image and absent from the short version. On the beach the Z-Image pass changed the lip colour and outline, even with no change to the pose instruction. Inspect the pre-texture image before assuming that more facial definition is desirable. There was no selection of the best variant by a machine score.
+
+All six matched pairs had identical uncomposited Klein input pixels. All 12 composites preserved every pixel outside their edit areas, between 94.2% and 95.8% of each first render. Comparing the final masked versions with and without Z 0.33, the similarity to the six held-out synthetic views decreased in all six pairs. For the short prompts, beach went from .45 to .19, stairs from .59 to .46, and plaza from .47 to .35. Sunglasses, mouth shape and gaze also affect the diagnostic. This comparison shares three underlying poses and one seed. It motivates testing less denoising with the same inputs.
 
 ## What changed the shadows and the white clothing?
 

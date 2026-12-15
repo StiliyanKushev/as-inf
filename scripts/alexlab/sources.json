@@ -1180,5 +1180,59 @@
     "level": "User interface issue",
     "finding": "A user requests that incomplete or inactive branches stay silent and avoid running the vision path when prompt-only mode is desired.",
     "test": "Queue empty-reference and scene-only workflows and check the executed outputs. Avoid preview nodes that force an otherwise inactive branch."
+  },
+  {
+    "url": "https://github.com/lbouaraba/comfyui-krea2edit/blob/main/__init__.py",
+    "level": "Code inspection",
+    "finding": "The optional mask in the reference attention adjustment selects reference columns. Target rows still participate in the whole patch. A boost of one skips the logit change.",
+    "test": "Test an attenuated reference region as a separate treatment. A mask on the input does not guarantee that output pixels stay fixed."
+  },
+  {
+    "url": "https://arxiv.org/abs/2606.18906",
+    "level": "Method paper",
+    "finding": "BindEdit investigates unintended exchanges between attributes and multiple objects. The proposed remedy constrains attention in a single denoising trajectory.",
+    "test": "Inspect the background separately from the main woman. Timed switching and reference-column bias are exploratory and do not implement BindEdit."
+  },
+  {
+    "url": "https://arxiv.org/abs/2412.04715",
+    "level": "Method paper",
+    "finding": "This study examines when an instruction intended for one target affects neighbouring objects during editing.",
+    "test": "Inspect other clothes, hair and surroundings after the foreground edit. Keep a direct control and distinguish prompt conditioning from the image branch."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1wwy09t/krea_2_identity_edit_workflow/",
+    "level": "Practical advice",
+    "finding": "A participant recommends compositing the edited subject and shadow back onto the original, emphasizing alignment. The post does not show a controlled comparison.",
+    "test": "For this study the stable background is the first generated take. Check if a new hairstyle would also change a cast shadow on the neck."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1y73znv/consistent_backgroundroom_across_a_15image/",
+    "level": "Practitioner discussion",
+    "finding": "One suggestion is to make the background before the character. Another suggests a low-denoise pass after compositing to soften the boundary.",
+    "test": "A second whole-frame diffusion pass can change objects. Evaluate the same mask before and after the detail pass, keeping a version whose environment is protected."
+  },
+  {
+    "url": "https://github.com/v3devv/ComfyUI-ChromaGrade/blob/main/README.md",
+    "level": "Creator documentation",
+    "finding": "This colour-matching tool separates estimated illuminant, palette, chroma and detail retention, with a separate skin-protection control.",
+    "test": "Test conservative chroma on its own with neutral whites and a skin check. A stronger chroma setting cannot correct changed light direction."
+  },
+  {
+    "url": "https://scikit-image.org/docs/0.26.x/auto_examples/color_exposure/plot_histogram_matching.html",
+    "level": "Library example",
+    "finding": "The example adjusts colour channels by matching their cumulative distributions to a separate image.",
+    "test": "Check for cast shifts and clipping. A different amount of sky or sand can move the whole histogram even without a colour cast."
+  },
+  {
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/cgf.12500",
+    "level": "Imaging paper",
+    "finding": "The authors consider scene illumination and the range of displayable colours during transfer and align whites before histogram matching.",
+    "test": "Measure white clothes and sky separately. Do not equate stronger colour with fixing warm skin or an incorrect exposure."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_minimax_h3_image_character_swap.json",
+    "level": "Official workflow inspection",
+    "finding": "This graph uses the pruned H3 Image checkpoint, Qwen3VL 32B, a dedicated image VAE, a character adapter, and six Euler steps with simple and CFG 1.",
+    "test": "An independent reproduction needs the image conditioning node. Video support alone cannot queue this graph. Check the memory budget of both networks."
   }
 ]

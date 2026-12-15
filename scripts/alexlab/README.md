@@ -158,10 +158,19 @@ Once J2 exists, the following commands use the **newly generated scene** as the 
 
 ```sh
 python3 scripts/alexlab/adjacent_finish.py --lab "$lab" --root "$lab/local" --batch JA --prompt short tones --texture off z33 --dry-run
+python3 scripts/alexlab/adjacent_finish.py --lab "$lab" --root "$lab/local" --batch J5 --scenes beach plaza --cutoffs 5 --prompt short tones --texture off z33 --dry-run
 python3 scripts/alexlab/describe.py --lab "$lab" --root "$lab/local" --batch d1 --requests brief direct finish --dry-run
+python3 scripts/alexlab/describe.py --lab "$lab" --root "$lab/local" --batch d2 --cropped --requests brief direct observe contents --dry-run
 ```
 
 Remove `--dry-run` to queue. JA pairs the same Krea frame and Klein seed with short wardrobe directions or a check on the specific colours and shadows visible in that frame. Each resulting identity edit gets both a direct composite and an optional texture pass. The saved mask identifies the region that could change. The caption trial writes only text, graph and metadata under `meta/captions`. It audits the existing Krea encoder's description of the source and the visible accessories in each new take. Its generated text is independent from the manually matched JA trials.
+
+Use the analysis environment with OpenCV for the palette and mask checks once the associated batches have finished.
+
+```sh
+python scripts/alexlab/take_colour.py "$lab" A J2 --out "$lab/J2-color.csv"
+python scripts/alexlab/check_lock.py "$lab" JA --inputs "$lab/local/input" --out "$lab/JA-verified.csv"
+```
 
 ### Indoor exposure and an alternative editor
 

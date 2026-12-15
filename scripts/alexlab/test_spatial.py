@@ -20,6 +20,19 @@ class Spatial(unittest.TestCase):
         self.assertEqual(d["source_cluster"],96)
         self.assertEqual(d["source_dx"],0)
 
+    def test_colour_distributions(self):
+        from take_colour import describe
+        x=np.full((640,512,3),128,np.uint8)
+        neutral=describe(x)
+        self.assertAlmostEqual(neutral["median_C"],0,places=1)
+        self.assertAlmostEqual(neutral["contrast"],0)
+        x[:,:,2]=176
+        red=describe(x)
+        self.assertGreater(red["mid_C"],neutral["mid_C"])
+        self.assertAlmostEqual(red["median_RGB_spread"],48)
+        with self.assertRaises(ValueError):
+            describe(x[:512])
+
     def test_known_shift(self):
         from scene_match import match
         shifted=np.roll(self.base,160,1)
