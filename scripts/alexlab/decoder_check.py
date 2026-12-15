@@ -1,4 +1,4 @@
-"""Inspect four decoders on each fixed Krea sample.
+"""Inspect five decoders on each fixed Krea sample.
 
 One exact period-two check for flat regions. Report the same quantities on
 native pixels and an independently resized posting copy. Neither the presence
@@ -18,7 +18,7 @@ from measure import read, stages
 from phone_check import read_phone, portrait
 from phone_files import records, target, verified
 
-BRANCHES=("scene","wan","hd","real")
+BRANCHES=("scene","wan","hd","real","fix")
 
 
 def parity(y,side=32):

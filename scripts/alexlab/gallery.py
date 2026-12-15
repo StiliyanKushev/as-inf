@@ -52,7 +52,7 @@ TITLES={
     "J5":"Alex · the five-step reference selected for the beach and plaza",
     "JD":"Krea · captioning and scene detail",
     "JF":"Krea · omit only the focus or visitor clause",
-    "VD":"Krea · four decoders from one sample",
+    "VD":"Krea · five decoders from one sample",
     "JN":"Krea · duplicate foreground on the bridge",
     "JV":"Krea · wording on nine more seeds",
     "JS":"Krea · six descriptions of midday light",
@@ -72,7 +72,7 @@ TITLES={
 STAGES={"source":"Reference","scene":"Scene","identity":"After identity","mask":"Edit area","texture":"After Z-Image",
         "grade":"After grading","final":"Final","post":"Post size","roundtrip":"Codec only"}
 PRIORITY=("identity","scene","final","post","grade","source")
-STAGES.update(wan="Wan 2.1",hd="HD VAE",real="Real VAE")
+STAGES.update(wan="Wan 2.1",hd="HD VAE",real="Real VAE",fix="Texture Fix")
 LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "plain":"Scene only","phone":"Phone","objects":"Phone + depth cues",
         "cfg":"Depth cues · CFG 1.2","negative":"CFG 1.2 + negative",

@@ -954,12 +954,6 @@
     "test": "Check an explicit support mask and conservation outside it. Use a short boundary transition only on the composite."
   },
   {
-    "url": "https://github.com/Magirad/F2_k_Spectral_Graft",
-    "level": "Community implementation",
-    "finding": "The author describes a masked region editor for Klein based on frequency-domain changes to attention value features.",
-    "test": "Compare to a simpler full-context edit with local output. This repository description makes no independent quality guarantee."
-  },
-  {
     "url": "https://huggingface.co/senty-au/selfie_multiclass_256x256-ONNX",
     "level": "Segmentation model card",
     "finding": "A small CPU-friendly MediaPipe conversion outputs six channels including hair, face, accessories and clothing. The author notes the limitation at fine hair boundaries.",
@@ -1612,5 +1606,47 @@
     "level": "Trainer release notes and user discussion",
     "finding": "The trainer author changes both the schedule and identity evaluator while experimenting on H3 Image.",
     "test": "Do not compare absolute likeness scores produced by different recognition backends. Inspect expressions and keep the held-out portraits fixed."
+  },
+  {
+    "url": "https://huggingface.co/madebyollin/texture-fix-vae-for-qwen-image-1-and-krea-2",
+    "level": "Decoder author with matched latent tests",
+    "finding": "A late decoder tune trades slightly worse measured reconstruction for better distribution scores. The author supplies the temporal checkpoint and a separate two-dimensional export.",
+    "test": "Decode the exact same Krea latents five ways. Inspect smooth skin, hair, railing and dominant period-two energy before and after post sizing."
+  },
+  {
+    "url": "https://huggingface.co/madebyollin/texture-fix-vae-for-qwen-image-1-and-krea-2/discussions/1",
+    "level": "Independent single visual pair",
+    "finding": "A user ran the 2D export in sd.cpp. Both the tester and the author describe a small difference most apparent at high magnification.",
+    "test": "The 3D weights and our runtime are different. Include phone-size checks before assigning a large role to this intervention."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1w2l0fb/krea_2_identity_edit_v12_keeps_copying_the/",
+    "level": "Practitioner failure with proposed timing change",
+    "finding": "A user reports nearly copying the original in identity edit. Respondents propose separate staging, a smaller visual token budget or dropping reference conditioning early.",
+    "test": "Independent rationale for J2. Benchmark both original camera relationships and retained background objects at each release step."
+  },
+  {
+    "url": "https://github.com/Magirad/F2_k_Spectral_Graft",
+    "level": "Regional editing implementation",
+    "finding": "A Klein reference workflow can apply masked value updates and a separate attention-output constraint. The code expects the reference token layout.",
+    "test": "Check the actual patch order, reference count and keep-region drift in a test distinct from the final pixel preservation step."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1txg5sb/flux2_klein_spectral_graft_a_node_for/",
+    "level": "Regional editor announcement",
+    "finding": "The author offers a regional Klein editor with object replacement examples. The linked implementation describes a two-stage patch.",
+    "test": "Treat examples as leads. Require matches for small accessories, background pixels and light direction."
+  },
+  {
+    "url": "https://arxiv.org/abs/2210.10473",
+    "level": "Pose and occlusion research",
+    "finding": "FaceDancer separates identity and features describing target lighting, expression, occlusion and head pose.",
+    "test": "Treat loss of sunglasses or an altered smile as a separate outcome even where a synthetic portrait match scores well."
+  },
+  {
+    "url": "https://github.com/yakhyo/face-parsing",
+    "level": "Semantic parser with public code",
+    "finding": "The parser offers an eyeglasses class, along with separate eye, brow, hair and mouth labels and a choice of ONNX backbones.",
+    "test": "Check its mistakes against manual accessory labels before using it as a counter or a source of edit masks."
   }
 ]

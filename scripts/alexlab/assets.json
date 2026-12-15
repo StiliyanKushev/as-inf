@@ -7,6 +7,14 @@
     "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b",
     "destination": "vae/wan_2.1_vae.safetensors"
   },
+  "texture_vae": {
+    "repo": "madebyollin/texture-fix-vae-for-qwen-image-1-and-krea-2",
+    "revision": "fad061c7b2149786618c4aa7c2574a989fb08faf",
+    "path": "texture_fix_vae_for_qwen_image_1_and_krea_2_bf16.safetensors",
+    "bytes": 253806246,
+    "sha256": "e4be0586c4987dc65bf49f594853e8adeffbc7bf98f94c60e45489c00ea2d95d",
+    "destination": "vae/texture_fix_vae_for_qwen_image_1_and_krea_2_bf16.safetensors"
+  },
   "real_vae": {
     "repo": "artsyww/KREA2REALVAE",
     "revision": "55a3e8648f2eba2d9b4890b1c9ccaf187b630468",

@@ -415,7 +415,7 @@ def scene_clauses(template,old,scene,seed):
 
 
 def decoder_test(template,old,scene,seed):
-    """Branch four ways at the last sampled tensor. Leave reference encoding alone."""
+    """Branch five ways at the last sampled tensor. Leave reference encoding alone."""
     split=4 if scene=="stairs" else 5
     g=compact_edit(first(template,scene,seed,mode=ALIGNED,boost=2.,
                          prompt=ADJACENT[scene]+NEXT))
@@ -423,10 +423,10 @@ def decoder_test(template,old,scene,seed):
     outputs={"scene":["37",0]}
     if g["37"]["inputs"]!={"vae":["12",0],"samples":["36",0]}:
         raise ValueError("Check reference VAE and sampler")
-    for k,name in enumerate(("wan","hd","real"),371):
+    for k,name in enumerate(("wan","hd","real","texture"),371):
         g[str(k)]=node("VAELoader",vae_name=asset(name+"_vae"))
-        g[str(k+3)]=node("VAEDecode",samples=["36",0],vae=[str(k),0])
-        outputs[name]=[str(k+3),0]
+        g[str(k+4)]=node("VAEDecode",samples=["36",0],vae=[str(k),0])
+        outputs["fix" if name=="texture" else name]=[str(k+4),0]
     yield f"text{split}",g,outputs,()
 
 

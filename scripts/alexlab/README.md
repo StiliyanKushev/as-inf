@@ -254,15 +254,15 @@ Each grade starts from the same saved identity result. The control round trip sh
 
 ### Different decoders with one common sampled image
 
-VD keeps Qwen Image as the input VAE. It takes the final latent from the 4-step (stairs) or 5-step (beach and plaza) reference stage followed by the remaining text-only steps. Each sampler output feeds four decodes in the same graph. This isolates reconstruction. An end-to-end substitution could also change the encoded reference.
+VD keeps Qwen Image as the input VAE. It takes the final latent from the 4-step (stairs) or 5-step (beach and plaza) reference stage followed by the remaining text-only steps. Each sampler output feeds five decodes in the same graph. This isolates reconstruction. An end-to-end substitution could also change the encoded reference.
 
 ~~~sh
-python3 scripts/alexlab/assets.py --models "$root/models" krea_vae wan_vae real_vae hd_vae
+python3 scripts/alexlab/assets.py --models "$root/models" krea_vae wan_vae real_vae hd_vae texture_vae
 python3 scripts/alexlab/experiment.py --output "$lab/.." --batch VD --base-url "$url" --cooldown 30 --seconds 4800 --suite decode --scenes beach stairs plaza --seeds 27012026 13042024 31102025 --width 1024 --dry-run
 python3 scripts/alexlab/decoder_check.py "$lab" --phones "$phones" --out "$lab/decoder.csv"
 ~~~
 
-Remove --dry-run to submit nine cases after staging the models and three scenes. The audit verifies the default branch against J2 and J3 and expects those files locally. The scene stage is Qwen. The other three outputs are wan, real and hd. With --controls-only, the audit uses only the phone files. They are read locally for image statistics. No external camera files are submitted to a model.
+Remove --dry-run to submit nine cases after staging the models and three scenes. The audit verifies the default branch against J2 and J3 and expects those files locally. The scene stage is Qwen. The other four outputs are wan, real, hd and fix (Texture Fix). With --controls-only, the audit uses only the phone files. They are read locally for image statistics. No external camera files are submitted to a model.
 
 ### Outdoor shade at posting size
 

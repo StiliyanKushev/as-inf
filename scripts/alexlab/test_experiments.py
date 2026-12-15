@@ -287,7 +287,7 @@ class Trials(unittest.TestCase):
         for scene in PHRASES:
             args=self.base,DEFAULT_OLD,scene,SEEDS[0]
             (label,g,out,_),=SUITES["decode"](*args)
-            self.assertEqual(len(out),4)
+            self.assertEqual(len(out),5)
             all_nodes=stage_graph(g,"Trial/T/x",out)[0]
             controls={v:stage_graph(other,"Trial/T/x",outputs)[0]
                       for v,other,outputs,_ in SUITES["timing"](*args)}
@@ -297,7 +297,7 @@ class Trials(unittest.TestCase):
             for name,(node,_) in out.items():
                 b=all_nodes[node]["inputs"]
                 self.assertEqual(b["samples"],["36",0])
-                kind="krea" if name=="scene" else name
+                kind={"scene":"krea","fix":"texture"}.get(name,name)
                 self.assertEqual(all_nodes[b["vae"][0]]["inputs"]["vae_name"],
                                  Path(TABLE[kind+"_vae"]["destination"]).name)
 
