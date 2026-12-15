@@ -194,6 +194,22 @@ python3 scripts/alexlab/experiment.py --output "$lab/.." --batch JN --suite doub
 
 The `large_faces` column is a prompt for inspection. It counts large central detections over 62% of the largest eligible face area for scene, identity and final stages. The count uses bounding boxes alone. A real couple could also trigger it. A missed face or two very different scales can evade it. The offline viewer hides the notice in blind mode.
 
+### Krea 2 Omni on generated scenes
+
+These are separate experiments. Use the independent study environment. The base is the J2 beach and plaza at five and the staircase at four, each with scene seed 27012026. This lets you inspect the first generated frame before comparing the identity edits. Use the three 1024 px synthetic portraits from `assets/persona_refs` in the input directory under their original names.
+
+The [Omni v1 node](https://github.com/cebeuq/krea-2-omni/blob/main/comfyui/krea2_omni/__init__.py) has its own layout for reference tokens. Use the file at commit `4c762f6d48ea797940e0e8919602708a697208db` as `custom_nodes/krea2_omni/__init__.py` in the study server. Its SHA-256 is `ae7a815ae09a38fe12f0d4c617beb38d40e20199aae826eccc928a7036a321ea`. Whitelist `krea2_omni` if you start that server with custom nodes disabled. Keep this third-party code and the adapters outside the project. Verify their current terms before any deployment.
+
+```sh
+python3 scripts/alexlab/assets.py --models "$root/models" turbo krea_text krea_vae omni larp_real larp_trim
+python3 scripts/alexlab/omni.py --root "$root" --lab "$lab" --base-url "$url" --batch OM --suite identity --dry-run
+python3 scripts/alexlab/omni.py --root "$root" --lab "$lab" --base-url "$url" --batch OR --suite retake --dry-run
+```
+
+The dry run verifies and stages the earlier PNG files. Remove `--dry-run` only when ready to submit. OM compares one or three portraits, the two additional adapters on the [release page](https://huggingface.co/cebeuq/krea-2-omni-v1), and the head crop. Giving the model more views also reduces its area allowance per image. OR varies the scene placement and number of portraits. The new-picture condition changes the prompt and the input order to follow the method's own format. The grid and shifted pair share the same words. Neither experiment uses the original screenshot as the scene to edit.
+
+Each case saves the exact input hashes and the conditioner description including reference sizes in `result.json`. Check the 4∶5 dimensions and layout there. At the default 1024 × 1280, the Omni area setting is 1.25 in units of 1024². The identity pass uses eight Euler steps, simple, CFG 1, fixed seed and FP8 Turbo. The edit adapter has strength 1. The source remains available in the gallery to judge the cumulative difference.
+
 ### Input colour and real camera check
 
 The [source list](camera_controls.json) includes the creator credit, license, original link and Wikimedia checksum for each of 21 publicly licensed phone captures. These are comparison measurements only. The files are never sent to an image model. Run this with the ComfyUI Python environment, OpenCV, Pillow and its LittleCMS support. It reads public files totaling about 100 MB. Set `ui` to the ComfyUI source folder and `lab` to your trial output directory.
@@ -206,6 +222,19 @@ python scripts/alexlab/loader_check.py --root "$ui" --phones "$phones" --out "$l
 ~~~
 
 To run independently, omit all four batch names above. Each frame has a centre 4∶5 crop. Colour distributions use 640 × 800. The image-detail check uses 960 × 1200 with a Sobel gradient at the displayed scale and after smoothing with σ 1.25. It reports the 99th percentile strength and a median ratio restricted to intermediate gradients. The sides measure two exterior strips in the upper part of the frame. They may include the foreground. This exploratory measurement is sensitive to texture, image encoding, placement and contrast. More edge energy can reflect shadows, noise or sharper edges. There is no target score.
+
+### Colour controls on saved files
+
+The CG tests require [ChromaGrade at the tested commit](https://github.com/v3devv/ComfyUI-ChromaGrade/tree/9ef7f1cd747f542d4201297ef86d43e79493bad8), the project's optional-reference nodes and core ComfyUI 0.43. Run on a separate server with `--cpu` and an empty `CUDA_VISIBLE_DEVICES` so this pass uses no GPU. Put the plugin on that server's whitelist if needed. The input folder can be a private study folder with the same structure as ComfyUI. The script reuses the saved PNGs from A, JA and J5, checks their hashes and refuses to overwrite different inputs.
+
+```sh
+python3 scripts/alexlab/grades.py --root "$root" --lab "$lab" --base-url http://127.0.0.1:18321 --batch CG --dry-run
+# Remove --dry-run to submit the jobs. The remaining commands verify their outputs.
+python3 scripts/alexlab/take_colour.py "$lab" A CG --out "$lab/CG-colour.csv"
+python3 scripts/alexlab/grade_checks.py "$lab" --out "$lab/CG-patches.csv"
+```
+
+Each grade starts from the same saved identity result. The control round trip should be pixel identical. Recheck the regions in grade_checks.py if the pose, seed, crop or input file changes. The black and white pixel measures in the two tables use different definitions. One is based on lightness in a 640-pixel analysis copy. The other detects any channel near its minimum or maximum at native resolution.
 
 ### Indoor exposure and an alternative editor
 

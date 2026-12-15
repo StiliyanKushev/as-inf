@@ -33,6 +33,9 @@ TITLES={
     "TE":"Krea · phone adapters with a reference",
     "V":"Krea · repeated scenes and reference placement",
     "M":"MOSS · two-image editing",
+    "OM":"Krea 2 Omni · Alex views and photo adapters",
+    "CG":"Colours · six treatments on the same saved edit",
+    "OR":"Krea 2 Omni · scene placement and new shots",
     "MT":"MOSS · text and phone lighting",
     "MB":"MOSS · Base and SFT at two schedules",
     "I":"Klein · light across three seeds",
@@ -107,7 +110,7 @@ def has_source(row):
     batch=row["batch"]
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch=="JM":
+    if batch in ("JM","OM","OR","CG"):
         return True
     if batch=="K":
         return row["variant"]!="restage"

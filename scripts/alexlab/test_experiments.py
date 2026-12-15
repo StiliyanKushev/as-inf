@@ -21,6 +21,57 @@ class Trials(unittest.TestCase):
     def setUp(self):
         self.base = graph_from_ui(json.loads(DEFAULT.read_text()))
 
+    def test_omni(self):
+        from omni import build, FRAMES, routes, IDS
+        for suite in ("identity","retake"):
+            trials = dict(routes(suite))
+            self.assertEqual(len(trials),6)
+            for name, cfg in trials.items():
+                with self.subTest(suite=suite, name=name):
+                    g = build("beach","before.png",71,**cfg)
+                    api, _ = stage_graph(g, "tmp/case", {"identity":["37",0]}, ("31",))
+                    a = api["30"]["inputs"]
+                    route = cfg.get("route","grid")
+                    self.assertEqual(a["mode"],FRAMES[route])
+                    self.assertEqual(api["31"]["inputs"]["source"],["30",4])
+                    self.assertEqual(a["megapixels"],1.25)
+                    self.assertEqual(api["36"]["inputs"]["latent_image"],["30",3])
+                    self.assertEqual(api["36"]["inputs"]["seed"],71)
+                    n = cfg["count"]
+                    self.assertEqual(len([k for k in a if k.startswith("image_")]),n+1)
+                    self.assertEqual(a[f"image_{n+1 if route=='compose' else 1}"],["20",0])
+                    self.assertEqual({"13","14"} & set(api),
+                                     set(["13","14"][:cfg.get("effects",0)]))
+                    self.assertEqual(api["15"]["inputs"]["model"][0],
+                                     ("10","13","14")[cfg.get("effects",0)])
+                    self.assertEqual(a["model"],["15",0])
+                    self.assertEqual("24" in api,cfg.get("crop",False))
+                    self.assertEqual(a["prompt"].startswith("New picture."),route=="compose")
+                    for j in range(n):
+                        self.assertEqual(api[str(21+j)]["inputs"]["image"],IDS[j])
+        for width in (0, 892, 1108, 3200):
+            with self.assertRaises(ValueError):
+                build("plaza","before.png",71,width=width)
+
+    def test_grades(self):
+        from grades import TREATMENTS, graph
+        for treatment in TREATMENTS:
+            g, stages = graph("base.png","ref.png",treatment)
+            api, _ = stage_graph(g, "tmp/case", stages)
+            self.assertEqual(api["10"]["inputs"]["image"],"base.png")
+            self.assertEqual("11" in api, treatment not in ("neutral","sat120"))
+            if treatment=="neutral":
+                self.assertEqual(stages["final"], ["10",0])
+            elif treatment=="palette":
+                inputs = api["30"]["inputs"]
+                self.assertEqual(inputs["tonal_transfer"],0.)
+                self.assertEqual(inputs["white_balance"],0.)
+                self.assertEqual(inputs["palette_transfer"],1.)
+            elif treatment=="lab35":
+                self.assertEqual(api["30"]["inputs"]["image_ref"],["11",0])
+        with self.assertRaises(KeyError):
+            graph("base.png","ref.png","not_a_treatment")
+
     def test_graph(self):
         self.assertEqual(self.base["36"]["inputs"]["seed"], ["5", 0])
         self.assertEqual(self.base["34"]["inputs"]["on_true"], ["32", 0])

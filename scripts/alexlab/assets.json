@@ -263,6 +263,30 @@
     "sha256": "16c454cb57d3d22c7a61d9ec8ed73036028cde9409588edc37f101bdbf35d338",
     "destination": "loras/f2k_9B_lcs_consist_20260415.safetensors"
   },
+  "omni": {
+    "repo": "cebeuq/krea-2-omni-v1",
+    "revision": "ae3ed114d9d74d5f7921118dd38e52f3cd4a0154",
+    "path": "krea2_omni_v1.safetensors",
+    "bytes": 858839088,
+    "sha256": "38c5f6cec18314a96876ae557f0c3883a461191da79b1fb38e25652c46b3e7dd",
+    "destination": "loras/krea2_omni_v1.safetensors"
+  },
+  "larp_real": {
+    "repo": "cebeuq/krea-2-omni-v1",
+    "revision": "ae3ed114d9d74d5f7921118dd38e52f3cd4a0154",
+    "path": "realism_addon/larp_realism.safetensors",
+    "bytes": 2742353416,
+    "sha256": "f61aed9439b4de0304097682bf469fe11df8c5f9d725c7d5de42cbf526f470fd",
+    "destination": "loras/larp_realism.safetensors"
+  },
+  "larp_trim": {
+    "repo": "cebeuq/krea-2-omni-v1",
+    "revision": "ae3ed114d9d74d5f7921118dd38e52f3cd4a0154",
+    "path": "realism_addon/larp_deslop.safetensors",
+    "bytes": 214750336,
+    "sha256": "8761d3208e9975ce672f9fd8713bb25168a0e1d85b2d4642440ff0de5b63cb20",
+    "destination": "loras/larp_deslop.safetensors"
+  },
   "bf16": {
     "repo": "Comfy-Org/Krea-2",
     "revision": "588feaf955b08b9ac4723eeb751752ab045dba71",

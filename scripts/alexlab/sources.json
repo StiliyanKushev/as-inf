@@ -1366,5 +1366,89 @@
     "level": "Practitioner disagreement",
     "finding": "Two participants give conflicting accounts of the reliability of numbered reference labels and propose reversing the order of the input images and directions.",
     "test": "A valid order check needs both image order and the matching language varied. Subject visibility and lighting still matter when comparing identity reference use."
+  },
+  {
+    "url": "https://arxiv.org/abs/2204.04715",
+    "level": "Regional harmonization research",
+    "finding": "Matching a subject to a single whole-image appearance can miss background regions lit differently. This method uses related regions and a residual correction.",
+    "test": "For changed shots compare corresponding surroundings when possible. A large white top should not set the saturation or colour of the entire scene."
+  },
+  {
+    "url": "https://arxiv.org/abs/2303.00157",
+    "level": "Parametric harmonization study",
+    "finding": "The authors separate RGB curves from local shading. They discuss limitations of training on global colour changes inside a single photograph.",
+    "test": "Evaluate light direction and local cast separately. A curve can lift shadows without changing where their edges fall."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1m7wj9a/outpainting_area_is_darker_than_image/",
+    "level": "Outpainting field report",
+    "finding": "A Flux Dev Fill user reduced a dark seam by matching the decoded crop to the earlier crop before putting it back. They still had to tune the mix.",
+    "test": "Test the mask boundary as well as mean colours when fitting head edits. The inpaint model, edit and scene all differ from ours."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1wi7ndx/krea_2_is_it_possible_to_keep_a_consistent/",
+    "level": "Location consistency discussion",
+    "finding": "Several people proposed route-specific plugins or camera moves. One recalled that an environment reference also transferred unwanted details, with uncertainty about which plugin was used.",
+    "test": "Distinguish suggestions from firsthand results. Check if a new viewpoint retains the unwanted hairstyle or a screenshot control."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/22",
+    "level": "Adapter author on camera control",
+    "finding": "When someone asked about a carousel in the same room, the author said they removed experimental camera controls from that release after disappointing results.",
+    "test": "Do not assume the identity adapter knows how to move a camera. Check viewpoint using landmarks and the subject scale."
+  },
+  {
+    "url": "https://huggingface.co/cebeuq/krea-2-omni-v1",
+    "level": "Omni release card",
+    "finding": "The author describes three different positional layouts, with one scene and up to four additional photos for edits. An optional two-adapter photo stack is present in the showcase.",
+    "test": "Use the author's conditioner, inspect the reported layout, and test the extra photo adapters separately on the same scenes."
+  },
+  {
+    "url": "https://github.com/cebeuq/krea-2-omni/blob/main/TECHNICAL_REPORT.md",
+    "level": "Omni author evaluation",
+    "finding": "The report gives a 65% strict identity check on 120 held-out edits, 15.8% with multiple faces. It also describes unstable VLM scores and a drop in editing accuracy with long prompts.",
+    "test": "Run new scenes and count duplicated subjects. Separate identity similarity from whether an image looks like a phone photo. The authors' metric and ours differ."
+  },
+  {
+    "url": "https://github.com/cebeuq/krea-2-omni/blob/main/assets/examples/manifest.json",
+    "level": "Omni example settings",
+    "finding": "The 43 selected synthetic examples use eight steps and include both LARP adapters. The four replacement examples use the scene and three portraits. The supplied new-picture and edit instructions differ.",
+    "test": "Start with three synthetic portraits and compare one portrait. Keep the identity input order explicit and use the exact same generated scene for the editor comparison."
+  },
+  {
+    "url": "https://github.com/cebeuq/krea-2-omni/blob/main/comfyui/krea2_omni/__init__.py",
+    "level": "Omni code audit",
+    "finding": "The implementation reads a budget from LoRA headers, limits preview area, adds the reference latent list, and applies separate positional and timestep adjustments. It takes the first image of each input batch.",
+    "test": "One trial per prompt. Record the route and reference dimensions. Check that the selected ComfyUI model supports post-input patches and the clean reference timestep."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xvxbp3/is_moss_better_than_krea2_t2i/",
+    "level": "Contradictory MOSS and Krea reports",
+    "finding": "Some users saw more candid framing from MOSS and some preferred Krea 2. Respondents report sensitivity to resolution, camera language and focus as well as deformed anatomy.",
+    "test": "Preserve the actual prompt and compare orientations or resolutions separately. Only text-to-image results pertain to this comparison."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1y8pvxg/are_these_rankings_realistic_in_your_opinion_what/",
+    "level": "Independent model comparison thread",
+    "finding": "Several preferences change by use case, including text generation and editing. A MOSS user avoided Turbo add-ons and reported using 25 er_sde steps.",
+    "test": "Test base versus SFT on matched prompts including those scheduler controls. Do not compare elapsed time across commenters."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xv1ql8/krea2_vs_zimage_vs_moss_vs_qwen_21_which_one/",
+    "level": "Multi-stage practitioner recipe",
+    "finding": "One participant separately recommends low-noise Z-Image after Krea and Qwen for image edits. Other participants report inconsistent structure in MOSS.",
+    "test": "Already tested the Z stage against no Z. Keep the same first render when comparing image editors. This comment gives no exact denoise level."
+  },
+  {
+    "url": "https://github.com/v3devv/ComfyUI-ChromaGrade/blob/main/tools/evaluate.py",
+    "level": "Evaluation code",
+    "finding": "The example comparison uses synthetic fixtures and statistics including sliced Wasserstein distance, structural similarity and edge correlation.",
+    "test": "A better histogram need not mean a shirt has the right colour. Compare each changed shot to the real inspiration and retain the original PNG."
+  },
+  {
+    "url": "https://github.com/v3devv/ComfyUI-ChromaGrade/blob/main/chromagrade/protect.py",
+    "level": "Skin colour implementation",
+    "finding": "The code modifies hue and limits gains in colour intensity for a subset of colours. It explicitly leaves their lightness exposed to the grading step.",
+    "test": "Compare cheek and shoulder brightness at the same positions. Increasing this setting alone cannot restore the original exposure."
   }
 ]

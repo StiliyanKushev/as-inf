@@ -133,6 +133,8 @@ All six matched pairs had identical uncomposited Klein input pixels. All 12 comp
 
 J5 repeats the pairs for the beach and plaza at five steps. Every pixel outside the saved edit masks matched the first generation, covering 93.0% to 95.1% of the frame. The first generation already changed some background details and softened or removed some of the original lights. Keeping it fixed through later stages cannot recover them. Across four pairs the median similarity to the six synthetic holdouts again fell with Z at 0.33. For example, on the beach with the short prompt the measurement moved from .37 to .20 and the shape and colour of the lips visibly changed. The sunglasses remained visible. The reviewer tentatively preferred the short prompt with Z in the earlier stairwell crop. Keep both versions for review.
 
+In a subsequent beach comparison with the same four frames in view (the screenshot, five-step first render and both finishes), the reviewer preferred the short prompt with Z for the smile. That is the output whose similarity measure dropped to .20. The vote concerns the expression in this particular shot. It says little about matching the six neutral and angled portraits.
+
 ## What did real phone files change?
 
 We checked 21 [publicly licensed photographs](camera_controls.json) with iPhone metadata from Wikimedia Commons. Six show scenes around the Spanish square, eight cover beach or café exteriors, and seven show indoor stairs. Nineteen have a Display P3 profile, one is sRGB and one is untagged. This outdoor and indoor sample has different photographers, framing, processing histories, devices and subjects from the three personal examples. It is an input control, with no identity analysis, training or generation from these files.
@@ -142,6 +144,20 @@ The standard 4∶5 node on local ComfyUI 0.43 called its image loader, which ret
 The new optional **ASInfOptionalReferenceCropSRGB4x5** loader matched the independent [Pillow ICC](https://pillow.readthedocs.io/en/stable/reference/ImageCms.html) conversion followed by cropping on every tagged source. It uses the first SDR frame of tagged MPO photos. Nine files exposed another frame. An initial version skipped those files and failed a test. Untagged PNG, transparency, EXIF rotation, and the empty selector were checked separately. No production workflow was switched.
 
 The original three inputs are screenshots with no ICC tag. Decoded channel averages were within 0.03 code values of those loaded and rescaled for the old workflow. The comparison used the same centre crop. Per-pixel mean absolute difference was 0.43 to 1.23 levels after the round trip. A colour profile fix cannot explain the later desaturation in those trials. The 21 public photos do not establish how the original social app displayed, compressed or captured a particular scene.
+
+### Colour controls on the final edit
+
+CG uses the three saved short-prompt edits with Z. Each was passed through six treatments on a CPU-only ComfyUI server. Each control PNG matched the original pixels. We sampled fixed areas of the 422 × 528 review image, after checking the actual clothing, wall and sky locations. The values below are medians. Negative b* is bluer, positive b* yellower. Higher C* means more colour, higher L* means lighter.
+
+| Area | Source | Unchanged | Saturation 1.20 | ChromaGrade 1.0 |
+|---|---:|---:|---:|---:|
+| Plaza shirt, b* | −0.98 | 1.70 | 1.97 | −1.06 |
+| Plaza trousers, b* | −1.57 | 1.72 | 1.92 | −1.47 |
+| Plaza sky, b* | −33.27 | −28.88 | −34.47 | −32.86 |
+| Beach dress, C* | 29.0 | 24.7 | 29.7 | 29.2 |
+| Staircase wall, L* | 13.4 | 8.6 | 8.4 | 12.5 |
+
+The [third-party grade](https://github.com/v3devv/ComfyUI-ChromaGrade) also increased the stair cheek lightness from 51.0 to 60.2 and the beach forehead chroma from 31.3 to 37.1. A fixed saturation boost made the beach forehead 38.5 and increased the percentage of stair pixels with any channel at 0 or 1 from 7.9% to 13.0%. The full grade brought that latter percentage to 6.7%. The [skin setting](https://github.com/v3devv/ComfyUI-ChromaGrade/blob/main/chromagrade/protect.py) estimates a colour range and offers some hue protection. It allows skin brightness to change. Check the cheeks and hair separately. Similar overall colour statistics cannot show whether a face was lit consistently or if one person's skin tone should be closer to another person's.
 
 ## What changed the shadows and the white clothing?
 
