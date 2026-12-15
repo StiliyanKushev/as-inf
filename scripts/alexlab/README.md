@@ -280,6 +280,23 @@ The first command downloads two [yakhyo parsers](https://github.com/yakhyo/face-
 
 Each case saves the exact input hashes and the conditioner description including reference sizes in `result.json`. Check the 4∶5 dimensions and layout there. At the default 1024 × 1280, the Omni area setting is 1.25 in units of 1024². The identity pass uses eight Euler steps, simple, CFG 1, fixed seed and FP8 Turbo. The edit adapter has strength 1. The source remains available in the gallery to judge the cumulative difference.
 
+### Test eyewear and head angle on the generated scene
+
+TB is the new run of the browser-export check in a limited memory scope. The previous uncapped attempt ended with a host memory failure during the third case. Do not mix individual stages from the two runs. Keep the four TB source scenes and their caption outputs. TX requires those files and the two local synthetic portraits used by TP must be in the same input directory as the frontal reference. The output of TQ is local JSON with five text answers per case under `meta/captions/TQ`. No portrait crops are saved. The TQ input list also uses J2, J3 and L. The two ambiguous cases are listed in skipped.json.
+
+~~~sh
+# Pass the base URL of the isolated server into each command.
+python3 scripts/alexlab/visible_details.py --root "$root" --lab "$lab" --base-url "$url" --batch TX --dry-run
+python3 scripts/alexlab/observe.py --root "$root" --lab "$lab" --base-url "$url" --batch TQ --cooldown 22 --dry-run
+python3 scripts/alexlab/pose_trial.py --root "$root" --lab "$lab" --base-url "$url" --batch TP --dry-run
+~~~
+
+For the optional diagnostic we used a separate Python 3.12 environment with mediapipe 0.10.32, numpy 2.2.6, opencv-contrib-python 4.13.0.92 and scipy 1.16.3. Download the [model bundle](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task) into the local lab at `scratch/masks/face_landmarker.task`. The script checks its SHA-256 and uses the same detector as the scene compositor. It accepts a generated stage name and ignores all source photographs.
+
+~~~sh
+python3 scripts/alexlab/motion.py "$lab" TX TP --out "$lab/motion-plaza.csv" --stages scene identity final
+~~~
+
 ### Input colour and real camera check
 
 The [source list](camera_controls.json) includes the creator credit, license, original link and Wikimedia checksum for each of 21 publicly licensed phone captures. These are comparison measurements only. The files are never sent to an image model. Run this with the ComfyUI Python environment, OpenCV, Pillow and its LittleCMS support. It reads public files totaling about 100 MB. Set `ui` to the ComfyUI source folder and `lab` to your trial output directory.

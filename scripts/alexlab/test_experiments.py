@@ -21,6 +21,19 @@ class Trials(unittest.TestCase):
     def setUp(self):
         self.base = graph_from_ui(json.loads(DEFAULT.read_text()))
 
+    def test_change_only_eyewear_clause(self):
+        from visible_details import delta, WEAR
+        base="Preserve the garment. She wears a blue coat and earrings."
+        original="Preserve the garment. She wears a blue coat, large dark sunglasses and earrings."
+        self.assertEqual(delta(original,"replay"),original)
+        self.assertEqual(delta(original,"omit"),base)
+        self.assertEqual(delta(base,"omit"),base)
+        self.assertEqual(delta(base,"explicit"),base+" "+WEAR)
+        with self.assertRaises(ValueError):
+            delta("She wears clear glasses.","explicit")
+        with self.assertRaises(ValueError):
+            delta(base,"typo")
+
     def test_omni(self):
         from omni import build, FRAMES, routes, IDS, input_case
         for suite,size in (("identity",6),("retake",6),("eyewear",8),("direct",4)):

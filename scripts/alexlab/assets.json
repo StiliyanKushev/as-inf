@@ -1,4 +1,36 @@
 {
+  "bfs_krea": {
+    "repo": "Alissonerdx/BFS-Best-Face-Swap",
+    "revision": "2209ae537ac5e883d6ec7db5b7bd6dccf1a0eba7",
+    "path": "bfs_head_swap_v1.1_krea2.safetensors",
+    "bytes": 914159816,
+    "sha256": "abc6c468c578b36e6bd960106ad5886afd3f5321e4fe2de26c05bb5c6585b836",
+    "destination": "loras/bfs_head_swap_v1.1_krea2.safetensors"
+  },
+  "bfs64": {
+    "repo": "Alissonerdx/BFS-Best-Face-Swap",
+    "revision": "2209ae537ac5e883d6ec7db5b7bd6dccf1a0eba7",
+    "path": "bfs_head_v1_flux-klein_9b_step3750_rank64.safetensors",
+    "bytes": 331379568,
+    "sha256": "49907a240602488d2846861d7570dd95d80609f44be7e3347965735712b1be16",
+    "destination": "loras/bfs_head_v1_flux-klein_9b_step3750_rank64.safetensors"
+  },
+  "bfs128": {
+    "repo": "Alissonerdx/BFS-Best-Face-Swap",
+    "revision": "2209ae537ac5e883d6ec7db5b7bd6dccf1a0eba7",
+    "path": "bfs_head_v1_flux-klein_9b_step3500_rank128.safetensors",
+    "bytes": 662729912,
+    "sha256": "70d8aaf332d710b905d5085afaa87c3ef577edffd54ffcfadeb8c47a854f9044",
+    "destination": "loras/bfs_head_v1_flux-klein_9b_step3500_rank128.safetensors"
+  },
+  "klein_te8": {
+    "repo": "Comfy-Org/Flux-2-Klein-9B",
+    "revision": "1138ce884c8e977cdacacbe779784fec4426bb3f",
+    "path": "split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors",
+    "bytes": 8664848742,
+    "sha256": "abad16806e0cbabc54e0325d6565847443fe396d5f0be38bb3cd3fe75a1201d6",
+    "destination": "text_encoders/qwen_3_8b_fp8mixed.safetensors"
+  },
   "wan_vae": {
     "repo": "Comfy-Org/Wan_2.1_ComfyUI_repackaged",
     "revision": "d6258323e18f14c60d37899da97ca555f3118259",

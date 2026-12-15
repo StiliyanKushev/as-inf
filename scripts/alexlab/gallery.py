@@ -57,6 +57,8 @@ TITLES={
     "VD":"Krea · five decoders from one sample",
     "TA":"New take · workflow from the browser",
     "TB":"New take · 24 GiB host RAM cap",
+    "TX":"Eyewear · same generated scene with one sentence changed",
+    "TP":"Plaza head direction · three Alex portraits and matching pose cues",
     "TZ":"New take · separate Z-Image replay",
     "TD":"New take · alternate scene decoder and Alex",
     "TM":"New take · repeat the manual prompt",
@@ -120,6 +122,10 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus"]
 
 
 def label(name):
+    if name.startswith("tb_"):
+        return {"tb_replay_omit":"Keep accessories · automatic wording",
+                "tb_explicit":"Keep accessories · name the sunglasses"}.get(
+                    name,name.replace("_"," ").capitalize())
     return LABELS.get(name,name.replace("_"," ").capitalize())
 
 
@@ -128,7 +134,7 @@ def has_source(row):
     batch=row["batch"]
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch in ("TA","TB","TZ","TD","TM"):
+    if batch in ("TA","TB","TZ","TD","TM","TX","TP"):
         return row["scene"]!="bakery"
     if batch in ("JM","OM","OR","OG","OD","CG","JV","JS","JF","VD","SL","SC","SR","SX","SB","SQ"):
         return True

@@ -21,6 +21,62 @@ class Preservation(unittest.TestCase):
         self.mask=np.zeros((120,96),np.uint8)
         self.mask[24:66,26:60]=1
 
+    def test_observation_crop_bounds(self):
+        area=self.k.Foreground.area
+        class Fixture:
+            def __init__(self,box):
+                self.locate=lambda image:box
+        for box,expected in [
+                ((48,60,10,20),(24,34,48)),
+                ((84,18,16,24),(38,0,58)),
+                ((10,96,60,120),(0,24,96))]:
+            self.assertEqual(area(Fixture(box),self.base),expected)
+
+    def test_observation_questions(self):
+        from observe import probe
+        g,keys=probe("fixture.png",(7,2,80))
+        self.assertEqual(len(keys),5)
+        self.assertEqual(len(set(keys.values())),5)
+        self.assertEqual(g["3"]["inputs"],dict(image=["1",0],width=80,height=80,x=7,y=2))
+        inputs={name:g[g[key]["inputs"]["source"][0]]["inputs"]
+                for name,key in keys.items()}
+        full=inputs["full"].copy()
+        local=inputs["local"].copy()
+        self.assertEqual(full.pop("image"),["1",0])
+        self.assertEqual(local.pop("image"),["4",0])
+        self.assertEqual(full,local)
+
+    def test_motion_proxy(self):
+        from motion import angle, change, frames
+        degrees=np.deg2rad(28.)
+        s,c=np.sin(degrees),np.cos(degrees)
+        a,b=angle(2*np.array([[c,0,s],[0,1,0],[-s,0,c]]))
+        np.testing.assert_allclose(a,[0,28,0],atol=1.e-6)
+        self.assertEqual(change(np.eye(3),b),28)
+        self.assertEqual(change(b,b),0)
+        with self.assertRaises(ValueError):
+            angle(np.zeros((3,3)))
+        crop=list(frames(self.base,(1,1,10,20)))
+        self.assertEqual([x.shape[0] for x in crop],[42,48,54])
+        self.assertTrue(all(x.shape[0]==x.shape[1] for x in crop))
+
+    def test_controlled_pose_variants(self):
+        from pose_trial import ORIGINAL, VARIANTS, treatments, finish
+        original=ORIGINAL+"A white sweater."
+        with self.assertRaises(ValueError):
+            treatments(original,"Missing detail")
+        words=treatments(original,"She wears sunglasses.")
+        self.assertEqual(len(VARIANTS),6)
+        reference=None
+        for portrait,wording in VARIANTS:
+            g,stages=finish(Path("scene.png"),portrait,words[wording],125)
+            self.assertEqual(stages["scene"],["100",0])
+            self.assertIn("sunglasses",g["13"]["inputs"].pop("text"))
+            self.assertIn("persona_",g["105"]["inputs"].pop("image"))
+            if reference is None:
+                reference=g
+            self.assertEqual(g,reference)
+
     def test_composite(self):
         changed=self.base+20
         a=self.k.soften(self.mask,7)

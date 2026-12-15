@@ -34,6 +34,40 @@ R repeats the beach edit on three matched seeds at 1024 × 1280. A visible foreg
 
 The [Omni v1](https://huggingface.co/cebeuq/krea-2-omni-v1) comparison OM starts with the generated J2 take. There is no eye-colour instruction. The prompt explicitly asks to keep sunglasses on the beach. The single view, three views, cropped three views and three variations with the recommended photographic adapters all lost the glasses in one seed. Visual inspection and both parsers agree. The short Klein instructions in J5 kept them on that same first render. This implicates the edit stage on this seed. The two pipelines also have different wording and latent sizes, so this alone does not establish a general model advantage.
 
+### A change in the caption can remove the glasses
+
+TB exercises the [New Take](new-take.json) browser export. There are four scenes, three from photographs and a bakery fallback without a photograph or typed request. Each has a first render alone, a local Klein edit and the same edit followed by Z. All 12 ran in the capped process. The three first renders per scene matched pixel for pixel. So did the Klein stage in both finishes. The eight saved composites left 93.5% to 98.2% of the scene outside the edit, with zero changed pixels there. The native canvas is 1088 × 1360. All posting copies are 1080 × 1350.
+
+The beach and plaza women wore sunglasses, the woman at the bakery wore clear glasses, and the woman on the stairs wore neither. The automatic identity captions missed all three pairs. All six edits of those three scenes lost the glasses. There was another change across runtimes. In the previous uncapped TA beach run, the same source and scene text produced a slightly different first render. The mean absolute channel difference was 2.28 levels. The original follow-up caption had named the sunglasses. Use the same stored first render to isolate what the wording actually changes.
+
+In TX, [one extra sentence](visible_details.py) told Klein to keep the dark sunglasses over both eyes. Each row pair reused the same generated scene, seed, portrait and edit graph. On seed 27012026 the control reproduced both TB edits pixel for pixel, including mask and posting copy.
+
+| Three finish seeds per first render | Generic accessory sentence alone | Extra sentence naming sunglasses |
+|---|---:|---:|
+| Beach, sunglasses present | 0/3 | 3/3 |
+| Plaza, sunglasses present | 0/3 | 3/3 |
+
+Both [parsers](eyewear.py) and visual review agreed for all 12 finals. The dark frames vary in shape. The edit still turns the head toward the camera on the plaza. One [independent Klein report](https://www.reddit.com/r/FluxAI/comments/1t0j9cw/flux2_klein_image_consistency_and_image_editing/) also describes a successful glasses transfer and trouble moving multiple accessories. It used a different procedure. The TX pairs share just two first renders. On the beach, she also loses some of her smile and the hair tie.
+
+### Can a separate visual question recover the detail?
+
+TQ asks five questions of the same Krea text encoder. A single prominent head could be isolated in 13 of 15 generated scenes. The other two scenes show two comparable subjects, one doubled woman in J3 and two different people by the bus. They were set aside before answering. The 13 include multiple seeds of the same locations. A visual check gives seven dark pairs, one clear pair and five uncovered faces.
+
+| Reading method | Named the glasses in the eight applicable scenes | Remaining five scenes |
+|---|---:|---|
+| Automatic general outfit caption | 4/8 | No eyewear terms |
+| Start with eyewear, then head angle and clothes | 8/8 | All explicitly denied eyewear |
+| Whole frame, one classification question | 8/8, right kind | 5/5 none |
+| Head region only, same question | 8/8, right kind | 5/5 none |
+
+The simpler whole-frame question was sufficient on this set. A phrase denying eyewear is risky as an editing instruction since even mentioning it can add a pair. The control should omit that term completely on uncovered faces. Inspect the generated scene that is about to be edited so a requested removal in the first pass does not get reversed. Correct classification and correct editing are separate tests. In [work on captions](https://aclanthology.org/2024.emnlp-main.159/) the authors also distinguish open descriptions from question answering.
+
+### Head direction measurement
+
+[Motion](motion.py) estimates rotation differences from three crop margins with [Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker) on generated scenes and edits. The transform belongs to the crop. Read the angles as approximations and keep the three-crop spread visible. The model's [limitations](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Blendshape%20V2.pdf) include low resolution, partial faces, extreme turns and lighting. Mouth coefficients are imperfect measures of visible movement. They say nothing about the subject's feelings. Eye direction under dark lenses remains unknown.
+
+Across all six plaza finishes in TX, the fitted orientation changed by 20.3–26.4 degrees. The largest change from varying crop margin on any of those six outputs was 3.3 degrees. On the beach, all six differences were smaller, 4.8–8.9 degrees. In TP, keep the same generated plaza frame. Compare the frontal Alex portrait with two angled views. Cross the instructions naming glasses with instructions naming a downward head angle, and try a separate caption of the head. Front and glasses alone already exist in TX. This gives three paired seeds per recipe. An angled portrait changes its lighting and expression as well as its yaw.
+
 ### Three portraits and two photographic adapters
 
 The Omni node reported one 768 × 768 portrait or three 624 × 624 portraits per 1024 × 1280 scene. OM used manual grid placement, FP8 Krea 2 Turbo and eight Euler steps at CFG 1.0. These are the medians against the same six held-out synthetic views per generated subject. Higher scores indicate resemblance under this measurement. They cannot establish photographic realism.

@@ -28,11 +28,11 @@ def weights(path):
     return str(path)
 
 
-class Heads:
+class Foreground:
+    """Find a single plausible head. The location check needs only the detector."""
     def __init__(self, models):
-        detector, parser = (weights(Path(models)/file) for file in DIGESTS)
+        detector=weights(Path(models)/"face_detection_yunet_2023mar.onnx")
         self.det = cv.FaceDetectorYN.create(detector, "", (544,680), .72)
-        self.net = cv.dnn.readNetFromONNX(parser)
 
     def locate(self, img, anchor=None):
         h,w=img.shape[:2]
@@ -63,6 +63,22 @@ class Heads:
                     raise ValueError("Two prominent subjects. Supply a manual head mask.")
                 return possible[0][1]
         raise ValueError("Could not confirm a matching head position. Inspect the edit or supply a manual mask.")
+
+    def area(self,img):
+        """A square view around the eyes and head, always within the original photo."""
+        cx,cy,bw,bh=self.locate(img)
+        height,width=img.shape[:2]
+        side=min(height,width,round(2.4*max(bw,bh)))
+        x=int(np.clip(round(cx-side/2),0,width-side))
+        y=int(np.clip(round(cy-.55*side),0,height-side))
+        return x,y,side
+
+
+class Heads(Foreground):
+    def __init__(self, models):
+        super().__init__(models)
+        parser=weights(Path(models)/"selfie_multiclass_256x256.onnx")
+        self.net = cv.dnn.readNetFromONNX(parser)
 
     def segment(self,img,box):
         h,w=img.shape[:2]

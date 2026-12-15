@@ -1786,5 +1786,107 @@
     "level": "Fast storage policy report",
     "finding": "A user measured repeated storage reads with automatic streaming on a machine that had ample RAM.",
     "test": "Measure latency and system RAM together. Prefer safe local operation even if the limited server spends more time on disk."
+  },
+  {
+    "url": "https://www.reddit.com/r/FluxAI/comments/1t0j9cw/flux2_klein_image_consistency_and_image_editing/",
+    "level": "User report with an explicit failure",
+    "finding": "A Klein user describes transferring a pair of glasses but struggling to move a hat and frames in one edit, even after improving consistency with dx8152.",
+    "test": "Try one accessory sentence on a frozen edit first. A successful transfer does not establish that the camera pose survives."
+  },
+  {
+    "url": "https://aclanthology.org/2024.emnlp-main.159/",
+    "level": "EMNLP 2024 study",
+    "finding": "Three language backbones showed limited grounding benefit in free captioning. A question-answer test can miss failures in a longer description.",
+    "test": "Compare the exact instruction supplied to the editor with a short forced-choice answer and with the resulting picture."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1sxg9e2/is_there_any_way_to_get_flux_klein_to_not_change/",
+    "level": "Independent troubleshooting",
+    "finding": "One user separates pose generation from a BFS identity pass and links an example. A node author in the thread flags blending problems close to image boundaries.",
+    "test": "Run the supplied ordering on a regenerated target as well as a no-adapter control. Inspect the mask near top and side edges."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vsemkm/i_got_tired_of_blurry_face_swap_so_i_built_an/",
+    "level": "Creator recipe, unverified claims",
+    "finding": "The author describes head, hair and neck masking with LanPaint, eight Euler steps and a Klein 9B reference. There is no paired evidence for the claimed light match.",
+    "test": "Useful as an alternative to a whole-frame identity render. Inspect neck and hair seams, body drift and colour under strong light."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1u2tlk8/face_swap/",
+    "level": "Independent report",
+    "finding": "A user testing a shared face-edit workflow had difficulty preserving the expression in the base photo. The thread contains several unrelated suggestions.",
+    "test": "Grade head direction and visible mouth changes independently of likeness."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1sxbtag/faceconsistency_changes_in_klein_even_with_lora/",
+    "level": "Community suggestion",
+    "finding": "A participant suggests lighter character weights early and a stronger local stage later. Another reports that interacting adapters can cause drift. There are no matched controls.",
+    "test": "Retain a no-adapter baseline. Vary strength on the same initial render and save the intermediate."
+  },
+  {
+    "url": "https://huggingface.co/aleph65/ComfyUI/blob/main/workflows/HEADSWAP-IMPROVEMENT-RESEARCH.md",
+    "level": "Third-party workflow critique",
+    "finding": "The author found disconnected expression text in a Klein workflow. The proposed full-precision text encoder and checkpoint explanation are hypotheses.",
+    "test": "Inspect actual graph links and modes and compare encoders at fixed noise. Check the original issue before accepting the checkpoint claim."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/issues/11975",
+    "level": "Issue report, different model size",
+    "finding": "The report concerns 4B adapters and failures on both distilled and base variants. It cannot settle compatibility of a particular 9B release.",
+    "test": "Record actual weight injection and compare the two 9B files the publisher lists with the same prompt and input order."
+  },
+  {
+    "url": "https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/blob/main/docs/flux-2-klein.md",
+    "level": "Adapter creator instructions",
+    "finding": "The two Klein 9B releases expect the edit canvas first and the desired head second. The suggested prompt assigns expression and head direction to the canvas.",
+    "test": "Compare rank 64 and 128 using the editor graph. Preserve both the raw identity pass and a protected output."
+  },
+  {
+    "url": "https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/blob/main/docs/krea-2.md",
+    "level": "Adapter creator instructions",
+    "finding": "Head release 1.1 uses a short edit trigger, body-first inputs and the linked two-image graph. The separate body variant has different instructions.",
+    "test": "Keep head and scene references in their documented roles. Compare simple and explicit accessory wording."
+  },
+  {
+    "url": "https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/blob/main/docs/qwen-image-2.1.md",
+    "level": "Creator ablation, five source pairs",
+    "finding": "The 2.1 release note attributes smoothing to adapter MLP weights. A partial omission and an alternative reduced MLP scale seek a different trade-off between texture and expression.",
+    "test": "Measure face texture and head direction against a fixed scene. These weights are specific to Qwen Image 2.1. A small creator sample needs independent confirmation."
+  },
+  {
+    "url": "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE",
+    "level": "Distribution terms",
+    "finding": "The Qwen 2.1 agreement limits the model’s permitted purpose to research and evaluation under this release.",
+    "test": "Keep evaluation private and separate from any decision about a public or commercial workflow."
+  },
+  {
+    "url": "https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker",
+    "level": "Developer documentation",
+    "finding": "Face Landmarker provides landmarks, local facial coefficients and a transform for effects. It is not a calibrated measurement of a physical camera.",
+    "test": "Compare fitted rotations on three head crop margins and visually inspect changed poses. Never rank photographic realism using them."
+  },
+  {
+    "url": "https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Blendshape%20V2.pdf",
+    "level": "Model card with limitations",
+    "finding": "The blendshape model depends on the underlying face mesh. Small faces, severe turns, partial occlusion and poor light can make the values unreliable.",
+    "test": "Retain face pixel size, crop sensitivity and unscored counts. Treat covered eyes as unobservable."
+  },
+  {
+    "url": "https://arxiv.org/abs/2512.00473",
+    "level": "Preprint, method and benchmark",
+    "finding": "RealGen uses a training reward and a separate evaluation scheme for realism, detail and aesthetics. Some comparisons use an automated judge.",
+    "test": "Keep human preference distinct from detail statistics. No detector score is evidence that a phone photograph looks convincing to the user."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Kang_AHS_Adaptive_Head_Synthesis_via_Synthetic_Data_Augmentations_CVPR_2026_paper.pdf",
+    "level": "CVPR 2026 study",
+    "finding": "Adaptive Head Synthesis studies simultaneous transfer of head appearance, orientation and expression with a separate user comparison on accessories.",
+    "test": "Record eyewear and expression independently. Our tests preserve glasses from the scene, which can differ from the study’s role assignment."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/He_High-Fidelity_Diffusion_Face_Swapping_with_ID-Constrained_Facial_Conditioning_CVPR_2026_paper.pdf",
+    "level": "CVPR 2026 study",
+    "finding": "The paper explicitly treats identity retention and copying attributes of the other face as different conditioning problems.",
+    "test": "Use the same held-out synthetic identity views alongside a per-scene rotation diagnostic."
   }
 ]
