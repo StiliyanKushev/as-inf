@@ -1,0 +1,46 @@
+# AlexLab · what has actually held up
+
+These were exploratory tests on a fictional adult persona. Three original scenes supplied the first comparison. The camera trials also use a kitchen and a bus stop. The working goal is a plausible ordinary snapshot at 1080 × 1350 with consistent identity. Keeping the face, taking scene inspiration, reproducing a chosen pose, preserving apparel, maintaining the original light and avoiding defects are distinct criteria.
+
+## Practical starting point
+
+1. Inspect the first render before adding identity. Reject seams, stray phones, duplicated people and broken clothes here. A finish pass can preserve all of them.
+2. Start from a saved 4∶5 render and a head-and-hair crop of the neutral Alex portrait. Try the [two-input editor](klein-finish.json). The exact replay instructions add a scene-specific description. The general workflow has a shorter editable instruction.
+3. For sunglasses, describe the frames and head direction. Leave out eye colour for covered eyes. For bare eyes, omit eyewear words. In one of the staircase edits, even a conditional mention of glasses added a clear pair.
+4. Save the original edit. Compare an optional five-step Z-Image Turbo pass at the same size against it. Check the face at full size and view the whole picture at phone size. A brighter forehead or a changed nose matters more than a better aggregate detail score.
+5. The native Klein render is 1088 × 1360. The posting file is a small downsample. This branch is for evaluating experiments. The 017 workflow stays separate.
+
+## Evidence by trial
+
+| Question | Controlled comparison | Observation | Limitation |
+| --- | --- | --- | --- |
+| Can a portrait change the clothes? | A and B use a fixed Krea scene and vary the identity input and adapter | A white shirt or dark shirt from the identity portrait could reappear. A crop reduced the problem on the beach. | Changing the portrait in A also changed expression. B isolates crop and wording more closely. |
+| Can eye text override visible eyewear? | E varies only the eye colour clause in a Krea identity instruction, two scenes and three seeds each | Beach sunglasses were kept in 3/3 omissions and 0/3 explicit eye prompts. Both conditions kept the glasses in all three plaza seeds. | One fixed scene per location. This effect depends on the image. |
+| Does more alignment guarantee a better scene? | D changes placement and reference weight | Strong alignment also retained a screenshot navigation mark. Quarter shifts produced structural discontinuities in some frames. | Shifted reference positions have no interpretation as percent visual similarity. |
+| Does the Klein finish repeat? | A frozen Krea first pass with the Alex crop, K then F, plus three browser-exported UI replays | The three scene outputs in F repeat and the UI checks independently matched their corresponding K render pixel for pixel on this machine. | The original PNG is an 8-bit stage boundary. An in-memory connection can give a different result. |
+| Does a lighting or pose instruction transfer? | F and H use three finish seeds with the same base image | The more specific light and hair prompts often kept a tied hairstyle. Flash and flare could obscure the face on the stairs. | The light treatment also changes clothing and pose wording. It cannot isolate lighting alone. |
+| Do four portraits beat one? | G puts four views in a single identity latent, with other controls | The changes included an unwanted smile or different hair. The original hairstyle and gaze still require review. | We capped the grid at one megapixel, below the original community workflow, and the per-face pixel count changes. |
+| Does a re-render change more than the codec? | Z saves the unmodified Klein frame, one VAE round trip and six sampled variants | Mean absolute channel change in 8-bit levels for beach, stairs and plaza is 1.8, 1.3, 2.7 for codec only and 13.9, 8.0, 19.9 for 0.33. | Difference measures change, without assigning quality. Only one fixed seed here. |
+| Can a negative prompt affect the default Turbo path? | L varies negative text alone at CFG 1, then 1.2, on beach, kitchen and bus | The three CFG 1 pairs were pixel-identical. At 1.2 all three changed. Mean absolute differences were 24.26, 17.83 and 35.12 out of 255. | This is text-to-image with standard ComfyUI guidance. Editing, custom patches and higher guidance require separate checks. |
+
+## Interpreting the human comparisons
+
+The reviewer preferred the Klein finish in two early pairs. In the first pair, the finish, grade and visibility of the eyes differed together. In the other, the reviewer pointed to lighting and an overly centered face. The matched beach and plaza comparisons subsequently favored the 0.33 Z-Image final pass, with the presentation order reversed. The second vote is inferred from the reply referring to the first image as more plastic. These are informal preferences from one viewer on a phone. They do not measure fooling a panel of independent observers.
+
+The staircase exposes a possible cost. At 0.33 the median similarity to six additional synthetic portraits moved from 0.593 to 0.417. At 0.15 it was 0.550. For the other two scenes the score was similar or slightly higher at 0.33. The metric is a warning to inspect the small, brightly lit stair face, with no universal threshold. The six other portraits have no exact-file overlap with the training set but share a synthetic origin. Eyewear and angle affect face embeddings. The identity model's own training portraits would be an even weaker independent check.
+
+## Where the choices came from
+
+- A [community Turbo phone recipe](https://www.reddit.com/r/StableDiffusion/comments/1v9gj77/nolora_krea_2_turbo_smartphone_realism_in_6ish/) motivated L. The four-by-five scenes are our own. [Pinned sampler code](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/samplers.py#L610) explains the CFG 1 result.
+- Another [editor reported wardrobe leakage](https://www.reddit.com/r/comfyui/comments/1yknaky/i_ran_into_this_with_krea_2_identity_edit_v12_my/) and a tighter identity crop. Our crop is 640 × 640 at x 192, y 16 on the selected 1024 px frontal portrait. These coordinates are specific to that file.
+- The [H2logs image-to-image graph](https://github.com/H2logs/Fix-plastic-skin-improve-realism/blob/main/I2I_Z_image_turbo_realism.json) motivated Z. Its outer node supplies INT8 ConvRot and the word realism. Our adaptation uses BF16 and a fixed seed, shift 3, CFG 1, five DPM++ 2M SDE steps and Beta. A larger image is never synthesized in that pass.
+- [WithAnyone](https://arxiv.org/abs/2510.14975) separates identity from copying a source appearance. Review eye direction, head angle, hairstyle, expression and shadows independently.
+- [Source register](sources.json) contains the detailed claims and the caveat for each test. Index counts include reposts and search leads. A model card and an author's social post about it count as one source of experience.
+
+## Constraints and provenance
+
+The production 017 settings are a control. The older 300-image sweep reuses a single beach input. It cannot establish performance on other scenes. Those historical outputs remain available for comparison. No feathered treatment was run in these trials.
+
+Krea first-pass tests use the project-pinned ComfyUI 0.43.0 and fixed text instead of variable captioner output. Earlier local Klein and Z passes use ComfyUI 0.35.0. The later camera checks use a separate local copy of 0.43.0 with the project nodes. An RTX 3090 Ti was used for local samples. Some jobs include pauses for cooling, so elapsed times should not be read as a benchmark. Inspect per-case prompt.json and result.json for inputs, models and digests before generalizing.
+
+The [Klein 9B model card](https://huggingface.co/black-forest-labs/FLUX.2-klein-9B) lists a non-commercial license. [Krea 2 Turbo](https://huggingface.co/krea/Krea-2-Turbo) has its own community license. Check model and adapter terms separately before using a workflow in a paid service.
