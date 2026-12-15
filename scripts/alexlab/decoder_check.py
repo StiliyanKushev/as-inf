@@ -21,7 +21,7 @@ from phone_files import records, target, verified
 BRANCHES=("scene","wan","hd","real","fix")
 
 
-def parity(y,side=32):
+def parity(y,side=32,*,origin_shape=None,flat_source=None):
     """Estimate a phase-locked two-pixel component, in 8-bit levels.
 
     Interior tiles, even origin and even pitch. Apply a symmetric second
@@ -38,21 +38,55 @@ def parity(y,side=32):
     # Select low-detail patches by dispersion after suppressing pixel alternation.
     lo=np.array([.25,.5,.25],np.float32)
     hi=np.array([-.25,.5,-.25],np.float32)
-    smooth=tiles(cv.sepFilter2D(y,-1,lo,lo))
+    if flat_source is not None and flat_source.shape!=y.shape:
+        raise ValueError("Mask reference dimensions differ")
+    # All decoders use the same tile locations, chosen on the base view.
+    selector=y if flat_source is None else flat_source.astype(np.float32,copy=False)
+    smooth=tiles(cv.sepFilter2D(selector,-1,lo,lo))
     levels=smooth.mean((2,3))
     spread=smooth.std((2,3))
     flat=(levels>24)&(levels<231)&(spread<6)
     count=int(flat.sum())
     values=dict(tiles=int(m*n),flat=count)
+    nh,nw=y.shape if origin_shape is None else origin_shape
+    # Pixel centres after resizing. A 1024 px pattern now has 512 cycles
+    # over 1080 pixels. Sampling at 540 would test a different pattern.
+    def wave(length,native):
+        x=(np.arange(length)+.5)*native/length-.5
+        return np.cos(np.pi*x).astype(np.float32)
+    a,b=wave(w,nw)[None,:],wave(h,nh)[:,None]
+    same_grid=nh==h and nw==w
     sign=(1-2*(np.arange(side)%2)).astype(np.float32)
-    for k,hx,hy,f in (("x",hi,lo,sign[None,:]),("y",lo,hi,sign[:,None]),("xy",hi,hi,sign[:,None]*sign[None,:])):
+    if same_grid:
+        a,b=sign[None,:],sign[:,None]
+    for k,hx,hy,f in (("x",hi,lo,a),("y",lo,hi,b),("xy",hi,hi,a*b)):
         t=tiles(cv.sepFilter2D(y,-1,hx,hy))
-        response=(t*f).mean((2,3))
+        if same_grid:
+            response=(t*f).mean((2,3))
+        else:
+            p=tiles(np.broadcast_to(f,(h,w)))
+            response=(t*p).mean((2,3))/np.sqrt((p*p).mean((2,3))+1e-12)
         v=response[flat]
         values[k+"_signed"]=float(np.mean(v)) if count else np.nan
         values[k+"_median_abs"]=float(np.median(abs(v))) if count else np.nan
         values[k+"_p90_abs"]=float(np.percentile(abs(v),90)) if count else np.nan
     return values
+
+
+def jpeg(im,quality=90):
+    ok,encoded=cv.imencode(".jpg",im,[cv.IMWRITE_JPEG_QUALITY,quality])
+    if not ok:
+        raise ValueError("JPEG round trip failed")
+    return cv.imdecode(encoded,cv.IMREAD_COLOR)
+
+
+def tracked_views(frame):
+    delivery=post(frame)
+    return {"native":frame,"post":delivery,"jpeg90":jpeg(delivery)}
+
+
+def luminance(frame):
+    return cv.cvtColor(frame.astype(np.float32),cv.COLOR_BGR2GRAY)
 
 
 def post(im):
@@ -63,7 +97,7 @@ def post(im):
 
 
 def summary(im):
-    y=cv.cvtColor(im.astype(np.float32),cv.COLOR_BGR2GRAY)
+    y=luminance(im)
     row=parity(y)
     row.update(width=im.shape[1],height=im.shape[0],Y=float(y.mean()),black_pct=100*float((y<5).mean()),
                white_pct=100*float((y>250).mean()),contrast=float(np.std(y)),
@@ -90,21 +124,25 @@ def verify(lab,batch):
         base=read(files["scene"])
         if not np.array_equal(base,read(baseline[scene,seed,var])):
             raise ValueError(f"{scene} {seed} reference decoder differs from the original render")
+        reference_views={key:luminance(frame) for key,frame in tracked_views(base).items()}
         for stage in BRANCHES:
             img=read(files[stage])
             if img.shape!=base.shape:
                 raise ValueError("Dissimilar grids")
             change=np.abs(img.astype(np.float32)-base)
-            for view,frame in (("native",img),("post",post(img))):
+            for view,frame in tracked_views(img).items():
+                tracked=parity(luminance(frame),origin_shape=img.shape[:2],
+                               flat_source=reference_views[view])
                 yield dict(scene=scene,seed=seed,variant=var,batch=batch,stage=stage,view=view,
-                           mean_delta_native=float(change.mean()),**summary(frame))
+                           mean_delta_native=float(change.mean()),**summary(frame),
+                           **{"tracked_"+k:v for k,v in tracked.items()})
 
 
 def controls(directory):
     for item in records():
         path=verified(target(directory,item),item)
         frame=portrait(read_phone(path)[0])
-        for view,img in (("native",frame),("post",post(frame))):
+        for view,img in tracked_views(frame).items():
             yield dict(scene=item["scene"],seed="",variant=item["id"],batch="phone",stage="srgb",view=view,
                        mean_delta_native="",**summary(img))
 

@@ -63,6 +63,22 @@ class Preservation(unittest.TestCase):
         self.assertEqual(parity(flat*0.)["flat"],0)
         with self.assertRaises(ValueError):
             parity(flat,31)
+        with self.assertRaises(ValueError):
+            parity(flat,flat_source=flat[:,1:])
+        self.assertEqual(parity(flat,flat_source=flat*0.)["flat"],0)
+
+    def test_grid_after_resize(self):
+        from decoder_check import parity,tracked_views,luminance
+        x=np.arange(1024)
+        grid=np.broadcast_to((128+4*(1-2*(x%2))).astype(np.uint8)[None,:,None],
+                             (1280,1024,3))
+        frames=tracked_views(grid)
+        self.assertEqual(set(frames),{"native","post","jpeg90"})
+        y=luminance(frames["post"])
+        self.assertLess(abs(parity(y)["x_signed"]),.05)
+        v=parity(y,origin_shape=grid.shape[:2])
+        self.assertGreater(v["x_signed"],2.5)
+        self.assertLess(abs(v["xy_signed"]),.01)
 
     def test_shadow(self):
         from plaza_light import shadow
