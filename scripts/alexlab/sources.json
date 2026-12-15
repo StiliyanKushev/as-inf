@@ -1888,5 +1888,143 @@
     "level": "CVPR 2026 study",
     "finding": "The paper explicitly treats identity retention and copying attributes of the other face as different conditioning problems.",
     "test": "Use the same held-out synthetic identity views alongside a per-scene rotation diagnostic."
+  },
+  {
+    "url": "https://note.com/veluna/n/n300fea72a4a9",
+    "level": "Practitioner, five outputs including four rejections",
+    "finding": "The author preferred a frame where an action, hand, object and machine were simultaneously readable. Other frames were posed or cropped the hand. Both the prompt and the seed changed on a custom Krea checkpoint with three adapters.",
+    "test": "Test a physical verb with visible evidence of the action against the same objects and seeds on stock Krea. Count framing, interactions and eye contact separately."
+  },
+  {
+    "url": "https://note.com/g_f_guild/n/nfcc17684e934",
+    "level": "Practitioner, fixed Qwen Rapid prompt and postprocessing",
+    "finding": "Opposite skin instructions changed little in the example. Independent Gaussian luma and chroma noise followed by a JPEG changed the appearance at high zoom. The author gives settings and a rejected stronger example.",
+    "test": "Include a matched JPEG control. Check luminance, chroma and adjacent pixels in flat regions before and after the posting resize."
+  },
+  {
+    "url": "https://note.com/airamfart/n/nfb815fdeb886",
+    "level": "Practitioner, Krea LoRA checkpoints",
+    "finding": "Comparisons of 600, 800 and 1000 training steps report changes in gaze and shadow detail. Results varied across subjects and did not clearly favour one checkpoint.",
+    "test": "Check the orientation and exposure of each matched shot when changing identity conditioning."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1wmq1eo/how_do_you_get_ordinarylooking_nonmodel_people/",
+    "level": "Community discussion of selection bias",
+    "finding": "The original poster clarified that they saw collapse in the variety of people across a series. A commenter advocates describing relations among materials and light. The account does not isolate a training objective.",
+    "test": "Test contextual information across seed blocks. Adding skin descriptors alone might leave posing and framing unchanged."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1xzxq6o/amateur_curious_which_models_give_the_best/",
+    "level": "Competing user suggestions",
+    "finding": "Phone capture details and a clean frontal identity photo were suggested for a repeat character. Suggestions about guidance and repeated identity paragraphs were not controlled comparisons.",
+    "test": "Check a frontal view against oblique and profile views at identical seeds. Monitor whether a tilted face straightens."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wnqy2k/tried_out_qwenimage21_today_and_the_prompt/",
+    "level": "Community Qwen 2.1 examples and counterexamples",
+    "finding": "Replies to a favourable report mention difficulty retaining different poses while changing an outfit, and colour bleeding when layering clothes.",
+    "test": "Evaluate clothing, pose and position even when the new face seems successful."
+  },
+  {
+    "url": "https://www.reddit.com/r/generativeAI/comments/1xth6e0/a_comparison_of_h3image_qwen_21_gpt_image_2_and/",
+    "level": "Single cross-model community demonstration",
+    "finding": "A shared beach prompt asked multiple models to show a dog shaking, spray and the reactions of nearby people. The demonstration uses different output sizes and default settings.",
+    "test": "An observable physical relationship is a more specific test than asking whether an image looks good. Use identical sizes within comparisons."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qr60ja/how_are_people_getting_good_photorealism_out_of/",
+    "level": "Community recipe for Z-Image Base",
+    "finding": "User responses report better photographic output with negative conditioning at CFG 4 and 30 steps. Several prompts also changed. The poster had been using Turbo at CFG 1.",
+    "test": "Do not import CFG assumptions across distilled and full models. Include a same-prompt negative control if testing the base."
+  },
+  {
+    "url": "https://huggingface.co/utkpearl/MemoryWorks-Pocket",
+    "level": "Author directions for MemoryWorks Pocket",
+    "finding": "This rank-16 MOSS Base adapter advertises compact digital camera rendering. The author suggests 0.85 for people and 1 for street scenes.",
+    "test": "If tried, check actual indoor luminance and coloured speckling against stock Base with fixed caption. Camera labels do not establish calibration."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1vepoul/krea_2_best_sampler_for_realism/",
+    "level": "Multiple community recipes",
+    "finding": "Recommendations include Euler Simple, eight ER-SDE Beta steps at unit guidance, and alternative schedules on merged models. The participants also disagree about adding steps.",
+    "test": "Hold the model, number of evaluations, prompt and size constant when comparing recommendations. Record the different handling of randomness."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1wtyh7z/how_can_i_enhance_skin_detail_on_a_character/",
+    "level": "User report and proposed fixes",
+    "finding": "A user saw smooth skin with and without a trained LoRA. Comments suggest a decoder change, other reference material and DPM++ 2M with SGM Uniform. The source was itself a 3D render.",
+    "test": "Quantify flat surfaces and inspect facial crops separately. Do not equate adding spatial variation with plausible skin structure."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1wln9wo/krea_2_and_the_perfect_sampler/",
+    "level": "Discussion with conflicting preferences",
+    "finding": "Several different combinations are favoured including ancestral, DPM++ 2M and Euler with beta. Some commenters prioritise speed and settings vary between Turbo and Raw.",
+    "test": "Evaluate actual artifacts on multiple seeds and compare time. No voting on a universal favourite."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1uk22md/krea_2_nvidia_pid_workflow_notes_fast_4k_upscale/",
+    "level": "Practitioner decoder comparisons",
+    "finding": "A Krea Raw and Turbo LoRA user reports different colour casts when changing the version of a PiD decoder, including blue and green shifts across images.",
+    "test": "Record white clothing and sky colour when changing a decoder. A high resolution image alone cannot confirm correct colour."
+  },
+  {
+    "url": "https://github.com/Kostik2702/ComfyUI-KreaPhoton/blob/master/docs/REFERENCE.md",
+    "level": "Sampler author's ablations and caveats",
+    "finding": "The author's technical guide separates composition, texture and optional refinement. It reports a coloured particle failure at certain settings. Some face settings are extrapolated from another package.",
+    "test": "Test individual controls separately. Avoid installing optional web or file-browser extensions on a public endpoint."
+  },
+  {
+    "url": "https://github.com/Kostik2702/ComfyUI-KreaPhoton/blob/master/kreaphoton/grain.py",
+    "level": "Read implementation",
+    "finding": "The grain step can use a flat or luminance-dependent amplitude and independent or spatially correlated grain. The algorithm accounts for changing variance after convolution.",
+    "test": "Compare a fixed noise scale with application after a display response. Check whether a JPEG even retains a visually meaningful change."
+  },
+  {
+    "url": "https://arxiv.org/abs/2409.17484",
+    "level": "Social image content analysis",
+    "finding": "The paper reports observations of staging and professional lighting in a selected corpus from Instagram and X. Its case selection relies on identifying synthetic posts.",
+    "test": "Include lighting continuity and signs of staging in human review. The corpus cannot establish frequency in an arbitrary feed."
+  },
+  {
+    "url": "https://arxiv.org/abs/2403.04493",
+    "level": "Theoretical work on realism",
+    "finding": "The definition depends on the target distribution, and a statistic measured in one sample does not fully characterize how an observer perceives a series.",
+    "test": "Use a camera set as context, include multiple cases per prompt and keep human judgements separate from computed diagnostics."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Fang_Too_Vivid_to_Be_Real_Benchmarking_and_Calibrating_Generative_Color_CVPR_2026_paper.pdf",
+    "level": "CVPR 2026 colour benchmark",
+    "finding": "A study of generative colour evaluation identifies a preference for amplified saturation and contrast under some scoring methods. Low saturation is also possible.",
+    "test": "Assess the requested palette in rendered clothing and sky. Avoid a fixed saturation bonus as a universal correction."
+  },
+  {
+    "url": "https://arxiv.org/abs/2610.39868",
+    "level": "Preprint on photographic grain",
+    "finding": "The authors separate signal response from neighbourhood correlation in evaluating and simulating film and digital grain.",
+    "test": "Check both dimensions of the residual in low-detail, non-clipped midtones. Keep texture and noise distinct."
+  },
+  {
+    "url": "https://arxiv.org/abs/1707.01313",
+    "level": "Benchmark with reference photos",
+    "finding": "The authors analyse denoising with paired recordings and include signal-dependent noise, clipping and practical camera processing.",
+    "test": "A public processed JPEG supplies context only. A single-image residual is not a direct measurement of sensor noise."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content_iccv_2015/papers/Chen_An_Efficient_Statistical_ICCV_2015_paper.pdf",
+    "level": "ICCV 2015 estimator",
+    "finding": "The study illustrates that scene textures can bias estimates of noise and analyses the subspace structure of small image patches.",
+    "test": "Use several limits on local structure and show how many patches survive. Our diagnostic does not assume all real noise fits the white-noise model."
+  },
+  {
+    "url": "https://note.com/redbickey/n/nb750eeebaac3",
+    "level": "Practitioner experiment on an everyday action",
+    "finding": "An example with a toothbrush showed the correct object used incorrectly. The author also tried describing spatial relations via a separate visual model.",
+    "test": "Include a contact test for mundane actions with hands. A list of nouns can be accurate even when the grip is impossible."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ycm1ae/apparently_hands_arent_actually_a_solved_problem/",
+    "level": "Community discussion of hand gestures",
+    "finding": "One contributor reports more success in Krea when naming the extended fingers. Other replies flag poor reliability of automated grading.",
+    "test": "Inspect hands at native size, log occlusion and do not infer an error from a hidden digit."
   }
 ]

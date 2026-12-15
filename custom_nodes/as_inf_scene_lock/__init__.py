@@ -1,7 +1,32 @@
 """AlexLab full-frame identity composite. Optional and separate from the main workflow."""
 from pathlib import Path
 
-from .brief import FinishPrompt, TakePrompt, TakeSettings
+from .brief import FinishPrompt, SubjectPrompt, TakePrompt, TakeSettings
+
+
+class SubjectView:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required":{"image":("IMAGE",)}}
+
+    RETURN_TYPES=("IMAGE",)
+    RETURN_NAMES=("head_view",)
+    CATEGORY="AlexLab"
+    FUNCTION="view"
+    DESCRIPTION=("Crop a single foreground head for text analysis only. "
+                 "The editing model always receives the entire first take.")
+
+    def view(self,image):
+        from .keep import Foreground
+        import folder_paths
+        import torch
+        if image.ndim!=4 or image.shape[-1]!=3 or len(image)!=1:
+            raise ValueError("Read one generated RGB scene at a time")
+        locator=Foreground(Path(folder_paths.models_dir)/"alexlab")
+        bgr=(image[0].detach().cpu().float().clamp(0,1).mul(255).round()
+             .to(dtype=torch.uint8).numpy()[:,:,::-1])
+        x,y,k=locator.area(bgr)
+        return (image[:,y:y+k,x:x+k,:].contiguous(),)
 
 
 class KeepScene:
@@ -152,10 +177,13 @@ class ShadowExposure:
 
 
 NODE_CLASS_MAPPINGS={"ASInfTakeSettings":TakeSettings,"ASInfTakePrompt":TakePrompt,
+                     "ASInfSubjectPrompt":SubjectPrompt,"ASInfSubjectView":SubjectView,
                      "ASInfFinishPrompt":FinishPrompt,
                      "ASInfKeepScene":KeepScene,"ASInfStoredPixels":StoredPixels,
                      "ASInfEdgeControl":EdgeControl,"ASInfShadowExposure":ShadowExposure}
 NODE_DISPLAY_NAME_MAPPINGS={"ASInfTakeSettings":"AlexLab · Scene settings",
+                            "ASInfSubjectPrompt":"AlexLab · Read generated scene",
+                            "ASInfSubjectView":"AlexLab · Head view for caption",
                             "ASInfTakePrompt":"AlexLab · Scene request",
                             "ASInfFinishPrompt":"AlexLab · Identity details",
                             "ASInfKeepScene":"AlexLab · Keep generated scene",

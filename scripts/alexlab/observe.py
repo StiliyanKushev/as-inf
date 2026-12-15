@@ -12,18 +12,12 @@ import sys
 
 import cv2 as cv
 
-from describe import FINISH,caption
+from describe import FINISH,CHECK,LOOK,caption
 from finish import FIXED
 from recipes import asset,node
 from runner import Session,sha,check_name
 from stage_inputs import reuse
 
-CHECK=("What covers the foreground woman's eyes? If she wears sunglasses answer DARK. "
-       "For clear eyeglasses answer CLEAR. If she has no eyewear answer NONE. "
-       "If you cannot tell answer UNSURE. Give just one word.")
-LOOK=("Describe the foreground woman's head angle, where she is looking, expression and "
-      "anything worn over her eyes. Ignore clothing, background, hairstyle and facial features. "
-      "Describe only what is visible. One short English sentence.")
 WORDING=("Start with what the woman wears over her eyes if visible. Give the direction her head "
          "is turned, her gaze and her expression. Finish with her outfit. Report only what is "
          "visible in one short sentence in English.")

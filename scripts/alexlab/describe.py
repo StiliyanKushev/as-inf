@@ -44,6 +44,12 @@ BRIEF_EDIT = (
     "What is the main adult woman wearing? What is her head angle and expression? "
     "Answer with one short sentence in English, with only her outfit, accessories and expression."
 )
+CHECK=("What covers the foreground woman's eyes? If she wears sunglasses answer DARK. "
+       "For clear eyeglasses answer CLEAR. If she has no eyewear answer NONE. "
+       "If you cannot tell answer UNSURE. Give just one word.")
+LOOK=("Describe the foreground woman's head angle, where she is looking, expression and "
+      "anything worn over her eyes. Ignore clothing, background, hairstyle and facial features. "
+      "Describe only what is visible. One short English sentence.")
 REQUESTS = {"brief":BRIEF, "direct":DIRECT, "finish":FINISH,
             "observe":OBSERVE,"contents":CONTENTS,"brief_edit":BRIEF_EDIT}
 

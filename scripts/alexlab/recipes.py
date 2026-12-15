@@ -536,6 +536,42 @@ def sampler_pairs(template, old, scene, seed):
         yield scene_only(name, compact_edit(g))
 
 
+# Keep the subject, camera, garment, place, objects and light constant.
+# The replacement sentence changes the relationship between hands and objects.
+MOMENTS={
+    "shop":(
+        "A phone photo in a grocery store. A 28-year-old woman with dark blonde hair "
+        "in a faded denim jacket over a green T-shirt beside the fruit display.",
+        "She has a yellow pear in one hand and a brown paper bag in her other hand.",
+        "She lowers a yellow pear halfway into the brown paper bag she holds open with her other hand.",
+        "Green crates, clementines, small white price labels and a row of overhead fluorescent strips. "
+        "The light from one strip is reflected on the fruit."),
+    "kitchen":(
+        "A phone photo in a small shared kitchen. A 28-year-old woman with dark blonde hair "
+        "in a loose grey sweatshirt beside the sink.",
+        "She has a steel kettle in one hand and a blue mug on the counter in front of her.",
+        "She tips the steel kettle with one hand, a stream of water falling into the blue mug "
+        "on the counter in front of her.",
+        "A dish rack, spoons, fridge magnets and a tea towel on the oven handle. Window light "
+        "from the left of the photo reflects off the kettle."),
+    "bakery":(
+        "A phone photo in a neighbourhood bakery. A 28-year-old woman with dark blonde hair "
+        "in a teal sweater near the door.",
+        "She has one hand on the silver door handle and a paper bag under her other arm.",
+        "She pulls the silver door handle with one hand, opening the door halfway as she steps "
+        "outside with a paper bag tucked under her other arm.",
+        "A chalkboard, a few parked bikes and the kerb across the street. Sky light reaches "
+        "through the doorway onto the floor."),
+}
+
+
+def action(template,old,scene,seed):
+    head,still,moving,tail=MOMENTS[scene]
+    for label,clause in (("objects",still),("action",moving)):
+        text=" ".join((head,clause,tail))
+        yield scene_only(label,txt(template,scene,seed,prompt=text))
+
+
 def camera(template, old, scene, seed):
     """Test actual text without an image, then test the same concepts during editing."""
     base = TEXT[scene]
@@ -711,7 +747,7 @@ def raw(template, old, scene, seed):
         yield scene_only(name, g)
 
 
-SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit,
+SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit, "action": action,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
           "repeat_controls": repeat_controls, "adjacent":adjacent, "singular":singular, "timing":timing,
           "channel_controls":channel_controls,"margins":margins,"caption_test":caption_test,

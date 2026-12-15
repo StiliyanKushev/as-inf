@@ -297,6 +297,30 @@ For the optional diagnostic we used a separate Python 3.12 environment with medi
 python3 scripts/alexlab/motion.py "$lab" TX TP --out "$lab/motion-plaza.csv" --stages scene identity final
 ~~~
 
+### Reading the face in the generated scene
+
+[New Take Details](new-take-details.json) adds a choice to the Alex step. The first take and the inspiration loader are unchanged. Use the same setup as New Take with the updated [scene nodes](../../custom_nodes/as_inf_scene_lock). Keep the original open for comparisons.
+
+* **Check eyewear** asks the local vision encoder whether dark, clear or no lenses are visible in the first take. This is the initial setting.
+* **Head and eyewear** also reads a square view of the main head for direction, expression and accessories. The editor still sees the entire picture. With two comparably large faces it can ask for manual review.
+* **Outfit only** repeats the older caption. **Manual** skips these extra questions. Text in the identity details field replaces all automatic finish details. Use the request on the left for scene changes. If you ask for sunglasses to come off, check that they have gone from the first take.
+
+To reproduce the integrated test, follow the export steps for TB and add `--subject 'check eyewear' --schema scripts/alexlab/detail_nodes.json` to the graph builder. Use filenames beginning with `export-detail-` in place of `export-take-` for the four API exports including generic with no photo. The three edits per scene share both seeds. The third edit adds the optional Z pass.
+
+~~~sh
+python3 scripts/alexlab/take_trial.py --root "$root" --lab "$lab" --base-url "$url" --suite detail --batch TH --scenes beach plaza stairs generic --dry-run
+~~~
+
+### Action in an ordinary picture
+
+The action test AW pairs a description of objects with one describing the same person using them. Three places and three shared seeds give nine pairs. The two prompt versions in each pair use the same local Turbo model, plain Euler sampling and no edit or style adapters. The idea comes from a [five-frame comparison with rejected photos](https://note.com/veluna/n/n300fea72a4a9) and a [Krea example involving an incorrectly used object](https://note.com/redbickey/n/nb750eeebaac3). This uses original scenes and a different model configuration.
+
+~~~sh
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$lab/.." --batch AW --suite action --scenes shop bakery kitchen --seeds 27012026 13042024 31102025 --width 1088 --cooldown 35 --limit 18 --dry-run
+~~~
+
+The criteria to check are the presence of the hand and key prop in the frame, visible contact, whether the action makes physical sense and whether the subject looks into the lens. Count a hidden grip as unclear. Check action-specific evidence separately. The pear should meet the bag opening, the stream should connect spout and mug, and the bakery door should be visibly ajar with a hand on its handle.
+
 ### Input colour and real camera check
 
 The [source list](camera_controls.json) includes the creator credit, license, original link and Wikimedia checksum for each of 21 publicly licensed phone captures. These are comparison measurements only. The files are never sent to an image model. Run this with the ComfyUI Python environment, OpenCV, Pillow and its LittleCMS support. It reads public files totaling about 100 MB. Set `ui` to the ComfyUI source folder and `lab` to your trial output directory.

@@ -16,9 +16,9 @@ SCENARIOS=(*SCENES,"generic")
 CROPS=("crop_x","crop_y","crop_w","crop_h")
 
 
-def checked_export(data,scene):
+def checked_export(data,scene,*,subject=None):
     """Only allow graphs from take_ui.py. Never replay arbitrary API exports."""
-    expected=take_ui.graph(image=SCENES.get(scene,take_ui.EMPTY))
+    expected=take_ui.graph(image=SCENES.get(scene,take_ui.EMPTY),subject=subject)
     graph=deepcopy(data)
     for n in graph.values():
         n.pop("_meta",None)
@@ -43,7 +43,10 @@ def checked_export(data,scene):
 
 
 def options(suite,scene):
-    if suite=="check":
+    if suite=="detail":
+        for variant in ("check","head","head_z"):
+            yield variant,True,variant=="head_z","krea_vae"
+    elif suite=="check":
         yield "disabled",False,False,"krea_vae"
         yield "alex",True,False,"krea_vae"
         yield "alex_z",True,True,"krea_vae"
@@ -63,6 +66,8 @@ def trial(graph,scene,variant,identity,z,decoder,lab):
     g=deepcopy(graph)
     g["230"]["inputs"]["value"]=identity
     g["90"]["inputs"]["switch"]=z
+    if variant in ("head","head_z"):
+        g["232"]["inputs"]["read_scene"]="head and eyewear"
     if decoder!="krea_vae":
         g["240"]=node("VAELoader",vae_name=asset(decoder+"_vae"))
         g["227"]["inputs"]["vae"]=["240",0]
@@ -100,7 +105,7 @@ def main():
     p.add_argument("--lab",type=Path,required=True)
     p.add_argument("--root",type=Path,required=True,help="Folder with ComfyUI input/")
     p.add_argument("--base-url",default="http://127.0.0.1:18319")
-    p.add_argument("--suite",choices=["check","decode","manual"],required=True)
+    p.add_argument("--suite",choices=["check","decode","manual","detail"],required=True)
     p.add_argument("--scenes",choices=SCENARIOS,nargs="+",default=list(SCENES))
     p.add_argument("--batch",required=True)
     p.add_argument("--limit",type=int,default=12)
@@ -111,8 +116,10 @@ def main():
     lab=args.lab.resolve()
     cases=[]
     for scene in args.scenes:
-        path=lab/"meta"/f"export-take-{scene}.json"
-        g=checked_export(json.loads(path.read_text()),scene)
+        details=args.suite=="detail"
+        family="detail" if details else "take"
+        path=lab/"meta"/f"export-{family}-{scene}.json"
+        g=checked_export(json.loads(path.read_text()),scene,subject="check eyewear" if details else None)
         images=[g["105"]["inputs"]["image"]]
         if scene!="generic":
             images.append(SCENES[scene])

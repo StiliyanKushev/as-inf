@@ -68,6 +68,37 @@ The simpler whole-frame question was sufficient on this set. A phrase denying ey
 
 Across all six plaza finishes in TX, the fitted orientation changed by 20.3–26.4 degrees. The largest change from varying crop margin on any of those six outputs was 3.3 degrees. On the beach, all six differences were smaller, 4.8–8.9 degrees. In TP, keep the same generated plaza frame. Compare the frontal Alex portrait with two angled views. Cross the instructions naming glasses with instructions naming a downward head angle, and try a separate caption of the head. Front and glasses alone already exist in TX. This gives three paired seeds per recipe. An angled portrait changes its lighting and expression as well as its yaw.
 
+### The face turned back toward the camera
+
+TP and TX use **one fixed generated plaza frame**, three seeds for Klein and the same full-scene editor and mask. The short wardrobe description is fixed. Each cell below is the median change in fitted head orientation from the first take, in degrees. Smaller changes preserve the original angle more closely.
+
+| What the final instruction described | Front Alex | Three-quarter Alex | Profile Alex |
+|---|---:|---:|---:|
+| Dark sunglasses, no direction | 23.86 | 19.73 | 17.81 |
+| Round dark sunglasses, lowered chin, nose pointing down toward the left edge | 8.56 | 6.21 | 6.12 |
+| Separate automatic head description | 11.31 | — | — |
+
+Every paired comparison favoured the concrete direction wording over the eyewear sentence alone. Shape, gaze and length also changed with that wording. The automatic caption mentioned a slight downward angle and looking away but did not say left. In these three automatic cases the median fitted turn was −28° compared with −33° before editing. The downwards tilt was 2° compared with 11° in the first take. This helps explain why the result still looks somewhat upright.
+
+All 21 edits kept eyewear by visual review and both parsers. The frames often became larger and more angular with the vague instruction. Eyes behind the lenses remain unobservable. Most small smiles disappeared. The first take had a mouth-corner coefficient of .207 with a spread of .109 across crops. The recipe medians were .000–.033. A person's expression needs its own review.
+
+The six-view Alex comparison for the direction instruction was .530 for frontal, .414 for three-quarter and .438 for profile. Different angles, light and eyewear affect that diagnostic. The 0.09° difference between the two side views is below even the crop sensitivity. Nothing here justifies always switching to the side view. All 18 new TP edits completed under the memory cap.
+
+### Testing automatic eyewear in the actual graph
+
+[New Take Details](new-take-details.json) loaded in the local 0.43.0 frontend with 74 nodes. The four saved API exports covered three chosen images with blank requests and one prompt-only bakery fallback. TH ran three finishes on each. All 12 completed and retained identical first takes to TB. After composition, every pixel where the mask was zero still equalled the generated take. This includes the hair boundary only where the mask is zero. It does not certify that the boundary looks right.
+
+| First take | Check eyewear | Head and eyewear | Head and eyewear plus Z |
+|---|---:|---:|---:|
+| Beach | 4.84° | 4.02° | 0.84° |
+| Plaza | 25.38° | 12.97° | 10.58° |
+| Stairs | 2.09° | 3.48° | 4.07° |
+| Bakery | 20.76° | **49.50°** | **48.33°** |
+
+These are estimated head orientation changes. The first column replicated the TX beach and plaza edits exactly. The second replicated TP's automatic head caption on the plaza exactly. Both accessory parsers and visual inspection agreed on presence of glasses for all 12 outputs. The two outdoor scenes kept dark glasses, the bakery kept clear frames and the stairwell acquired no glasses. Frame shapes and expressions still varied.
+
+The bakery illustrates a failure that the accessory check missed. The outfit caption said right and the head caption described an unspecified side. The face went from a roughly −26° turn to +23° with the longer text. The uncomposited edit already has the wrong direction. Keep **check eyewear** as the starting point for this graph. An optional geometry check should be tested on both positive and negative turns and on nearly frontal faces. The four first takes were known from earlier tests, with only one finishing seed per mode.
+
 ### Three portraits and two photographic adapters
 
 The Omni node reported one 768 × 768 portrait or three 624 × 624 portraits per 1024 × 1280 scene. OM used manual grid placement, FP8 Krea 2 Turbo and eight Euler steps at CFG 1.0. These are the medians against the same six held-out synthetic views per generated subject. Higher scores indicate resemblance under this measurement. They cannot establish photographic realism.

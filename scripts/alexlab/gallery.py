@@ -59,12 +59,14 @@ TITLES={
     "TB":"New take · 24 GiB host RAM cap",
     "TX":"Eyewear · same generated scene with one sentence changed",
     "TP":"Plaza head direction · three Alex portraits and matching pose cues",
+    "TH":"New Take Details · check glasses or read head angle",
     "TZ":"New take · separate Z-Image replay",
     "TD":"New take · alternate scene decoder and Alex",
     "TM":"New take · repeat the manual prompt",
     "JN":"Krea · duplicate foreground on the bridge",
     "JV":"Krea · wording on nine more seeds",
     "JS":"Krea · six descriptions of midday light",
+    "AW":"Krea · actions and objects in everyday snapshots",
     "JZ":"Alex · compare less texture on a new take",
     "S":"Preserve the scene · first mask test",
     "S2":"Preserve the scene · 8-bit mask",
@@ -134,7 +136,7 @@ def has_source(row):
     batch=row["batch"]
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch in ("TA","TB","TZ","TD","TM","TX","TP"):
+    if batch in ("TA","TB","TZ","TD","TM","TX","TP","TH"):
         return row["scene"]!="bakery"
     if batch in ("JM","OM","OR","OG","OD","CG","JV","JS","JF","VD","SL","SC","SR","SX","SB","SQ"):
         return True

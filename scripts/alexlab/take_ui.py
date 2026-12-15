@@ -7,7 +7,7 @@ from pathlib import Path
 import urllib.request
 
 from combined_ui import graph_for as combined, LAYOUT as FINISH
-from describe import CONTENTS, FINISH as VISIBLE, caption
+from describe import CONTENTS, FINISH as VISIBLE, CHECK, LOOK, caption
 from experiment import GENERAL, SCENES
 from finish import FIXED
 from klein_ui import make, schema
@@ -78,7 +78,8 @@ def initial(image=EMPTY, *, width=1088, steps=5, seed=FIXED, request="", mode="n
     return g
 
 
-def graph(*,use_identity=True,texture=False,details="",auto=True,comparer=True,**settings):
+def graph(*,use_identity=True,texture=False,details="",auto=True,comparer=True,
+          subject=None,**settings):
     g=initial(**settings)
     edit=combined("generic",texture=texture)
     for k in ("100","39","95","96","97","99"):
@@ -89,6 +90,14 @@ def graph(*,use_identity=True,texture=False,details="",auto=True,comparer=True,*
     g["230"]=node("PrimitiveBoolean",value=use_identity)
     g["231"]=caption(["211",0],["100",0],VISIBLE,96)
     g["232"]=node("ASInfFinishPrompt",caption=["231",0],describe_accessories=auto,details=details)
+    if subject is not None:
+        g["250"]=caption(["211",0],["100",0],CHECK,8)
+        g["251"]=node("ASInfSubjectView",image=["100",0])
+        g["252"]=node("ImageScale",image=["251",0],width=448,height=448,
+                      upscale_method="lanczos",crop="disabled")
+        g["253"]=caption(["211",0],["252",0],LOOK,64)
+        g["232"]=node("ASInfSubjectPrompt",caption=["231",0],eyewear=["250",0],
+                      head=["253",0],read_scene=subject if auto else "manual",details=details)
     g["13"]["inputs"]["text"]=["232",0]
     g["233"]=switch(["230",0],["100",0],["93",0])
     g["234"]=node("ASInfShadowExposure",image=["233",0],mode="off",stops=.75,radius=9)
@@ -147,6 +156,10 @@ def occupied():
         "97":(36,4321,490,697,"Native   ·   before edge treatment","green"),
         "98":(596,4321,460,164,"Delivery size   ·   1080 × 1350"),
         "99":(1119,4321,490,697,"Posting copy   ·   1080 × 1350","green"),
+        "250":(35,0,498,388,"Check glasses on the first take"),
+        "251":(578,0,420,104,"Read the main head   ·   caption only"),
+        "252":(578,175,420,180,"Size for reading   ·   448 × 448"),
+        "253":(1043,0,508,388,"Read the head angle and expression"),
     }
     for k,row in FINISH.items():
         if k not in layout:
@@ -176,7 +189,22 @@ def workflow(g,spec,tag):
         ("04    /    IDENTITY    •    FULL FRAME KLEIN EDIT",[0,2518,2810,838],"#685075"),
         ("05    /    TEXTURE    •    OPTIONAL Z-IMAGE TURBO",[0,3380,2810,785],"#685075"),
         ("06    /    FILES    •    NATIVE AND POST",[0,4192,2810,866],"#3e6e62")]
-    out=make(g,spec,tag,layout=layout,panels=panels,family="alexlab-take",converted=conv)
+    family="alexlab-take"
+    if "250" in g:
+        family+="-detail"
+        panels[0]=("01    /    ALEX    •    NEW TAKE    /    DETAILS",*panels[0][1:])
+        layout["232"]=(1430,238,360,232,"Preserve details   ·   type to override","brown")
+        layout["90"]=(1430,522,360,124,"Z-Image texture   ·   optional","brown")
+        for k in ("250","251","252","253"):
+            x,y,*rest=layout[k]
+            layout[k]=(x,y+4321,*rest)
+        for k in (("97","98","99") if "236" in g else ("97","98")):
+            x,y,*rest=layout[k]
+            layout[k]=(x,y+544,*rest)
+        panels[-1:]=[
+            ("06    /    DETAILS    •    READ THE GENERATED SCENE",[0,4192,2810,536],"#535f80"),
+            ("07    /    FILES    •    NATIVE AND POST",[0,4744,2810,866],"#3e6e62")]
+    out=make(g,spec,tag,layout=layout,panels=panels,family=family,converted=conv)
     # Classic LiteGraph skips labels when the opening zoom is too low.
     out["extra"]["ds"]=dict(scale=.65,offset=[112,174])
     return out
@@ -193,9 +221,10 @@ def main():
     p.add_argument("--no-comparer",action="store_true")
     p.add_argument("--scene-only",action="store_true")
     p.add_argument("--texture",action="store_true")
+    p.add_argument("--subject",choices=("check eyewear","head and eyewear","outfit only","manual"))
     opt=p.parse_args()
     args=dict(width=opt.width,comparer=not opt.no_comparer,use_identity=not opt.scene_only,
-              texture=opt.texture)
+              texture=opt.texture,subject=opt.subject)
     if opt.scene:
         args["image"]=SCENES[opt.scene]
     g=graph(**args)

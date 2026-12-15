@@ -106,11 +106,25 @@ class Trials(unittest.TestCase):
         with self.assertRaises(ValueError):
             graph_from_ui(broken)
 
+    def test_action_changes_only_text(self):
+        from recipes import MOMENTS,action
+        for scene in MOMENTS:
+            a,b=[stage_graph(g,"Trial/T/x",stages,extra)[0]
+                 for name,g,stages,extra in action(self.base,None,scene,SEEDS[0])]
+            self.assertEqual(list(a),list(b))
+            self.assertEqual([k for k in a if a[k]!=b[k]],["30"])
+            self.assertNotIn("LoadImage",{n["class_type"] for n in a.values()})
+            for idx,graph in enumerate((a,b),1):
+                self.assertIn(MOMENTS[scene][idx],graph["30"]["inputs"]["text"])
+                self.assertEqual(graph["36"]["inputs"]["model"],["10",0])
+
     def test_plans(self):
         original = json.dumps(self.base,sort_keys=True)
         for suite, make in {**SUITES, "ablate": ablations, "transfer": transfer,
                             "wearing": wearing, "composition": composition}.items():
             for scene in PHRASES:
+                if suite=="action":
+                    continue
                 if suite in ("observer","reference_words") and scene != "beach":
                     continue
                 if suite=="margins" and scene=="plaza":

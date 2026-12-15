@@ -52,6 +52,27 @@ class Brief(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     s.dimensions(wrong,size)
 
+    def test_check_new_generated_scene(self):
+        from visible_details import WEAR
+        f=self.b.SubjectPrompt()
+        self.assertEqual(self.b.GLASSES["DARK"],WEAR)
+        a="check eyewear"
+        h="head and eyewear"
+        self.assertEqual(f.check_lazy_status(a),["caption","eyewear"])
+        self.assertEqual(f.check_lazy_status(a,caption="One."),["eyewear"])
+        self.assertEqual(f.check_lazy_status(h,caption="",eyewear="CLEAR"),["head"])
+        self.assertEqual(f.check_lazy_status(h,details="A scarf"),[])
+        self.assertEqual(f.check_lazy_status("manual"),[])
+        self.assertTrue(f.compose(a,eyewear=" Dark. ",caption="A dress.")[0].endswith(WEAR))
+        self.assertIn("clear eyeglasses",f.compose(a,eyewear="CLEAR")[0])
+        self.assertNotIn("glasses",f.compose(a,eyewear="Probably DARK")[0])
+        self.assertNotIn("eyewear",f.compose(h,caption="Jacket.",head="No eyewear.",eyewear="NONE")[0])
+        self.assertNotIn("glasses",f.compose(h,caption="Glasses.",eyewear="NONE")[0].lower())
+        self.assertNotIn("glasses",f.compose(a,details="A bag",caption="Glasses.",eyewear="DARK")[0].lower())
+        self.assertTrue(f.compose(h,caption="A shirt.",head="Round sunglasses.",eyewear="DARK")[0].endswith("Round sunglasses."))
+        with self.assertRaises(ValueError):
+            f.compose("invalid")
+
 
 class TakeGraph(unittest.TestCase):
     def setUp(self):
@@ -84,6 +105,30 @@ class TakeGraph(unittest.TestCase):
     def test_new_take_layout(self):
         g=self.module.graph()
         ui=self.module.workflow(g,self.spec,"generic")
+        self.check_layout(ui)
+
+    def test_details_layout(self):
+        from runner import graph_from_ui
+        sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+        self.addCleanup(sys.path.pop,0)
+        from custom_nodes.as_inf_scene_lock import SubjectPrompt,SubjectView
+        from klein_ui import schema
+        spec=dict(self.spec)
+        for cls in (SubjectPrompt,SubjectView):
+            key="ASInf"+cls.__name__
+            info={key:dict(input=cls.INPUT_TYPES(),output_name=cls.RETURN_NAMES,output=cls.RETURN_TYPES)}
+            spec.update(schema(info,{"x":{"class_type":key}}))
+        for with_compare in (False,True):
+            g=self.module.graph(subject="check eyewear",comparer=with_compare)
+            ui=self.module.workflow(g,spec,"generic")
+            self.check_layout(ui)
+            self.assertEqual(graph_from_ui(ui),g)
+            self.assertEqual(g["250"]["inputs"]["image"],["100",0])
+            self.assertEqual(g["251"]["inputs"]["image"],["100",0])
+            self.assertEqual(g["253"]["inputs"]["image"],["252",0])
+            self.assertEqual(g["232"]["inputs"]["head"],["253",0])
+
+    def check_layout(self,ui):
         for i,node in enumerate(ui["nodes"]):
             x,y=node["pos"]
             w,h=node["size"]
