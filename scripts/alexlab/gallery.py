@@ -69,6 +69,9 @@ TITLES={
     "AW":"Krea · actions and objects in everyday snapshots",
     "AX":"Krea · visible contact and viewpoint",
     "TG":"Alex · same edit with and without a direction",
+    "TN":"Alex · lips, expression and portrait choice",
+    "NV":"Turbo · staircase lighting and the Night Flash adapter",
+    "AV":"Turbo · sunny daylight with different samplers",
     "JZ":"Alex · compare less texture on a new take",
     "S":"Preserve the scene · first mask test",
     "S2":"Preserve the scene · 8-bit mask",
@@ -103,6 +106,11 @@ LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "plain":"Scene only","phone":"Phone","objects":"Phone + depth cues",
         "visible_state":"Describe the contact","viewpoint":"Contact and viewpoint",
         "action":"Describe the action","visible":"No direction cue","nose":"Direction cue",
+        "lips":"Describe the mouth","lips_smile":"Describe the mouth · smiling portrait",
+        "e8":"Euler · simple · 8","b8":"Euler · beta · 8","l8":"LCM · simple · 8",
+        "a8":"Euler ancestral · simple · 8","ab8":"Euler ancestral · beta · 8",
+        "ab14":"Euler ancestral · beta · 14","tag":"Beta 8 · trigger alone",
+        "night08":"Beta 8 · Night Flash 0.8",
         "cfg":"Depth cues · CFG 1.2","negative":"CFG 1.2 + negative",
         "negative_at_one":"CFG 1 + negative","named_with":"Friend in both clauses",
         "named_without":"Friend in scene only","unnamed_with":"Friend in opening only",
@@ -151,7 +159,7 @@ def label(name):
 def has_source(row):
     """Only show a common scene if that photograph actually informed this case."""
     batch=row["batch"]
-    if batch=="TG":
+    if batch in ("TG","TN"):
         return row["scene"]=="plaza"
     if batch=="JC":
         return row["variant"]!="text_only"

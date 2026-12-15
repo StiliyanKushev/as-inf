@@ -1,4 +1,12 @@
 {
+  "night": {
+    "repo": "SEEDRAAI/Krea-2-LoRA-NightFlash",
+    "revision": "faf258afd505f92678a0a23e2cc8441b1e1e0216",
+    "path": "nightflash_krea2_v1.safetensors",
+    "bytes": 234680608,
+    "sha256": "81a1ba2034408b0a74ee461d49da824a2b4ebfba1bb2c361e09b42855b6f20e6",
+    "destination": "loras/nightflash_krea2_v1.safetensors"
+  },
   "q21": {
     "repo": "Comfy-Org/Qwen-Image-2.1",
     "revision": "aacf31a6d48e707f352ecba714cee0680da3479b",

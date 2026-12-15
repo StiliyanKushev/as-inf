@@ -2110,5 +2110,95 @@
     "level": "Subjective step-by-step demonstration",
     "finding": "A creator separates eye and nose proportions, gloss, fabric, camera and composition and tries edits while preserving other attributes.",
     "test": "For a fixed persona check drift in facial proportions separately from texture. Altering the character to hit a generic average is inappropriate for this brief."
+  },
+  {
+    "url": "https://arxiv.org/abs/2406.11802",
+    "level": "Benchmark and prompt intervention",
+    "finding": "PhyBench rewrites implicit physical relations into explicit scene descriptions. The authors report gains for SDXL and DALL-E 3 and show failures even after some rewrite strategies.",
+    "test": "AX will test visible overlap and stream endpoints on Krea. This benchmark does not guarantee a pour."
+  },
+  {
+    "url": "https://arxiv.org/abs/2406.07546",
+    "level": "Controlled prompt benchmark",
+    "finding": "Commonsense-T2I changes actors, actions or ordering while keeping the rest of the text closely matched.",
+    "test": "Keep the object and scene clauses fixed in the bakery and kettle task. Score the actual interaction."
+  },
+  {
+    "url": "https://yaksoy.github.io/flashambient/",
+    "level": "ECCV dataset description",
+    "finding": "The authors isolated flash and ambient contributions using paired exposures. The original project page says hosting has ended.",
+    "test": "Do not equate any hotel photo with a flash example. Record the EXIF flag and distinguish flash cues from low illumination."
+  },
+  {
+    "url": "https://abdokamel.github.io/sidd/index.html",
+    "level": "Paired smartphone denoising benchmark",
+    "finding": "SIDD estimates reference frames from several phones. Comparing a single unknown photograph with a synthetic one cannot isolate sensor noise this way.",
+    "test": "Call our statistic a local residual. In addition to texture it includes processing, lighting, compression and resizing."
+  },
+  {
+    "url": "https://github.com/diegovalsesia/licam-dataset",
+    "level": "Source dataset documentation",
+    "finding": "LICAM provides iPhone 15 Pro captures with noisy motion blur, aligned depth and corresponding sharper images.",
+    "test": "Separate the spatial extent of subject motion from exposure and grain. There is no reason to soften all background content."
+  },
+  {
+    "url": "https://github.com/MONKEYFOREVER2/ComfyUI-CameraForensicRealism",
+    "level": "Code author changelog",
+    "finding": "This camera pipeline reports that an early blur stage shifted edges and an sRGB to P3 round trip added rounding but no real change of appearance. The author also distinguishes log footage from regular input.",
+    "test": "Test a neutral image and the location of a synthetic edge. Avoid applying a log conversion to outputs generated in sRGB."
+  },
+  {
+    "url": "https://huggingface.co/SEEDRAAI/Krea-2-LoRA-NightFlash",
+    "level": "Author settings with failure case",
+    "finding": "Night Flash targets dark rooms with strong frontal light, clipped highlights and a hard nearby shadow. The card warns of the trigger appearing as lettering.",
+    "test": "Compare Euler ancestral on beta first, add the trigger alone, then the adapter at 0.8. Inspect any signs and the lit face independently."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1vldqo0/noisy_outputs_in_krea_2_in_comfyui/",
+    "level": "Community artifact report with partial workaround",
+    "finding": "Another Krea user reports smooth-surface blotches and bands. A commenter shows an alternative that changes the initial image, denoise, steps and guidance together.",
+    "test": "Test the native decoder and flat areas first. This report does not show which change helps."
+  },
+  {
+    "url": "https://www.reddit.com/r/generativeAI/comments/1w0uajx/how_do_people_do_authentic_images/",
+    "level": "Mixed practitioner advice",
+    "finding": "Different users describe the same perfect gaze and magazine finish. Some suggest a plain description of an action instead of stacking quality words.",
+    "test": "Check if changing the action alters gaze and whether it is anatomically credible. Keep photographer words separate."
+  },
+  {
+    "url": "https://note.com/sepiablue/n/n2f80407e24fa",
+    "level": "User timing comparison with adapters",
+    "finding": "A creator ran five scenes with five seeds per model, varying the recipe between Krea Raw and Turbo and using LoRA conditioning.",
+    "test": "Useful for the design of multi-seed comparisons. Different step counts and styles limit attribution of visual effects."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1twda1w/maybe_im_bad_at_prompting_them_but_both_klein_9b/",
+    "level": "Reports disagree on subtle expression",
+    "finding": "Users struggle with precise expressions on Klein and Z-Image. One reports success with a short instruction, others report stiff results even with detailed language.",
+    "test": "Compare descriptions of a narrow lip gap against a control. Inspect all outcomes, including the direction of the face."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1y8olur/expression_transplant_different_angles/",
+    "level": "User suggestion",
+    "finding": "A reply proposes individual visible facial changes over naming a general emotion. Evidence is anecdotal.",
+    "test": "Test a specific mouth instruction in three expressions, then change the portrait alone. Avoid stacking CFG and extra passes."
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.29697",
+    "level": "Expression editing evaluation preprint",
+    "finding": "FED-Bench separates the intended expression change from preservation and other visual quality criteria.",
+    "test": "Score mouth shape, visible teeth, movement of the head, clothing, scene, expression and identity separately."
+  },
+  {
+    "url": "https://github.com/Ammmob/PixelSmile",
+    "level": "Author implementation",
+    "finding": "The fine-grained expression editor uses Qwen-Image-Edit-2511 plus its own adapter. It also documents an integration for ComfyUI.",
+    "test": "Keep this a separate editor candidate. Do not mix the adapter with the 2.1 or Klein loaders."
+  },
+  {
+    "url": "https://note.com/blackcat9627/n/n00b6d520bba8",
+    "level": "Community pose test",
+    "finding": "The author used a pose skeleton and a separate character image with Klein. One result was attractive but did not follow the supplied pose well.",
+    "test": "Compare success at keeping head angle with success at keeping the character. Treat a whole-body pose test as a different task."
   }
 ]

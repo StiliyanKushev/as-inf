@@ -24,6 +24,11 @@ SCENES={
     "bus":("L","cfg","She wears a blue jacket and black trousers. Her mouth is slightly open "
            "in a smile as she looks over her shoulder while stepping onto the bus."),
 }
+MOUTH={
+    "bakery":"Her lips are slightly parted. A narrow gap shows a sliver of upper teeth.",
+    "plaza":"Her lips touch. The corners of her mouth lift very slightly.",
+    "bus":"The upper row of teeth shows in a small sideways smile. Her lower lip almost touches them.",
+}
 
 
 def cue(side):
@@ -43,20 +48,30 @@ def get_direction(lab,img):
     return direction(record),record
 
 
-def plan(lab,root,seeds,scenes):
+def variants(scene,side,suite):
+    prompt=ORIGINAL+" "+SCENES[scene][2]
+    aimed=prompt+" "+cue(side)
+    if suite=="turn":
+        return (("visible","front",prompt),("nose","front",aimed))
+    if suite=="expression":
+        stated=aimed+" "+MOUTH[scene]
+        return (("lips","front",stated),("lips_smile","smile",stated))
+    raise ValueError("Check trial name")
+
+
+def plan(lab,root,seeds,scenes,suite="turn"):
     for scene in scenes:
-        batch,variant,description=SCENES[scene]
+        batch,variant,_=SCENES[scene]
         img=reuse(root,batch,scene,FIXED,variant,lab=lab)
         side,observation=get_direction(lab,img)
         if side!={"bus":"right","bakery":"left","plaza":"left"}[scene]:
             raise ValueError("Unexpected coarse direction for "+scene)
-        text=ORIGINAL+" "+description
         for seed in seeds:
-            for label,prompt in (("visible",text),("nose",text+" "+cue(side))):
-                g,stages=finish(img,"front",prompt,seed)
-                who=root/"input"/("persona_"+PORTRAITS["front"]+".png")
+            for label,portrait,prompt in variants(scene,side,suite):
+                g,stages=finish(img,portrait,prompt,seed)
+                who=root/"input"/("persona_"+PORTRAITS[portrait]+".png")
                 assert g["105"]["inputs"]["image"]==who.name
-                params=dict(seed=seed,variant=label,suite="turn",scene=scene,portrait="front",
+                params=dict(seed=seed,variant=label,suite=suite,scene=scene,portrait=portrait,
                             origin=f"{batch}/{scene}-{FIXED}-{variant}",side=side,angles=observation,
                             images={p.name:sha(p) for p in (img,who)})
                 yield f"{scene}-{seed}-{label}",g,stages,params
@@ -68,14 +83,16 @@ def main():
     p.add_argument("--root",type=Path,required=True)
     p.add_argument("--base-url",default="http://127.0.0.1:18319")
     p.add_argument("--batch",required=True)
+    p.add_argument("--suite",choices=["turn","expression"],default="turn")
     p.add_argument("--scenes",choices=list(SCENES),nargs="+",default=list(SCENES))
     p.add_argument("--seeds",type=int,nargs="+",choices=SEEDS,default=SEEDS)
     p.add_argument("--cooldown",type=int,default=35)
     p.add_argument("--dry-run",action="store_true")
     args=p.parse_args()
     lab=args.lab.resolve()
-    cases=list(plan(lab,args.root,args.seeds,args.scenes))
-    if (check_name(args.batch) in ("TB","L") or len(set(c[0] for c in cases))!=len(cases)
+    cases=list(plan(lab,args.root,args.seeds,args.scenes,args.suite))
+    if (check_name(args.batch) in ("TB","L") or (args.suite=="expression" and args.batch=="TG")
+            or len(set(c[0] for c in cases))!=len(cases)
             or not 1<=len(cases)<=18):
         p.error("Check batch and seed list")
     if args.dry_run:

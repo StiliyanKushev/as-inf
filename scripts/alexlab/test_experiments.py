@@ -142,6 +142,45 @@ class Trials(unittest.TestCase):
         self.assertEqual(first_view({"scene","wan","hd"}),"scene")
         self.assertEqual(first_view({"post","final"}),"final")
 
+    def test_ancestral(self):
+        for scene in PHRASES:
+            runs={v:stage_graph(g,"Trial/T/x",out,extra)[0]
+                  for v,g,out,extra in SUITES["ancestral"](self.base,None,scene,SEEDS[0])}
+            self.assertEqual(len(runs),6)
+            for left,right,key in [("e8","a8","sampler_name"),("a8","ab8","scheduler"),
+                                  ("ab8","ab14","steps")]:
+                a,b=runs[left],runs[right]
+                self.assertEqual([k for k in a if a[k]!=b[k]],["36"])
+                self.assertEqual([k for k,v in a["36"]["inputs"].items()
+                                  if b["36"]["inputs"][k]!=v],[key])
+            if scene=="stairs":
+                a,b,c=runs["ab8"],runs["tag"],runs["night08"]
+                self.assertEqual([k for k in a if a[k]!=b[k]],["30"])
+                self.assertEqual(b["30"],c["30"])
+                self.assertNotIn("518",b)
+                self.assertEqual(c["518"]["inputs"]["strength_model"],.8)
+                self.assertEqual(c["36"]["inputs"]["model"],["518",0])
+            else:
+                self.assertEqual(runs["l8"]["36"]["inputs"]["sampler_name"],"lcm")
+                self.assertTrue(all("518" not in g for g in runs.values()))
+
+    def test_turn_and_mouth_graphs(self):
+        from turn_trial import SCENES,variants
+        from pose_trial import finish
+        for scene in SCENES:
+            side="right" if scene=="bus" else "left"
+            samples=variants(scene,side,"turn")+variants(scene,side,"expression")
+            graphs={}
+            for key,portrait,prompt in samples:
+                g,out=finish(Path("first.png"),portrait,prompt,SEEDS[0])
+                graphs[key]=stage_graph(g,"Trial/T/x",out)[0]
+            for left,right,key in [("visible","nose","13"),("nose","lips","13"),
+                                   ("lips","lips_smile","105")]:
+                a,b=graphs[left],graphs[right]
+                self.assertEqual(list(a),list(b))
+                self.assertEqual([k for k in a if a[k]!=b[k]],[key])
+            self.assertTrue(samples[2][-1].startswith(samples[1][-1]))
+
     def test_plans(self):
         original = json.dumps(self.base,sort_keys=True)
         for suite, make in {**SUITES, "ablate": ablations, "transfer": transfer,

@@ -324,6 +324,12 @@ python scripts/alexlab/direction.py "$lab" "$lab/motion-TG.csv" --out "$lab/dir-
 
 The second command is an offline audit after render and motion analysis. It deduplicates identical first takes. Use another motion CSV to check the cue on another collection.
 
+TN adds an observation of the mouth opening, how much of the upper teeth should be visible and the lip corners where relevant. It then changes just the portrait to the smiling view. Compare with TG nose in this order. Keep the manually written mouth states tied to the same three first takes.
+
+~~~sh
+python scripts/alexlab/turn_trial.py --root "$root" --lab "$lab" --base-url "$url" --batch TN --suite expression --dry-run
+~~~
+
 ### Action in an ordinary picture
 
 The action test AW pairs a description of objects with one describing the same person using them. Three places and three shared seeds give nine pairs. The two prompt versions in each pair use the same local Turbo model, plain Euler sampling and no edit or style adapters. The idea comes from a [five-frame comparison with rejected photos](https://note.com/veluna/n/n300fea72a4a9) and a [Krea example involving an incorrectly used object](https://note.com/redbickey/n/nb750eeebaac3). This uses original scenes and a different model configuration.
@@ -365,6 +371,29 @@ python3 scripts/alexlab/grade_checks.py "$lab" --out "$lab/CG-patches.csv"
 ```
 
 Each grade starts from the same saved identity result. The control round trip should be pixel identical. Recheck the regions in grade_checks.py if the pose, seed, crop or input file changes. The black and white pixel measures in the two tables use different definitions. One is based on lightness in a 640-pixel analysis copy. The other detects any channel near its minimum or maximum at native resolution.
+
+### Compare fine texture at posting size
+
+Measure one crop of each picture in sRGB at 1080 × 1350 with Lanczos, keeping the same patches for the two local JPEG encodes. Inspect the CSV by exposure group and scene. Run again with a looser flatness cutoff to check for dependence on the patch selection. A blank sample with too few patches must remain missing.
+
+~~~sh
+python scripts/alexlab/residuals.py "$lab" TB TH VD AW --phones "$phones" --quality 90 82 --out "$lab/flat.csv"
+python scripts/alexlab/residuals.py "$lab" TB VD AW --phones "$phones" --quality 90 82 --flat 1.5 --out "$lab/flat150.csv"
+~~~
+
+The script fits planes to block averages first. It checks all three channels, excludes clipped and very dark regions, and reports separate shadow, midtone and highlight bins. In each eligible 24 × 24 tile the y1, y2 and y4 columns measure RMS luma differences at spacings 1, 2 and 4 after removing constant slopes. The scale gives the standard deviation for independent noise on a flat patch. The c1 column uses both colour difference channels. The hh column measures the diagonal high frequency band. Use one median per photograph. The script deduplicates identical images within each batch and stage.
+
+### Flash and sampling
+
+The [source workflow discussion](https://www.reddit.com/r/StableDiffusion/comments/1ukxk2t/krea2_realism_no_lora_images/) includes a failed reproduction with Euler ancestral and beta. [Night Flash](https://huggingface.co/SEEDRAAI/Krea-2-LoRA-NightFlash) recommends Euler ancestral and beta as well. Use plain Krea Turbo FP8 in both trials at the posting aspect ratio. The indoor version keeps the original eight steps for the trigger and adapter tests and uses a softer weight of 0.8. The author's taller aspect ratio and other model formats are outside this comparison.
+
+~~~sh
+python3 scripts/alexlab/assets.py --models "$root/models" night
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$lab/.." --batch NV --suite ancestral --scenes stairs --width 1088 --seeds 27012026 13042024 31102025 --cooldown 35 --dry-run
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$lab/.." --batch AV --suite ancestral --scenes beach --width 1088 --seeds 27012026 13042024 31102025 --cooldown 35 --dry-run
+~~~
+
+Check clipped skin, any hard shadow relative to the background, hair edges, lettering, repeated objects, hand contact and wardrobe. NV includes a control with the trigger but no adapter. AV checks daylight with six settings and no LoRAs. They are text-only scenes before identity.
 
 ### Different decoders with one common sampled image
 

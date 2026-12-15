@@ -516,6 +516,31 @@ def quant(template, old, scene, seed):
                              ("bf" if te.endswith("bf16") else "fp"),g)
 
 
+def ancestral(template,old,scene,seed):
+    """Unassisted Turbo before any persona. Only one setting changes per contrast."""
+    indoor=scene=="stairs"
+    text=(("Vertical phone photo taken with harsh direct flash at night. " if indoor
+           else "Vertical phone photo taken outside in the afternoon. ")
+          +TEXT[scene].replace("A friend photographs an adult","An adult"))
+    conditions=[
+        ("e8","euler","simple",8,"",0.),
+        ("a8","euler_ancestral","simple",8,"",0.),
+        ("ab8","euler_ancestral","beta",8,"",0.),
+        ("ab14","euler_ancestral","beta",14,"",0.),
+    ]
+    if indoor:
+        conditions.extend((("tag","euler_ancestral","beta",8,"n1ghtfl4sh, ",0.),
+                           ("night08","euler_ancestral","beta",8,"n1ghtfl4sh, ",.8)))
+    else:
+        conditions.extend((("b8","euler","beta",8,"",0.),
+                           ("l8","lcm","simple",8,"",0.)))
+    for label,method,sched,steps,tag,k in conditions:
+        g=txt(template,scene,seed,prompt=tag+text,sampler=method,scheduler=sched,steps=steps)
+        if k:
+            change(g,36,model=lora(g,518,["10",0],asset("night"),k))
+        yield scene_only(label,g)
+
+
 def sampler_pairs(template, old, scene, seed):
     """Published Turbo settings plus controls. Same baseline adapter and reference."""
     for name, sampler, sched, steps, boost in (
@@ -775,6 +800,7 @@ def raw(template, old, scene, seed):
 
 SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit, "action": action,
           "contact": contact,
+          "ancestral": ancestral,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
           "repeat_controls": repeat_controls, "adjacent":adjacent, "singular":singular, "timing":timing,
           "channel_controls":channel_controls,"margins":margins,"caption_test":caption_test,

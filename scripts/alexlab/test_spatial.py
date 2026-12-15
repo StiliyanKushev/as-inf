@@ -34,6 +34,32 @@ class Spatial(unittest.TestCase):
         with self.assertRaises(ValueError):
             cue("")
 
+    def test_residuals(self):
+        from residuals import tiles,select,summarize,planes,diff,diagonal,compare
+        x=np.tile(np.arange(24),(24,1))
+        ramp=np.stack((x,)*3,-1).astype(np.uint8)+70
+        self.assertEqual(len(select(ramp)["all"]),0)
+        frame=np.full((120,120,3),120,np.uint8)
+        chosen=select(frame)
+        self.assertEqual(len(chosen["mid"]),25)
+        self.assertEqual(set(chosen["mid"]),set(chosen["all"]))
+        row=list(summarize(frame,chosen))[-1]
+        self.assertEqual(row["ratio12"],"")
+        self.assertEqual(row["hh"],0.)
+        values=np.random.default_rng(42).standard_normal((300,24,24)).astype(np.float32)
+        for lag in (1,2,4):
+            self.assertAlmostEqual(np.mean(diff(values,lag)),1.,delta=.02)
+        self.assertAlmostEqual(np.mean(diagonal(values)),1.,delta=.02)
+        alternating=(np.indices((120,120)).sum(axis=0)%2)*2
+        wave=frame+alternating[:,:,None].astype(np.uint8)
+        values=tiles(planes(wave)[0])
+        self.assertTrue(np.all(diff(values,1)>1.))
+        self.assertTrue(np.all(diff(values,2)==0))
+        self.assertTrue(np.all(diagonal(values)>1.))
+        self.assertEqual(len(select(wave)["all"]),25)
+        with self.assertRaises(ValueError):
+            list(compare(frame,{}))
+
     def test_self(self):
         from scene_match import match
         d=match(self.base,self.base)

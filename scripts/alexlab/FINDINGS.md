@@ -117,6 +117,22 @@ These are estimated head orientation changes. The first column replicated the TX
 
 The bakery illustrates a failure that the accessory check missed. The outfit caption said right and the head caption described an unspecified side. The face went from a roughly −26° turn to +23° with the longer text. The uncomposited edit already has the wrong direction. Keep **check eyewear** as the starting point for this graph. An optional geometry check should be tested on both positive and negative turns and on nearly frontal faces. The four first takes were known from earlier tests, with only one finishing seed per mode.
 
+### One direction cue on three generated scenes
+
+TG changed one sentence specifying the side of the picture her nose points toward. The negative prompt, first image, identity portrait, clothing sentence and edit seed were fixed within each pair. The two left-facing cases are TB bakery and plaza, the right-facing one is L bus. These heads were selected because the geometric test accepted their directions. All three are clothed scenes generated from scratch or from scene cues.
+
+| Median over three edit seeds per scene | No direction cue | Added direction cue |
+|---|---:|---:|
+| Bakery rotation change | 12.08° | 10.04° |
+| Plaza rotation change | 25.46° | 14.03° |
+| Bus rotation change | 10.39° | 7.50° |
+| Absolute horizontal turn difference across nine | 13.77° | 5.58° |
+| Absolute difference in mouth-corner coefficient across nine | .086 | .204 |
+
+Estimated rotation drift decreased in all nine pairs, including the opposite turn on the bus. The smallest change was only 1.59°. Some small changes can be comparable to measurement uncertainty. The mouth-corner measure improved in just one pair. Visually the bakery woman's lips closed in all six edits. On the bus, two results turned away from the original gaze at the camera. The plaza chin stayed too high and the tied-back hair came loose. The glasses stayed visible on all 12 applicable edits, with changes to frame colour and reflections. No generated pixel outside each saved head mask changed. Compare `TG-bus.jpg`, `TG-plaza.jpg` and `TG-bakery.jpg` or their `-full.jpg` sheets.
+
+The measured change comes from the added sentence on the three fixed first pictures. The short description of the outfit was written by hand. This does not establish that an automatic caption will choose the same words or that every shot should use a side cue.
+
 ### Three portraits and two photographic adapters
 
 The Omni node reported one 768 × 768 portrait or three 624 × 624 portraits per 1024 × 1280 scene. OM used manual grid placement, FP8 Krea 2 Turbo and eight Euler steps at CFG 1.0. These are the medians against the same six held-out synthetic views per generated subject. Higher scores indicate resemblance under this measurement. They cannot establish photographic realism.
@@ -286,6 +302,22 @@ The standard 4∶5 node on local ComfyUI 0.43 called its image loader, which ret
 The new optional **ASInfOptionalReferenceCropSRGB4x5** loader matched the independent [Pillow ICC](https://pillow.readthedocs.io/en/stable/reference/ImageCms.html) conversion followed by cropping on every tagged source. It uses the first SDR frame of tagged MPO photos. Nine files exposed another frame. An initial version skipped those files and failed a test. Untagged PNG, transparency, EXIF rotation, and the empty selector were checked separately. No production workflow was switched.
 
 The original three inputs are screenshots with no ICC tag. Decoded channel averages were within 0.03 code values of those loaded and rescaled for the old workflow. The comparison used the same centre crop. Per-pixel mean absolute difference was 0.43 to 1.23 levels after the round trip. A colour profile fix cannot explain the later desaturation in those trials. The 21 public photos do not establish how the original social app displayed, compressed or captured a particular scene.
+
+### Smooth patches indoors and outdoors
+
+[Residual measurements](residuals.py) retain at least ten qualifying patches per image on 18 of 21 iPhone files. Three had too little flat area. The ISO split was explored after viewing the results. All 21 phone files recorded no flash, even in the stairwells. The 1080-wide camera crop and the Krea frames were resized using the same operation. The camera images usually began larger, with varied software processing, and often had prior JPEG encoding. The categories are approximate.
+
+| Medians of per-image measurements in 8-bit levels | Images | Luma at one pixel | Luma after JPEG 90 | Chroma at one pixel |
+|---|---:|---:|---:|---:|
+| iPhone ISO up to 50 | 10 | .352 | .322 | .153 |
+| iPhone ISO 80–100 | 3 | .629 | .464 | .236 |
+| iPhone ISO 400 and above | 5 | 1.222 | .766 | .177 |
+| Krea stock VD, day | 6 | .475 | .417 | .235 |
+| Krea stock VD, stairs | 3 | .467 | .394 | .229 |
+| Krea Texture Fix VD, day | 6 | .472 | .425 | .257 |
+| Krea Texture Fix VD, stairs | 3 | .463 | .402 | .247 |
+
+Relaxing the smoothness threshold from .95 to 1.5 gives .421 and 1.236 for the low and high ISO phone groups. Krea gives .537 and .483 for outdoor and stairs on the same nine latent samples. The pattern persists under that change. These measurements mix real detail, rounding, resizing, noise and artifacts. They cannot isolate sensor noise or predict user preference. The amount of short-scale variation was already higher on Krea daylight pictures than on the lowest-ISO phone files. That weighs against adding grain everywhere. The high-ISO group warrants a separate dim-room test. The phase-locked pattern above and the total variation here are two distinct effects.
 
 ### Colour controls on the final edit
 
