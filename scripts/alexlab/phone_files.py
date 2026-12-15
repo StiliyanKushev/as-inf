@@ -12,12 +12,13 @@ import time
 from urllib.parse import urlparse
 
 
-def records():
-    return json.loads(Path(__file__).with_name("camera_controls.json").read_text())
+def records(check_iso=False):
+    name="check_iso.json" if check_iso else "camera_controls.json"
+    return json.loads(Path(__file__).with_name(name).read_text())
 
 
 def target(root, item):
-    if not re.fullmatch(r"(beach|plaza|stairs)-\d\d",item["id"]):
+    if not re.fullmatch(r"(beach|plaza|stairs|low|high)-\d\d",item["id"]):
         raise ValueError("Invalid local label")
     url=urlparse(item["url"])
     ext=Path(url.path).suffix.lower()
@@ -68,10 +69,11 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder",type=Path)
     p.add_argument("--verify-only",action="store_true")
+    p.add_argument("--check-iso",action="store_true",help="Use the second group from different creators")
     args=p.parse_args()
     args.folder.mkdir(exist_ok=True,parents=True)
     failed=[]
-    for item in records():
+    for item in records(args.check_iso):
         try:
             path=(verified(target(args.folder,item),item) if args.verify_only else fetch(args.folder,item))
             print("Verified",path.name,flush=True)

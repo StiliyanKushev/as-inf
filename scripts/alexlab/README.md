@@ -383,6 +383,16 @@ python scripts/alexlab/residuals.py "$lab" TB VD AW --phones "$phones" --quality
 
 The script fits planes to block averages first. It checks all three channels, excludes clipped and very dark regions, and reports separate shadow, midtone and highlight bins. In each eligible 24 × 24 tile the y1, y2 and y4 columns measure RMS luma differences at spacings 1, 2 and 4 after removing constant slopes. The scale gives the standard deviation for independent noise on a flat patch. The c1 column uses both colour difference channels. The hh column measures the diagonal high frequency band. Use one median per photograph. The script deduplicates identical images within each batch and stage.
 
+#### Second ISO sample
+
+[Sixteen photos](check_iso.json) were selected on the basis of metadata before inspecting their pixel values. Use eight per group, at most ISO 50 or at least ISO 400, with a reported 23–29 mm equivalent focal length. Each comes from a different credit, separate from the initial 21. All have flash off. Scenes and hardware are not balanced. The expectation from the first analysis is higher median y1 at high ISO. Check the same sign after quality 90 and with a flatness cutoff of 1.5. Keep photos with fewer than ten tiles missing. Report coverage and the effect of dropping one file from each group.
+
+~~~sh
+python scripts/alexlab/phone_files.py "$phones" --check-iso
+python scripts/alexlab/residuals.py "$lab" --phones "$phones" --check-iso --out "$lab/iso.csv"
+python scripts/alexlab/residuals.py "$lab" --phones "$phones" --check-iso --flat 1.5 --out "$lab/iso150.csv"
+~~~
+
 ### Flash and sampling
 
 The [source workflow discussion](https://www.reddit.com/r/StableDiffusion/comments/1ukxk2t/krea2_realism_no_lora_images/) includes a failed reproduction with Euler ancestral and beta. [Night Flash](https://huggingface.co/SEEDRAAI/Krea-2-LoRA-NightFlash) recommends Euler ancestral and beta as well. Use plain Krea Turbo FP8 in both trials at the posting aspect ratio. The indoor version keeps the original eight steps for the trigger and adapter tests and uses a softer weight of 0.8. The author's taller aspect ratio and other model formats are outside this comparison.

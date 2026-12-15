@@ -134,14 +134,16 @@ def compare(frame,group,limit=.95,qualities=(90,)):
             yield {**group,"view":"post" if quality is None else "q"+str(quality),**row}
 
 
-def photos(directory):
-    for case in records():
+def photos(directory,check_iso=False):
+    for case in records(check_iso):
         path=verified(target(directory,case),case)
         with Image.open(path) as raw:
             data=raw.getexif().get_ifd(34665)
             iso=data.get(34855,"")
             flash=data.get(37385)
             exposure=data.get(33434)
+        if check_iso and (case["iso"]!=iso or not iso or flash is None or bool(flash&1)):
+            raise ValueError(f"Unexpected exposure metadata for {case['id']}")
         managed=read_phone(path)[0]
         yield dict(batch="phone",scene=case["scene"],case=case["id"],variant=case["model"],
                    seed="",stage="srgb",iso=iso,flash="" if flash is None else bool(flash&1),
@@ -170,6 +172,7 @@ def main():
     parser.add_argument("lab",type=Path)
     parser.add_argument("batches",nargs="*")
     parser.add_argument("--phones",type=Path)
+    parser.add_argument("--check-iso",action="store_true")
     parser.add_argument("--stages",nargs="+",default=DEFAULT)
     parser.add_argument("--flat",type=float,default=.95)
     parser.add_argument("--quality",nargs="+",type=int,default=[90])
@@ -179,7 +182,9 @@ def main():
         parser.error("Flat limit must be .25 to 4, quality must be 60 to 100")
     cv.setNumThreads(2)
     rows=[]
-    for group in (photos(args.phones) if args.phones else (),trials(args.lab,args.batches,args.stages)):
+    if args.check_iso and not args.phones:
+        parser.error("--check-iso requires --phones")
+    for group in (photos(args.phones,args.check_iso) if args.phones else (),trials(args.lab,args.batches,args.stages)):
         for fields,im in group:
             rows.extend(compare(im,fields,args.flat,args.quality))
     if not rows:

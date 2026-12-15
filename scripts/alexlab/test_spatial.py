@@ -123,6 +123,24 @@ class Spatial(unittest.TestCase):
         self.assertEqual(comparable_faces(boxes[::-1]),2)
         self.assertEqual(comparable_faces(boxes[1:]),1)
 
+    def test_iso_group(self):
+        from phone_files import records,target
+        from pathlib import Path
+        group=records(True)
+        self.assertEqual(len(group),16)
+        self.assertEqual(len(set(x["author"] for x in group)),16)
+        other=records()
+        for key in ("id","sha","author","page"):
+            self.assertFalse(set(x[key] for x in group)&set(x[key] for x in other))
+        for k,side in zip(("low","high"),(lambda a:a<=50,lambda a:a>=400)):
+            frames=[x for x in group if x["scene"]==k]
+            self.assertEqual(len(frames),8)
+            for x in frames:
+                self.assertEqual(target(Path("lab"),x).stem,x["id"])
+                self.assertTrue(side(x["iso"]))
+                self.assertFalse(x["flash"])
+                self.assertTrue(23<=x["mm"]<=29)
+
     def test_phone_files(self):
         from phone_files import target, records
         from pathlib import Path
