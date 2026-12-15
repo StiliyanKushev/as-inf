@@ -145,6 +145,24 @@ python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch V --suite repeat
 - `same4` splits the unchanged schedule after step four. Compare against `aligned` to quantify numerical change from splitting. `text2`, `text4` and `text6` switch from the edit branch to text alone after the indicated number of steps. `weak4` keeps visual conditioning with reduced reference weight. `beside4` and `beside_first4` change placement in opposite directions. The second segment continues with the remaining noise and adds none.
 - `no_clause` leaves out the second-shot sentence. V is a separate ablation against the red dress R control.
 
+### Follow a second take all the way through identity
+
+The J2 and J3 tests hold the schedule at eight Euler steps. They switch from the aligned edit model with grounded conditioning to the plain generator with text conditioning at different points in that schedule. The last segment continues the same partially denoised latent. It adds no new noise. The J2 control labelled aligned uses the edit model for the entire schedule. The start of J2 requires the three named, cropped scene inputs above.
+
+```sh
+python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch J2 --suite timing --scenes beach stairs plaza --width 1024
+python3 scripts/alexlab/experiment.py "${test_args[@]}" --batch J3 --suite timing --scenes beach stairs plaza --width 1024 --only text3 text4 text5 --seeds 13042024 31102025
+```
+
+Once J2 exists, the following commands use the **newly generated scene** as the input to the editor. They verify the recorded hash before copying a PNG to the input folder. The first takes are 1024 × 1280 in this study. The 1080 × 1350 output is a small enlargement. For the native 1088 × 1360 test, use that first-pass width for a separate experiment. Follow the optional node setup below before rendering identity trials.
+
+```sh
+python3 scripts/alexlab/adjacent_finish.py --lab "$lab" --root "$lab/local" --batch JA --prompt short tones --texture off z33 --dry-run
+python3 scripts/alexlab/describe.py --lab "$lab" --root "$lab/local" --batch d1 --requests brief direct finish --dry-run
+```
+
+Remove `--dry-run` to queue. JA pairs the same Krea frame and Klein seed with short wardrobe directions or a check on the specific colours and shadows visible in that frame. Each resulting identity edit gets both a direct composite and an optional texture pass. The saved mask identifies the region that could change. The caption trial writes only text, graph and metadata under `meta/captions`. It audits the existing Krea encoder's description of the source and the visible accessories in each new take. Its generated text is independent from the manually matched JA trials.
+
 ### Indoor exposure and an alternative editor
 
 ~~~sh

@@ -1066,5 +1066,119 @@
     "level": "Creator workflow",
     "finding": "The supplied camera workflow combines Z-Image, upscaling, sharpening and simulated grain. It makes several changes together.",
     "test": "Save a clean base and isolate sharpness before introducing sensor effects. Additional sharpening could aggravate the reported edge."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1r1b4yi/klein_9b_edit_struggling_with_lighting/",
+    "level": "Two participant reproductions",
+    "finding": "A Klein user observed a dark blue input turning bright and warm. A second user on 4B specified the dim exposure and blue tone, and the original poster reported improvement on 9B. Both examples concern scene conversion.",
+    "test": "Try naming the tonal values already visible in each new render. Avoid adding a light source. Compare against identical prompts without the tonal sentence."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1runec5/klein_edit_composite_nodesidestep_pixelcolor/",
+    "level": "Creator and user reports",
+    "finding": "The developer limits automatic composites to nearly static edits. A user kept both the edit and the composite because remnants of the old subject could reappear.",
+    "test": "Keep the full identity edit beside the composite. Zoom the outline of the hair, neck and glasses for fragments."
+  },
+  {
+    "url": "https://github.com/supermansundies/comfyui-klein-edit-composite/blob/main/README.md",
+    "level": "Implementation notes",
+    "finding": "The proposed edit mask uses registration, differences in colours and edges and several clean-up passes. Its optional colour transfer uses the background.",
+    "test": "We use head segmentation for a known edit. Compare whether two silhouettes miss moved hair and whether colours inferred from the background extend to the face."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1tdkrd2/how_do_you_deal_with_flux_kleins_yellow_tint/",
+    "level": "User discussion",
+    "finding": "People describe a warm shift with Klein and suggest different corrections. Reported remedies span colour anchoring, conditioning and a second colour grade. There is no controlled comparison.",
+    "test": "Measure the original scene, full edit, composite and reference in the same regions. Avoid assuming that a global colour grade restores the scene."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1roy4gk/does_anyone_hava_a_partial_solution_to_saturated/",
+    "level": "Iterative editing report",
+    "finding": "The author saw growing saturation during repeated edits even when retaining a latent between steps. Suggestions include later colour matching.",
+    "test": "Start each lighting treatment from the same saved frame. Avoid building a chain of tests on top of each other."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qhulcx/flux2_klein_distilledcomfyui_use_filelevel/",
+    "level": "Individual prompting report",
+    "finding": "A user found direct operations more effective than subject descriptions when using distilled Klein for restoration.",
+    "test": "Test a short identity instruction separately from descriptions of the intended exposure and clothes. Restoring a picture involves less change than replacing a head."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1r6idvt/comfyui_workflow_for_true_local_edits/",
+    "level": "Negative experience",
+    "finding": "A user combining face masks with diffusion still reported colour and light seams. Additional blending did not reliably remove them.",
+    "test": "Check shadow edges and the hairline, even when every unmasked pixel is guaranteed to match."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1vseciv/i_got_tired_of_blurry_face_swap_so_i_built_an/",
+    "level": "Creator write-up",
+    "finding": "The creator describes head-level LanPaint inpainting with identity references and pose and lighting constraints. The recipe is framed around an eight-step Klein pass. The full graph is gated behind a chat invite.",
+    "test": "Treat this as a design hypothesis. Compare an identity-only brief with explicit context matching. No independent reproduction is established."
+  },
+  {
+    "url": "https://huggingface.co/spaces/linoyts/Flux2-Klein-Face-Swap/blob/main/app.py",
+    "level": "Application code",
+    "finding": "The application explicitly assigns expression, gaze, lighting and surroundings to the first image. The other supplies head shape, hair and complexion.",
+    "test": "Check if expression or head angle follows the portrait through a crop. Distinguish the effects of directing the prompt from the model weights."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xwkbbj/whats_the_actual_secret_on_making_realistic_image/",
+    "level": "User discussion",
+    "finding": "A practitioner proposing a matched workflow reports using a MOSS derivative and a character adapter, while another notes that a high-quality image can still lack the look of a phone snapshot.",
+    "test": "Separate the Base and SFT comparison from derivative model and adapter comparisons. Measure whether environment details remain legible."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1wq3mqn/human_photorealism/",
+    "level": "Editing report",
+    "finding": "The poster distinguishes strong Krea generation from texture loss in multiple edits and describes unsuccessful realism keywords.",
+    "test": "Use the same first render for the optional detail pass. Keep the unedited output available to compare skin and fabric detail."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1qns53q/the_quest_for_the_perfect_shot_on_iphone_look_in/",
+    "level": "Multi-user discussion",
+    "finding": "The discussion contains competing suggestions across Z-Image, Qwen, FLUX and old models. Several participants distinguish speed or workflow support from realism. Parameter proposals do not share an input or seed.",
+    "test": "Keep direct, reproducible tests separate from anecdotal rankings. A phone finish is a separate choice from the generator."
+  },
+  {
+    "url": "https://github.com/pjazdzyk/sns-comfy-ui-workflows/blob/main/workflows/01_T2I_Krea2_FaceHand_SeedVR2.json",
+    "level": "Workflow inspection",
+    "finding": "The graph uses BF16 Krea Turbo, 8 Euler steps with simple and CFG 1, plus optional character, local detail and SeedVR2 stages. It exposes more than one place where texture can change.",
+    "test": "Capture the base image before adding any detail or upscale. Test precision with all the extra stages disabled."
+  },
+  {
+    "url": "https://github.com/pjazdzyk/sns-comfy-ui-workflows/blob/main/workflows/06_Character_MultiRef_Edit_Qwen21.json",
+    "level": "Workflow inspection",
+    "finding": "The alternative identity graph uses a Qwen Image 2.1 multi-image subgraph, 25 Euler steps and a randomized seed. Its implementation differs from the Krea face and hand workflow.",
+    "test": "Count this as a different model and input strategy. Fix the seed and use the same poses for any future comparison."
+  },
+  {
+    "url": "https://github.com/CyberMagician/comfyui-flux2klein-enhancer/blob/main/flux2_klein_color_anchor.py",
+    "level": "Code inspection",
+    "finding": "This node extracts spatial means of latent channels and steers them during denoising with optional variance weighting. It changes the generation process rather than processing a saved image.",
+    "test": "Treat this as a separate colour test. Compare the protected composite and the whole render where exact pixel preservation matters."
+  },
+  {
+    "url": "https://github.com/shootthesound/ComfyUI-KreaReason/blob/main/README.md",
+    "level": "Creator and implementation notes",
+    "finding": "The creator describes using the Krea vision-language encoder to describe the input, remove irrelevant attributes and condition the render. The intermediate description can be inspected.",
+    "test": "Audit raw descriptions before rendering and allow corrections. Check if the caption introduces stylised lighting or framing."
+  },
+  {
+    "url": "https://github.com/kevinzilin/ComfyUI-Krea2-VisualRef/blob/main/README.md",
+    "level": "Creator implementation",
+    "finding": "This experimental plugin separates style text, visual tokens or a mixture. The default extracts descriptive text and the visual direction can be switched on.",
+    "test": "Vary text descriptions and image tokens independently, with clothing and bystander leakage checked against the source."
+  },
+  {
+    "url": "https://comfy.org/hub/workflows/qwen3-vl-text-generation/",
+    "level": "Official example",
+    "finding": "This workflow uses the scaled 4B Qwen3-VL encoder and a multi-image TextGenerateV2 node. Our version has the earlier TextGenerate interface.",
+    "test": "Test the installed node's actual input and exported values. Check the same image before and after the reference crop."
+  },
+  {
+    "url": "https://github.com/shootthesound/ComfyUI-KreaReason/issues/1",
+    "level": "User interface issue",
+    "finding": "A user requests that incomplete or inactive branches stay silent and avoid running the vision path when prompt-only mode is desired.",
+    "test": "Queue empty-reference and scene-only workflows and check the executed outputs. Avoid preview nodes that force an otherwise inactive branch."
   }
 ]

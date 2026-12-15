@@ -50,6 +50,23 @@ I kept one generated stair scene, one cropped portrait, and the same pose and cl
 
 With the flash clause the first seed produced a very bright face. The other seeds produced bright flares at the hairline, including a streak in front of one eye. None of the six window-only or neither frames showed those flares. The second row's cheek reading alone would have missed the problem. Some shoulder samples landed on sleeves, so the shoulder comparison is excluded here. The window-only version stayed closer to the first render's cheek lightness in all three pairs compared with neither clause, but still added a bright rim to the hair. These results concern one picture. Use a short identity edit with the already established light as a starting point.
 
+### Colour consistency on the distilled editor
+
+IC used the [April 2026 LCS adapter](https://www.reddit.com/r/StableDiffusion/comments/1sojzpl/flux2_klein_9b_lcs_consistency_lora_20260415/) with the four-step distilled Klein 9B checkpoint. Its author trained it on Base. This is a compatibility check on a different checkpoint. It crosses three strengths and two versions of the same identity instruction on the saved beach, stair and plaza scenes. Each location has one seed. The longer prompt adds the final sentence about the existing light.
+
+| What changed | 0 | 0.5 | 1.0 |
+|---|---:|---:|---:|
+| Stairs, cheek L*, flash and window | 86.6 | 70.5 | 64.2 |
+| Stairs, cheek L*, short | 69.4 | 65.2 | 62.3 |
+| Stairs, similarity to six reserve portraits, short | .597 | .562 | .509 |
+| Plaza, shirt b*, noon sentence | +9.2 | +7.7 | +5.8 |
+| Plaza, shirt b*, short | +5.5 | +4.6 | +4.7 |
+| Plaza, sky b*, short | −29.5 | −28.5 | −27.9 |
+| Plaza, similarity to six reserve portraits, short | .462 | .468 | .390 |
+| Beach, similarity to six reserve portraits, short | .479 | .477 | .429 |
+
+The original stair render's cheek was 60.6. On the first plaza render the white shirt measured +3.2 and the sky −30.1. Positive b* is yellower and negative b* bluer. At full strength the stair lighting was close, but the woman lifted her chin. In the plaza she turned further from the camera. The similarity diagnostic can be affected by those changes. The same-direction decline at full strength on all three short prompts deserves a repeat. On the plaza shadow the short-prompt peak slope remained 21.8–22.8 against 16.8 in the first render. Adjusting the adapter did not restore the background or its shadows.
+
 ## What happened with MOSS
 
 M tested a 896 × 1120 SFT model and the rank-64 edit LoRA. One seed per scene was used. The base picture, identity crop and basic instructions were those used for the Klein comparison. The input order was reversed in the third treatment with image labels adjusted. In all three plaza edits the raised hand dropped. In all three stair edits the face became very bright. Both daylight scenes kept a dark ponytail. Median face similarity against the reserve portraits stayed below 0.19 in all nine edits. Sunglasses, pose, highlights and small faces all affect this statistic. The independent kitchen test produced an image with window light and a laugh but an ambiguous grip on the cup. These checks cover one adapter, three sampled editing routes and a small canvas. They leave the base model and other adapters open.
@@ -82,6 +99,18 @@ J2 holds the 1024 × 1280 canvas and seed 27012026 fixed. Values count direct ma
 
 All four beach repetitions that overlap J matched exactly at the pixel level. On the stairs the figure at the upper landing became another woman in black at three, and the navigation arrow appeared again at five. The plaza at two changed the top, both arms, the hairstyle and shoes. At four the middle of the bridge and people on it have moved. The railing and general viewpoint remain. At five the plaza resumed more of the original hand gesture. The arrow persisted in the full beach and stair controls. These inputs were screenshots. The top landing in the original already contains a more distant figure in red.
 
+### Checking the automatic scene text
+
+The [description audit](describe.py) runs the saved 4B Krea text encoder through the local ComfyUI 0.43 TextGenerate node. This reuses the loaded model as in [KreaReason](https://github.com/shootthesound/ComfyUI-KreaReason). It is a lab alternative to the earlier larger captioner. We inspected its text before any rendering.
+
+| Input and question | Captions containing soft focus or blur | Mentioned sunglasses when present |
+|---|---:|---:|
+| Three uncropped inputs, brief and direct questions that ask about focus | 5 of 6 | 3 of 4 |
+| Same three after the J2 crop and resize, same questions | 4 of 6 | 3 of 4 |
+| Same crops, two questions about visible elements without a focus request | 0 of 6 | 3 of 4 |
+
+The first prompt also described a low angle in all three locations, both before and after cropping. The shorter question about visible elements invented the position of a hidden hand. The four-sentence question retained both pairs of sunglasses but mislocated the raised hand at the plaza. The questions have differences beyond the single word “focus”. These findings support manually inspecting the generated description and testing it at a fixed seed. They do not establish that the text alone causes blur. A separate three-caption test on the newly generated J2 frames correctly mentioned eyewear on the beach and plaza and omitted eyewear in the stairwell. It described both hands on the hip at the beach.
+
 ## What changed the shadows and the white clothing?
 
 On the plaza scene a reviewer singled out the hard shadow on the paving between the shoes, and a yellow tint. We checked the saved PNGs at the same scale. The table reports a single physical detail on one scene. The lightness of the white fabric can change separately from its tint. Positive b* shifts toward yellow. These values depend on the encoding of the input photograph.
@@ -112,7 +141,7 @@ The larger shift here coincided with the full-frame Klein edit. The direction is
 
 The [combined workflow](combined-finish.json) and its [Klein-only version](combined-light.json) were opened in ComfyUI 0.43 and exported by the browser. The exports ran on the three saved A scenes. The beach switch was off. The stairwell used the lighter graph. The plaza used the original light instruction, Z 0.33 and the isolated edge control. All three native PNGs reproduced every channel outside the edit mask. This covered 95.0% of beach pixels, 95.3% on the stairs and 95.1% in the plaza. With the edge filter off, both posting copies matched independent Lanczos resizes of the saved native files. The stairwell edit reproduced the I trial with no extra lighting sentence exactly.
 
-The plaza was close to the archived staged experiments but did not reproduce them exactly. Its unmasked Klein edit differed by 0.57 on average per 8-bit channel from K. After Z, the difference from Z was 3.20. The native composite differed from S2 by 0.19 averaged over the whole picture, with a peak channel difference of 179 inside the edit. The samples used different ComfyUI versions and execution paths. Output preservation outside the mask is a separate check from reproducing a generated face across installations.
+The short beach and stair prompts both repeated exactly in IC. The plaza was close to the archived staged experiments but did not reproduce them exactly. Its unmasked Klein edit differed by 0.57 on average per 8-bit channel from K. After Z, the difference from Z was 3.20. The native composite differed from S2 by 0.19 averaged over the whole picture, with a peak channel difference of 179 inside the edit. The samples used different ComfyUI versions and execution paths. Output preservation outside the mask is a separate check from reproducing a generated face across installations.
 
 ### Why the edge still looked sharp
 

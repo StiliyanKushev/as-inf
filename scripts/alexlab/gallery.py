@@ -43,13 +43,15 @@ TITLES={
     "J3":"Krea · a second shot across seeds",
     "JC":"Krea · last four steps and reference channels",
     "JM":"Krea · screenshot margin and navigation arrows",
+    "JA":"Alex · new takes with local colour and lighting cues",
+    "JB":"Alex · new takes across seeds",
     "S":"Preserve the scene · first mask test",
     "S2":"Preserve the scene · 8-bit mask",
     "SE":"Edge study · posting resolution",
     "W":"Krea · partial distillation",
     "archive":"Earlier beach sweep",
 }
-STAGES={"source":"Reference","scene":"Scene","identity":"After identity","mask":"Edit area",
+STAGES={"source":"Reference","scene":"Scene","identity":"After identity","mask":"Edit area","texture":"After Z-Image",
         "grade":"After grading","final":"Final","post":"Post size","roundtrip":"Codec only"}
 PRIORITY=("identity","scene","final","post","grade","source")
 LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
@@ -107,7 +109,7 @@ def has_source(row):
     if batch in ("W","TE","T"):
         return row["variant"].startswith("edit_")
     return batch in ("A","B","C","D","E","F","G","H","Z","R","V","M","I",
-                     "J","JT","J2","J3","U","S","S2","SE","IC")
+                     "J","JT","J2","J3","JA","JB","U","S","S2","SE","IC")
 
 
 def repeat_hint(r):
@@ -193,7 +195,8 @@ def assemble(root,batches,size=350):
         if len(data)==start:
             raise ValueError("No complete cases for "+batch)
     for row in data:
-        row["default"]=next((s for s in PRIORITY if s in row["outputs"]),next(iter(row["outputs"])))
+        order=("final",*PRIORITY) if row.get("suite")=="adjacent_finish" else PRIORITY
+        row["default"]=next((s for s in order if s in row["outputs"]),next(iter(row["outputs"])))
         row["previews"]={}
         row["info"]={}
         for stage,path in row["outputs"].items():

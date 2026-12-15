@@ -93,8 +93,8 @@ def check_name(text):
 
 def stage_graph(graph, rel, stages, extra=()):
     graph = dict(graph)
-    if not stages:
-        raise ValueError("A case needs a saved stage")
+    if not stages and not extra:
+        raise ValueError("A case needs a saved image or text result")
     for token in rel.split("/"):
         check_name(token)
     outputs = list(extra)
@@ -148,7 +148,7 @@ class Session:
         previous = json.loads(path.read_text())
         if digest != previous["graph_sha256"]:
             raise ValueError(f"{target.name} changed. Choose a new case or batch name.")
-        if previous.get("status") != "success" or not previous.get("files"):
+        if previous.get("status") != "success" or not (previous.get("files") or previous.get("text")):
             raise ValueError(f"Unfinished result in {target}")
         if not all((target / x["file"]).resolve().parent == target and
                    (target / x["file"]).is_file() and sha(target / x["file"]) == x["sha256"]
@@ -212,7 +212,8 @@ class Session:
         start = datetime.fromtimestamp(times[0] / 1000, tz=timezone.utc)
         result = dict(case=case, params=params, graph_sha256=digest, started=start.isoformat(),
                       prompt_id=prompt_id, recovered=True)
-        self.collect(target, keys, result, ())
+        previews = tuple(k for k,v in graph.items() if v["class_type"]=="PreviewAny")
+        self.collect(target, keys, result, previews)
 
     def collect(self, target, keys, result, extra):
         case, prompt_id = result["case"], result["prompt_id"]
@@ -254,6 +255,8 @@ class Session:
         for key in extra:
             if "text" in history["outputs"].get(key, {}):
                 result.setdefault("text", {})[key] = history["outputs"][key]["text"]
+        if not files and not result.get("text"):
+            raise RuntimeError("The workflow returned neither images nor text")
         save_json(target / "result.json", result)
         (target / "pending.json").unlink(missing_ok=True)
         print(utc(), "saved", case, result["seconds"], list(files), flush=True)

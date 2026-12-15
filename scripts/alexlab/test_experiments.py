@@ -422,6 +422,27 @@ class Trials(unittest.TestCase):
                 self.assertEqual(g["84"]["inputs"]["image"],["65",0])
                 self.assertEqual(g["84"]["inputs"]["crop"],"center")
 
+    def test_adjacent_identity(self):
+        from adjacent_finish import make as adjacent, TONES
+        for scene in PHRASES:
+            path=Path(f"new_{scene}.png")
+            for texture in ("off","z15","z33"):
+                base,stages=adjacent(scene,path,SEEDS[2],texture=texture)
+                tones,_=adjacent(scene,path,SEEDS[2],texture=texture,tone=True)
+                graph,keys=stage_graph(base,"Lab/test/run",stages)
+                self.assertEqual(graph["100"]["inputs"]["image"],path.name)
+                self.assertEqual(graph["105"]["inputs"]["image"],"persona_front_neutral.png")
+                self.assertEqual(graph["93"]["inputs"]["scene"],["100",0])
+                self.assertEqual(graph["30"]["inputs"]["noise_seed"],SEEDS[2])
+                self.assertEqual("texture" in keys.values(),texture!="off")
+                self.assertEqual("69" in graph,texture!="off")
+                if texture!="off":
+                    self.assertEqual(graph["69"]["inputs"]["seed"],SEEDS[2])
+                self.assertNotRegex(base["13"]["inputs"]["text"],r"\bred\b")
+                self.assertEqual(tones["13"]["inputs"]["text"],
+                                 base["13"]["inputs"]["text"]+" "+TONES[scene])
+                self.assertEqual([k for k in base if base[k]!=tones[k]],["13"])
+
     def test_gallery_metrics(self):
         from gallery import read_metrics
         with tempfile.TemporaryDirectory() as d:
@@ -486,6 +507,26 @@ class Trials(unittest.TestCase):
             for name in ("..", "dir/file", "", "a b", "foo.."):
                 with self.assertRaises(ValueError):
                     check_name(name)
+
+    def test_caption_trial(self):
+        from describe import probe
+        job=probe("example.png","brief")
+        self.assertEqual(job["3"]["inputs"]["sampling_mode"],"off")
+        self.assertEqual(job["2"]["inputs"]["type"],"krea2")
+        self.assertEqual(job["3"]["inputs"]["image"],["1",0])
+        with tempfile.TemporaryDirectory() as d:
+            session=Session("http://unused",d,"Run","B",1,60)
+            with self.assertRaises(ValueError):
+                stage_graph(job,"Run/B/n",{})
+            answers=[{},{"prompt_id":"abc"},{"abc":{"status":{"completed":True,
+                     "status_str":"success","messages":[]},"outputs":{"4":{"text":["scene"]}}}}]
+            with patch.object(session,"request",side_effect=answers) as send,patch("runner.time.sleep"):
+                for _ in range(2):
+                    session.run("n",job,{},dict(scene="beach"),("4",))
+                self.assertEqual(send.call_count,3)
+            r=json.loads((session.root/"n"/"result.json").read_text())
+            self.assertEqual(r["text"]["4"],["scene"])
+            self.assertEqual(r["files"],{})
 
     def test_idle_limit(self):
         with tempfile.TemporaryDirectory() as d:
