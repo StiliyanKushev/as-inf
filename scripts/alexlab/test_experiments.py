@@ -44,6 +44,8 @@ class Trials(unittest.TestCase):
             for scene in PHRASES:
                 if suite in ("observer","reference_words") and scene != "beach":
                     continue
+                if suite=="margins" and scene=="plaza":
+                    continue
                 cases = set()
                 for name, g, stages, extra in make(self.base, DEFAULT_OLD, scene, SEEDS[0]):
                     with self.subTest(suite=suite, scene=scene, variant=name):
@@ -146,6 +148,30 @@ class Trials(unittest.TestCase):
                     trial["13"]=orig["13"]
                 self.assertEqual(trial,orig)
 
+    def test_visual_channels(self):
+        grids={name:stage_graph(g,"Trial/T/x",stages)[0] for name,g,stages,_ in
+               SUITES["channel_controls"](self.base,DEFAULT_OLD,"beach",SEEDS[0])}
+        self.assertEqual(len(grids),6)
+        for label,g in grids.items():
+            end=g["36"]["inputs"]
+            vision=label in ("vision","same","vision_only")
+            patch=label in ("patch","same")
+            self.assertEqual(end["model"],["17" if patch else "10",0])
+            self.assertEqual(end["positive"],["34" if vision else "30",0])
+            self.assertEqual(end["negative"],["35" if vision else "31",0])
+            if label.endswith("_only"):
+                self.assertNotIn("16",g)
+                self.assertEqual("1" in g,vision)
+                self.assertEqual(end["latent_image"],["15",0])
+            else:
+                self.assertEqual(g["721"],grids["same"]["721"])
+        cases=list(SUITES["margins"](self.base,DEFAULT_OLD,"stairs",SEEDS[0]))
+        for j in range(3):
+            first,second=cases[j],cases[j+3]
+            self.assertEqual(first[2]["source"],["13",0])
+            self.assertEqual(second[1]["1"]["inputs"]["crop_w"],.96)
+            self.assertEqual([k for k in first[1] if first[1][k]!=second[1][k]],["1"])
+
     def test_wording_and_timing(self):
         grids={name:stage_graph(g,"Trial/T/x",stages)[0] for name,g,stages,_ in
                SUITES["singular"](self.base,DEFAULT_OLD,"beach",SEEDS[0])}
@@ -165,6 +191,45 @@ class Trials(unittest.TestCase):
                 self.assertEqual(p["36"]["inputs"]["start_at_step"],int(label[-1]))
                 self.assertEqual(p["36"]["inputs"]["positive"],["30",0])
                 self.assertEqual(p["36"]["inputs"]["model"],["10",0])
+
+    def test_combined(self):
+        import combined_ui
+        from runner import prune
+        from copy import deepcopy
+        p=Path(__file__).parent
+        spec=json.loads((p/"combined_nodes.json").read_text())
+        for scene in ("generic",*PHRASES):
+            for enabled,light in ((True,False),(False,False),(False,True)):
+                g=combined_ui.graph_for(scene,texture=enabled,without_z=light)
+                self.assertEqual(g,prune(g,["97","99","39","95"]))
+                self.assertEqual("90" in g,not light)
+                self.assertEqual(g["93"]["inputs"]["scene"],["100",0])
+                self.assertEqual(g["94"]["inputs"]["mode"],"off")
+                self.assertEqual(g["60"]["inputs"]["image"],["36",0])
+                if not light:
+                    self.assertEqual(g["90"]["inputs"]["switch"],enabled)
+                    self.assertEqual(g["80"]["inputs"]["pixels"],["60",0])
+                    self.assertEqual(g["92"]["inputs"]["image"],["65",0])
+                else:
+                    self.assertNotIn("66",g)
+                    self.assertEqual(g["93"]["inputs"]["edited"],["60",0])
+                ui=combined_ui.workflow(g,spec,scene)
+                self.assertEqual(graph_from_ui(ui),g)
+                rects=[]
+                for n in ui["nodes"]:
+                    x,y=n["pos"]
+                    w,h=n["size"]
+                    for a,b,c,d,other in rects:
+                        self.assertTrue(x+w<=a or x>=c or y+h<=b or y-30>=d,
+                                        (n["id"],other))
+                    rects.append((x,y-30,x+w,y+h,n["id"]))
+                if scene=="generic" and not enabled:
+                    file="combined-light.json" if light else "combined-finish.json"
+                    self.assertEqual(graph_from_ui(json.loads((p/file).read_text())),g)
+        wrong=deepcopy(combined_ui.graph_for())
+        wrong["90"]["inputs"]["on_true"]=["35",0]
+        with self.assertRaisesRegex(ValueError,"Mixed branches"):
+            combined_ui.workflow(wrong,spec,"wrong")
 
     def test_scene_lock_ui(self):
         import lock_ui
@@ -234,6 +299,17 @@ class Trials(unittest.TestCase):
             p=stage_graph(g,"Lab/M",{"scene":["37",0]})[0]
             self.assertEqual(p["15"]["inputs"],dict(width=896,height=1120,batch_size=1))
             self.assertEqual(p["36"]["inputs"]["seed"],SEEDS[0])
+            if name.endswith(("_matched","_template")):
+                matched=name.endswith("_matched")
+                sampler=p["36"]["inputs"]
+                self.assertEqual(sampler["steps"],39 if matched else 25)
+                self.assertEqual(sampler["cfg"],4. if matched else 2.5)
+                self.assertEqual(sampler["scheduler"],"sgm_uniform" if matched else "simple")
+                self.assertEqual(sampler["sampler_name"],"er_sde")
+                self.assertEqual("17" in p,not matched)
+                self.assertIn("moss_image_"+name.split("_")[0],p["10"]["inputs"]["unet_name"])
+                self.assertEqual(examples["plain"]["20"],p["20"])
+                continue
             if name in ("plain","phone"):
                 self.assertEqual(p["36"]["inputs"]["steps"],25)
                 self.assertNotIn("16",p)

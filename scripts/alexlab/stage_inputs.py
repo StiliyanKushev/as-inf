@@ -9,14 +9,17 @@ from pathlib import Path
 from runner import sha, check_name
 
 
-def reuse(root, batch, scene, seed, variant="control", stage="scene"):
-    trial = root / "output" / "AlexLab-2026-12-14" / check_name(batch) / (
+def reuse(root, batch, scene, seed, variant="control", stage="scene", *, lab=None):
+    base = lab or root / "output" / "AlexLab-2026-12-14"
+    trial = base / check_name(batch) / (
         f"{check_name(scene)}-{int(seed)}-{check_name(variant)}")
     record = json.loads((trial / "result.json").read_text())
-    assert record["status"] == "success"
-    item = record["files"][stage]
+    if record.get("status") != "success" or record.get("case") != trial.name:
+        raise ValueError(f"Unverified case {trial}")
+    item = record["files"][check_name(stage)]
     src = trial / item["file"]
-    assert src.resolve().parent == trial.resolve()
+    if src.resolve().parent != trial.resolve():
+        raise ValueError("Invalid source location")
     if sha(src) != item["sha256"]:
         raise ValueError(f"Bad source {src}")
     suffix = "" if (variant, stage) == ("control", "scene") else f"_{variant}_{check_name(stage)}"
@@ -24,14 +27,16 @@ def reuse(root, batch, scene, seed, variant="control", stage="scene"):
     if not dst.exists():
         with dst.open("xb") as out, src.open("rb") as incoming:
             shutil.copyfileobj(incoming, out)
-    if sha(dst) != item["sha256"]:
+    if dst.is_symlink() or sha(dst) != item["sha256"]:
         raise FileExistsError(f"Refusing to overwrite {dst}")
     print(dst.name, item["sha256"])
+    return dst
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path("/workspace/ComfyUI"))
+    p.add_argument("--lab",type=Path,help="Use a separate verified study output folder")
     p.add_argument("--scenes", nargs="+", required=True)
     p.add_argument("--batch", default="A")
     p.add_argument("--seeds", nargs="+", type=int, default=[27012026])
@@ -40,4 +45,4 @@ if __name__ == "__main__":
     args = p.parse_args()
     for scene in args.scenes:
         for seed in args.seeds:
-            reuse(args.root, args.batch, scene, seed, args.variant, args.stage)
+            reuse(args.root, args.batch, scene, seed, args.variant, args.stage,lab=args.lab)

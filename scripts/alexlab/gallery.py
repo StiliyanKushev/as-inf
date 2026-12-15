@@ -34,12 +34,15 @@ TITLES={
     "V":"Krea · repeated scenes and reference placement",
     "M":"MOSS · two-image editing",
     "MT":"MOSS · text and phone lighting",
+    "MB":"MOSS · Base and SFT at two schedules",
     "I":"Klein · light across three seeds",
     "IC":"Klein · consistency adapter and light",
     "J":"Krea · a second shot at the same spot",
     "JT":"Krea · wording and duplicate subjects",
     "J2":"Krea · a second shot across locations",
     "J3":"Krea · a second shot across seeds",
+    "JC":"Krea · last four steps and reference channels",
+    "JM":"Krea · screenshot margin and navigation arrows",
     "S":"Preserve the scene · first mask test",
     "S2":"Preserve the scene · 8-bit mask",
     "SE":"Edge study · posting resolution",
@@ -95,6 +98,10 @@ def label(name):
 def has_source(row):
     """Only show a common scene if that photograph actually informed this case."""
     batch=row["batch"]
+    if batch=="JC":
+        return row["variant"]!="text_only"
+    if batch=="JM":
+        return True
     if batch=="K":
         return row["variant"]!="restage"
     if batch in ("W","TE","T"):
@@ -205,7 +212,9 @@ def assemble(root,batches,size=350):
     originals={r["scene"]:r["outputs"]["source"] for r in data if r["batch"]=="A"
                and r["variant"]=="control" and r["seed"]=="27012026" and "source" in r["outputs"]}
     for r in data:
-        if has_source(r) and r["scene"] in originals:
+        if r["batch"]=="JM":
+            r["original"]=r["outputs"]["source"]
+        elif has_source(r) and r["scene"] in originals:
             r["original"]=originals[r["scene"]]
         if r["batch"]=="V" and r["variant"]=="half":
             r["label"]="Half overlap"

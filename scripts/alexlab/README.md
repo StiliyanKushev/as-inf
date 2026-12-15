@@ -177,6 +177,25 @@ python3 scripts/alexlab/literature.py "$lab/library" cards --limit 120
 
 index.py checks every cited URL against the local cache. On a partial cache pass --notes followed by a local JSON file containing just the relevant annotations or an empty array. Do not publish the raw cache or personal media.
 
+## Combined identity test on a saved first take
+
+* [Klein with optional Z-Image](combined-finish.json) combines the identity pass, an optional same-size texture pass, the scene-preserving composite and both saves. It starts with Z-Image and the edge adjustment off. Model pickers on inactive branches still need valid choices for ComfyUI's queue validation.
+* [Klein only](combined-light.json) omits all Z-Image references. Use this file when only the Klein, Qwen 8B, FLUX.2 VAE and the small scene-preservation models are installed.
+
+These are separate lab files for ComfyUI 0.43. Follow the optional node setup below and supply a 4∶5 **generated** scene plus a square Alex portrait. For the preset portrait crop, use the 1024 px neutral portrait in `assets/persona_refs`. Put a copy in ComfyUI's input folder. The first file selector expects your own generated frame. A different face image may need different crop coordinates.
+
+1. Inspect the first take before editing. The full environment and clothing outside the edit area will be retained. Use the existing first-pass workflow to create another composition if needed.
+2. Leave the identity instruction brief. For a known outfit or accessory, add a short description of the visible item and the pose. Avoid specifying an additional light source by default.
+3. Keep the seed fixed and start with **Add Z-Image texture** disabled. Check the white edit area and compare the unprotected edit below. If you have the full workflow and all models, switch the texture option on and look for changes in facial features, hair, lighting and eyewear. Only the selected edit feeds the scene composite.
+4. The native file retains the first render's dimensions. A separate 1080 × 1350 copy uses Lanczos. The edge study affects only the posting copy. Try **isolated** for steep edges, with **off** as a control.
+
+The internal conversion to 8-bit values is deliberate. It follows the same truncation used by saving a ComfyUI PNG before loading it for the next stage. The generated filename prefix is `AlexLabFinish`. To regenerate the templates from a saved 0.43 node schema, run
+
+```sh
+python scripts/alexlab/combined_ui.py --schema scripts/alexlab/combined_nodes.json --out "$lab/workflows/combined-finish.json"
+python scripts/alexlab/combined_ui.py --schema scripts/alexlab/combined_nodes.json --without-z --out "$lab/workflows/combined-light.json"
+```
+
 ## Keep the first render after adding Alex
 
 The [scene preservation workflow](keep-scene.json) compares two saved versions of **one generated take**. The first input is the new Krea render before the identity step. The second is a matching full-frame edit, e.g. the native Klein or Z-Image output. The original photograph from which Krea took inspiration belongs further upstream. Feeding it in place of the first render will reintroduce the source people and can misalign the mask.

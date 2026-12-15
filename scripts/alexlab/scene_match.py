@@ -73,10 +73,13 @@ def main():
          if r["stage"]=="source" and r["variant"]=="control"}
     rows=[]
     for batch in args.batch:
+        paired=({r["case"]:file for file,r in stages(args.lab,batch)
+                 if r["stage"]=="source"} if batch=="JM" else {})
         for image,r in stages(args.lab,batch):
             if r["stage"] not in args.stages or r["scene"] not in args.scenes:
                 continue
-            rows.append(dict(**r,**match(read(image),src[r["scene"]]),path=str(image.relative_to(args.lab))))
+            ref=read(paired[r["case"]]) if batch=="JM" else src[r["scene"]]
+            rows.append(dict(**r,**match(read(image),ref),path=str(image.relative_to(args.lab))))
     if not rows:
         raise SystemExit("No entries selected")
     with args.out.open("w",newline="") as out:

@@ -71,6 +71,22 @@ def schema(info, graph=None):
 
 
 def make(graph, spec, tag, *, layout=LAYOUT, panels=None, family="klein-finish"):
+    # Switches have a dynamic schema. Save the concrete socket type in the
+    # workflow, including when a second switch consumes the first.
+    types={}
+    def output_type(k,port):
+        if (k,port) not in types:
+            n=graph[k]
+            t=spec[n["class_type"]]["outputs"][port][1]
+            if t=="COMFY_MATCHTYPE_V3":
+                if n["class_type"]!="ComfySwitchNode":
+                    raise ValueError(f"Unknown variable socket on {k}")
+                a,b=(output_type(*n["inputs"][side]) for side in ("on_false","on_true"))
+                if a!=b:
+                    raise ValueError(f"Mixed branches at {k}")
+                t=a
+            types[k,port]=t
+        return types[k,port]
     nodes={}
     links=[]
     for i, (key, n) in enumerate(graph.items()):
@@ -79,7 +95,8 @@ def make(graph, spec, tag, *, layout=LAYOUT, panels=None, family="klein-finish")
         props={"Node name for S&R":typ}
         if not typ.startswith(("ASInf","Krea2Edit")):
             props["cnr_id"]="comfy-core"
-        outs=[dict(name=name,type=t,links=[]) for name,t in spec[typ]["outputs"]]
+        outs=[dict(name=name,type=output_type(key,j),links=[])
+              for j,(name,_) in enumerate(spec[typ]["outputs"])]
         obj=dict(id=int(key), type=typ, title=title, pos=[x,y],size=[w,h],flags={},
                  mode=0,order=i,properties=props,inputs=[],outputs=outs,widgets_values=[],
                  widgets_values_named={})
@@ -98,6 +115,8 @@ def make(graph, spec, tag, *, layout=LAYOUT, panels=None, family="klein-finish")
             if isinstance(v,list):
                 source,port=v
                 out=nodes[source]["outputs"][port]
+                if kind=="COMFY_MATCHTYPE_V3":
+                    kind=output_type(key,0)
                 if out["type"]!=kind:
                     raise ValueError(f"Wrong type on {key}.{name}")
                 lid=len(links)+1

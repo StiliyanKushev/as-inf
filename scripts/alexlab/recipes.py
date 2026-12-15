@@ -240,6 +240,10 @@ def split_euler(g, n, tail):
         g["722"]=node("Krea2EditModelPatch",**g["16"]["inputs"])
         change(g,722,ref_boost=.1)
         shared["model"]=["722",0]
+    elif tail=="vision":
+        shared["model"]=["10",0]
+    elif tail=="patch":
+        shared.update(positive=["30",0],negative=["31",0])
     elif tail=="text":
         shared.update(model=["10",0],positive=["30",0],negative=["31",0])
     elif tail!="same":
@@ -286,6 +290,38 @@ def timing(template,old,scene,seed):
         if stop<8:
             split_euler(g,stop,"text")
         yield scene_only(f"text{stop}" if stop<8 else "aligned",g)
+
+
+def channel_controls(template,old,scene,seed):
+    """Keep Turbo and noise constant. Compare each path for the last four steps."""
+    for label in ("same","text","vision","patch","vision_only","text_only"):
+        g=compact_edit(first(template,scene,seed,mode=ALIGNED,boost=2.,
+                             prompt=ADJACENT[scene]+NEXT))
+        if label.endswith("_only"):
+            change(g,36,model=["10",0],latent_image=["15",0],denoise=1.)
+            if label=="text_only":
+                change(g,36,positive=["30",0],negative=["31",0])
+        else:
+            split_euler(g,4,label)
+        yield scene_only(label,g)
+
+
+def margins(template,old,scene,seed):
+    """Same step switch with and without the right-side navigation icon.
+
+    Crop the screenshot via the fixed-ratio input. The gallery needs the
+    actual conditioning frame because the zoom changes all tile locations.
+    """
+    if scene not in ("stairs","beach"):
+        return
+    for label,width in (("normal",1.),("trim",.96)):
+        for n in (4,5,8):
+            g=compact_edit(first(template,scene,seed,mode=ALIGNED,boost=2.,
+                                 prompt=ADJACENT[scene]+NEXT))
+            change(g,1,crop_w=width)
+            if n<8:
+                split_euler(g,n,"text")
+            yield label+str(n),g,{"scene":["37",0],"source":["13",0]},()
 
 
 def singular(template,old,scene,seed):
@@ -548,6 +584,7 @@ def raw(template, old, scene, seed):
 SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
           "repeat_controls": repeat_controls, "adjacent":adjacent, "singular":singular, "timing":timing,
+          "channel_controls":channel_controls,"margins":margins,
           "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}

@@ -73,6 +73,18 @@ def trials(scene, seed, width):
     plain=TEXT[scene].replace("A friend photographs an adult","An adult")
     for title,p in (("plain",plain),("phone",CAMERA+plain+FOCUS)):
         yield title,make_moss(p,seed,width),"scene"
+    # Community comparison 1y7snpk. Use the existing 4:5 scenes and compare
+    # checkpoints within each schedule, never across different seeds.
+    # The pinned 0.43 MOSS loader already sets flow shift 5.
+    for flavor in ("sft","base"):
+        for schedule in ("template","matched"):
+            g=make_moss(plain,seed,width)
+            g["10"]["inputs"]["unet_name"]=asset("moss_"+flavor)
+            if schedule=="matched":
+                del g["17"]
+                g["36"]["inputs"].update(model=["10",0],cfg=4.,steps=39,
+                                         sampler_name="er_sde",scheduler="sgm_uniform")
+            yield flavor+"_"+schedule,g,"scene"
     if scene not in PHRASES:
         return
     original=(f"alexlab_source_{scene}_{FIXED}.png","scene")

@@ -70,6 +70,18 @@ The first J run used the same camera, subject description, green clothes and req
 
 Separating the early and late sampling steps gave another control. Use the same eight-step Euler schedule and initial noise throughout. In the first part, include both grounded vision and the aligned reference with General Edit. In the second part use the original Turbo model and plain text with the remaining noise. In the beach trial, cutting over after steps 2, 4 and 6 gave 1, 1 and 13 direct tile matches, respectively. Using reference conditioning for all 8 gave 85. The dress neckline changed after 2. The hand, sunglasses and single subject survived after 4. After 6 some bystanders remained close to the same places. This varies several forms of conditioning together. It does not isolate a particular module. A control split between steps 4 and 5 without an input change was close to the continuous render, with an average absolute channel difference of 0.26 on an 8-bit scale. It was not pixel identical.
 
+### Repeating the split in other places
+
+J2 holds the 1024 × 1280 canvas and seed 27012026 fixed. Values count direct matches among up to 96 side patches at 640 pixels wide. This diagnostic can miss a person whose clothing, face or position has changed. A high count can include repeated architecture. The steps count how long the reference stays active, out of eight. They do not express a similarity percentage.
+
+| Scene | 2 | 3 | 4 | 5 | 6 | 8 |
+|---|---:|---:|---:|---:|---:|---:|
+| Beach | 1 | 1 | 1 | 7 | 13 | 85 |
+| Stairs | 0 | 0 | 11 | 32 | 41 | 58 |
+| Plaza | 0 | 2 | 9 | 16 | 35 | 95 |
+
+All four beach repetitions that overlap J matched exactly at the pixel level. On the stairs the figure at the upper landing became another woman in black at three, and the navigation arrow appeared again at five. The plaza at two changed the top, both arms, the hairstyle and shoes. At four the middle of the bridge and people on it have moved. The railing and general viewpoint remain. At five the plaza resumed more of the original hand gesture. The arrow persisted in the full beach and stair controls. These inputs were screenshots. The top landing in the original already contains a more distant figure in red.
+
 ## What changed the shadows and the white clothing?
 
 On the plaza scene a reviewer singled out the hard shadow on the paving between the shoes, and a yellow tint. We checked the saved PNGs at the same scale. The table reports a single physical detail on one scene. The lightness of the white fabric can change separately from its tint. Positive b* shifts toward yellow. These values depend on the encoding of the input photograph.
@@ -95,6 +107,12 @@ The larger shift here coincided with the full-frame Klein edit. The direction is
 * S used a floating-point boundary. The saved 8-bit masks rounded a few very faint opacities down to zero. Four of 18 files changed 1–3 pixels there by a single code value. S2 quantizes the mask before the composite. In all 18 S2 comparisons, every pixel outside the saved edit area was identical to the first render. Between 94.6 and 95.3 percent of the image was protected. These are composites of nine existing full edits, not 18 additional independent generations.
 * Three UI exports in ComfyUI 0.43 reproduced the corresponding S2 Klein + colour outputs pixel-for-pixel and wrote 1080 × 1350 copies. The native output in this test was 1280 × 1600. The independent identity edit ran at 1088 × 1360. It is scaled to the generated frame before compositing.
 * The reviewer preferred the first pass when inspecting the shadow. Among the localized plaza edits they accepted the Z 0.33 + local colour variant over the one using Klein alone. The stairwell still had excessive face light. The beach necklace could lose a shadow cast by the newly generated hair. Keeping the rest of the picture exactly does not establish lighting consistency. Review at both sizes.
+
+### Testing the combined editor
+
+The [combined workflow](combined-finish.json) and its [Klein-only version](combined-light.json) were opened in ComfyUI 0.43 and exported by the browser. The exports ran on the three saved A scenes. The beach switch was off. The stairwell used the lighter graph. The plaza used the original light instruction, Z 0.33 and the isolated edge control. All three native PNGs reproduced every channel outside the edit mask. This covered 95.0% of beach pixels, 95.3% on the stairs and 95.1% in the plaza. With the edge filter off, both posting copies matched independent Lanczos resizes of the saved native files. The stairwell edit reproduced the I trial with no extra lighting sentence exactly.
+
+The plaza was close to the archived staged experiments but did not reproduce them exactly. Its unmasked Klein edit differed by 0.57 on average per 8-bit channel from K. After Z, the difference from Z was 3.20. The native composite differed from S2 by 0.19 averaged over the whole picture, with a peak channel difference of 179 inside the edit. The samples used different ComfyUI versions and execution paths. Output preservation outside the mask is a separate check from reproducing a generated face across installations.
 
 ### Why the edge still looked sharp
 
