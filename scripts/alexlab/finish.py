@@ -1,0 +1,196 @@
+"""Second-pass experiments on byte-identical Krea scenes. No sampler on the source photo."""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+from experiment import SEEDS, PHRASES, WARDROBE
+from klein import build, node
+from runner import Session, sha
+
+FIXED = SEEDS[0]
+KLEIN_INPUT = {
+    "beach": "a518add7afaf8aa65279d49f24d3592508f72fad6205323b318afb29db88c105",
+    "stairs": "9445094d79ab9cfb1f95177a43d5cc9c542dd84e6e1a7c9d6550cce010a772e3",
+    "plaza": "42cc6494770f71716d09df1ffe87ec5cfcbbe9eb4712a0973e507650cd6f75d4",
+}
+SCENE_INPUT = {
+    "beach": "0ed27b6f94c38a71c5a37e1546f6822b19dbd679698f53c84c690fbbd81531f2",
+    "stairs": "fdeb61ed6fcc1ac48703cb93f855b96384c7fbe12cf29134f529440257c59e5e",
+    "plaza": "96454a9e3e20f410050dd83e61874abdc3903cdd2490b3ec4e95134f57031af8",
+}
+ORIGINAL = ("Use the woman's face and hair from image 2 for the foreground woman in "
+            "image 1. Keep her stance, expression, clothing, accessories and the light "
+            "from image 1. ")
+CONCISE = ("The foreground adult woman in photo 1 is the woman in photo 2. "
+           "Keep photo 1's head angle, gaze, expression, glasses if present, "
+           "hair arrangement, clothes, exposure and background.")
+ROLES = ("Photo 1 is the picture to edit. Use the face and hair colour of the adult "
+         "woman in photo 2 for the foreground woman in photo 1. The light falling on her "
+         "face comes from the same direction as on her neck and shoulders in photo 1. "
+         "Keep her head turned at the same angle and her mouth, gaze, hair arrangement, "
+         "accessories, outfit and surroundings as they are in photo 1. ")
+LIGHT = {
+    "beach": ("Dark sunglasses sit over her eyes. Side light catches her bare shoulder, "
+              "her chin and the rim of her ponytail. The sunglasses cast a short shadow "
+              "on her cheek. Her head stays in the same position in the frame."),
+    "stairs": ("One ceiling window glows behind her. Light from a direct flash reaches "
+               "her cheek and shoulder. She turns back toward her friend with a closed "
+               "mouth, resting a hand on the rail. The stairwell stays dark."),
+    "plaza": ("She is still looking down to the side through dark sunglasses. The sun "
+              "catches her raised hand. Her brow and the bridge of the sunglasses cast "
+              "small shadows. Keep the high white neckline and tied-back hair."),
+}
+
+
+def pose(scene, seed):
+    """The seed describes the finish only. All variants read the same first render."""
+    frame = (f"alexlab_scene_{scene}_{FIXED}.png", 1.)
+    front = ("persona_front_neutral.png", "crop")
+    left = ("persona_three_quarter_left.png", "crop")
+    right = ("persona_three_quarter_right.png", "crop")
+    prompt = ORIGINAL + WARDROBE[scene]
+    for name, text, views in (
+        ("repeat", prompt, [front]),
+        ("short", CONCISE, [front]),
+        ("roles", ROLES + WARDROBE[scene], [front]),
+        ("light", ROLES + LIGHT[scene], [front]),
+        ("left", prompt, [left]),
+        ("right", prompt, [right]),
+        ("two", prompt.replace("image 2","images 2 and 3"), [front, left]),
+        ("two_light", (ROLES + LIGHT[scene]).replace("photo 2","photos 2 and 3"), [front, left]),
+    ):
+        yield name, build(text, seed, [frame, *views]), {"identity":["36",0]}
+
+
+def portrait_grid(g, *, wide=False):
+    """ImageStitch layout after xb1n0ry's V2 graph. Only one identity latent."""
+    for i,angle in enumerate(("front_neutral", "three_quarter_left",
+                              "three_quarter_right", "front_smile")):
+        g[str(400+i)] = node("LoadImage", image=f"persona_{angle}.png")
+        g[str(410+i)] = node("ImageCrop", image=[str(400+i),0], width=640,
+                             height=640, x=192, y=16)
+    for key, a,b, direction in (("420",410,411,"right"),("421",412,413,"right"),
+                               ("422",420,421,"down")):
+        g[key] = node("ImageStitch", image1=[str(a),0], image2=[str(b),0], direction=direction,
+                      match_image_size=True, spacing_width=0, spacing_color="white")
+    # Keep the optional full-size input separate from the capped-memory study.
+    g["106"]=node("ImageScaleToTotalPixels",image=["422",0],upscale_method="lanczos",
+                  megapixels=4. if wide else 1., resolution_steps=16)
+    del g["105"]
+
+
+def structure(scene,seed):
+    """A fixed scene, alternate identity views, one text change, schedule contrast."""
+    source = (f"alexlab_scene_{scene}_{FIXED}.png", 1.)
+    front = ("persona_front_neutral.png", "crop")
+    text = CONCISE.replace("glasses if present, ", "")
+    direct = "Replace the head, face and hair."
+    for name,prompt,grid,simple,size in (
+        ("implicit",text,False,False,.41),
+        ("single",text,False,False,1.),
+        ("grid",text,True,False,1.),
+        ("grid_simple",text,True,True,1.),
+        ("grid_label",direct,True,True,1.),
+        ("one_label",direct,False,True,1.),
+    ):
+        g=build(prompt,seed,[source,front])
+        if size==1.:
+            g["106"]=node("ImageScaleToTotalPixels",image=["406",0],
+                          upscale_method="lanczos",megapixels=1.,resolution_steps=16)
+            g["406"]=node("ImageCrop",image=["105",0],width=640,height=640,x=192,y=16)
+        if grid:
+            del g["406"]
+            portrait_grid(g)
+        if simple:
+            g["32"]=node("BasicScheduler",model=["10",0],scheduler="simple",steps=4,
+                         denoise=1.)
+        yield name,g,{"identity":["36",0]}
+
+
+def zfinish(scene, seed):
+    """BF16 adaptation of the H2logs Z-Image Turbo graph at the original 1088×1360."""
+    for name, strength, prompt in (
+        ("z33", .33, "realism"),
+        ("z22", .22, "realism"),
+        ("z15", .15, "realism"),
+        ("z33blank", .33, ""),
+        ("z33phone", .33, "An ordinary phone photograph in the existing light."),
+        ("z33inner", .33, "masterpiece, 8k"),
+    ):
+        graph = {
+            "100": node("LoadImage", image=f"alexlab_K_{scene}_{FIXED}.png"),
+            "62": node("CLIPLoader", clip_name="qwen_3_4b.safetensors",
+                       type="lumina2", device="default"),
+            "63": node("VAELoader", vae_name="ae.safetensors"),
+            "66": node("UNETLoader", unet_name="z_image_turbo_bf16.safetensors",
+                       weight_dtype="default"),
+            "67": node("CLIPTextEncode", clip=["62",0], text=prompt),
+            "71": node("CLIPTextEncode", clip=["62",0], text=""),
+            "70": node("ModelSamplingAuraFlow", model=["66",0], shift=3.0),
+            "80": node("VAEEncode", pixels=["100",0], vae=["63",0]),
+            "69": node("KSampler", model=["70",0], seed=seed, steps=5, cfg=1.,
+                       sampler_name="dpmpp_2m_sde", scheduler="beta", denoise=strength,
+                       positive=["67",0], negative=["71",0], latent_image=["80",0]),
+            "65": node("VAEDecode", samples=["69",0], vae=["63",0]),
+            "81": node("VAEDecode", samples=["80",0], vae=["63",0]),
+        }
+        yield name, graph, {"source":["100",0], "roundtrip":["81",0], "final":["65",0]}
+
+
+SUITES = {"pose": pose, "structure": structure, "zfinish": zfinish}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--batch", required=True)
+    parser.add_argument("--folder", default="AlexLab-2026-12-14")
+    parser.add_argument("--base-url", default="http://127.0.0.1:18319")
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--inputs", type=Path, required=True)
+    parser.add_argument("--scenes", nargs="+", choices=list(PHRASES), default=list(PHRASES))
+    parser.add_argument("--seeds", nargs="+", type=int, default=[FIXED])
+    parser.add_argument("--suite", choices=SUITES, default="pose")
+    parser.add_argument("--only", nargs="+")
+    parser.add_argument("--seconds", type=int, default=1200)
+    parser.add_argument("--limit", type=int, default=18)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--require-study-inputs", action="store_true")
+    args = parser.parse_args()
+    make = SUITES[args.suite]
+    planned = []
+    hashes = {}
+    for scene in args.scenes:
+        for seed in args.seeds:
+            for name,g,stages in make(scene,seed):
+                if args.only and name not in args.only:
+                    continue
+                tag = f"{scene}-{seed}-{name}"
+                images = [node["inputs"]["image"] for node in g.values()
+                          if node["class_type"]=="LoadImage"]
+                for image in images:
+                    if image not in hashes:
+                        hashes[image] = sha(args.inputs/image)
+                    if args.require_study_inputs and image.startswith("alexlab_scene_"):
+                        if hashes[image] != SCENE_INPUT[scene]:
+                            raise ValueError(f"{scene} is different from the fixed input")
+                    if args.require_study_inputs and image.startswith("alexlab_K_"):
+                        if hashes[image] != KLEIN_INPUT[scene]:
+                            raise ValueError(f"{scene} differs from the K identity frame")
+                params = dict(suite=args.suite,scene=scene,seed=seed,variant=name,
+                              images={k:hashes[k] for k in images})
+                planned.append((tag,g,stages,params))
+    if args.only and set(args.only) != {case[3]["variant"] for case in planned}:
+        parser.error("Unknown variant")
+    if len(planned) != len({case[0] for case in planned}) or not 1<=len(planned)<=args.limit:
+        parser.error("Empty, duplicate or oversized batch")
+    if args.dry_run:
+        for case in planned:
+            print(case[0],len(case[1]))
+        return
+    session = Session(args.base_url,args.output,args.folder,args.batch,args.limit,args.seconds)
+    for case in planned:
+        session.run(*case)
+
+
+if __name__ == "__main__":
+    main()

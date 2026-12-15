@@ -58,6 +58,23 @@ The default location is /workspace/ComfyUI/output/AlexLab-2026-12-14. The runner
 
 The six paths in klein.py are standalone native FLUX.2 Klein tests. Copy the source and first-pass stages of the A control as alexlab_source_SCENE_SEED.png and alexlab_scene_SCENE_SEED.png respectively. Use the actual scene name and decimal seed. The local server default for this script is 127.0.0.1 port 18319. Use --only to select individual cases, and check the trained adapter against staging.py before running the trained variant.
 
+## Fixed-frame follow-ups
+
+F, G and H read the same 8-bit scene PNG from batch A for each location. Store the files under the server's input directory with names such as `alexlab_scene_beach_27012026.png`. Copy the persona images there from `assets/persona_refs`. For Z, use K's second_crop **identity** output as `alexlab_K_beach_27012026.png` and likewise for the other two locations. The fixed input and the test seed have different purposes. Adjust the paths to match the server.
+
+```sh
+lab="$HOME/Pictures/AlexLab-2026-12-14"
+comfy_args=(--output "$lab/.." --inputs "$lab/local/input" --require-study-inputs)
+python3 scripts/alexlab/finish.py "${comfy_args[@]}" --batch F --suite pose --only repeat short roles light left right --dry-run
+python3 scripts/alexlab/finish.py "${comfy_args[@]}" --batch G --suite structure --dry-run
+python3 scripts/alexlab/finish.py "${comfy_args[@]}" --batch H --suite pose --seeds 13042024 31102025 --only repeat roles light --dry-run
+python3 scripts/alexlab/finish.py "${comfy_args[@]}" --batch Z --suite zfinish --dry-run
+```
+
+In Bash, remove --dry-run to submit one batch at a time. Each job is limited to 18 cases. The hash checks target the original private scene and K input files. Omit --require-study-inputs when using your own PNGs under those names. Each trial records the hashes it used. Check the first-pass frame before drawing conclusions about the second pass.
+
+Z adapts [H2logs' workflow](https://github.com/H2logs/Fix-plastic-skin-improve-realism/blob/main/I2I_Z_image_turbo_realism.json). Its outer controls set INT8 ConvRot and the word realism. Our variant uses the pinned BF16 weights z_turbo, z_text and z_vae. It saves the source, an encode/decode control and a same-size sampled image to separate codec changes from sampler effects.
+
 ## Inspect without ranking
 
 Use ImageMagick 7, Liberation Sans, OpenCV, NumPy and Pillow. Example after copying results to the local lab directory.
@@ -66,7 +83,10 @@ Use ImageMagick 7, Liberation Sans, OpenCV, NumPy and Pillow. Example after copy
 lab="$HOME/Pictures/AlexLab-2026-12-14"
 python3 scripts/alexlab/measure.py "$lab" A B K --out ABK.csv
 python3 scripts/alexlab/sheets.py "$lab" A source scene identity grade final --variant control --heading "017 stages" --output stages.jpg
+python3 scripts/alexlab/gallery.py "$lab" E F G C B K A D archive
 ```
+
+Include only batches that exist locally. The gallery checks graph and PNG hashes for current trials. The archive uses a separate CSV inventory. Open index.html locally, select a stage or scene, pin two pictures and compare at full size. Hiding the labels shuffles the cards. The private images, prompts, metrics and web caches stay outside the repository.
 
 Use --reserve only for six independently saved *synthetic* Alex portraits disjoint from the input and training files. The check rejects identical file hashes. Near-duplicates or a shared generating process remain possible. The canonical portraits also appear in the training set. They are unsuitable as an independent test of the trained LoRA. The local face proxy uses the largest eligible central face, skips scene inputs, and stores no vectors. It can fail on sunglasses, strong rotation, small faces and crowds. Check the detected box. Colour, fine detail and face scores do not establish photographic realism. Inspect full frames at phone size and defects at native resolution. Record disagreements and cases without a preference.
 

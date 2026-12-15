@@ -390,18 +390,6 @@
     "test": "Keep image dimensions constant and measure facial, fabric and background changes. Use the actual graph as the reproducible arm."
   },
   {
-    "url": "https://github.com/H2logs/Fix-plastic-skin-improve-realism/blob/main/I2I_Z_image_turbo_realism.json",
-    "level": "Workflow inspection",
-    "finding": "The I2I file specifies BF16 Z-Image Turbo, the 4B Qwen encoder, AE, shift 3, five steps of DPM++ 2M SDE with Beta, CFG 1 and denoise 0.33.",
-    "test": "Run on a fixed saved frame against an AE round trip and a lower-denoise setting. Watch for drift in eyes, garments and signs."
-  },
-  {
-    "url": "https://github.com/H2logs/Fix-plastic-skin-improve-realism/blob/main/krea2_turbo_Realism_Zimage.json",
-    "level": "Workflow inspection",
-    "finding": "The combined graph uses a Krea Turbo INT8 source and a second Z Turbo BF16 sampler. Its downstream settings agree with the standalone graph.",
-    "test": "Count the two JSONs as one recipe. Reuse its last stage on our own fixed Krea inputs."
-  },
-  {
     "url": "https://www.reddit.com/r/StableDiffusion/comments/1xq9ky5/need_help_making_my_krea_2_turbo_workflow/",
     "level": "Negative practitioner report",
     "finding": "Another Krea user documents washed-out metal and smooth skin in a pipeline with multiple LoRAs. The thread gives no matched ablation linking one of them to the damage.",
@@ -424,5 +412,143 @@
     "level": "Scope exclusion",
     "finding": "This project refines people in H3 video using per-frame detection, tracking and stitching.",
     "test": "Exclude it from claims of native H3 Image support or single-frame model comparisons."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1qutb2l/help_with_keeping_original_lighting_and_colors_in/",
+    "level": "Failure report",
+    "finding": "A Klein user reports changes in contrast, light and face rendering during small unrelated edits. They also tried a colour correction.",
+    "test": "Save the ungraded result. Examine the direction of light at the neck and shoulders, and whether a flash or shadow changed."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1yj8xba/gaze_and_head_turn_are_separate_channels_three/",
+    "level": "Practitioner demonstration",
+    "finding": "The author treats head orientation, gaze and hand gesture separately when staging a portrait. There is no Alex-specific validation.",
+    "test": "Inspect the eyes and head as separate outcomes. Check whether a new pose hides fingers or changes the direction of the gaze."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1spd8qa/flux_klein_workflow_face_swapplacein_with_4/",
+    "level": "Workflow post",
+    "finding": "The V2 revision combines four views as a single reference. Other versions of the post describe a different graph.",
+    "test": "Inspect the actual reference order and active LoRA strength in each version. Keep a single-view control."
+  },
+  {
+    "url": "https://github.com/xb1n0ry/Comfy-Workflows/blob/main/Flux%20Klein%209B/FKlein9B_referenceLatent_4ImagesGrid_V2.json",
+    "level": "Workflow inspection",
+    "finding": "Four manually cropped images are stitched two across and two down. The main image is scaled to 1 MP and the grid to 4 MP. Euler uses Simple at 4 steps and CFG 1. The consistency LoRA strength is zero.",
+    "test": "Replicate the layout at a controlled total input size first, then test the original size separately. Record the different encoders and branch wiring."
+  },
+  {
+    "url": "https://github.com/xb1n0ry/Comfy-Workflows/blob/main/Flux%20Klein%209B/FKlein9B_referenceLatent_4ImagesGrid_T2I_V3.json",
+    "level": "Workflow inspection",
+    "finding": "V3 adds a second branch. Both branches share several settings and operate from the same workflow family.",
+    "test": "Keep V3 separate from the V2 edit experiment. Do not count the same author twice as independent validation."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1w6o357/krea_2_character_sheets_flux_2_klein_detailer/",
+    "level": "Workflow post",
+    "finding": "The author distinguishes a masked Klein detail pass from building Krea character sheets and reports anatomy problems with strongly posed identity images.",
+    "test": "Compare a neutral view with a turned one. Inspect the mask boundary if testing a local operation."
+  },
+  {
+    "url": "https://github.com/sempersatirica/comfy-workflows/blob/main/Flux2Klein9b/detailer/f2k9b-i2i-detailer.json",
+    "level": "Workflow inspection",
+    "finding": "The saved graph has a mask, reference conditioning, Euler, a six-step Flux2Scheduler and an active optional consistency LoRA.",
+    "test": "A direct four-step full-frame render tests a different method. Keep it as a control."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1qs2h6p/replace_this_character_workflow_with_flux2_klein/",
+    "level": "Workflow post",
+    "finding": "A user describes visual attributes from two references blending together. They propose simplifying the source of each cue before combining the images.",
+    "test": "Test removing unwanted clothing from the portrait reference. Discarding all scene wardrobe cues would conflict with the task."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1so8383/guide_complete_walkthrough_for_every_pipeline_in/",
+    "level": "Practitioner guide",
+    "finding": "The guide separates native generation from reference editing and describes four-step distilled sampling in a multi-branch community workflow.",
+    "test": "Use four-step Klein as a starting point. Verify reference paths in JSON and compare more steps only when needed."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ykrhnf/what_i_learned_from_500_gens_trying_to_make_one/",
+    "level": "Scope exclusion",
+    "finding": "A widely surfaced 500-generation account is about matching fantasy card art and selecting favourites.",
+    "test": "Exclude it from portrait realism claims even though the headline names a tested generator."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1rv6juw/fixing_the_plastic_look_in_flux2_klein_9b_with/",
+    "level": "Low-confidence report",
+    "finding": "The poster attributes better detail to a Klein consistency LoRA and links a commercial editing service. Several variables could affect the examples.",
+    "test": "Test weight zero and one on the same latent before drawing conclusions. Treat copying and detail as different questions."
+  },
+  {
+    "url": "https://arxiv.org/abs/2412.13155",
+    "level": "Evaluation study",
+    "finding": "F-Bench separates face-generation, personalization and restoration issues and introduces annotated face quality data.",
+    "test": "Record identity change and visible defects independently. A recognizable person can still look implausible."
+  },
+  {
+    "url": "https://arxiv.org/abs/2412.04086",
+    "level": "Evaluation study",
+    "finding": "BodyMetric studies perceived human body realism using multimodal signals and observer labels, with emphasis on pose and missing or extra parts.",
+    "test": "Audit joints, hands, body outlines and contact with objects as well as the face."
+  },
+  {
+    "url": "https://arxiv.org/abs/2611.32232",
+    "level": "Identity method",
+    "finding": "MYSTIQUE addresses driving-image identity leaking through multiple conditioning paths. Its training and recognition results concern a specific model.",
+    "test": "Trace every branch that consumes each picture. Compare one view to additional views with a neutral expression."
+  },
+  {
+    "url": "https://arxiv.org/abs/2601.15288",
+    "level": "Face transfer method",
+    "finding": "APPLE treats attribute preservation as a separate objective and discusses the limitations of conditional inpainting with masks.",
+    "test": "Compare gaze, skin tone and lighting against the source scene with or without a recognizable identity."
+  },
+  {
+    "url": "https://arxiv.org/abs/1806.04171",
+    "level": "Camera research",
+    "finding": "A Google phone portrait pipeline synthesizes defocus from person segmentation and depth cues. It describes a particular generation of phone cameras.",
+    "test": "Keep a normally focused background when the inspiration has one. Check transitions at hair, earrings and railings."
+  },
+  {
+    "url": "https://arxiv.org/abs/1910.11336",
+    "level": "Camera research",
+    "finding": "A low-light phone imaging pipeline can obtain sharp colour through burst processing in difficult illumination.",
+    "test": "Do not assume genuine phone photos must be grainy or blurry. Compare flash and outdoor daylight separately."
+  },
+  {
+    "url": "https://arxiv.org/abs/2609.11134",
+    "level": "Dataset caveat",
+    "finding": "LAION-Mobile studies detectors on computationally processed phone photographs. Its coverage of recent handsets is limited.",
+    "test": "Avoid using detector outputs as the target or ground truth for human judgement."
+  },
+  {
+    "url": "https://arxiv.org/abs/2205.13489",
+    "level": "Colour perception study",
+    "finding": "The authors study colour differences on complex smartphone photographs, where simple patch comparisons have limited scope.",
+    "test": "Inspect comparable materials and shadows rather than deciding based on global saturation alone."
+  },
+  {
+    "url": "https://arxiv.org/abs/2609.04151",
+    "level": "Identity benchmark",
+    "finding": "The benchmark distinguishes how different generation methods encode subject appearance and discusses identity drift with changes in viewpoint.",
+    "test": "Separate a frozen first image from a new composition, and hold out camera angles."
+  },
+  {
+    "url": "https://arxiv.org/abs/2501.09756",
+    "level": "Relighting method",
+    "finding": "SynthLight models facial pixels as responding to changes in the environment. The method is trained on rendered heads and natural photographs.",
+    "test": "Check whether flash direction and exposure make sense across the subject. A uniform colour wash cannot reconstruct cast shadows."
+  },
+  {
+    "url": "https://github.com/H2logs/Fix-plastic-skin-improve-realism/blob/main/I2I_Z_image_turbo_realism.json",
+    "level": "Workflow inspection",
+    "finding": "The outer graph passes INT8 ConvRot and the word realism to nodes 66 and 67 via links 109 and 115. The subgraph stores BF16 and a different prompt as defaults. Qwen 4B, AE, shift 3, five steps of DPM++ 2M SDE with Beta, CFG 1 and denoise 0.33 are shared.",
+    "test": "Run a BF16 adaptation on each frozen frame against an AE round trip and lighter strengths. Disclose the weight change."
+  },
+  {
+    "url": "https://github.com/H2logs/Fix-plastic-skin-improve-realism/blob/main/krea2_turbo_Realism_Zimage.json",
+    "level": "Workflow inspection",
+    "finding": "The top-level widgets select INT8 ConvRot in both the Krea and Z-Image subgraphs. The Z-Image widget values match the standalone version except for the seed.",
+    "test": "Count this as the same recipe. Read all exposed inputs before interpreting the internal defaults."
   }
 ]

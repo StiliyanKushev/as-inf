@@ -1,0 +1,155 @@
+"""Build a standalone, offline contact sheet from verified local study files."""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+from collections import Counter
+
+from runner import sha
+
+TITLES={
+    "A":"Krea · 017 and the stages of an edit",
+    "K":"Klein · six routes to Alex",
+    "B":"Krea · wardrobe and reference crop",
+    "C":"Krea · prompt and eyewear",
+    "D":"Krea · framing and alignment",
+    "E":"Krea · eye colour across seeds",
+    "F":"Klein · light, pose and angle",
+    "G":"Klein · one view or four",
+    "H":"Klein · additional seeds",
+    "Z":"Z-Image · texture after editing",
+    "archive":"Earlier beach sweep",
+}
+STAGES={"source":"Reference","scene":"Scene","identity":"After identity",
+        "grade":"After grading","final":"Final","post":"Post size","roundtrip":"Codec only"}
+PRIORITY=("identity","scene","final","post","grade","source")
+LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
+        "outfit_omit":"Omit eye colour","repeat":"Replay","id_repeat":"Full portrait",
+        "control":"017 control","ge_crop":"General · cropped","ge_crop_explicit":"General · crop + outfit",
+        "id_crop":"Identity · cropped","id_explicit":"Identity · outfit","id_crop_explicit":"Identity · crop + outfit",
+        "aligned_low":"Aligned 0.2","aligned1":"Aligned 1","aligned2":"Aligned 2","shifted":"75% overlap",
+        "beside2":"Beside 2","beside6":"Beside 6","roles":"Explicit image roles","short":"Conditional glasses",
+        "light":"Describe the light","left":"Left portrait","right":"Right portrait","single":"One enlarged view",
+        "implicit":"No glasses instruction","grid":"Four views","grid_simple":"Four views · Simple",
+        "grid_label":"Four views · short text","one_label":"One view · short text",
+        "second_crop":"Krea + Klein · crop","second_full":"Krea + Klein · full",
+        "z33":"Realism · 0.33","z22":"Realism · 0.22","z15":"Realism · 0.15",
+        "z33blank":"No prompt · 0.33","z33phone":"Phone · 0.33","z33inner":"Inner prompt · 0.33",
+        "direct":"Direct","direct_two":"Direct · two views","restage":"Text and portrait",
+        "trained":"Trained LoRA","id_smile":"Smile portrait","clean_stack":"General Edit only"}
+SCENES=["beach","stairs","plaza","shop","empty","kitchen","bus"]
+
+
+def label(name):
+    return LABELS.get(name,name.replace("_"," ").capitalize())
+
+
+def inside(root,value):
+    p=root/value
+    if not p.resolve().is_relative_to(root.resolve()) or not p.is_file():
+        raise ValueError(f"Bad path {value}")
+    return p
+
+
+def peek(root,rel,size,cache):
+    path=inside(root,rel)
+    if path.suffix.lower() not in (".png",".jpg",".webp"):
+        raise ValueError(path)
+    thumb=cache/(hashlib.sha256((rel+str(size)+str(path.stat().st_mtime_ns)).encode()).hexdigest()[:26]+".jpg")
+    if not thumb.is_file():
+        subprocess.run(["magick",str(path),"-thumbnail",f"{size}x{2*size}>","-strip",
+                        "-sampling-factor","4:4:4","-quality","87",str(thumb)],check=True)
+    return thumb.relative_to(root).as_posix()
+
+
+def assemble(root,batches,size=350):
+    cache=root/"review"/"thumbs"
+    cache.mkdir(parents=True,exist_ok=True)
+    if shutil.which("magick") is None:
+        raise RuntimeError("ImageMagick 7 is needed to prepare the offline previews.")
+    metrics={}
+    for csvfile in sorted(root.glob("*.csv"),key=lambda f:f.stat().st_mtime_ns):
+        with csvfile.open() as inp:
+            for r in csv.DictReader(inp):
+                if r.get("path"):
+                    metrics[r["path"]]=r
+    data=[]
+    for batch in batches:
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+",batch):
+            raise ValueError(batch)
+        start=len(data)
+        if batch=="archive":
+            for path,r in metrics.items():
+                if r["batch"]!="archive":
+                    continue
+                settings={k:r[k] for k in ("sampler","scheduler","steps","cfg","mode","alex",
+                                            "general","fame","engine","fourth","color") if k in r}
+                data.append(dict(batch=batch,scene=r["scene"],seed=r["seed"],variant=r["variant"],
+                                 label=label(r["variant"]),params=settings,outputs={"final":path}))
+        else:
+            for file in sorted((root/batch).glob("*/result.json")):
+                obj=json.loads(file.read_text())
+                if obj.get("status")!="success" or not obj.get("files"):
+                    raise ValueError(file)
+                graph_path=file.parent/"prompt.json"
+                graph=json.loads(graph_path.read_text())
+                if hashlib.sha256(json.dumps(graph,sort_keys=True,allow_nan=False).encode()).hexdigest()!=obj["graph_sha256"]:
+                    raise ValueError(f"Graph changed in {file.parent}")
+                params=obj["params"]
+                outputs={}
+                for stage,item in obj["files"].items():
+                    f=inside(file.parent,item["file"])
+                    if sha(f)!=item["sha256"]:
+                        raise ValueError(f"Changed image at {f}")
+                    outputs[stage]=f.relative_to(root).as_posix()
+                data.append(dict(batch=batch,scene=params["scene"],seed=str(params["seed"]),
+                                 variant=params["variant"],label=label(params["variant"]),outputs=outputs,
+                                 graph=graph_path.relative_to(root).as_posix(),
+                                 seconds=round(obj["seconds"],1),suite=params["suite"]))
+        if len(data)==start:
+            raise ValueError("No complete cases for "+batch)
+    for row in data:
+        row["default"]=next((s for s in PRIORITY if s in row["outputs"]),next(iter(row["outputs"])))
+        row["previews"]={}
+        row["info"]={}
+        for stage,path in row["outputs"].items():
+            row["previews"][stage]=peek(root,path,size,cache)
+            r=metrics.get(path,{})
+            row["info"][stage]={k:r[k] for k in ("width","height","side_ratio","face_luma",
+                                                 "alex_reserve","dark_pct","light_pct") if r.get(k)}
+        key="/".join([row["batch"],row["scene"],row["seed"],row["variant"]])
+        row["id"]=hashlib.sha256(key.encode()).hexdigest()[:10]
+    if len({r["id"] for r in data})!=len(data):
+        raise ValueError("Duplicate cases")
+    data.sort(key=lambda r:(batches.index(r["batch"]), SCENES.index(r["scene"]) if r["scene"] in SCENES else 100,
+                            r["seed"]!="27012026",r["seed"],r["variant"]))
+    return data
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root",type=Path)
+    parser.add_argument("batches",nargs="+")
+    parser.add_argument("--size",type=int,default=350)
+    args=parser.parse_args()
+    root=args.root.resolve()
+    data=assemble(root,args.batches,args.size)
+    payload=json.dumps(dict(items=data,titles=TITLES,stages=STAGES,library=(root/"library/index.html").exists()),
+                       ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
+    html=Path(__file__).with_name("gallery.html").read_text().replace("/*DATA*/null",payload)
+    target=root/"index.html"
+    if target.exists() and "alexlab-gallery" not in target.read_text():
+        raise FileExistsError(target)
+    target.with_suffix(".tmp").write_text(html)
+    target.with_suffix(".tmp").replace(target)
+    print(target,len(data),Counter(x["batch"] for x in data))
+
+
+if __name__=="__main__":
+    main()

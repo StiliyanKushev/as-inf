@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="alexlab-gallery">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Alex · Photo review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2ed;color:#242821;font-family:system-ui,sans-serif;font-size:15px;line-height:1.45}
+header,main{max-width:1780px;margin:auto;padding:20px 4vw}header{padding-bottom:0}nav,.line,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav{border-bottom:1px solid #d5d4cb;padding-bottom:15px;font-size:13px;font-weight:600}nav b{letter-spacing:.11em}
+nav b:before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:#c25432;margin-right:8px}a{color:inherit;text-underline-offset:3px}
+nav a,.push{margin-left:auto}h1{font:normal clamp(36px,4vw,63px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:28px 0 7px}
+h2{font-size:20px;letter-spacing:-.03em}p{margin:6px 0;color:#60665e}button,select,.btn{font:inherit;color:inherit;background:#fcfbf7;border:1px solid #cccdc3;border-radius:7px;line-height:1.25;padding:10px 12px;cursor:pointer;min-height:42px}
+button:hover,select:hover,.btn:hover{border-color:currentColor}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #cd622d;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}button.active,.go{color:#fff;background:#254e42;border-color:#254e42}.filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+label{display:flex;flex-direction:column;gap:6px;max-width:100%;font-size:12px;font-weight:600;letter-spacing:.02em}
+select{max-width:100%;font-size:14px;font-weight:500;min-width:120px}.filters label:first-child{min-width:min(310px,100%);flex:2}
+.filters label:nth-child(4){flex:1}.filters button,.line button{font-size:14px}.line{margin:17px 0 14px;padding-top:14px;border-top:1px solid #d5d4cb}
+#count{font-size:14px;color:#575e53}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:22px 15px}
+figure{margin:0;min-width:0}figure>button{padding:0;overflow:hidden;border:0;background:#e4e3de;display:block;width:100%;border-radius:8px}
+figure img{display:block;aspect-ratio:4/5;width:100%;object-fit:contain;transition:opacity .15s}figure>button:hover img{opacity:.87}figcaption{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:8px}figcaption b{font-size:15px;display:block}figcaption div{min-width:0;overflow-wrap:anywhere}figcaption small{color:#676d62;font-variant-numeric:tabular-nums}
+.pin{font-size:13px;border-radius:7px;padding:8px 11px;min-height:36px}#more{display:block;margin:28px auto}button[hidden],a[hidden],div[hidden]{display:none!important}
+dialog{background:#171a18;color:#f8f6f1;width:min(1500px,98vw);max-width:98vw;height:96dvh;max-height:96dvh;border:0;border-radius:10px;padding:15px;overflow:auto}
+dialog::backdrop{background:#090c09df}dialog .line{margin:0 0 12px;padding:0;border:0}dialog button,dialog .btn{font-size:14px;border-color:#59615a;background:#272e29;color:#fff;text-decoration:none}
+#view{display:flex;justify-content:center;gap:14px}.pane{min-width:0;flex:1;text-align:center}.pane img{display:block;width:100%;height:calc(96dvh - 216px);min-height:240px;object-fit:contain;background:#101210;margin:0 auto 10px;border-radius:5px}
+.pane strong{display:block;margin:5px 0}.pane small{color:#bbc6bd;font-variant-numeric:tabular-nums}.actions{justify-content:center;margin:9px auto}.actions button.active{background:#ede8df;color:#161915}.actions button,.actions a{padding:7px 10px;min-height:34px}
+#view.zoom{justify-content:start;overflow:auto;align-items:start}#view.zoom .pane{flex:none}#view.zoom .pane img{width:auto;height:auto;max-width:none;object-fit:fill}
+#reviewBar{font-size:13px}#status{font-size:13px;color:#8e341c}#note{max-width:80ch;font-size:14px}footer{margin:0 0 42px;font-size:13px}
+@media(min-width:1450px){#grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:680px){header,main{padding:13px 15px}header{padding-bottom:4px}h1{margin-top:20px}.filters{gap:9px}.filters label{flex:1;min-width:39%}.filters label:first-child{min-width:100%}select{min-width:0}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 9px}figcaption{display:block}figcaption b{font-size:13px}figcaption small{font-size:11px}.pin{font-size:12px;min-height:34px;margin-top:6px;padding:6px 12px}
+#view{flex-direction:column}#view.zoom{display:block}#view:has(.pane+.pane) img{height:30dvh;min-height:150px}.pane img{height:53dvh}.actions{gap:4px}dialog{padding:9px}dialog button,dialog .btn{font-size:12px;min-height:32px}.actions button,.actions a{padding:5px 8px}dialog .line{gap:4px}.line .push{margin-left:0}nav{font-size:12px}.line{gap:5px}.line button{padding:8px}#count{flex-basis:100%}#reviewBar{display:none}}
+</style></head>
+<body><header><nav><b>ALEX LAB</b><span>Private photo review</span><a id="library" href="library/index.html">Source library ↗</a></nav>
+<h1>Review the photographs</h1>
+<p id="summary"></p></header>
+<main><div class="filters">
+<label>Study<select id="batch"></select></label><label>Scene<select id="scene"></select></label>
+<label>Seed<select id="seed"></select></label><label>Stage<select id="stage"></select></label>
+<button id="blind" aria-pressed="false">Hide settings</button></div>
+<div class="line"><strong id="count"></strong><span id="reviewBar">Pin two photographs for a side-by-side comparison.</span>
+<button id="clear" class="push" disabled>Clear</button><button id="compare" class="go" disabled>Compare</button></div>
+<p role="status" id="status"></p><div id="grid"></div><button id="more" hidden>Load more</button>
+<footer><p id="note">Select a photograph to see its available stages and original file. Pins stay selected when you change studies. Hidden settings also shuffle the tiles. The shuffle and pins last until you reload this page.</p>
+<p>No uploads or trackers. Previews use reduced JPEGs. Full-size files may contain the generation graph and prompt.</p></footer></main>
+<dialog id="viewer" aria-label="Photograph viewer"><div class="line">
+<button id="back" aria-label="Previous photograph">← Prev</button><button id="next" aria-label="Next photograph">Next →</button>
+<button id="zoom">View 1:1</button><button id="reveal">Hide settings</button><button class="push" id="close">Close ×</button>
+</div><div id="view"></div></dialog>
+<script>
+const data=/*DATA*/null, $=id=>document.getElementById(id);
+const el=(name,t,c)=>{const a=document.createElement(name);if(t!=null)a.textContent=t;if(c)a.className=c;return a};
+const button=(txt,fn,cls)=>{let b=el('button',txt,cls);b.onclick=fn;return b};
+const opt=(s,k,v)=>{s.add(new Option(v,k))};
+const uniq=arr=>[...new Set(arr)], records=data.items;
+let filters=['batch','scene','seed','stage'], groups=uniq(records.map(x=>x.batch));
+const specific=records.filter(x=>x.batch!=='archive').length,archive=records.length-specific;
+$('summary').textContent=specific+' new trials · '+(archive?archive+' earlier results · ':'')+records.reduce((a,x)=>a+Object.keys(x.outputs).length,0)+' saved images including intermediate stages';
+$('library').hidden=!data.library;
+opt($('batch'),'all','All new studies');
+groups.forEach(k=>opt($('batch'),k,(k==='archive'?'':k+'   /   ')+(data.titles[k]||k)));
+let blind=false, order=[], pins=[], visible=[],limit=30, active=[], position=-1, zoom=false;
+let cap=s=>s[0].toUpperCase()+s.slice(1), displayStage=x=>data.stages[x]||cap(x);
+function inGroup(x){let b=$('batch').value;return b==='all'?x.batch!=='archive':x.batch===b}
+function update(event=null){
+ const start=event?filters.indexOf(event.target.id):0;
+ let rows=records.filter(inGroup);
+ for(let i=1;i<filters.length;i++){
+  const k=filters[i],s=$(k),prev=s.value;
+  if(i>start){
+   s.replaceChildren();opt(s,'',k==='stage'?'Study output':'All '+k+'s');
+   const available=uniq(k==='stage'?rows.flatMap(r=>Object.keys(r.outputs)):rows.map(r=>r[k]));
+   available.forEach(v=>opt(s,v,k==='stage'?displayStage(v):cap(v)));
+   s.value=available.includes(prev)&&!(k==='stage'&&start===0)?prev:'';
+  }
+  if(s.value)rows=rows.filter(r=>k==='stage'?s.value in r.outputs:r[k]===s.value)
+ }
+ visible=rows.map(r=>({r,stage:$('stage').value||r.default}));
+ if(blind)visible.sort((a,b)=>order.indexOf(a.r.id)-order.indexOf(b.r.id));
+ limit=30;render()
+}
+function heading(t){
+ return blind?'Frame '+t.r.id.slice(0,5).toUpperCase():t.r.batch+' / '+t.r.label
+}
+function sub(t){return cap(t.r.scene)+' · '+(blind?'':t.r.seed+' · ')+displayStage(t.stage)}
+function pressed(b,on){b.setAttribute('aria-pressed',String(on));b.classList.toggle('active',on)}
+const key=t=>t.r.id+'-'+t.stage;
+function pinned(t){return pins.some(p=>key(t)===key(p))}
+function toggle(t){
+ let i=pins.findIndex(p=>key(p)===key(t));
+ if(i>=0)pins.splice(i,1);else if(pins.length>=2){$('status').textContent='Two frames are pinned. Remove one or clear both first.';return}
+ else pins.push({...t});$('status').textContent='';refreshPins()
+}
+function pinButton(t){
+ let b=button('',()=>toggle(t),'pin');b.dataset.pin=key(t);return b
+}
+function refreshPins(){
+ $('clear').disabled=pins.length===0;$('compare').disabled=pins.length!==2;$('compare').textContent='Compare ('+pins.length+'/2)';
+ document.querySelectorAll('[data-pin]').forEach(b=>{let yes=pins.some(t=>key(t)===b.dataset.pin);b.textContent=yes?'Pinned ✓':'Pin';pressed(b,yes)})
+}
+function render(){
+ $('count').textContent=visible.length+' '+(visible.length===1?'case':'cases');
+ $('grid').replaceChildren();$('status').textContent='';
+ visible.slice(0,limit).forEach((t,index)=>{
+  const f=el('figure'),b=button(null,()=>openView([t],index)),img=el('img');
+  img.loading='lazy';img.decoding='async';img.alt=heading(t)+' · '+sub(t);img.src=t.r.previews[t.stage];
+  b.append(img);const meta=el('figcaption'),d=el('div');d.append(el('b',heading(t)),el('small',sub(t)));meta.append(d,pinButton(t));
+  f.append(b,meta);$('grid').append(f)
+ });
+ $('more').hidden=visible.length<=limit;$('more').textContent='Load '+Math.min(30,Math.max(0,visible.length-limit))+' more';
+ for(let b of [$('blind'),$('reveal')]){b.textContent=blind?'Reveal settings':'Hide settings';pressed(b,blind)}
+ refreshPins()
+}
+function anchor(title,url){
+ let a=el('a',title,'btn');a.target='_blank';a.rel='noopener';a.href=url;return a
+}
+function draw(){
+ let v=$('view');v.classList.toggle('zoom',zoom);$('zoom').textContent=zoom?'Fit screen':'View 1:1';v.replaceChildren();
+ $('back').hidden=$('next').hidden=active.length!==1||visible.length<2;
+ active.forEach((t,i)=>{
+  const pane=el('div',null,'pane'),img=el('img'),actions=el('div',null,'actions'),steps=el('div',null,'actions');
+  img.src=t.r.outputs[t.stage];img.alt=heading(t);let info=t.r.info[t.stage];
+  pane.append(img,el('strong',(active.length>1?(i?'B   ·   ':'A   ·   '):'')+heading(t)),
+    el('small',sub(t)+(info.width?' · '+info.width+' × '+info.height:'')));
+  for(let stage of Object.keys(t.r.outputs)){
+   if(Object.keys(t.r.outputs).length>1)steps.append(button(displayStage(stage),()=>{t.stage=stage;draw()},stage===t.stage?'active':''))
+  }
+  actions.append(anchor('Open PNG ↗',t.r.outputs[t.stage]),pinButton(t));
+  if(!blind&&t.r.graph)actions.append(anchor('API graph ↗',t.r.graph));
+  if(!blind&&t.r.params)pane.append(el('small',Object.entries(t.r.params).map(([k,x])=>k+' '+x).join(' · ')));
+  pane.append(steps,actions);v.append(pane)
+ });refreshPins()
+}
+function openView(rows,i=-1){position=i;active=rows.map(x=>({...x}));zoom=false;draw();$('viewer').showModal()}
+function move(by){if(position<0||active.length!==1)return;position=(position+by+visible.length)%visible.length;active=[{...visible[position]}];draw()}
+function blindToggle(){
+ blind=!blind;
+ if(blind){order=records.map(x=>x.id);for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
+ update({target:$('stage')});if($('viewer').open){if(active.length===1)position=visible.findIndex(x=>x.r.id===active[0].r.id);draw()}
+}
+filters.forEach(k=>$(k).onchange=update);
+$('more').onclick=()=>{limit+=30;render()};$('blind').onclick=$('reveal').onclick=blindToggle;
+$('compare').onclick=()=>openView(pins);$('clear').onclick=()=>{pins=[];$('status').textContent='';refreshPins()};
+$('zoom').onclick=()=>{zoom=!zoom;draw()};$('close').onclick=()=>$('viewer').close();
+$('next').onclick=()=>move(1);$('back').onclick=()=>move(-1);
+$('viewer').onkeydown=e=>{if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)};
+$('batch').value=groups.includes('E')?'E':groups[0];update();
+</script></body></html>

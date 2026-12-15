@@ -10,6 +10,8 @@ from assets import TABLE
 from experiment import (DEFAULT, DEFAULT_OLD, PHRASES, SEEDS, ablations, wearing, transfer,
                         composition)
 from klein import variants
+from finish import pose, structure, zfinish
+from gallery import inside
 from recipes import SUITES
 from runner import check_name, graph_from_ui, sha, Session, stage_graph
 
@@ -92,6 +94,40 @@ class Trials(unittest.TestCase):
             a["52"]["inputs"]["prompt"]=a["52"]["inputs"]["prompt"].replace(
                 " pale clear blue eyes,", "")
             self.assertEqual(a,b)
+
+    def test_frozen_edits(self):
+        for scene in PHRASES:
+            p = {name:g for name,g,_ in pose(scene,SEEDS[0])}
+            self.assertEqual(p["repeat"],dict(variants(scene,SEEDS[0]))["second_crop"])
+            g = {name:graph for name,graph,_ in structure(scene,SEEDS[0])}
+            a = p["short"]
+            a["13"]["inputs"]["text"] = a["13"]["inputs"]["text"].replace(
+                "glasses if present, ", "")
+            self.assertEqual(a,g["implicit"])
+            self.assertEqual(sum(v["class_type"]=="ImageStitch" for v in g["grid"].values()),3)
+            for name,graph,stages in zfinish(scene,SEEDS[1]):
+                prompt,keys = stage_graph(graph,"Lab/Z",stages)
+                self.assertEqual(set(keys.values()),{"source","roundtrip","final"})
+                self.assertEqual(prompt["69"]["inputs"]["seed"],SEEDS[1])
+                self.assertEqual(prompt["100"]["inputs"]["image"],
+                                 f"alexlab_K_{scene}_{SEEDS[0]}.png")
+                self.assertEqual(prompt["81"]["inputs"]["samples"],["80",0])
+                self.assertFalse(any("Scale" in n["class_type"] for n in prompt.values()))
+                if name=="z33":
+                    self.assertEqual(prompt["67"]["inputs"]["text"],"realism")
+                    self.assertEqual(prompt["69"]["inputs"]["denoise"],.33)
+
+    def test_gallery_paths(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)/"study"
+            root.mkdir()
+            (root/"photo.png").touch()
+            (root.parent/"other.png").touch()
+            (root/"link.png").symlink_to(root.parent/"other.png")
+            self.assertEqual(inside(root,"photo.png"),root/"photo.png")
+            for path in ("../other.png","link.png","missing.png"):
+                with self.assertRaises(ValueError):
+                    inside(root,path)
 
     def test_manifest(self):
         for spec in TABLE.values():

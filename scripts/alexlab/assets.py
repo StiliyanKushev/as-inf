@@ -42,7 +42,8 @@ def fetch(root, record, *, verify_only=False):
         print(f"Fetching {target.name} from byte {size} of {record['bytes']}", flush=True)
         subprocess.run(["curl", "--disable", "--fail", "--location", "--proto", "=https",
                         "--proto-redir", "=https", "--silent", "--show-error", "--retry", "2",
-                        "--connect-timeout", "15", "--max-time", "720", "-C", "-",
+                        "--connect-timeout", "15", "--max-time", "7200",
+                        "--speed-limit", "32768", "--speed-time", "90", "-C", "-",
                         "--output", str(part), url], check=True)
     check(part, record)
     if target.exists():
