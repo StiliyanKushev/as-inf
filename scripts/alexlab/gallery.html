@@ -158,6 +158,9 @@ function draw(){
   if(!blind&&info.repetition){
    pane.append(el('small','Check repeated details '+Math.round(+info.offset_x/6.4)+'% of the width apart. Repeating patterns can be intentional.'));
   }
+  if(!blind&&+info.large_faces>1){
+   pane.append(el('small','Check the foreground. The detector found '+info.large_faces+' faces of similar size.'));
+  }
   pane.append(steps,actions);v.append(pane)
  });refreshPins()
 }

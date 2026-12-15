@@ -49,6 +49,14 @@ class Spatial(unittest.TestCase):
         with self.assertRaises(ValueError):
             edges(a[:600,:480])
 
+    def test_prominent_faces(self):
+        from measure import comparable_faces
+        self.assertEqual(comparable_faces([]),0)
+        boxes=np.array([[100,53,60,78],[240,90,58,71],[390,106,14,18]])
+        self.assertEqual(comparable_faces(boxes),2)
+        self.assertEqual(comparable_faces(boxes[::-1]),2)
+        self.assertEqual(comparable_faces(boxes[1:]),1)
+
     def test_phone_files(self):
         from phone_files import target, records
         from pathlib import Path

@@ -1354,5 +1354,17 @@
     "level": "User report",
     "finding": "The photographer reports a desaturated appearance after uploading phone images and describes several profile-assignment and conversion attempts.",
     "test": "Keep social-platform upload, source decoding, model changes and browser viewing separate. A local ComfyUI test does not measure Instagram processing."
+  },
+  {
+    "url": "https://arxiv.org/abs/2405.14828",
+    "level": "Seed study",
+    "finding": "The authors reported recurring effects of noise seeds on composition, including subject positions and scales, and on features such as borders across prompts.",
+    "test": "When two women appear, repeat the same seed across instruction changes and a second seed across the same treatments. Avoid claims that a seed works across unrelated model families."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1tmejgc/rererence_conditioning_reference_image_in_flux/",
+    "level": "Practitioner disagreement",
+    "finding": "Two participants give conflicting accounts of the reliability of numbered reference labels and propose reversing the order of the input images and directions.",
+    "test": "A valid order check needs both image order and the matching language varied. Subject visibility and lighting still matter when comparing identity reference use."
   }
 ]

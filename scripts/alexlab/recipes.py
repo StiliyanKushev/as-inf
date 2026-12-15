@@ -371,6 +371,25 @@ def singular(template,old,scene,seed):
             yield scene_only(f"{alignment}_{caption}",g)
 
 
+def doubling(template,old,scene,seed):
+    """Reproduce a double subject and isolate language from conditioning."""
+    for label,clause,stop,tail in (
+        ("second",NEXT,5,"text"),
+        ("moment",NEXT.replace("A second photograph a moment later","A moment later"),5,"text"),
+        ("no_visitors",NEXT.split(" Other visitors")[0],5,"text"),
+        ("plain","",5,"text"),
+        ("one"," One woman in the foreground. The other visitors are behind the railing.",5,"text"),
+        ("vision_tail",NEXT,5,"vision"),
+        ("patch_tail",NEXT,5,"patch"),
+        ("aligned",NEXT,8,"same"),
+    ):
+        g=compact_edit(first(template,scene,seed,mode=ALIGNED,boost=2.,
+                             prompt=ADJACENT[scene]+clause))
+        if stop<8:
+            split_euler(g,stop,tail)
+        yield scene_only(label,g)
+
+
 def edit_focus(template, old, scene, seed):
     for n,g,s,x in camera_edit(template,old,scene,seed):
         compact_edit(g)
@@ -619,6 +638,7 @@ SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
           "repeat_controls": repeat_controls, "adjacent":adjacent, "singular":singular, "timing":timing,
           "channel_controls":channel_controls,"margins":margins,"caption_test":caption_test,
+          "doubling":doubling,
           "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}

@@ -189,6 +189,19 @@ class Trials(unittest.TestCase):
             self.assertEqual(second[1]["1"]["inputs"]["crop_w"],.96)
             self.assertEqual([k for k in first[1] if first[1][k]!=second[1][k]],["1"])
 
+    def test_double_subject_controls(self):
+        args=self.base,DEFAULT_OLD,"plaza",31102025
+        trials={v:stage_graph(g,"Trial/T/x",out)[0] for v,g,out,_ in SUITES["doubling"](*args)}
+        controls={v:stage_graph(g,"Trial/T/x",out)[0] for v,g,out,_ in SUITES["timing"](*args)}
+        base=controls["text5"]
+        self.assertEqual(trials["second"],base)
+        self.assertEqual(trials["aligned"],controls["aligned"])
+        for label in ("moment","no_visitors","plain","one"):
+            self.assertEqual({k for k in base if base[k]!=trials[label][k]},{"30","32"})
+        for label in ("vision_tail","patch_tail"):
+            self.assertEqual(trials[label]["721"],base["721"])
+            self.assertEqual(trials[label]["36"]["inputs"]["start_at_step"],5)
+
     def test_captioned_take(self):
         from recipes import ADJACENT, NEXT
         from describe import REQUESTS

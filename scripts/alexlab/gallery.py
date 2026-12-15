@@ -48,6 +48,7 @@ TITLES={
     "JB":"Alex · new takes across seeds",
     "J5":"Alex · the five-step reference selected for the beach and plaza",
     "JD":"Krea · captioning and scene detail",
+    "JN":"Krea · duplicate foreground on the bridge",
     "JZ":"Alex · compare less texture on a new take",
     "S":"Preserve the scene · first mask test",
     "S2":"Preserve the scene · 8-bit mask",
@@ -113,7 +114,7 @@ def has_source(row):
     if batch in ("W","TE","T"):
         return row["variant"].startswith("edit_")
     return batch in ("A","B","C","D","E","F","G","H","Z","R","V","M","I",
-                     "J","JT","J2","J3","JA","JB","J5","JD","JZ","U","S","S2","SE","IC","IX")
+                     "J","JT","J2","J3","JA","JB","J5","JD","JZ","JN","U","S","S2","SE","IC","IX")
 
 
 def repeat_hint(r):
@@ -207,7 +208,7 @@ def assemble(root,batches,size=350):
             row["previews"][stage]=peek(root,path,size,cache)
             r=metrics.get(path,{})
             row["info"][stage]={k:r[k] for k in ("width","height","side_ratio","face_luma",
-                                                 "alex_reserve","dark_pct","light_pct","match_tiles",
+                                                 "alex_reserve","dark_pct","light_pct","match_tiles","large_faces",
                                                  "offset_x","offset_y","best","y_span") if r.get(k)}
             row["info"][stage]["repetition"]=repeat_hint(r)
         key="/".join([row["batch"],row["scene"],row["seed"],row["variant"]])

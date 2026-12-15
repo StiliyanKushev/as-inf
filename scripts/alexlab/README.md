@@ -184,6 +184,16 @@ python3 scripts/alexlab/assets.py --models "$lab/scratch/models" dx1 dx2
 python3 scripts/alexlab/finish.py --output "$lab/.." --inputs "$ui/input" --batch IX --suite versions --base-url "$url" --cooldown 32 --seconds 3600 --require-study-inputs --dry-run
 ~~~
 
+### Duplicate subjects
+
+The last plaza seed in J3 produced a second foreground woman under three different cutoffs. The JN controls repeat the exact five-step path, modify the text alone, then change which references influence the last three steps. They use the failing seed and one seed that previously gave a single subject.
+
+~~~sh
+python3 scripts/alexlab/experiment.py --output "$lab/.." --batch JN --suite doubling --scenes plaza --width 1024 --base-url "$url" --cooldown 30 --seconds 4800 --seeds 31102025 13042024 --dry-run
+~~~
+
+The `large_faces` column is a prompt for inspection. It counts large central detections over 62% of the largest eligible face area for scene, identity and final stages. The count uses bounding boxes alone. A real couple could also trigger it. A missed face or two very different scales can evade it. The offline viewer hides the notice in blind mode.
+
 ### Input colour and real camera check
 
 The [source list](camera_controls.json) includes the creator credit, license, original link and Wikimedia checksum for each of 21 publicly licensed phone captures. These are comparison measurements only. The files are never sent to an image model. Run this with the ComfyUI Python environment, OpenCV, Pillow and its LittleCMS support. It reads public files totaling about 100 MB. Set `ui` to the ComfyUI source folder and `lab` to your trial output directory.

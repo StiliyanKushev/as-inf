@@ -103,6 +103,14 @@ The reviewer compared the actual reference with three, four and five steps in a 
 
 The [colour audit](take_colour.py) downsamples all frames to the same size and computes CIELAB chroma, C* = √(a*² + b*²), over the frame. The beach median was 19.9 in the reference. For three, four and five steps respectively it was 10.6, 12.7 and 15.1. The plaza reference was 9.5 and the trials were 9.1, 9.0 and 8.8. A single fixed saturation multiplier would have a different effect in these two settings. Changes in how much of the frame is occupied by a palm tree, the sky or white trousers can also change the statistics. This measures a difference in the palette, not the intrinsic colour of any one object.
 
+### A different seed can change the number of people
+
+J3 repeats cutoffs three, four and five on two additional seeds, making 27 pictures including the nine matched J2 runs. On the plaza seed 31102025 two women in near-identical clothes pose next to one another at all three cutoffs. The other six plaza images have one main subject. Across the 18 J3 frames the size check flagged precisely those three. It counts central faces with more than 62% of the largest detected face area. A pair of bystanders at equal distance can also trigger it and occlusions can make it miss. It is a review flag. The three failures share a seed, so they represent **one failing condition**.
+
+At the beach the three-step versions change how the neckline sits and lose the hanging circular fixtures. Five keeps the fixtures in all three. Across the three seeds the median of each frame's median chroma is 10.5, 12.3 and 14.4 for three, four and five respectively, compared with 19.9 in the source. The same values for the plaza are 9.1, 8.9 and 8.9 against 9.5. On the stairs the percentage of near-black pixels ranges from a median of 39% at three to 36% at five, against 21% in the source. The upper landing on seed 13042024 acquired a small group of new people. More than one failure can be present in a picture.
+
+The [seed study](https://arxiv.org/abs/2405.14828) motivated a check with the same two seeds under a change of wording and a change of conditioning. It does not show that another model or canvas would duplicate a subject at the same seed.
+
 ### Checking the automatic scene text
 
 The [description audit](describe.py) runs the saved 4B Krea text encoder through the local ComfyUI 0.43 TextGenerate node. This reuses the loaded model as in [KreaReason](https://github.com/shootthesound/ComfyUI-KreaReason). It is a lab alternative to the earlier larger captioner. We inspected its text before any rendering.

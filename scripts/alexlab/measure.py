@@ -82,7 +82,8 @@ class Portrait:
             if len(self.reserve) != 6:
                 raise ValueError(f"Expected six separate reference candidates in {reserve}")
 
-    def features(self, bgr):
+    def prominent(self, bgr):
+        """Return plausible central faces by size. No identity processing here."""
         h, w = bgr.shape[:2]
         for width in (512, 896):
             size = (width, round(h * width / w))
@@ -95,10 +96,20 @@ class Portrait:
             eligible = [f for f in faces if f[2] >= .052*w and f[3] >= .05*h
                         and .14*w <= f[0]+f[2]/2 <= .86*w and f[1]+f[3]/2 <= .68*h]
             if eligible:
-                box = max(eligible, key=lambda x: x[2] * x[3])
-                p = self.rec.feature(self.rec.alignCrop(bgr, box)).flatten().copy()
-                return box, p / np.linalg.norm(p)
-        return None, None
+                return sorted(eligible,key=lambda x: float(x[2]*x[3]),reverse=True)
+        return []
+
+    def features(self, bgr):
+        faces=self.prominent(bgr)
+        if not faces:
+            return None, None
+        box=faces[0]
+        p = self.rec.feature(self.rec.alignCrop(bgr, box)).flatten().copy()
+        return box, p / np.linalg.norm(p)
+
+    def people(self, bgr):
+        faces=self.prominent(bgr)
+        return comparable_faces(faces)
 
     def summary(self, image):
         box, f = self.features(image)
@@ -123,6 +134,15 @@ class Portrait:
                     eye_tilt=round(float(angle), 1),
                     face_luma=round(float(roi.mean()), 2), face_range=round(float(spread), 2),
                     face_detail=round(float(np.mean(abs(local-cv.GaussianBlur(local,(5,5),1.0)))), 3))
+
+
+def comparable_faces(faces):
+    """Count faces over 62 percent of the largest area. Never compare identities."""
+    if not len(faces):
+        return 0
+    sizes=[float(x[2]*x[3]) for x in faces]
+    threshold=.62*max(sizes)
+    return sum(area>threshold for area in sizes)
 
 
 def band_summary(gray):
@@ -245,6 +265,8 @@ def main():
             img = read(path)
             info = pixels(img)
             name = meta["stage"]
+            if name in ("scene","identity","final"):
+                info["large_faces"]=portrait.people(img)
             if name in ("identity", "grade", "final", "post"):
                 if info["pixels_sha"] not in seen:
                     seen[info["pixels_sha"]] = portrait.summary(img)
