@@ -712,5 +712,53 @@
     "level": "Adapter card, archived",
     "finding": "A creator reports training a MOSS and a Krea variant with the same collection of phone photos. The recommended strengths differ by version and architecture.",
     "test": "Verify the file family and version before using a recommendation. Test each family against a bare checkpoint."
+  },
+  {
+    "url": "https://arxiv.org/abs/2304.05772",
+    "level": "Portrait quality study",
+    "finding": "PIQ23 compares 5,116 photos in 50 scenarios across roughly 100 phones. Exposure and detail are separate judgments.",
+    "test": "Keep each location fixed. Ask about highlight shape and fine detail separately from plausibility."
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.24048",
+    "level": "Human study, preprint",
+    "finding": "A study of 1,664 people found a 3.65 percentage point device gap on its specific portrait classification task. The photo pool and generators differ from ours.",
+    "test": "Do both phone-sized and full-resolution checks. This result cannot predict our own success rate."
+  },
+  {
+    "url": "https://arxiv.org/abs/2304.13023",
+    "level": "Human and detector benchmark",
+    "finding": "HPBench and MPBench report different error rates on a particular synthetic image corpus from earlier generators.",
+    "test": "Treat an automated number and an actual viewer preference as distinct outcomes. A detector cannot certify a user's experience."
+  },
+  {
+    "url": "https://arxiv.org/abs/2312.05476",
+    "level": "Perception research",
+    "finding": "The authors separate technical image issues, such as colour rendering, from scene plausibility and object relationships.",
+    "test": "Check geometry and duplicated groups separately from skin tones, noise and sharpness."
+  },
+  {
+    "url": "https://www.reddit.com/r/photography/comments/1b9xgr9/do_you_think_fake_bokeh_is_better_than_no_bokeh/",
+    "level": "Photography discussion",
+    "finding": "Photographers describe inconsistently blurred hair and object boundaries in computational portrait mode.",
+    "test": "Inspect railings, hair and objects in front of and behind the subject at their own distances. A soft background alone says little."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1s470qh/how_do_i_generate_ugly_raw_real_phone_photos_not/",
+    "level": "Phone style discussion",
+    "finding": "One contributor combines everyday-photo vocabulary with chromatic and exposure effects. Another points out analog-looking results.",
+    "test": "Include an untreated phone-language control. Avoid bundling digital and film cues."
+  },
+  {
+    "url": "https://link.springer.com/article/10.1186/s41235-025-00683-w",
+    "level": "Familiar face experiments",
+    "finding": "The authors report near-chance results under their own image selection and task, with limited benefit of knowing the face. The setup differs from whole-body social-media scenes.",
+    "test": "Evaluate more than a face crop and include subjects at conversation distance."
+  },
+  {
+    "url": "https://github.com/opencv/opencv/blob/5.x/doc/tutorials/imgproc/histograms/template_matching/template_matching.markdown",
+    "level": "OpenCV technical reference",
+    "finding": "The available template matching functions include mean-centred normalized correlation.",
+    "test": "Match high-pass tiles away from their own locations. Use the result as a pointer for inspection because repeated architecture is common."
   }
 ]

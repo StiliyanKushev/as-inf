@@ -30,6 +30,18 @@ The reviewer preferred the Klein finish in two early pairs. In the first pair, t
 
 The staircase exposes a possible cost. At 0.33 the median similarity to six additional synthetic portraits moved from 0.593 to 0.417. At 0.15 it was 0.550. For the other two scenes the score was similar or slightly higher at 0.33. The metric is a warning to inspect the small, brightly lit stair face, with no universal threshold. The six other portraits have no exact-file overlap with the training set but share a synthetic origin. Eyewear and angle affect face embeddings. The identity model's own training portraits would be an even weaker independent check.
 
+## Does a change of position create a new setting?
+
+In D, General Edit was active, with no style stacks. Euler, simple, eight steps, CFG 1, reference strength 2. Each location used one fixed seed. The numbers below show the horizontal motion in pixels of the largest group of matching edge tiles. A 640-pixel-wide analysis copy gives a quarter width of 160. The number in parentheses is the count of tiles in that group.
+
+| Scene | Aligned | Balanced 75% | Beside |
+|---|---|---|---|
+| Beach | 0 (62) | +160 (39) | 2 matches in largest group |
+| Stairs | +4 (58) | +160 (27) | 1 match |
+| Plaza | 0 (96) | +168 (48) | 0 matches |
+
+This agrees with a quarter-width positional shift. Parts of the old scene can follow that shift precisely. A smaller group of matches does not guarantee a better picture. The beside stairwell lost the expected stair layout. The direct beach shot changed some of the image while reproducing specific people. A separate within-image inspection caught the same cluster of people twice on the left of archived configuration 043, seed 13042024. Both defects are worth checking at full resolution.
+
 ## Where the choices came from
 
 - A [community Turbo phone recipe](https://www.reddit.com/r/StableDiffusion/comments/1v9gj77/nolora_krea_2_turbo_smartphone_realism_in_6ish/) motivated L. The four-by-five scenes are our own. [Pinned sampler code](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/samplers.py#L610) explains the CFG 1 result.

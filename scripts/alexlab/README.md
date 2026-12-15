@@ -131,6 +131,8 @@ Use --reserve only for six independently saved *synthetic* Alex portraits disjoi
 
 ## Research register
 
+For public discussions of scene control, camera and pose, run `python3 scripts/alexlab/scene_sources.py "$lab/library"`. Its search stage saves a sample plan separately from the first two catalogues. The global request limit applies even when the last entries in that sample have no discussions yet.
+
 [Sources and test implications](sources.json) separate claims by authors, users, benchmarks and actual workflows. literature.py makes bounded, paced public requests and caches them under a local library path. It stops on rate limiting. Browser extracts and public source files were collected separately. The complete local register distinguishes links, search snippets, opened extracts and retrieved text. Its URL counts are not counts of independent validations.
 
 The second search pass uses `python3 scripts/alexlab/related.py "$lab/library"` for more camera styles and identity methods. The searches can surface mirrors of the same model. Keep the primary card and treat reposts as pointers. The source index collapses exact duplicates, but manual review is still necessary when multiple sources describe a single experiment.
@@ -142,3 +144,17 @@ python3 scripts/alexlab/literature.py "$lab/library" cards --limit 120
 ```
 
 index.py checks every cited URL against the local cache. On a partial cache pass --notes followed by a local JSON file containing just the relevant annotations or an empty array. Do not publish the raw cache or personal media.
+
+## Check repeated details
+
+These are local inspection aids. The tests use OpenCV and NumPy. Both diagnostics analyze 640-pixel-wide copies in memory. They preserve the original files. The gallery flags candidates when settings are visible. Blind review hides the flags.
+
+```sh
+python3 scripts/alexlab/repeats.py "$lab" R D P --out "$lab/repeats.csv" --stages scene
+python3 scripts/alexlab/scene_match.py "$lab" A D R P --out "$lab/matches.csv" --stages scene source
+python3 scripts/alexlab/gallery.py "$lab" R P L E Z K A D
+```
+
+* **Within one photo**. The first command compares 48-pixel tiles of high-pass detail to non-neighboring areas on the same row, within 24 pixels vertically. It counts tiles that move together to within three pixels. A gallery cue requires five such matches, vertical movement at most five pixels and one match of at least 0.85. It can miss repetitions that change scale or orientation. Check railings, fences, hair, palms and shadows visually. The local thresholds are exploratory.
+* **Between a photo and its source**. The second command compares textured tiles on both sides to batch A's source render in a vertical range of ±64 pixels. The source cluster describes tiles with similar translations and a normalized correlation of at least 0.70. Direct matches move at most four pixels on each axis. A high count can indicate the original objects are still there. This check is deliberately insensitive to the middle of the picture. No person is identified.
+* The metrics use [OpenCV template matching](https://github.com/opencv/opencv/blob/5.x/doc/tutorials/imgproc/histograms/template_matching/template_matching.markdown). Synthetic texture tests cover exact copies, shifted copies, blank inputs and repeated subregions. A pattern match by itself says nothing about aesthetic quality.

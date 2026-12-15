@@ -1,0 +1,47 @@
+"""Spatial diagnostics. Use the same environment as measure.py to run these tests."""
+import unittest
+try:
+    import cv2
+    import numpy as np
+except ImportError:
+    cv2=None
+
+
+@unittest.skipIf(cv2 is None,"Needs OpenCV and NumPy")
+class Spatial(unittest.TestCase):
+    def setUp(self):
+        self.base=np.random.default_rng(42).integers(0,256,(800,640),np.uint8)
+
+    def test_self(self):
+        from scene_match import match
+        d=match(self.base,self.base)
+        self.assertEqual(d["searchable"],96)
+        self.assertEqual(d["direct_tiles"],96)
+        self.assertEqual(d["source_cluster"],96)
+        self.assertEqual(d["source_dx"],0)
+
+    def test_known_shift(self):
+        from scene_match import match
+        shifted=np.roll(self.base,160,1)
+        shifted[:,:160]=0
+        d=match(shifted,self.base)
+        self.assertEqual(d["direct_tiles"],0)
+        self.assertEqual(d["source_dx"],160)
+        self.assertGreaterEqual(d["source_cluster"],46)
+
+    def test_flat(self):
+        from scene_match import match
+        from repeats import check
+        zero=np.zeros_like(self.base)
+        self.assertEqual(check(zero)["match_tiles"],0)
+        self.assertEqual(match(zero,zero)["source_tiles"],0)
+
+    def test_copy(self):
+        from repeats import check
+        repeated=self.base.copy()
+        repeated[128:640,340:538]=self.base[128:640,40:238]
+        out=check(repeated)
+        self.assertGreaterEqual(out["match_tiles"],27)
+        self.assertEqual(out["offset_x"],300)
+        self.assertEqual(out["offset_y"],0)
+        self.assertLess(check(self.base)["match_tiles"],2)

@@ -93,6 +93,22 @@ class Trials(unittest.TestCase):
                 self.assertEqual(api["30"]["inputs"]["noise_seed"],SEEDS[0])
                 self.assertEqual("15" in api, name=="trained")
 
+    def test_repeat_controls(self):
+        def cases(suite):
+            return {name:stage_graph(g, "Lab/X", stages)[0] for name,g,stages,_ in
+                    SUITES[suite](self.base,DEFAULT_OLD,"beach",SEEDS[0])}
+        r,v=cases("reference_words"),cases("repeat_controls")
+        self.assertEqual(r["no_friend"],v["repeat"])
+        for name,graph in v.items():
+            changed=[k for k in graph if graph[k]!=v["repeat"][k]]
+            if name=="no_vision":
+                self.assertEqual(sorted(changed),["32","33"])
+                self.assertNotIn("image", graph["32"]["inputs"])
+            elif name!="repeat":
+                self.assertGreater(len(changed),0)
+                self.assertTrue(set(changed)<={"6","60","61","30","32"})
+            self.assertEqual(graph["16"]["inputs"]["source_image"],["13",0])
+
     def test_smaller_canvas(self):
         from experiment import set_canvas
         import copy
@@ -170,6 +186,16 @@ class Trials(unittest.TestCase):
                 self.assertEqual(g["83"]["inputs"]["images"],["65",0])
                 self.assertEqual(g["84"]["inputs"]["image"],["65",0])
                 self.assertEqual(g["84"]["inputs"]["crop"],"center")
+
+    def test_gallery_metrics(self):
+        from gallery import read_metrics
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            (p/"A.csv").write_text("path,batch,width,steps\na.png,A,1088,8\n")
+            (p/"echo.csv").write_text("path,batch,steps,match_tiles\na.png,A,,15\n")
+            (p/"other.csv").write_text("path,link\nexternal,other\n")
+            self.assertEqual(read_metrics(p),{"a.png":{"path":"a.png","batch":"A",
+                             "width":"1088","steps":"8","match_tiles":"15"}})
 
     def test_gallery_paths(self):
         with tempfile.TemporaryDirectory() as d:

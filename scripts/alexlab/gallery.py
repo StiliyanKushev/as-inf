@@ -30,6 +30,10 @@ TITLES={
     "T":"Krea · smartphone style LoRAs",
     "Q":"Krea · precision",
     "U":"Krea · negative conditioning during editing",
+    "TE":"Krea · phone adapters with a reference",
+    "V":"Krea · repeated scenes and reference placement",
+    "M":"MOSS · two-image editing",
+    "MT":"MOSS · text and phone lighting",
     "archive":"Earlier beach sweep",
 }
 STAGES={"source":"Reference","scene":"Scene","identity":"After identity",
@@ -82,17 +86,23 @@ def peek(root,rel,size,cache):
     return thumb.relative_to(root).as_posix()
 
 
+def read_metrics(root):
+    """Keep record dimensions and measurements from separate diagnostic passes."""
+    metrics={}
+    for csvfile in sorted(root.glob("*.csv"),key=lambda f:f.stat().st_mtime_ns):
+        with csvfile.open() as inp:
+            for r in csv.DictReader(inp):
+                if r.get("path") and r.get("batch"):
+                    metrics.setdefault(r["path"],{}).update({k:v for k,v in r.items() if v})
+    return metrics
+
+
 def assemble(root,batches,size=350):
     cache=root/"review"/"thumbs"
     cache.mkdir(parents=True,exist_ok=True)
     if shutil.which("magick") is None:
         raise RuntimeError("ImageMagick 7 is needed to prepare the offline previews.")
-    metrics={}
-    for csvfile in sorted(root.glob("*.csv"),key=lambda f:f.stat().st_mtime_ns):
-        with csvfile.open() as inp:
-            for r in csv.DictReader(inp):
-                if r.get("path"):
-                    metrics[r["path"]]=r
+    metrics=read_metrics(root)
     data=[]
     for batch in batches:
         if not re.fullmatch(r"[a-zA-Z0-9_-]+",batch):
@@ -136,7 +146,8 @@ def assemble(root,batches,size=350):
             row["previews"][stage]=peek(root,path,size,cache)
             r=metrics.get(path,{})
             row["info"][stage]={k:r[k] for k in ("width","height","side_ratio","face_luma",
-                                                 "alex_reserve","dark_pct","light_pct") if r.get(k)}
+                                                 "alex_reserve","dark_pct","light_pct","match_tiles",
+                                                 "offset_x","offset_y","best","y_span") if r.get(k)}
         key="/".join([row["batch"],row["scene"],row["seed"],row["variant"]])
         row["id"]=hashlib.sha256(key.encode()).hexdigest()[:10]
     if len({r["id"] for r in data})!=len(data):

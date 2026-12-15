@@ -1,0 +1,79 @@
+"""Sample public model cards and discussions about structural and scene control."""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+import re
+from urllib.parse import quote
+
+from literature import Public, SKIP, save
+
+# Small search variations cover the model authors' distinct spellings.
+QUERIES = (
+    "krea-2-pose krea2-pose krea2-depth krea-2-control krea2-control krea2-scene "
+    "krea-2-background krea2-inpaint krea2-lighting krea2-layout krea2-reference "
+    "krea2-outpaint krea-2-character krea2-character krea2-lora-consistency "
+    "moss-image-pose moss-image-light moss-image-control moss-image-depth "
+    "moss-image-scene moss-image-layout moss-image-canny moss-image-camera "
+    "moss-image-relight moss-image-identity moss-image-edit-hq moss-image-lora "
+    "moss-image-personalization moss-image-realistic moss-image-snapshot "
+    "h3-image-control h3-image-portrait h3-image-character h3-image-face h3-image-lora "
+    "flux2-klein-depth flux2-klein-pose flux.2-klein-pose klein-person "
+    "klein-camera klein-control klein-layout klein-albedo klein-scene klein-depth "
+    "klein-likeness klein-lighting klein-swap klein-restore klein-fidelity "
+    "klein-canny klein-refcontrol refcontrol-flux ref-controlnet "
+    "qwen-image-edit-pose qwen-image-edit-background qwen-image-edit-lighting "
+    "change-background relighting-lora pose-transfer photo-relight "
+    "pose-reference lighting-transfer subject-transfer photo-composition "
+    "depth-control reference-depth composition-control reference-identity "
+    "z-image-pose z-image-depth z-image-control z-image-context z-image-portrait "
+    "z-image-fidelity zimage-lighting zimage-controlnet zimage-reid "
+    "instafame phone-look skin-realism natural-photography realistic-snapshot "
+    "photo-refiner snapshot-lora identity-preservation image-harmonization"
+).split()
+TARGET = re.compile(r"krea|moss|klein|flux[. _-]?2|z[. _-]?image|qwen[. _-]?image|"
+                    r"h3[. _-]?image|photomaker|controlnet|re[-_]?light|harmoniz", re.I)
+STYLE = re.compile(r"consisten|control|identity|pose|reference|photo|camera|human|real|"
+                   r"background|light|depth|layout|scene|portrait|face|context|swap|"
+                   r"skin|canny|harmoniz|fidelity|preserv|character|instafame|reid|edit", re.I)
+OUT = re.compile(r"vide[o0]|child|girl|gguf|mlx|[. _-](q[248]|fp[48]|int[48])\b|onnx|tensorRT|"
+                 r"manhwa|manga|anime|cartoon|fantasy|game|naked|adult[-_]|violent", re.I)
+
+
+def collect(client, root, samples=120):
+    pool={}
+    for q in QUERIES:
+        url=f"api/models?search={quote(q)}&sort=downloads&direction=-1&limit=100"
+        for m in client.get(url,"catalog") or ():
+            mid=m["id"]
+            if not re.fullmatch(r"[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+",mid):
+                continue
+            if SKIP.search(mid) or OUT.search(mid) or not STYLE.search(mid):
+                continue
+            if not TARGET.search(mid+" "+" ".join(m.get("tags",[])[:14])):
+                continue
+            card=pool.setdefault(mid,dict(id=mid,queries=[],downloads=m.get("downloads",0),
+                                           likes=m.get("likes",0)))
+            card["queries"].append(q)
+    def score(m):
+        return m["likes"]+m["downloads"]**.5
+    # Cover less discussed controls before filling the sample with popular variants.
+    entries=sorted(pool.values(),key=score,reverse=True)
+    by_query=[next((e for e in entries if q in e["queries"]),None) for q in QUERIES]
+    keep=list(dict.fromkeys(e["id"] for e in by_query+entries if e))[:samples]
+    save(root/"catalog-scene.json",dict(in_scope=entries,queries=QUERIES,sampled=keep))
+    print("Scene control candidates",len(entries),"sampled",len(keep),flush=True)
+    client.cards(keep)
+    for name in keep:
+        if client.total>=client.limit:
+            break
+        client.discussions(name,6,1)
+    print("New requests",client.total,flush=True)
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("library",type=Path)
+    p.add_argument("--limit",type=int,default=325)
+    args=p.parse_args()
+    collect(Public(args.library,args.limit),args.library)

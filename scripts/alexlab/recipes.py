@@ -143,21 +143,54 @@ def observer(template, old, scene, seed):
             yield scene_only(label+"_"+prefix,txt(template,scene,seed,prompt=clause+body+FOCUS))
 
 
+def observer_phrases(scene):
+    base = PHRASES[scene]
+    neutral = base.replace("A friend takes the picture on the sand,", "She stands on the sand,")
+    return base, neutral, "A quick everyday phone picture, rear camera at 1x. "+neutral
+
+
 def reference_words(template, old, scene, seed):
     """Compare wording in the edit branch against a short clothing-only request."""
     if scene != "beach":
         return
-    text=PHRASES[scene]
-    neutral=text.replace("A friend takes the picture on the sand,", "She stands on the sand,")
+    text,neutral,phone=observer_phrases(scene)
     for name,p in (
         ("named",text),
         ("neutral",neutral),
         ("camera",PHONE+neutral),
-        ("no_friend","A quick everyday phone picture, rear camera at 1x. "+neutral),
+        ("no_friend",phone),
         ("no_device","An ordinary snapshot. "+neutral),
         ("short",text.split(" A friend")[0]),
     ):
         yield scene_only(name,compact_edit(first(template,scene,seed,prompt=p)))
+
+
+def repeat_controls(template, old, scene, seed):
+    """V. R/no_friend is the fixed baseline. Pair one change with each seed.
+
+    Both semantic encoders in this graph receive the reference image. The
+    no_vision control keeps the edit patch but removes its separate VLM input.
+    """
+    _,_,p=observer_phrases(scene)
+    if scene=="beach":
+        replacement=(p+" The background is the quieter end of the bar. A couple walks by "
+                     "the water on the left. A server in a blue shirt is behind the counter.")
+    else:
+        replacement=p+" Change the arrangement of the background and the people behind her."
+    for name,mode,boost in (
+        ("repeat",BESIDE,2.), ("aligned",ALIGNED,2.), ("shift",SHIFTED,2.),
+        ("half","Balanced — partial alignment",2.), ("one",BESIDE,1.),
+        ("low",BESIDE,.5), ("no_vision",BESIDE,2.), ("new_area",BESIDE,2.),
+        ("less_ge",BESIDE,2.),
+    ):
+        g=compact_edit(first(template,scene,seed,mode=mode,boost=boost,
+                             prompt=replacement if name=="new_area" else p))
+        if name=="no_vision":
+            for k in ("32","33"):
+                del g[k]["inputs"]["image"]
+        if name=="less_ge":
+            change(g,6,strength_model=.7)
+        yield scene_only(name,g)
 
 
 def edit_focus(template, old, scene, seed):
@@ -390,6 +423,7 @@ def raw(template, old, scene, seed):
 
 SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
+          "repeat_controls": repeat_controls,
           "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}
