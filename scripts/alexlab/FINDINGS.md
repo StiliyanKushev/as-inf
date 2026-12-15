@@ -127,6 +127,21 @@ The [description audit](describe.py) runs the saved 4B Krea text encoder through
 
 The first prompt also described a low angle in all three locations, both before and after cropping. The shorter question about visible elements invented the position of a hidden hand. The four-sentence question retained both pairs of sunglasses but mislocated the raised hand at the plaza. The questions have differences beyond the single word “focus”. These findings support manually inspecting the generated description and testing it at a fixed seed. They do not establish that the text alone causes blur. A separate three-caption test on the newly generated J2 frames correctly mentioned eyewear on the beach and plaza and omitted eyewear in the stairwell. It described both hands on the hip at the beach.
 
+JD then rendered 18 images. It held the five-step reference, the three-step text finish, the seed and a common suffix fixed. All three manual controls reproduced the J2 five-step images pixel for pixel. Four variants used different caption requests and the last had only a generic opener and the shared suffix. These images are the first stage, before adding Alex.
+
+| JD caption | Beach side detail | Plaza side detail | Extra people on near landing |
+|---|---:|---:|---|
+| Manual | .496 | .467 | None |
+| Brief | .415 | .467 | Two |
+| Direct | .407 | .470 | Three |
+| Observe | .512 | .483 | Two |
+| Contents | .495 | .460 | None |
+| Minimal | .472 | .430 | Three |
+
+Side detail reports the ratio of fine to broader variation on the side strips in [measure.py](measure.py). Both captions that described soft focus at the beach corresponded to a drop in this ratio. The direct caption did so at the plaza too, where the ratio was close to the manual version. The bridge and moving people can change this measure independently of camera focus. Sunglasses survived in all six plaza outputs even when a caption omitted them. On the lower stair landing, all six prompts contained the same request to move visitors. The reference had a person at the upper window and no group on the near landing. The four added groups indicate a real tradeoff when asking for a new take.
+
+JF uses the exact JD direct captions for the beach and plaza and the brief stairwell caption. These are the versions with explicit blur language in each location. One test removes only the soft-focus phrase, another removes only the last visitor sentence. Keep both the original and an additional seed. A single altered clause can also move hands or faces, so inspect the rest of the picture.
+
 ### Alex on a new take
 
 JA starts with the four-step cutoffs in J2. The short version names the outfit, pose and visible eyewear where applicable. A second version describes the tones that should already be present. Both have a direct edit and a version with the Z-Image pass. The first and composite outputs are 1024 × 1280. The posting file is enlarged by about 5.5%. The editor still runs at 1088 × 1360.

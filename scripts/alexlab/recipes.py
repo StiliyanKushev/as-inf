@@ -372,6 +372,48 @@ def singular(template,old,scene,seed):
             yield scene_only(f"{alignment}_{caption}",g)
 
 
+# Text actually emitted by the local Krea 4B encoder on the JD inputs.
+# Retain punctuation and remaining phrases exactly for this comparison.
+AUTOCAP = {
+    "beach": (
+        "An ordinary phone photo of an adult woman. A woman in a green off-shoulder dress stands "
+        "confidently, hand on hip, gazing at the camera with a slight smile. She wears dark "
+        "sunglasses and a delicate necklace. Behind her, a sandy beach party buzzes with people under "
+        "thatched huts and palm trees. Bright daylight illuminates the scene, with soft focus on the "
+        "background crowd, emphasizing her as the central figure.",
+        ", with soft focus on the background crowd"),
+    "stairs": (
+        "An ordinary phone photo of an adult woman. A woman stands on a staircase in a modern, dimly "
+        "lit interior, leaning against a railing adorned with hanging gold discs. The camera captures "
+        "her from a slightly low angle, framing her in profile. She wears a black off-shoulder dress "
+        "and sheer tights, with high heels. Soft ambient lighting highlights the decor, while the "
+        "background remains softly blurred, emphasizing her poised stance and calm, direct gaze.",
+        ", while the background remains softly blurred"),
+    "plaza": (
+        "An ordinary phone photo of an adult woman. A woman in a white ribbed crop top and trousers "
+        "stands on a tiled bridge, gazing downward with sunglasses. Her hand gestures near her chest, "
+        "nails painted white. Behind her, a grand, arched building looms under bright sun. The scene "
+        "is framed by ornate blue-and-white tiles, with soft focus on the background, emphasizing her "
+        "stylish, sunlit pose.",
+        ", with soft focus on the background"),
+}
+
+
+def scene_clauses(template,old,scene,seed):
+    """Test two clauses independently against the same JD text."""
+    cap,soft=AUTOCAP[scene]
+    if cap.count(soft)!=1 or NEXT.count(" Other visitors")!=1:
+        raise ValueError("Check literal captions and suffixes")
+    for label,prompt in (
+        ("replay",cap+NEXT),
+        ("omit_focus",cap.replace(soft,"")+NEXT),
+        ("omit_visitors",cap+NEXT.split(" Other visitors")[0]),
+    ):
+        g=compact_edit(first(template,scene,seed,mode=ALIGNED,boost=2.,prompt=prompt))
+        split_euler(g,5,"text")
+        yield scene_only(label,g)
+
+
 def decoder_test(template,old,scene,seed):
     """Branch four ways at the last sampled tensor. Leave reference encoding alone."""
     split=4 if scene=="stairs" else 5
@@ -675,6 +717,7 @@ SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit,
           "channel_controls":channel_controls,"margins":margins,"caption_test":caption_test,
           "doubling":doubling,"plaza_sun":plaza_sun,
           "decode":decoder_test,
+          "scene_clauses":scene_clauses,
           "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}

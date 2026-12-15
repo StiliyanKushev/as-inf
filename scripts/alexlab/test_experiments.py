@@ -267,6 +267,22 @@ class Trials(unittest.TestCase):
             self.assertEqual({k for k in g if control[k]!=g[k]},{"30","32"})
             self.assertEqual(g["30"]["inputs"]["text"],g["32"]["inputs"]["prompt"])
 
+    def test_one_caption_clause(self):
+        from recipes import AUTOCAP,NEXT
+        for scene in PHRASES:
+            args=self.base,DEFAULT_OLD,scene,SEEDS[0]
+            trials={v:stage_graph(g,"Trial/T/x",out)[0] for v,g,out,_ in SUITES["scene_clauses"](*args)}
+            def wording(key):
+                return trials[key]["30"]["inputs"]["text"]
+            original,phrase=AUTOCAP[scene]
+            self.assertEqual(wording("replay"),original+NEXT)
+            self.assertEqual(wording("omit_focus"),wording("replay").replace(phrase,""))
+            self.assertEqual(wording("omit_visitors")+" Other visitors stand in new positions.",wording("replay"))
+            for other in ("omit_visitors","omit_focus"):
+                self.assertEqual({k for k in trials[other] if trials[other][k]!=trials["replay"][k]},
+                                 {"30","32"})
+                self.assertEqual(trials[other]["32"]["inputs"]["prompt"],wording(other))
+
     def test_decoders(self):
         for scene in PHRASES:
             args=self.base,DEFAULT_OLD,scene,SEEDS[0]

@@ -184,6 +184,14 @@ python3 scripts/alexlab/assets.py --models "$lab/scratch/models" dx1 dx2
 python3 scripts/alexlab/finish.py --output "$lab/.." --inputs "$ui/input" --batch IX --suite versions --base-url "$url" --cooldown 32 --seconds 3600 --require-study-inputs --dry-run
 ~~~
 
+### Isolate specific phrases from a generated caption
+
+The JD automatic captions changed several details at once. JF pins three actual caption strings from that batch, including punctuation. To verify the first seed, compare the JF replay against the JD direct captions at the beach and plaza, and the brief caption for the stairwell. Only the exact fragment about focus or the sentence about other visitors changes in each paired test. The additional seed uses the same saved wording.
+
+~~~sh
+python3 scripts/alexlab/experiment.py --output "$lab/.." --batch JF --base-url "$url" --cooldown 30 --seconds 4800 --suite scene_clauses --scenes beach stairs plaza --seeds 27012026 13042024 --width 1024 --dry-run
+~~~
+
 ### Duplicate subjects
 
 The last plaza seed in J3 produced a second foreground woman under three different cutoffs. The JN controls repeat the exact five-step path, modify the text alone, then change which references influence the last three steps. They use the failing seed and one seed that previously gave a single subject.

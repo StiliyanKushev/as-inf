@@ -47,7 +47,7 @@ SEARCH = ["krea2", "krea-2", "krea_2", "z-image-realism", "zimage-realism",
 TOPIC = re.compile(r"identity|referen|face|prompt|turbo|lora|consisten|creative|workflow|photogr|"
                    r"likeness|detail|artifa|skin|style|realism|crop|boost|photo|quality|img2img|person|"
                    r"portrait|inpaint|controlnet|distil|clothes|blur|color|colour|sampler|realistic|"
-                   r"camera|poster|人物|人像|写实|写真|摄影|画质|提示词|细节|服装|参考图|一致", re.I)
+                   r"camera|poster|vae|decoder|texture|contrast|grid|pixel|人物|人像|写实|写真|摄影|画质|提示词|细节|服装|参考图|一致", re.I)
 SKIP = re.compile(r"nsfw|undress|nude|explicit|porn|uncensor|unfilter|sex(y|ual)?[-_]|gore|blood|"
                   r"xxx|pussy|bypass|jailbreak|[.]gguf|abliterated|disabl.*safe", re.I)
 TARGET = re.compile(r"(krea|z[-_. ]?image|zit\b|zib\b|klein|moss|flux[. -]?2|qwen)",re.I)

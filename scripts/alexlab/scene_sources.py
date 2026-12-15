@@ -59,11 +59,31 @@ OUT = re.compile(r"vide[o0]|child|girl|gguf|mlx|[. _-](q[248]|fp[48]|int[48])\b|
                  r"manhwa|manga|anime|cartoon|fantasy|game|naked|adult[-_]|violent", re.I)
 
 
+DECODING = (
+    "krea-2-vae krea2-vae krea-vae krea2realvae krea2-hd krea2-turbo-hd krea-2-hd "
+    "wan-2.1-vae wan_2.1_vae wan2.1-vae-upscale wan-vae-upscale wan2.1-vae-real "
+    "qwen-image-vae qwen_image_vae qwen-image-decoder qwen-image-upscale "
+    "qwen-image-pid pid-qwenimage flux2-vae flux.2-vae flux2-decoder "
+    "vae-realism z-image-vae z_image_vae z-image-vae-upscale zimage-vae "
+    "vae-photographic vae-photo vae-color vae-colour vae-repair vae-enhance "
+    "vae-restore vae-sharp vae-grid vae-texture pid-vae pixeldit patchvae "
+    "krea2-detail krea2-texture krea2-fix krea2-refiner krea2-pid "
+    "krea2-omni krea-2-omni krea2-raw-turbo krea2-photo-realistic "
+    "klein-vae klein-texture klein-detail klein-upscale klein-realism "
+    "moss-image-vae moss-image-detail moss-image-upscale minimax-h3-image-vae "
+    "image-vae-finetune krea2-raw-realism"
+).split()
+
+
 def collect(client, root, samples=120, topic="scene"):
-    queries = EXPOSURE if topic == "exposure" else QUERIES
+    queries = {"scene":QUERIES,"exposure":EXPOSURE,"decoding":DECODING}[topic]
     style = (re.compile(STYLE.pattern + "|night|shadow|tone|flash|swap|candid|amateur|"
                         "illumination|color|colour|snapshot|digicam|image-klein|style",re.I)
              if topic=="exposure" else STYLE)
+    target=TARGET
+    if topic=="decoding":
+        target=re.compile(TARGET.pattern+"|wan.?2.?1|pixeldit|qwen.?image|pid.?qwen",re.I)
+        style=re.compile(STYLE.pattern+"|vae|detail|texture|fix|upscale|decoder|hd|omni|pid|pixeldit",re.I)
     pool={}
     for q in queries:
         url=f"api/models?search={quote(q)}&sort=downloads&direction=-1&limit=100"
@@ -73,7 +93,7 @@ def collect(client, root, samples=120, topic="scene"):
                 continue
             if SKIP.search(mid) or OUT.search(mid) or not style.search(mid):
                 continue
-            if not TARGET.search(mid+" "+" ".join(m.get("tags",[])[:14])):
+            if not target.search(mid+" "+" ".join(m.get("tags",[])[:14])):
                 continue
             card=pool.setdefault(mid,dict(id=mid,queries=[],downloads=m.get("downloads",0),
                                            likes=m.get("likes",0)))
@@ -98,6 +118,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("library",type=Path)
     p.add_argument("--limit",type=int,default=325)
-    p.add_argument("--topic",choices=("scene","exposure"),default="scene")
+    p.add_argument("--topic",choices=("scene","exposure","decoding"),default="scene")
     args=p.parse_args()
     collect(Public(args.library,args.limit),args.library,topic=args.topic)

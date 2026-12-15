@@ -51,6 +51,7 @@ TITLES={
     "JB":"Alex · new takes across seeds",
     "J5":"Alex · the five-step reference selected for the beach and plaza",
     "JD":"Krea · captioning and scene detail",
+    "JF":"Krea · omit only the focus or visitor clause",
     "VD":"Krea · four decoders from one sample",
     "JN":"Krea · duplicate foreground on the bridge",
     "JV":"Krea · wording on nine more seeds",
@@ -120,7 +121,7 @@ def has_source(row):
     batch=row["batch"]
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch in ("JM","OM","OR","CG","JV","JS","VD","SL","SC","SR","SX","SB","SQ"):
+    if batch in ("JM","OM","OR","CG","JV","JS","JF","VD","SL","SC","SR","SX","SB","SQ"):
         return True
     if batch=="K":
         return row["variant"]!="restage"
