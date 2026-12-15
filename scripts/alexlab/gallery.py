@@ -52,6 +52,7 @@ TITLES={
     "J5":"Alex · the five-step reference selected for the beach and plaza",
     "JD":"Krea · captioning and scene detail",
     "JN":"Krea · duplicate foreground on the bridge",
+    "JV":"Krea · wording on nine more seeds",
     "JZ":"Alex · compare less texture on a new take",
     "S":"Preserve the scene · first mask test",
     "S2":"Preserve the scene · 8-bit mask",
@@ -110,7 +111,7 @@ def has_source(row):
     batch=row["batch"]
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch in ("JM","OM","OR","CG"):
+    if batch in ("JM","OM","OR","CG","JV"):
         return True
     if batch=="K":
         return row["variant"]!="restage"

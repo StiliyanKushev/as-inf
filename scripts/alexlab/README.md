@@ -194,6 +194,14 @@ python3 scripts/alexlab/experiment.py --output "$lab/.." --batch JN --suite doub
 
 The `large_faces` column is a prompt for inspection. It counts large central detections over 62% of the largest eligible face area for scene, identity and final stages. The count uses bounding boxes alone. A real couple could also trigger it. A missed face or two very different scales can evade it. The offline viewer hides the notice in blind mode.
 
+#### Independent wording check
+
+The original two seeds were selected after viewing the J3 output, so the discovery set cannot test how often this occurs. JV holds the plaza, 1024 × 1280 and the split after step 5 constant. The following nine seeds were fixed before making images. They are the high 32 bits of SHA-256 on UTF-8 `plaza-compare-0` to `plaza-compare-8`. Review the pairs in order and retain all failures. The primary check is two similarly dressed foreground women in one frame. Confirm at full resolution even if the automated warning is absent. Separately flag hands, pose and background copying. A lower duplicate count is of little use if it forces a near-copy.
+
+```sh
+python3 scripts/alexlab/experiment.py --output "$lab/.." --batch JV --base-url "$url" --cooldown 30 --seconds 4800 --suite doubling --scenes plaza --width 1024 --only second moment --seeds 3209955648 3099079138 1205347777 3610019098 3064144954 1322644719 2269085594 3476224866 4041663555 --dry-run
+```
+
 ### Krea 2 Omni on generated scenes
 
 These are separate experiments. Use the independent study environment. The base is the J2 beach and plaza at five and the staircase at four, each with scene seed 27012026. This lets you inspect the first generated frame before comparing the identity edits. Use the three 1024 px synthetic portraits from `assets/persona_refs` in the input directory under their original names.

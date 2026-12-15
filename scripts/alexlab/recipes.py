@@ -214,6 +214,7 @@ ADJACENT = {
 NEXT = (" A second photograph a moment later, from almost the same spot. Keep the pose, "
         "framing, colours and focus. Small movements in her hands and hair. Other visitors "
         "stand in new positions.")
+MOMENT = NEXT.replace("A second photograph a moment later","A moment later")
 
 
 def split_euler(g, n, tail):
@@ -363,7 +364,7 @@ def singular(template,old,scene,seed):
     for alignment,mode in (("quarter",SHIFTED),("beside",BESIDE)):
         for caption,clause in (
             ("second",NEXT),
-            ("moment",NEXT.replace("A second photograph a moment later","A moment later")),
+            ("moment",MOMENT),
             ("plain",""),
         ):
             p=ADJACENT[scene]+clause
@@ -375,7 +376,7 @@ def doubling(template,old,scene,seed):
     """Reproduce a double subject and isolate language from conditioning."""
     for label,clause,stop,tail in (
         ("second",NEXT,5,"text"),
-        ("moment",NEXT.replace("A second photograph a moment later","A moment later"),5,"text"),
+        ("moment",MOMENT,5,"text"),
         ("no_visitors",NEXT.split(" Other visitors")[0],5,"text"),
         ("plain","",5,"text"),
         ("one"," One woman in the foreground. The other visitors are behind the railing.",5,"text"),
