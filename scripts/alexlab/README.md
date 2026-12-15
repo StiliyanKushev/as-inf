@@ -172,6 +172,31 @@ python scripts/alexlab/take_colour.py "$lab" A J2 --out "$lab/J2-color.csv"
 python scripts/alexlab/check_lock.py "$lab" JA --inputs "$lab/local/input" --out "$lab/JA-verified.csv"
 ```
 
+### Five-step comparisons
+
+The J5 experiment applies the Alex editor to J2's beach and plaza pictures after five guided steps. JD changes only the caption source at that cutoff. Its `result.json` stores the prompt actually sent to both paths as `text["730"][0]`. The unmodified small encoder provides four candidate captions. Manual and minimal controls keep the same text across both paths. IX compares the V1 and V2 [dx8152 adapter](https://huggingface.co/dx8152/Flux2-Klein-9B-Consistency) on fixed first renders from A. The author’s [two-image graph](https://huggingface.co/dx8152/Flux2-Klein-9B-Consistency/blob/main/Double%20Image.json) references a training-era adapter filename. The filenames in the manifest are from the released files.
+
+~~~sh
+ui="$lab/local"
+url="http://127.0.0.1:18319"
+python3 scripts/alexlab/experiment.py --output "$lab/.." --batch JD --suite caption_test --scenes beach stairs plaza --width 1024 --base-url "$url" --cooldown 30 --seconds 4800 --dry-run
+python3 scripts/alexlab/assets.py --models "$lab/scratch/models" dx1 dx2
+python3 scripts/alexlab/finish.py --output "$lab/.." --inputs "$ui/input" --batch IX --suite versions --base-url "$url" --cooldown 32 --seconds 3600 --require-study-inputs --dry-run
+~~~
+
+### Input colour and real camera check
+
+The [source list](camera_controls.json) includes the creator credit, license, original link and Wikimedia checksum for each of 21 publicly licensed phone captures. These are comparison measurements only. The files are never sent to an image model. Run this with the ComfyUI Python environment, OpenCV, Pillow and its LittleCMS support. It reads public files totaling about 100 MB. Set `ui` to the ComfyUI source folder and `lab` to your trial output directory.
+
+~~~sh
+phones="$lab/library/comparisons"
+python scripts/alexlab/phone_files.py "$phones"
+python scripts/alexlab/phone_check.py "$lab" A J2 JA J5 --phones "$phones" --out "$lab/phone-study.csv"
+python scripts/alexlab/loader_check.py --root "$ui" --phones "$phones" --out "$lab/icc.csv"
+~~~
+
+To run independently, omit all four batch names above. Each frame has a centre 4∶5 crop. Colour distributions use 640 × 800. The image-detail check uses 960 × 1200 with a Sobel gradient at the displayed scale and after smoothing with σ 1.25. It reports the 99th percentile strength and a median ratio restricted to intermediate gradients. The sides measure two exterior strips in the upper part of the frame. They may include the foreground. This exploratory measurement is sensitive to texture, image encoding, placement and contrast. More edge energy can reflect shadows, noise or sharper edges. There is no target score.
+
 ### Indoor exposure and an alternative editor
 
 ~~~sh

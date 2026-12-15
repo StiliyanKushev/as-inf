@@ -200,6 +200,56 @@ class OptionalReferenceCrop4x5(OptionalReferenceCrop3x4):
     )
 
 
+class OptionalReferenceCropSRGB4x5(OptionalReferenceCrop4x5):
+    """Convert embedded RGB profiles to sRGB for the 4:5 lab workflow."""
+
+    DESCRIPTION = (
+        "Use an embedded colour profile on a single RGB JPEG or PNG. "
+        "Untagged screenshots and prompt-only mode use the standard loader."
+    )
+
+    def load_optional_crop(self, image, crop_x, crop_y, crop_w, crop_h):
+        if image != NONE:
+            path = folder_paths.get_annotated_filepath(image)
+            if os.path.splitext(path)[1].lower() in (".jpg", ".jpeg", ".png"):
+                import io
+                import numpy as np
+                from PIL import Image, ImageOps
+
+                with Image.open(path) as raw:
+                    icc = raw.info.get("icc_profile")
+                    # Some iPhone JPEGs expose a second MPO frame. Use only
+                    # the primary SDR photo, never an auxiliary gain map.
+                    still = raw.format == "MPO" or not getattr(raw, "is_animated", False)
+                    if icc and raw.mode in ("RGB", "RGBA") and still:
+                        from PIL import ImageCms
+
+                        src = ImageOps.exif_transpose(raw)
+                        box = self._crop_box(src.width, src.height, crop_x, crop_y, crop_w, crop_h)
+                        roi = src.crop(box)
+                        try:
+                            rgb = ImageCms.profileToProfile(
+                                roi.convert("RGB"), ImageCms.ImageCmsProfile(io.BytesIO(icc)),
+                                ImageCms.createProfile("sRGB"),
+                                renderingIntent=ImageCms.Intent.RELATIVE_COLORIMETRIC,
+                            )
+                        except (OSError, ValueError, ImageCms.PyCMSError) as exc:
+                            raise ValueError(
+                                "Could not read the embedded colour profile. Use the standard "
+                                "crop node or export a colour-managed sRGB copy."
+                            ) from exc
+                        tensor = torch.from_numpy(np.array(rgb, dtype=np.float32) / 255.0)[None, ...]
+                        if "A" in roi.getbands() or "transparency" in roi.info:
+                            alpha = roi.convert("RGBA").getchannel("A")
+                            mask = 1.0 - torch.from_numpy(np.array(alpha, dtype=np.float32) / 255.0)[None, ...]
+                        else:
+                            mask = torch.zeros((1, roi.height, roi.width), dtype=torch.float32)
+                        dtype = comfy.model_management.intermediate_dtype()
+                        device = comfy.model_management.intermediate_device()
+                        return tensor.to(device=device, dtype=dtype), mask.to(device=device, dtype=dtype), True
+        return super().load_optional_crop(image, crop_x, crop_y, crop_w, crop_h)
+
+
 class LoraLoaderModelOnlyWithTrigger(nodes.LoraLoaderModelOnly):
     """Load a model-only LoRA and emit its activation text when enabled.
 
@@ -520,6 +570,7 @@ NODE_CLASS_MAPPINGS = {
     "ASInfOptionalReferenceImage": OptionalReferenceImage,
     "ASInfOptionalReferenceCrop3x4": OptionalReferenceCrop3x4,
     "ASInfOptionalReferenceCrop4x5": OptionalReferenceCrop4x5,
+    "ASInfOptionalReferenceCropSRGB4x5": OptionalReferenceCropSRGB4x5,
     "ASInfLoraLoaderModelOnlyWithTrigger": LoraLoaderModelOnlyWithTrigger,
     "ASInfPrependLoraTriggers": PrependLoraTriggers,
     "ASInfDefaultTextIfEmpty": DefaultTextIfEmpty,
@@ -532,6 +583,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "ASInfOptionalReferenceImage": "Optional Reference Image",
     "ASInfOptionalReferenceCrop3x4": "Optional Reference + Fixed 3:4 Crop",
     "ASInfOptionalReferenceCrop4x5": "Optional Reference + Fixed 4:5 Crop",
+    "ASInfOptionalReferenceCropSRGB4x5": "AlexLab · Optional reference + 4:5 crop in sRGB",
     "ASInfLoraLoaderModelOnlyWithTrigger": "LoRA Loader + Conditional Trigger",
     "ASInfPrependLoraTriggers": "Prepend Active LoRA Triggers",
     "ASInfDefaultTextIfEmpty": "Optional Text · Blank Is No Changes",

@@ -33,6 +33,40 @@ class Spatial(unittest.TestCase):
         with self.assertRaises(ValueError):
             describe(x[:512])
 
+    def test_phone_crop_and_edges(self):
+        from phone_check import edges, portrait
+        h,w=1200,960
+        rgb=np.full((h+2,w+100,3),255,np.uint8)
+        rgb[1:-1,50:-50]=126
+        a=portrait(rgb)
+        self.assertEqual(a.shape,(h,w,3))
+        self.assertTrue((a==126).all())
+        self.assertEqual(edges(a)["sides_mid_grad_ratio"],"")
+        # A regular step pattern attenuates after blurring.
+        a[:,::5,:]=5
+        b=cv2.GaussianBlur(a,(0,0),1.2)
+        self.assertGreater(edges(a)["all_peak99"],edges(b)["all_peak99"])
+        with self.assertRaises(ValueError):
+            edges(a[:600,:480])
+
+    def test_phone_files(self):
+        from phone_files import target, records
+        from pathlib import Path
+        seen=set()
+        for item in records():
+            path=target(Path("."),item)
+            self.assertNotIn(path,seen)
+            self.assertTrue(item["author"])
+            self.assertTrue(item["license"])
+            self.assertTrue(item["page"].startswith("https://commons.wikimedia.org/"))
+            self.assertRegex(item["sha"],"^[a-f0-9]{40}$")
+            seen.add(path)
+        self.assertEqual(len(seen),21)
+        with self.assertRaises(ValueError):
+            target(Path("."),dict(item,url="https://example.com/image.jpg"))
+        with self.assertRaises(ValueError):
+            target(Path("."),dict(item,id="../x"))
+
     def test_known_shift(self):
         from scene_match import match
         shifted=np.roll(self.base,160,1)

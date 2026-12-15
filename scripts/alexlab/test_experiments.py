@@ -148,6 +148,23 @@ class Trials(unittest.TestCase):
                     trial["13"]=orig["13"]
                 self.assertEqual(trial,orig)
 
+    def test_two_consistency_versions(self):
+        from finish import consistency_versions, consistency
+        for scene in PHRASES:
+            base=next(g for n,g,_ in consistency(scene,SEEDS[0]) if n=="plain_short")
+            trials=list(consistency_versions(scene,SEEDS[0]))
+            self.assertEqual(len(trials),6)
+            for name,g,out in trials:
+                self.assertEqual(out,{"identity":["36",0]})
+                if name!="off":
+                    version,weight=name.split("_")
+                    patch=g.pop("15")["inputs"]
+                    self.assertEqual(patch["strength_model"],int(weight)/10)
+                    self.assertEqual(patch["lora_name"],TABLE["dx"+version[1]]["path"])
+                    self.assertEqual(g["34"]["inputs"]["model"],["15",0])
+                    g["34"]["inputs"]["model"]=patch["model"]
+                self.assertEqual(g,base)
+
     def test_visual_channels(self):
         grids={name:stage_graph(g,"Trial/T/x",stages)[0] for name,g,stages,_ in
                SUITES["channel_controls"](self.base,DEFAULT_OLD,"beach",SEEDS[0])}
@@ -171,6 +188,29 @@ class Trials(unittest.TestCase):
             self.assertEqual(first[2]["source"],["13",0])
             self.assertEqual(second[1]["1"]["inputs"]["crop_w"],.96)
             self.assertEqual([k for k in first[1] if first[1][k]!=second[1][k]],["1"])
+
+    def test_captioned_take(self):
+        from recipes import ADJACENT, NEXT
+        from describe import REQUESTS
+        trials={}
+        for label,g,outputs,extra in SUITES["caption_test"](self.base,DEFAULT_OLD,"beach",SEEDS[0]):
+            p=stage_graph(g,"Trial/T/x",outputs,extra)[0]
+            trials[label]=p
+            self.assertEqual(p["730"]["inputs"]["source"],p["30"]["inputs"]["text"])
+            self.assertEqual(p["730"]["inputs"]["source"],p["32"]["inputs"]["prompt"])
+            self.assertEqual(p["721"]["inputs"]["end_at_step"],5)
+            self.assertEqual(p["36"]["inputs"]["start_at_step"],5)
+            if label in REQUESTS:
+                self.assertEqual(p["726"]["inputs"]["image"],["13",0])
+                self.assertEqual(p["726"]["inputs"]["prompt"],REQUESTS[label])
+                self.assertEqual(p["726"]["inputs"]["clip"],["11",0])
+                self.assertEqual(p["728"]["inputs"]["string_b"],NEXT)
+            else:
+                self.assertNotIn("726",p)
+        self.assertEqual(len(trials),6)
+        self.assertEqual(trials["manual"]["731"]["inputs"]["value"],ADJACENT["beach"]+NEXT)
+        self.assertEqual([k for k in trials["brief"] if
+                          trials["brief"][k]!=trials["contents"][k]],["726"])
 
     def test_wording_and_timing(self):
         grids={name:stage_graph(g,"Trial/T/x",stages)[0] for name,g,stages,_ in

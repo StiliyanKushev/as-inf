@@ -292,6 +292,40 @@ def timing(template,old,scene,seed):
         yield scene_only(f"text{stop}" if stop<8 else "aligned",g)
 
 
+def describe_take(g, question, *, request=None):
+    """Run one caption on the same crop and keep the exact conditioning text for review."""
+    from describe import caption
+    g["726"]=caption(["11",0],["13",0],question)
+    g["727"]=node("StringConcatenate",string_a="An ordinary phone photo of an adult woman.",
+                  string_b=["726",0],delimiter=" ")
+    g["728"]=node("StringConcatenate",string_a=["727",0],string_b=NEXT,delimiter="")
+    text=["728",0]
+    if request is not None:
+        g["729"]=node("StringConcatenate",string_a=text,string_b=request,delimiter=" ")
+        text=["729",0]
+    g["730"]=node("PreviewAny",source=text)
+    change(g,32,prompt=text)
+    change(g,30,text=text)
+    return text
+
+
+def caption_test(template,old,scene,seed):
+    """Fix the five-step cutoff and vary only the text in the two encoders."""
+    from describe import REQUESTS
+    for label in ("manual","brief","direct","observe","contents","minimal"):
+        p=ADJACENT[scene] if label=="manual" else "An ordinary phone photo of an adult woman."
+        g=compact_edit(first(template,scene,seed,mode=ALIGNED,boost=2.,prompt=p+NEXT))
+        if label in REQUESTS:
+            describe_take(g,REQUESTS[label])
+        else:
+            g["731"]=node("PrimitiveStringMultiline",value=p+NEXT)
+            g["730"]=node("PreviewAny",source=["731",0])
+            change(g,32,prompt=["731",0])
+            change(g,30,text=["731",0])
+        split_euler(g,5,"text")
+        yield label,g,{"scene":["37",0]},("730",)
+
+
 def channel_controls(template,old,scene,seed):
     """Keep Turbo and noise constant. Compare each path for the last four steps."""
     for label in ("same","text","vision","patch","vision_only","text_only"):
@@ -584,7 +618,7 @@ def raw(template, old, scene, seed):
 SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
           "repeat_controls": repeat_controls, "adjacent":adjacent, "singular":singular, "timing":timing,
-          "channel_controls":channel_controls,"margins":margins,
+          "channel_controls":channel_controls,"margins":margins,"caption_test":caption_test,
           "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}

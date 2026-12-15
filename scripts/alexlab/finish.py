@@ -151,6 +151,20 @@ def consistency(scene,seed):
             yield token+"_"+suffix,graph,{"identity":["36",0]}
 
 
+def consistency_versions(scene,seed):
+    """Compare two releases at identical weights on the same short instruction."""
+    for label,model,strength in (
+        ("off",None,0.),("v1_04","dx1",.4),("v2_04","dx2",.4),
+        ("v1_08","dx1",.8),("v2_08","dx2",.8),("v2_10","dx2",1.)
+    ):
+        _,g,outputs=next(item for item in consistency(scene,seed) if item[0]=="plain_short")
+        if model:
+            g["15"]=node("LoraLoaderModelOnly",model=["10",0],
+                         lora_name=asset(model),strength_model=strength)
+            g["34"]["inputs"]["model"]=["15",0]
+        yield label,g,outputs
+
+
 def zfinish(scene, seed):
     """BF16 adaptation of the H2logs Z-Image Turbo graph at the original 1088×1360."""
     for name, strength, prompt in (
@@ -216,6 +230,7 @@ def edge_controls(scene,seed):
 
 
 SUITES = {"pose": pose, "structure": structure, "zfinish": zfinish, "exposure":exposure,
+          "versions":consistency_versions,
           "keep_scene":keep_scene,"edge_controls":edge_controls,"consistency":consistency}
 
 

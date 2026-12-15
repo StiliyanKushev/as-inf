@@ -44,6 +44,7 @@ const LIRC = {
   NODE_NAMES: new Set([
     "ASInfOptionalReferenceCrop3x4",
     "ASInfOptionalReferenceCrop4x5",
+    "ASInfOptionalReferenceCropSRGB4x5",
   ]),
   PREVIEW_WIDGET: "$$canvas-image-preview",
   CROP_KEYS: ["crop_x", "crop_y", "crop_w", "crop_h"],
@@ -170,7 +171,8 @@ async function applyFlip(node, flip) {
 function ratioOf(node) {
   // Each node class has one fixed delivery ratio. Keep the visual selection
   // locked so its saved crop and backend output can never drift in shape.
-  return node && node.type === "ASInfOptionalReferenceCrop4x5" ? 4 / 5 : 3 / 4;
+  return node && (node.type === "ASInfOptionalReferenceCrop4x5" ||
+    node.type === "ASInfOptionalReferenceCropSRGB4x5") ? 4 / 5 : 3 / 4;
 }
 
 function imgOf(node) {

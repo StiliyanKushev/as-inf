@@ -1,0 +1,441 @@
+[
+  {
+    "id": "plaza-01",
+    "scene": "plaza",
+    "title": "Plaza de Espana Sevilla.jpg",
+    "model": "iPhone 8 Plus",
+    "mm": 28,
+    "lens": "399/100",
+    "f": "9/5",
+    "software": "12.0",
+    "px": [
+      4032,
+      3024
+    ],
+    "license": "CC BY-SA 4.0",
+    "sha": "652d5319283d69f236005ff5de5440b288019c93",
+    "page": "https://commons.wikimedia.org/wiki/File:Plaza_de_Espana_Sevilla.jpg",
+    "size": 5838048,
+    "author": "Launus",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Plaza_de_Espana_Sevilla.jpg"
+  },
+  {
+    "id": "plaza-02",
+    "scene": "plaza",
+    "title": "Plaza España de Sevilla.png",
+    "model": "iPhone 14 Plus",
+    "lens": "57/10",
+    "f": "3/2",
+    "software": "17.0",
+    "px": [
+      3024,
+      4032
+    ],
+    "license": "CC BY 4.0",
+    "sha": "56966a0e3d62aed83e0e8e299bc29b1d47de1035",
+    "page": "https://commons.wikimedia.org/wiki/File:Plaza_Espa%C3%B1a_de_Sevilla.png",
+    "size": 9359824,
+    "author": "Amandagr24",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Plaza_Espa%C3%B1a_de_Sevilla.png"
+  },
+  {
+    "id": "plaza-03",
+    "scene": "plaza",
+    "title": "Plaza España, Sevilla.png",
+    "model": "iPhone 14 Plus",
+    "lens": "57/10",
+    "f": "3/2",
+    "software": "17.0",
+    "px": [
+      3024,
+      4032
+    ],
+    "license": "CC BY 4.0",
+    "sha": "2871bf3d2c74454383fd483ac61567b05e7fe7a1",
+    "page": "https://commons.wikimedia.org/wiki/File:Plaza_Espa%C3%B1a,_Sevilla.png",
+    "size": 11168873,
+    "author": "Amandagr24",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Plaza_Espa%C3%B1a%2C_Sevilla.png"
+  },
+  {
+    "id": "plaza-04",
+    "scene": "plaza",
+    "title": "Plaza de España (Sevilla) (1).jpg",
+    "model": "iPhone 14",
+    "mm": 26,
+    "lens": "57/10",
+    "f": "3/2",
+    "software": "17.0.3",
+    "px": [
+      4032,
+      3024
+    ],
+    "license": "CC BY-SA 4.0",
+    "sha": "b24db47e0c15a89a02a90c0665c78042e41ced99",
+    "page": "https://commons.wikimedia.org/wiki/File:Plaza_de_Espa%C3%B1a_(Sevilla)_(1).jpg",
+    "size": 2944860,
+    "author": "Blablabalooo",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Plaza_de_Espa%C3%B1a_%28Sevilla%29_%281%29.jpg"
+  },
+  {
+    "id": "plaza-05",
+    "scene": "plaza",
+    "title": "Banc Salamanca Place Espagne - Séville (ES61) - 2023-04-25 - 1.jpg",
+    "model": "iPhone 13 Pro",
+    "mm": 26,
+    "lens": "57/10",
+    "f": "3/2",
+    "software": "16.4.1",
+    "px": [
+      4032,
+      3024
+    ],
+    "license": "CC BY-SA 4.0",
+    "sha": "7eca03b8f6638b10defd51e37779bdf8c7d84db7",
+    "page": "https://commons.wikimedia.org/wiki/File:Banc_Salamanca_Place_Espagne_-_S%C3%A9ville_(ES61)_-_2023-04-25_-_1.jpg",
+    "size": 4866760,
+    "author": "Chabe01",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Banc_Salamanca_Place_Espagne_-_S%C3%A9ville_%28ES61%29_-_2023-04-25_-_1.jpg"
+  },
+  {
+    "id": "plaza-06",
+    "scene": "plaza",
+    "title": "Sevilla Bridge.JPG",
+    "model": "iPhone 6s",
+    "mm": 29,
+    "lens": "83/20",
+    "f": "11/5",
+    "software": "9.1",
+    "px": [
+      4032,
+      3024
+    ],
+    "license": "CC BY-SA 3.0",
+    "sha": "c4c737a4349fa87e0f1f30355f1fc87016fa2005",
+    "page": "https://commons.wikimedia.org/wiki/File:Sevilla_Bridge.JPG",
+    "size": 3351818,
+    "author": "RudolfSimon",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Sevilla_Bridge.JPG"
+  },
+  {
+    "id": "beach-01",
+    "scene": "beach",
+    "title": "San Clemente Beach Club 2020.jpg",
+    "model": "iPhone 11",
+    "mm": 26,
+    "lens": "21/5",
+    "f": "9/5",
+    "software": "13.7",
+    "px": [
+      3534,
+      2266
+    ],
+    "license": "CC BY-SA 4.0",
+    "sha": "7b85c0d440d8064c65f768000334096f893bfd7c",
+    "page": "https://commons.wikimedia.org/wiki/File:San_Clemente_Beach_Club_2020.jpg",
+    "size": 2660683,
+    "author": "CashewCraver",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/San_Clemente_Beach_Club_2020.jpg"
+  },
+  {
+    "id": "beach-02",
+    "scene": "beach",
+    "title": "Konyaaltı Beach, Antalya, Turkey, March 2022 - Cafe.jpg",
+    "model": "iPhone 11 Pro",
+    "mm": 26,
+    "lens": "17/4",
+    "f": "9/5",
+    "software": "14.8",
+    "px": [
+      3678,
+      2482
+    ],
+    "license": "CC BY 2.0",
+    "sha": "80e5bcfb80d3dc21749b664f82cb153a1f0a3faa",
+    "page": "https://commons.wikimedia.org/wiki/File:Konyaalt%C4%B1_Beach,_Antalya,_Turkey,_March_2022_-_Cafe.jpg",
+    "size": 2152044,
+    "author": "Sharon Hahn Darlin",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Konyaalt%C4%B1_Beach%2C_Antalya%2C_Turkey%2C_March_2022_-_Cafe.jpg"
+  },
+  {
+    "id": "beach-03",
+    "scene": "beach",
+    "title": "BK Whopper Bar South Beach 8 July 2025 - Outdoor seating.jpg",
+    "model": "iPhone 14 Pro Max",
+    "mm": 24,
+    "lens": "343/50",
+    "f": "89/50",
+    "software": "18.5",
+    "px": [
+      4032,
+      3024
+    ],
+    "license": "CC BY 4.0",
+    "sha": "c9b0c9abc815aa5c0dea04fc1e62019a620d917a",
+    "page": "https://commons.wikimedia.org/wiki/File:BK_Whopper_Bar_South_Beach_8_July_2025_-_Outdoor_seating.jpg",
+    "size": 4757174,
+    "author": "Phillip Pessar",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/BK_Whopper_Bar_South_Beach_8_July_2025_-_Outdoor_seating.jpg"
+  },
+  {
+    "id": "beach-04",
+    "scene": "beach",
+    "title": "Divounia Beach, Mykonos, Greece.jpg",
+    "model": "iPhone 11 Pro",
+    "mm": 26,
+    "lens": "17/4",
+    "f": "9/5",
+    "software": "16.4.1",
+    "px": [
+      4032,
+      3024
+    ],
+    "license": "CC BY-SA 2.0",
+    "sha": "59b8baeb546a3e8a16ee86efa7031f6c7817313f",
+    "page": "https://commons.wikimedia.org/wiki/File:Divounia_Beach,_Mykonos,_Greece.jpg",
+    "size": 4925131,
+    "author": "Warren LeMay",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Divounia_Beach%2C_Mykonos%2C_Greece.jpg"
+  },
+  {
+    "id": "beach-05",
+    "scene": "beach",
+    "title": "Little Havana, Miami, Florida 2021 - Bar Restaurant.jpg",
+    "model": "iPhone 11 Pro",
+    "mm": 26,
+    "lens": "17/4",
+    "f": "9/5",
+    "software": "14.5.1",
+    "px": [
+      2977,
+      2217
+    ],
+    "license": "CC BY 2.0",
+    "sha": "21373ca6d25ac59e253f2979c4881fb5466a8983",
+    "page": "https://commons.wikimedia.org/wiki/File:Little_Havana,_Miami,_Florida_2021_-_Bar_Restaurant.jpg",
+    "size": 1294376,
+    "author": "Sharon Hahn Darlin",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Little_Havana%2C_Miami%2C_Florida_2021_-_Bar_Restaurant.jpg"
+  },
+  {
+    "id": "beach-06",
+    "scene": "beach",
+    "title": "Playa mexico.jpg",
+    "model": "iPhone 11",
+    "mm": 26,
+    "lens": "17/4",
+    "f": "9/5",
+    "software": "16.6",
+    "px": [
+      3024,
+      4032
+    ],
+    "license": "CC BY-SA 4.0",
+    "sha": "c22351b0d76b15f10106b05b979a1a3b2ba776c0",
+    "page": "https://commons.wikimedia.org/wiki/File:Playa_mexico.jpg",
+    "size": 3121469,
+    "author": "Iker delicado",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Playa_mexico.jpg"
+  },
+  {
+    "id": "beach-07",
+    "scene": "beach",
+    "title": "Cozumel, Quintana Roo, Mexico - VW Vocho Punta Sur Eco Beach Park.jpg",
+    "model": "iPhone 11 Pro",
+    "mm": 26,
+    "lens": "17/4",
+    "f": "9/5",
+    "software": "14.5.1",
+    "px": [
+      4032,
+      2888
+    ],
+    "license": "CC BY 2.0",
+    "sha": "f1bd75030766fce920a155eee9fca92dd5353462",
+    "page": "https://commons.wikimedia.org/wiki/File:Cozumel,_Quintana_Roo,_Mexico_-_VW_Vocho_Punta_Sur_Eco_Beach_Park.jpg",
+    "size": 3014015,
+    "author": "Sharon Hahn Darlin",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Cozumel%2C_Quintana_Roo%2C_Mexico_-_VW_Vocho_Punta_Sur_Eco_Beach_Park.jpg"
+  },
+  {
+    "id": "beach-08",
+    "scene": "beach",
+    "title": "ESP Tenerife, Arona, Playa des las Américas, Hard Rock Cafe Tenerife 0002.jpg",
+    "model": "iPhone 11",
+    "mm": 26,
+    "lens": "17/4",
+    "f": "9/5",
+    "software": "15.6.1",
+    "px": [
+      3112,
+      2334
+    ],
+    "license": "CC BY 4.0",
+    "sha": "0ec88e6ff0669ce64c59b47461952987f56f0921",
+    "page": "https://commons.wikimedia.org/wiki/File:ESP_Tenerife,_Arona,_Playa_des_las_Am%C3%A9ricas,_Hard_Rock_Cafe_Tenerife_0002.jpg",
+    "size": 969955,
+    "author": "-wuppertaler",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/ESP_Tenerife%2C_Arona%2C_Playa_des_las_Am%C3%A9ricas%2C_Hard_Rock_Cafe_Tenerife_0002.jpg"
+  },
+  {
+    "id": "stairs-01",
+    "scene": "stairs",
+    "title": "Main Staircase, Glessner House, Prairie Avenue and 18th Street, Near South Side, Chicago, IL - 54202574341.jpg",
+    "model": "iPhone 15 Pro",
+    "mm": 24,
+    "lens": "251773/37217",
+    "f": "1244236/699009",
+    "software": "17.7",
+    "px": [
+      4284,
+      5712
+    ],
+    "license": "CC BY-SA 2.0",
+    "sha": "320a8a8084315e65026031781a43ef49517d2b20",
+    "page": "https://commons.wikimedia.org/wiki/File:Main_Staircase,_Glessner_House,_Prairie_Avenue_and_18th_Street,_Near_South_Side,_Chicago,_IL_-_54202574341.jpg",
+    "size": 9271945,
+    "author": "w_lemay",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Main_Staircase%2C_Glessner_House%2C_Prairie_Avenue_and_18th_Street%2C_Near_South_Side%2C_Chicago%2C_IL_-_54202574341.jpg"
+  },
+  {
+    "id": "stairs-02",
+    "scene": "stairs",
+    "title": "Staircase, Museum of Science and Industry, Jackson Park, Lake Shore Drive and 57th Street, Hyde Park, Chicago, IL (54213053065).jpg",
+    "model": "iPhone 15 Pro",
+    "mm": 24,
+    "lens": "343/50",
+    "f": "89/50",
+    "software": "17.2.1",
+    "px": [
+      5542,
+      4156
+    ],
+    "license": "CC BY-SA 2.0",
+    "sha": "0a3342f13929e61cef00ba3315ada3f37a3ce0a0",
+    "page": "https://commons.wikimedia.org/wiki/File:Staircase,_Museum_of_Science_and_Industry,_Jackson_Park,_Lake_Shore_Drive_and_57th_Street,_Hyde_Park,_Chicago,_IL_(54213053065).jpg",
+    "size": 6406884,
+    "author": "Warren LeMay from Chicago, IL, United States",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Staircase%2C_Museum_of_Science_and_Industry%2C_Jackson_Park%2C_Lake_Shore_Drive_and_57th_Street%2C_Hyde_Park%2C_Chicago%2C_IL_%2854213053065%29.jpg"
+  },
+  {
+    "id": "stairs-03",
+    "scene": "stairs",
+    "title": "Old Vicksburg Courthouse - interior 2023 - Stairs.jpg",
+    "model": "iPhone 13 Pro",
+    "mm": 26,
+    "lens": "57/10",
+    "f": "3/2",
+    "software": "16.1.2",
+    "px": [
+      3024,
+      4032
+    ],
+    "license": "Public domain",
+    "sha": "f1cacae5f6cf336208caa4cba83ab03dd2b11fb9",
+    "page": "https://commons.wikimedia.org/wiki/File:Old_Vicksburg_Courthouse_-_interior_2023_-_Stairs.jpg",
+    "size": 3330572,
+    "author": "Dawn Woolcott",
+    "license_url": null,
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Old_Vicksburg_Courthouse_-_interior_2023_-_Stairs.jpg"
+  },
+  {
+    "id": "stairs-04",
+    "scene": "stairs",
+    "title": "Interior of the Ahwahnee Hotel 04.jpg",
+    "model": "iPhone 14",
+    "mm": 26,
+    "lens": "57/10",
+    "f": "3/2",
+    "software": "18.5",
+    "px": [
+      4032,
+      3024
+    ],
+    "license": "CC0",
+    "sha": "b7879fbb22fa2b79bc620ad00d67ecd7ce252bf3",
+    "page": "https://commons.wikimedia.org/wiki/File:Interior_of_the_Ahwahnee_Hotel_04.jpg",
+    "size": 2335020,
+    "author": "EF5",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Interior_of_the_Ahwahnee_Hotel_04.jpg"
+  },
+  {
+    "id": "stairs-05",
+    "scene": "stairs",
+    "title": "Artistic Stairs, SIGS, Tsinghua University.jpg",
+    "model": "iPhone 13",
+    "mm": 26,
+    "lens": "51/10",
+    "f": "8/5",
+    "software": "26.3",
+    "px": [
+      3024,
+      4032
+    ],
+    "license": "CC BY-SA 4.0",
+    "sha": "09bd2b1d496ab50a3a2d42a213163a0a9d69d727",
+    "page": "https://commons.wikimedia.org/wiki/File:Artistic_Stairs,_SIGS,_Tsinghua_University.jpg",
+    "size": 2429927,
+    "author": "だ＊ぜ",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Artistic_Stairs%2C_SIGS%2C_Tsinghua_University.jpg"
+  },
+  {
+    "id": "stairs-06",
+    "scene": "stairs",
+    "title": "Le grand escalier de l'Hotel Martinez.jpg",
+    "model": "iPhone 14 Pro",
+    "mm": 24,
+    "lens": "343/50",
+    "f": "89/50",
+    "software": "26.2",
+    "px": [
+      3024,
+      4032
+    ],
+    "license": "CC0",
+    "sha": "ee2256b8b7ca758990476a1be906abafb5bf8612",
+    "page": "https://commons.wikimedia.org/wiki/File:Le_grand_escalier_de_l%27Hotel_Martinez.jpg",
+    "size": 2762021,
+    "author": "Nicoleon",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Le_grand_escalier_de_l%27Hotel_Martinez.jpg"
+  },
+  {
+    "id": "stairs-07",
+    "scene": "stairs",
+    "title": "TØNSBERG Norway 2026-08-31 Hotel Klubben (opened 1966 architects Helge Thams and Arne Bjønness renovated 2025) hotell Inngang Nedre Langgate IMG 0551.jpg",
+    "model": "iPhone 14 Pro",
+    "mm": 24,
+    "lens": "1027580/149793",
+    "f": "1244236/699009",
+    "software": "26.6",
+    "px": [
+      8064,
+      6048
+    ],
+    "license": "CC BY-SA 4.0",
+    "sha": "8f0cd570e81fee2571f2a50ab278f4b0b3aa3eeb",
+    "page": "https://commons.wikimedia.org/wiki/File:T%C3%98NSBERG_Norway_2026-08-31_Hotel_Klubben_(opened_1966_architects_Helge_Thams_and_Arne_Bj%C3%B8nness_renovated_2025)_hotell_Inngang_Nedre_Langgate_IMG_0551.jpg",
+    "size": 13069070,
+    "author": "Wolfmann",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/T%C3%98NSBERG_Norway_2026-08-31_Hotel_Klubben_%28opened_1966_architects_Helge_Thams_and_Arne_Bj%C3%B8nness_renovated_2025%29_hotell_Inngang_Nedre_Langgate_IMG_0551.jpg"
+  }
+]

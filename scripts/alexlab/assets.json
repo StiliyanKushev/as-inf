@@ -239,6 +239,22 @@
     "sha256": "8e4eeda70dd5037ab1ba2bef6b417f9f901e26093117cf397f741fc1fdaaf3f1",
     "destination": "diffusion_models/krea2_turbo_int8_convrot.safetensors"
   },
+  "dx1": {
+    "repo": "dx8152/Flux2-Klein-9B-Consistency",
+    "revision": "8df0c7338cf68cfcd89ca7e461fe679905634607",
+    "path": "Klein-consistency.safetensors",
+    "bytes": 331379600,
+    "sha256": "90a874e6931d7e38c680e7e22c04052eecf6c718753270735706d7630fdf9d65",
+    "destination": "loras/Klein-consistency.safetensors"
+  },
+  "dx2": {
+    "repo": "dx8152/Flux2-Klein-9B-Consistency",
+    "revision": "8df0c7338cf68cfcd89ca7e461fe679905634607",
+    "path": "Flux2-Klein-9B-consistency-V2.safetensors",
+    "bytes": 331379608,
+    "sha256": "61db2017ce420b97bd5ef11984e5a894c90003a6bbf0dc9473f8d7b9ebb3ff93",
+    "destination": "loras/Flux2-Klein-9B-consistency-V2.safetensors"
+  },
   "lcs": {
     "repo": "lrzjason/Consistance_Edit_Lora",
     "revision": "825b73f9952186f807acb44f05dec4ec5044f394",

@@ -1234,5 +1234,125 @@
     "level": "Official workflow inspection",
     "finding": "This graph uses the pruned H3 Image checkpoint, Qwen3VL 32B, a dedicated image VAE, a character adapter, and six Euler steps with simple and CFG 1.",
     "test": "An independent reproduction needs the image conditioning node. Video support alone cannot queue this graph. Check the memory budget of both networks."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1t85a6z/retesting_flux2_klein_character_consistency/",
+    "level": "Creator workflow and self-report",
+    "finding": "The creator generated backgrounds first and placed one character into them with a two-image Klein edit. Their linked files come from dx8152. The author also promotes their own hosting service.",
+    "test": "Separate the generator from the editor, and check the linked nodes and weights before treating the images as an independent replication."
+  },
+  {
+    "url": "https://huggingface.co/dx8152/Flux2-Klein-9B-Consistency",
+    "level": "Adapter author",
+    "finding": "The April 17 V2 release describes a fix for a colour cast. The model card names the distilled Klein 9B checkpoint and reports that it uses no trigger word.",
+    "test": "Compare V1 against V2 on the same scenes at 0.4 and 0.8. Include a no-adapter replay. Check both cheek exposure and the white clothing."
+  },
+  {
+    "url": "https://huggingface.co/dx8152/Flux2-Klein-9B-Consistency/blob/main/Double%20Image.json",
+    "level": "Downloaded workflow",
+    "finding": "The two-image graph contains Euler and four-step FLUX.2 schedules, an FP8 UNet, one-megapixel reference scaling and a 0.4 adapter control. Its saved adapter filename is a training checkpoint name.",
+    "test": "Compare 0.4 with 0.8 at one reference order. This project uses a different denoiser precision, target size and portrait crop."
+  },
+  {
+    "url": "https://huggingface.co/dx8152/Flux2-Klein-9B-Consistency/blob/main/Single%20image.json",
+    "level": "Downloaded workflow",
+    "finding": "The single-image graph has separate eight- and sixteen-step schedules, plus an enabled 0.8 model-only adapter. A detail adapter is bypassed.",
+    "test": "Do not import those schedules into the two-image test as if the files shared one pipeline."
+  },
+  {
+    "url": "https://huggingface.co/dx8152/Flux2-Klein-9B-Migration/blob/main/Klein-Migration.json",
+    "level": "Downloaded workflow",
+    "finding": "This other editor includes separate one- and four-megapixel image scales, a 0.8 model adapter and four-step FLUX.2 schedules.",
+    "test": "Track the size of each reference independently. The matching author and architecture do not make Migration and Consistency interchangeable."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1rm3g3j/dx8152_flux_2_klein_9b_consistency_lora/",
+    "level": "Independent user test",
+    "finding": "An early comparison used Z-Image Turbo pictures and saw the edit strength affect how much of the original survived. The replies raise doubts about face changes after an angle change.",
+    "test": "Test exposure and pose separately. A minor face edit on the same pose is a different task from changing the camera viewpoint."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qys77w/is_it_possible_to_keep_faces_consistent_when/",
+    "level": "Discussion and attempted remedies",
+    "finding": "One user reported better facial transfer after resizing a small reference up before Klein encoded it. Others describe preserving features when moving someone between scenes as an unsolved problem.",
+    "test": "Compare the same portrait crop at different encoded sizes. Enlargement can change the number of latent tokens without adding photographic evidence."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wdc3py/could_anyone_give_me_some_tips_on_how_to_preserve/",
+    "level": "Independent failure report",
+    "finding": "The author saw identity drift as expressions changed. A reply found explicit consistency wording restricted changes to posture and expression.",
+    "test": "Rate mouth position and gaze against the generated scene. A closer likeness to a neutral portrait might come at the cost of the scene expression."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1rck6bj/any_way_to_really_use_image1_image2_reference_in/",
+    "level": "Conflicting practitioner accounts",
+    "finding": "Users disagree about numeric reference labels in Klein, and several combine numbers with descriptions of the subject.",
+    "test": "Hold ordering fixed while comparing explicit content labels with number-only prompts. Do not assume the names guarantee binding."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1qkl5aq/flux2_klein_inpaint_segment_edit_edit_segments/",
+    "level": "Workflow author",
+    "finding": "This Klein pipeline edits segmented objects locally using crop-and-stitch, with separate control over scheduler and segment mask.",
+    "test": "Distinguish a cropped diffusion pass from a full-frame edit that is accepted only inside a mask. Lighting context and runtime differ."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1t1mu4h/adding_multiple_reference_images_into_a_single/",
+    "level": "Demonstration with objects",
+    "finding": "Users describe multiple separate references and a collage for a Klein KV example. The concrete subject was a collection of fruit.",
+    "test": "A multi-object example provides little evidence about one face under mixed light. Keep the two-input test."
+  },
+  {
+    "url": "https://github.com/nova452/Rebalance-Pack/blob/main/krea2.py",
+    "level": "Source inspection",
+    "finding": "The implementation includes time windows on encoded conditioning and separate weights for language-model layers. It also exposes a separate image edit steering path.",
+    "test": "A timing switch on prompt conditioning alone has different effects from removing the VAE reference and adapter. Test those paths separately."
+  },
+  {
+    "url": "https://github.com/cicalooo/ComfyUI-Krea2-UniDepth",
+    "level": "Node author",
+    "finding": "The depth workflow lists native Krea reference-latent support, eight Euler steps, CFG 1, simple scheduling and a functional adapter. Its guidance distinguishes native FP8 and INT8 support.",
+    "test": "An alternative geometry constraint needs a compatible adapter and should be compared at the same native size. Keep architecture and pose checks separate."
+  },
+  {
+    "url": "https://github.com/envy-ai/ai-toolkit-envy-optimized/blob/main/docs/krea2_edit_comfy_samples.md",
+    "level": "Training integration notes",
+    "finding": "Experimental previews use the Ostris model patch, matching reference-token geometry to the trainer. The document requires consecutive reference files.",
+    "test": "Check the trainer and renderer match before generalizing from the performance of a different reference adapter."
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.08589",
+    "level": "Model paper",
+    "finding": "CARE-Edit uses trained routing to handle heterogeneous editing tasks such as local edits and global photometric changes.",
+    "test": "Separate tests of identity, lighting and composition. Changing ComfyUI schedules is an independent intervention and does not implement this model."
+  },
+  {
+    "url": "https://www.dxomark.com/smartphone-camera-image-quality-test-protocol-a-closer-look/",
+    "level": "Camera test protocol",
+    "finding": "The protocol separates texture, noise, colour, exposure and other measurements across controlled environments and everyday scenes.",
+    "test": "Report a small comparison set as descriptive only. Unmatched public photos are not a controlled camera benchmark."
+  },
+  {
+    "url": "https://live.ece.utexas.edu/publications/2009/mc_qomex09.pdf#page=1",
+    "level": "Image analysis paper",
+    "finding": "Chen and Bovik examine blur at multiple scales and use a learned estimator. Their paper distinguishes objective sharpness and subjective judgments.",
+    "test": "Inspect side detail at fixed resolution and contrast. The local two-scale diagnostic is an exploratory measure with no learned quality score."
+  },
+  {
+    "url": "https://pillow.readthedocs.io/en/stable/reference/ImageCms.html",
+    "level": "Software documentation",
+    "finding": "Pillow provides ICC input and output transforms through LittleCMS. They can apply a profile during conversion to a working colour space.",
+    "test": "Compare transformed and unmanaged decoding of exactly the same files using a specified rendering intent."
+  },
+  {
+    "url": "https://github.com/rsms/comfyui-save-image-p3",
+    "level": "Colour output implementation",
+    "finding": "The node distinguishes writing a tagged Display P3 file from converting sRGB data to P3 and embedding the corresponding profile.",
+    "test": "Perform the reverse input experiment on P3 files and preserve untagged screenshots. Profile assignment alone will not recover colour already removed."
+  },
+  {
+    "url": "https://www.reddit.com/r/Lightroom/comments/1rjsna3/exporting_photography_content_for_instagram/",
+    "level": "User report",
+    "finding": "The photographer reports a desaturated appearance after uploading phone images and describes several profile-assignment and conversion attempts.",
+    "test": "Keep social-platform upload, source decoding, model changes and browser viewing separate. A local ComfyUI test does not measure Instagram processing."
   }
 ]
