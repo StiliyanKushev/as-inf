@@ -874,13 +874,20 @@ Use the unaltered Krea frames from WJ and their WP edits. Keep the saved PNGs, s
 
 ~~~sh
 python3 scripts/alexlab/stage_faces.py "$lab" WP WJ --reserve "$reserve" --out "$lab/stage-faces-wp.csv"
+python3 scripts/alexlab/likeness_controls.py "$lab" WP WJ --reserve "$reserve" --out "$lab/control-id-wp.csv" --scales "$lab/control-scale.csv"
 python3 scripts/alexlab/finish_identity.py --lab "$lab" --root "$lab/local" --batch WI --base-url "$url" --dry-run
 python3 scripts/alexlab/finish_identity.py --lab "$lab" --root "$lab/local" --batch WL --base-url "$url" --dry-run
+python3 scripts/alexlab/finish_identity.py --lab "$lab" --root "$lab/local" --batch WZ --base-url "$url" --dry-run
+python3 scripts/alexlab/finish_adapter.py --lab "$lab" --root "$lab/local" --batch WLH --base-url "$url" --dry-run
 ~~~
 
 * WI and WN keep the new scene and the wording chosen for it. They change the portrait at Klein seed 27012026 or 13042024. Supply the verified images from [persona_refs](../../assets/persona_refs) to the input directory under their original names. Compare the three single views together, then compare the three double views together. Only the two-image conditions mention both portraits. Use the duplicate portrait to control for the extra tokens. These runs stop at Klein.
 * WL and WG load the exact WP Klein images for the first or second seed. They compare a codec round trip, five steps at .15, .20, .25 or .33 and nine at .25. The Z seed stays at 27012026. Verify the .33 replay against the old WP result. The off file in every case bypasses even the extra codec. Compare that with post at the same posting resolution. Use the same stage check above with WL and WG and a new CSV path.
+* WZ, WZR and WZS compare DPM++ 2M SDE with the same sampler in a custom graph. First check whether these yield the same pixels. Vary only the extra noise coefficient, then test zero eta, then Euler. All use five steps and identical beta schedules within each comparison. WZ and WZS use .20 on the two different Klein seeds. WZR uses .33 on the first. The [sampler code](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/k_diffusion/sampling.py#L907-L939) changes both the deterministic update and the random term when eta changes. Setting only s_noise to zero keeps the update and the initial noise.
+* WLH and WLN add the [selected Klein adapter](../../training/SELECTED_CHECKPOINT.md) to the same fixed scene, front portrait and edit instruction as WI and WN. The trigger is crossed with weights 0, .35 and .70. WLO applies the same design to the first seed from JA and J5. Verify the no-adapter controls separately.
 * Each batch is 18 cases. Remove `--dry-run` only when ready to submit that batch to the single local ComfyUI server with caching disabled. Keep GPU headroom and the cooldown. The expected saving path under the server output directory is `$lab`.
+
+The gallery also builds `likeness.html` when a relevant pair is available. It includes a controlled set of four synthetic Alex portraits under `review-persona` with verified file digests. Both photos show the same pixel window from the stored posts. The choices live in browser storage and can be exported as JSON. Choose likeness separately from the photographic impression in `first-look.html`. Toggling settings reveals the batch, variant, stage and seed. Pair keys include frame hashes, order and portrait setup. The viewer itself sends no requests outside the local files.
 
 ### Can exposure be corrected without redrawing the face?
 

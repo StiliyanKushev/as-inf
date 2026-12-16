@@ -200,9 +200,20 @@ CONTRASTS = (
         ("low","medium","Small change in strength"),
         ("medium","long","Five steps or nine?"),
         ("medium","old","What happens to the eyes and chin?"))),
+    *((label,"post",b,x,b,y) for b in ("WZ","WZR","WZS") for x,y,label in (
+        ("custom","no_noise","Does the added noise help?"),
+        ("custom","half_noise","Less noise per step"),
+        ("no_noise","zero_eta","Different step direction"),
+        ("zero_eta","euler","Two deterministic samplers"))),
     *((label,"post",b,x,b,"direction") for b in ("FH","FR","FW")
       for x,label in (("off","Does the face fit the light?"),("even","Direction of the light"))),
     ("Brightness versus tint","post","FX","exposure","FX","colour"),
+    *((label,"post",b,x,b,y) for b in ("WLH","WLN","WLO") for x,y,label in (
+        ("plain","name","Does the trigger change the face by itself?"),
+        ("light","light_name","Does the trigger matter at 0.35?"),
+        ("standard","standard_name","Does the trigger matter at 0.70?"),
+        ("name","light_name","With and without the Alex adapter"),
+        ("light_name","standard_name","Does more Alex weight help?"))),
     *((f"Portrait alone or both images after step {n}", "post",b,f"alex{n}",b,f"pair{n}")
       for b in ("WA","WB") for n in (4,5)),
     *((f"Four or five aligned steps · {v}", "post",b,v+"4",b,v+"5")

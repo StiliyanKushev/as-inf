@@ -6,6 +6,7 @@ All four save a 1080 x 1350 post, never replacing an existing experiment.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 from pathlib import Path
 
@@ -25,7 +26,13 @@ REFS=("front","angle","smile","repeat","close","second")
 DOSES={"codec":(0,0.),"mild":(5,.15),"low":(5,.20),"medium":(5,.25),
        "long":(9,.25),"old":(5,.33)}
 PLAN={"WI":("views",SEEDS[0]),"WN":("views",SEEDS[1]),
-      "WL":("finish",SEEDS[0]),"WG":("finish",SEEDS[1])}
+      "WL":("finish",SEEDS[0]),"WG":("finish",SEEDS[1]),
+      "WZ":("sde",SEEDS[0]),"WZR":("sde",SEEDS[0]),"WZS":("sde",SEEDS[1])}
+DEGREE={"WZ":"low","WZR":"old","WZS":"low"}
+# eta affects both drift and diffusion. s_noise changes only the stochastic
+# increment inside sample_dpmpp_2m_sde. The initial noise stays enabled.
+SDE={"stock":None,"custom":(1.,1.),"half_noise":(1.,.5),
+     "no_noise":(1.,0.),"zero_eta":(0.,1.),"euler":None}
 VIEW_STAGES={"scene":["100",0],"identity":["60",0],"final":["319",0],"post":["320",0]}
 
 
@@ -72,6 +79,29 @@ def dose_graph(scene,scene_file,identity_file,prompt,seed,variant):
     return prune(g,[n for n,_ in STAGES.values()])
 
 
+def sampler_graph(g,variant):
+    a=g["69"]["inputs"]
+    if (variant not in SDE or g["69"]["class_type"]!="KSampler"
+            or a["sampler_name"]!="dpmpp_2m_sde" or a["scheduler"]!="beta"
+            or a["steps"]!=5 or a["cfg"]!=1. or a["denoise"] not in (.2,.33)
+            or "843" in g or "844" in g):
+        raise ValueError("Check Z sampler")
+    g=copy.deepcopy(g)
+    if variant=="euler":
+        g["69"]["inputs"]["sampler_name"]="euler"
+    elif variant!="stock":
+        eta,s_noise=SDE[variant]
+        g["843"]=node("SamplerDPMPP_2M_SDE",solver_type="midpoint",eta=eta,
+                      s_noise=s_noise,noise_device="cpu")
+        g["844"]=node("BasicScheduler",model=a["model"],steps=a["steps"],
+                      denoise=a["denoise"],scheduler=a["scheduler"])
+        g["69"]=node("SamplerCustom",model=a["model"],positive=a["positive"],
+                     negative=a["negative"],latent_image=a["latent_image"],
+                     noise_seed=a["seed"],add_noise=True,cfg=a["cfg"],
+                     sampler=["843",0],sigmas=["844",0])
+    return g
+
+
 def jobs(lab,root,batch):
     suite,seed=PLAN[batch]
     for scene,version in SHOT.items():
@@ -84,9 +114,9 @@ def jobs(lab,root,batch):
         frame=reuse(root,"WJ",scene,SEEDS[0],version,lab=lab)
         if r["params"]["scene_hash"]!=sha(frame):
             raise ValueError("Check the fixed Krea frame")
-        if suite=="finish":
+        if suite in ("finish","sde"):
             identity=reuse(root,"WP",scene,seed,prev,"identity",lab=lab)
-        for variant in (REFS if suite=="views" else DOSES):
+        for variant in {"views":REFS,"finish":DOSES,"sde":SDE}[suite]:
             params=dict(scene=scene,seed=seed,variant=variant,suite=suite,origin="WP/"+parent,
                         scene_hash=sha(frame),width=1024)
             if suite=="views":
@@ -103,9 +133,15 @@ def jobs(lab,root,batch):
                 stages=VIEW_STAGES
                 outputs=["321"]
             else:
+                dose=DEGREE.get(batch,variant)
                 params.update(identity_hash=sha(identity),texture_seed=SEEDS[0],
-                              steps=DOSES[variant][0],denoise=DOSES[variant][1])
-                g=dose_graph(scene,frame,identity,prompt,seed,variant)
+                              steps=DOSES[dose][0],denoise=DOSES[dose][1])
+                g=dose_graph(scene,frame,identity,prompt,seed,dose)
+                if suite=="sde":
+                    g=sampler_graph(g,variant)
+                    params["sampler"]=g["69"]["inputs"].get("sampler_name","dpmpp_2m_sde")
+                    if variant not in ("euler","stock"):
+                        params.update(eta=SDE[variant][0],s_noise=SDE[variant][1])
                 stages=STAGES
                 outputs=[]
             yield f"{scene}-{seed}-{variant}",g,stages,params,outputs

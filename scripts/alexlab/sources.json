@@ -4762,5 +4762,173 @@
     "level": "Implementation proposal",
     "finding": "A HiDream O1 detail workflow uses edge conditioning with a separate Z-Image model to keep geometry. The author singles out silhouette, face contours and hands.",
     "test": "Evaluate whether an unconstrained texture-only change in our own sequence displaces edges before adding a new model."
+  },
+  {
+    "url": "https://yanan-wang-cs.github.io/RefGAP/",
+    "level": "Authors’ method and example selection",
+    "finding": "RefGAP estimates attention separately inside and outside the edit, encouraging reference use inside and discouraging it elsewhere. Their demo explicitly selects examples that improved the target metric.",
+    "test": "A uniform late-block correction, as in OA, tests much less than this method. Examine failed examples instead of assuming the gallery is typical."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qizyl0/klein_with_loras_reference_images_is_powerful/",
+    "level": "Mixed reports in a Klein discussion",
+    "finding": "A reference-plus-LoRA approach drew both enthusiasm and questions about whether references alone were enough. Replies point to the total reference pixel count as a speed cost.",
+    "test": "Hold one neutral portrait, the new first image, the schedule and output size fixed. Compare name alone, model strength alone and the combination."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qgx52y/lokr_outperforms_lora_in_klein_character_training/",
+    "level": "Unverified adapter comparison",
+    "finding": "A poster preferred LoKr to LoRA for a trained subject but said they could not publish the comparison images. Other users asked for comparison evidence.",
+    "test": "Insufficient evidence to spend another training budget. First test the available trained adapters."
+  },
+  {
+    "url": "https://note.com/kmkw597/n/na3aaea5488d0",
+    "level": "Practitioner correction",
+    "finding": "An author traced a supposed four-reference result to a graph with one unused image. The three-reference Z-Image result was a mosaic. They also report better face stability with a portrait and LoRA and weak full-body consistency.",
+    "test": "Inspect the actual pruned API path to both conditioning branches. Do not infer input count from visible graph nodes."
+  },
+  {
+    "url": "https://github.com/cccgi/AI-toolkit-Flux.2-Lora-training/blob/main/docs/LESSONS_LEARNED.md",
+    "level": "Training log from a toolkit developer",
+    "finding": "The developer reports that longer unassisted training sometimes converged to a generic face. Strong lighting and new angles still hurt their identity-aware model. The report warns against comparisons only to a weak earlier baseline.",
+    "test": "Compare with the supplied portraits, including different views, and hold the lighting and pose fixed before making new training decisions."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1t94mir/flux_identity_adjustor_node_for_flux2_klein_9b/",
+    "level": "Community implementation report",
+    "finding": "One user liked the adjuster with LCM, beta and a photorealism adapter but still saw colour drift. Several settings changed at the same time.",
+    "test": "Inspect reference token routing before spending time on the claimed identity control."
+  },
+  {
+    "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-9B/blob/main/README.md",
+    "level": "Model author",
+    "finding": "Black Forest Labs describes the distilled 9B network as supporting both generation and multi-reference editing.",
+    "test": "Test a supplied portrait with the trained name and adapter independently. Architectural support by itself says little about likeness."
+  },
+  {
+    "url": "https://github.com/Magirad/Flux_ID_Adjuster/blob/main/Flux_ID_Adjuster.py",
+    "level": "Inspected implementation",
+    "finding": "The patch sums reference token counts and compares generated positions to the combined reference span. It relies on image slice and reference count metadata and can bypass when these are absent.",
+    "test": "A scene and portrait get combined. Do not treat this implementation as a portrait-only weight in a two-reference graph."
+  },
+  {
+    "url": "https://www.benchmark.ai/multi-step-image-edit/methodology",
+    "level": "Human comparison design",
+    "finding": "After five edits the team showed an original face and a pair of edited versions. They report 532,367 human responses over 106,473 matches. Five edits and an identity replacement are different tasks.",
+    "test": "Keep the Alex reference visible during a likeness question. Keep the independent whole-photo task blind. Permit neither and distinguish ties."
+  },
+  {
+    "url": "https://www.nist.gov/publications/quantifying-how-lighting-and-focus-affect-face-recognition-performance",
+    "level": "Government research summary",
+    "finding": "An analysis of FRVT 2006 systems found illumination still affected recognition and reconsidered the earlier focus explanation. These systems predate the one we used.",
+    "test": "Separate exposure and texture as possible causes of lower similarity. Check the same examples in grayscale and with normalized brightness."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/ICCV2023/papers/Shiohara_BlendFace_Re-designing_Identity_Encoders_for_Face-Swapping_ICCV_2023_paper.pdf",
+    "level": "ICCV paper, section 3 and Figure 4",
+    "finding": "BlendFace finds smaller ArcFace similarities on synthetic positives than on real pairs and identifies sensitivity to outer-face traits and colour. This paper investigates a different encoder from our OpenCV readout.",
+    "test": "Check the direction of change after fixing the alignment, removing colour, attenuating outer regions and suppressing fine texture. Never interpret a drop as proof of different identity."
+  },
+  {
+    "url": "https://pubmed.ncbi.nlm.nih.gov/21890124/",
+    "level": "Human recognition study",
+    "finding": "A single appearance can badly represent the range seen in different photos of a person. The study sampled natural images rather than fixed laboratory poses.",
+    "test": "Look for agreement with Alex across several genuine source views. Synthetic portraits may themselves vary."
+  },
+  {
+    "url": "https://journals.sagepub.com/doi/10.1177/17470218211009771",
+    "level": "Two human matching experiments",
+    "finding": "Three frontal images aided recognition of the same identity across turns, but participants also tended to accept matches more often. Rejection of different identities did not improve.",
+    "test": "Keep a clear Neither choice. Record the displayed portrait and treat a match as reviewer opinion."
+  },
+  {
+    "url": "https://journals.sagepub.com/doi/10.1080/17470218.2015.1017513",
+    "level": "Two human matching experiments",
+    "finding": "Repeated views of a face improved human matching for that particular person. Trial feedback added little in the second experiment.",
+    "test": "Show original views on demand. A reviewer learning the person during the session could affect later choices."
+  },
+  {
+    "url": "https://journals.sagepub.com/doi/10.1080/17470218.2016.1158302",
+    "level": "Human matching experiments",
+    "finding": "Synthesised extra views helped unfamiliar observers, but repeated exposure to the same image also helped in one experiment.",
+    "test": "Separate repeated references from new views. These human results do not predict how Klein uses a second reference."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1uy38wk/enhance_and_upscale_without_changing_the_identity/",
+    "level": "Practitioner report with counterexamples",
+    "finding": "One user tested four workflows including Z Turbo and Klein, reporting facial changes even at low denoise. A reply suggests a character LoRA inside the final model. The same reply incorrectly treats SeedVR2 as a non-diffusion upscaler.",
+    "test": "Test low strengths before adding any new weights. A mask alone cannot stop redraws inside its selected area."
+  },
+  {
+    "url": "https://note.com/locany/n/n6c8c4d0ed696",
+    "level": "Single character LoRA experiment",
+    "finding": "A 60-photo synthetic set was evaluated every 500 steps in Turbo with the same test prompt. The author preferred 2000 steps for that identity and still observed a floating cup. Details behind a paywall were unavailable.",
+    "test": "Check temporal checkpoints using identical saved frames and actual post settings. Their timing and cost do not predict ours."
+  },
+  {
+    "url": "https://huggingface.co/ostris/zimage_turbo_training_adapter",
+    "level": "Training adapter author",
+    "finding": "The author describes how direct fine-tuning can damage step distillation and suggests a training-only adapter. Prolonged training can still introduce artifacts after its removal.",
+    "test": "Verify actual use of the training adapter and compare intermediate weights on the unmodified inference model."
+  },
+  {
+    "url": "https://github.com/ostris/ai-toolkit/issues/1027",
+    "level": "Issue report",
+    "finding": "A user reported that a field named training_adapter failed to load from a hand-authored configuration. The report alone does not establish a bug.",
+    "test": "Inspect the pinned training implementation and confirm model.assistant_lora_path plus loading in the log."
+  },
+  {
+    "url": "https://note.com/abechin_t/n/n7bf64b1dc128",
+    "level": "Creator procedure",
+    "finding": "A 30-image face trial uses the v2 training adapter, 512 px resolution, rank 16 and checkpoint saves every 250 steps. The rationale for precision is speculative.",
+    "test": "Candidate low-cost starting point. Do not copy the full duration without checking early results."
+  },
+  {
+    "url": "https://note.com/abechin_t/n/ne1cfc7fcb60e",
+    "level": "Creator dataset design",
+    "finding": "The author chose 30 synthetic training images from a much larger pool, split across mild, visible-tooth and pronounced expressions. Each was checked against an original portrait.",
+    "test": "Check expression coverage and hold out other angles for validation. A trigger alone does not guarantee identity."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1ppy4t0/my_final_zimageturbo_lora_training_setup_full/",
+    "level": "Community counterexample",
+    "finding": "A commenter reports worse quality with a popular 512 px configuration than with rank 16 and mixed resolutions. The original post was deleted and the comparison changed multiple parameters.",
+    "test": "Treat rank and resolution suggestions as starting ranges only. Test the actual selected checkpoints in ComfyUI."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1put7gs/reup_best_zimage_training_lora_training_settings/",
+    "level": "Second-hand recipe",
+    "finding": "A repost reconstructs another user's Turbo training scheme with an unquantized transformer and a single 512 px bucket. Some conclusions were drawn from inpainting.",
+    "test": "The source is partly from memory. Confirm recommendations with working code and controlled edits."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1pofru6/difference_between_aitoolkit_training_previews/",
+    "level": "User debugging report",
+    "finding": "A user's trainer previews and ComfyUI images appeared inconsistent until a shift of 100 was noticed in the inference workflow.",
+    "test": "Log the real starts of the last steps. The same denoise control can hide very different schedules."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qpm9zt/great_results_with_zimage_trained_loras_applied/",
+    "level": "Single user comparison",
+    "finding": "A user applied an adapter trained on Z-Image Base to Turbo, but also enabled other LoRAs. They did not evaluate both directions.",
+    "test": "Treat cross-model adapter transfer separately. Test one adapter at a time."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1pf7iuw/comparisons_for_zimage_lora_training_dedistill_vs/",
+    "level": "Cross-domain comparison",
+    "finding": "The same anime-style data was trained with two distillation approaches. This is a useful control pattern but its target differs from human likeness.",
+    "test": "Preserve the same reference set and check training drift on photographs separately."
+  },
+  {
+    "url": "https://huggingface.co/artokun/nic0le-zimage",
+    "level": "LoRA training record",
+    "finding": "The model card describes 19 captioned 1024 px images trained for 3000 steps with a quantised Turbo model, linear timestep sampling and a trigger word.",
+    "test": "Illustrates that multiple training paths work for an author. Check whether a model responds to a trigger before attributing changes to its weights."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1shkc0w/trained_a_consistency_face_zimage_base_lora_with/",
+    "level": "Base-model trial",
+    "finding": "A 30-image 1024 px LoRA experiment reports good identity on Z-Image Base with EMA, repeat and learning-rate changes together.",
+    "test": "Do not conflate Base with Turbo or infer which training change helped."
   }
 ]

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="alexlab-likeness">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Which looks like Alex?</title>
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f6f5f2,#191b1d);--ink:light-dark(#212624,#eef1ed);--sub:light-dark(#545c5c,#bcc5c0);--edge:light-dark(#c4c6bf,#525756);--active:light-dark(#215646,#add9c8);--contrast:light-dark(white,#0e2420)}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.45 system-ui,sans-serif}
+header,main,footer{max-width:1450px;padding:14px clamp(14px,3vw,48px);margin:auto}
+header,footer,.row,.toolbar,.pick,figcaption{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--edge)}header b{letter-spacing:.08em}a{color:var(--active);text-underline-offset:3px}
+nav{display:flex;gap:16px;margin-left:auto}button,select{cursor:pointer;min-height:39px;font:inherit;border:1px solid var(--edge);background:none;color:inherit;border-radius:8px;padding:6px 13px}
+select{background:var(--paper);max-width:100%}button:enabled:hover,select:hover{border-color:var(--active)}
+button[aria-pressed=true],#next{color:var(--contrast);background:var(--active);border-color:var(--active)}
+button:disabled{opacity:.42;cursor:default}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--active);outline-offset:3px}
+h1{font-size:clamp(23px,3.8vw,40px);font-weight:620;letter-spacing:-.04em;margin:4px 0}
+p{margin:0 0 10px}.sub,footer,#step{color:var(--sub);font-size:.92em}.toolbar{margin:15px 0}
+#step{font-variant-numeric:tabular-nums}.right{margin-left:auto}
+#photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px auto;max-width:min(100%,152vh)}
+figure{margin:0;min-width:0}figcaption{min-height:32px;font-size:1.04em;justify-content:space-between;font-weight:650}
+.frame{display:block;position:relative;overflow:hidden;padding:0;border:0;width:100%;aspect-ratio:1;background:#131615;cursor:zoom-in;border-radius:5px}
+.frame img{pointer-events:none;position:absolute;max-width:none;height:auto}
+#photos.full figure:not(:first-child) .frame img{object-fit:contain;inset:0!important;width:100%!important;height:100%}
+#views{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+#views button{font-size:.88em;padding:3px 8px;min-height:33px}#save{font-size:.93em;margin-left:auto}
+.info{word-break:break-word;margin:9px 0;font-size:.95em;color:var(--sub)}
+.pick{justify-content:center;gap:8px}.pick button{min-width:104px;min-height:46px;font-weight:560}
+#advance{justify-content:center;margin:14px 0 6px}
+footer{justify-content:space-between;border-top:1px solid var(--edge)}
+#warning{font-weight:520;color:light-dark(#944310,#fcc083)}
+dialog{background:var(--paper);max-height:98vh;max-width:97vw;padding:12px;border:1px solid var(--edge);border-radius:8px}
+dialog::backdrop{background:#000c}#big{display:block;max-height:83vh;max-width:90vw;margin:7px auto 0}
+@media(max-width:820px){#photos{gap:9px}.pick button{min-width:73px;padding:6px 12px}body{font-size:14px}}
+@media(max-width:625px){header,main,footer{padding:10px 12px}header b{font-size:12px}header>span{display:none}nav{gap:10px}
+#photos{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px auto}figure:first-child{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;column-gap:9px;min-width:0}
+figure:first-child .frame{grid-area:1/1/3/2}#views{align-self:start;align-content:start;margin-top:1px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#views button{padding:5px 2px;font-size:13px;min-width:0}figcaption{min-height:24px}.toolbar{margin:7px 0;gap:5px}
+.toolbar button,.toolbar select{min-height:34px;padding:3px 7px}.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pick button{min-width:0;min-height:39px;padding:3px 1px}#advance{margin:9px 0}.right{margin-left:0}#save{margin-left:0}
+#step{flex:1;min-width:90px}footer{gap:9px}.sub{font-size:.91em}h1{margin-top:0}}
+</style></head>
+<body>
+<header><b>ALEX LAB</b><span>Identity review</span><nav><a href="first-look.html">First look</a><a href="index.html">Gallery</a></nav></header>
+<main>
+<h1>Which looks like Alex?</h1>
+<p class="sub">Compare the person across expressions and lighting. Switch Alex’s portrait for another angle. Tap any photo to enlarge it.</p>
+<div class="toolbar"><select id="group" aria-label="Comparison set"></select><span id="step" aria-live="polite"></span>
+<button id="full" class="right" aria-pressed="false">Whole photos</button><button id="show" aria-pressed="false">Show settings</button></div>
+<div id="photos">
+<figure><figcaption>Alex</figcaption><button class="frame" aria-label="Enlarge Alex portrait"><img alt="Alex reference portrait"></button><div id="views" aria-label="Alex portraits"></div></figure>
+<figure><figcaption>Photo A</figcaption><button class="frame" aria-label="Enlarge photo A"><img alt="Candidate A"></button><div class="info" hidden></div></figure>
+<figure><figcaption>Photo B</figcaption><button class="frame" aria-label="Enlarge photo B"><img alt="Candidate B"></button><div class="info" hidden></div></figure>
+</div>
+<p id="warning" role="alert"></p>
+<div class="pick" aria-label="Likeness judgement">
+<button data-pick="A">A only</button><button data-pick="B">B only</button><button data-pick="both">Both</button>
+<button data-pick="neither">Neither</button><button data-pick="unsure">Unsure</button><button data-pick="">Clear</button>
+</div>
+<div class="row" id="advance"><button id="prev">Previous</button><button id="next">Next</button><button id="skip">Skip</button></div>
+<p id="state" class="sub" style="text-align:center" aria-live="polite"></p>
+</main>
+<footer><span id="storage">Choices stay in this browser. Export them to keep a copy.</span><button id="save">Export choices</button></footer>
+<dialog id="zoom"><div class="row"><b id="which"></b><button class="right" id="hide">Close</button></div><img id="big" alt="Full photograph"></dialog>
+<script>
+"use strict";
+const {deck,portraits}=/*DECK*/null;
+const el=id=>document.getElementById(id);
+const figures=Array.from(document.querySelectorAll("figure"));
+const picks=Array.from(document.querySelectorAll("[data-pick]"));
+const saved=new Map(), prefix="alexlab-identity-v1-";
+const groups=[...new Set(deck.map(p=>p.group))];
+const nearest=(g)=>deck.filter(p=>p.group===g);
+const fallback=()=>el("storage").textContent="Browser storage unavailable. Export choices before closing this page.";
+let index=0,mode=groups[0],view=0,seen=new Set(),revealed=false,full=false;
+const current=()=>nearest(mode)[index];
+for(const p of deck){
+  try{
+    const v=JSON.parse(localStorage.getItem(prefix+p.id)||"null");
+    if(v&&v.choice&&picks.some(x=>x.dataset.pick===v.choice)) saved.set(p.id,v);
+  }catch{fallback()}
+}
+for(const g of groups)el("group").append(new Option(g,g));
+const mark=(node,on)=>node.setAttribute("aria-pressed",String(on));
+function nav(){
+  const p=current(),set=nearest(mode);
+  const n=set.filter(item=>saved.has(item.id)).length,done=n===set.length;
+  el("step").textContent=(index+1)+" / "+set.length+" · "+n+" rated";
+  el("prev").disabled=index===0&&mode===groups[0];
+  const last=index===set.length-1,more=groups.indexOf(mode)<groups.length-1;
+  el("next").textContent=!last?"Next":more?"Next set":"First pair";
+  el("skip").disabled=last&&!more;
+  const vote=saved.get(p.id)?.choice;
+  for(const button of picks)mark(button,button.dataset.pick===vote);
+  el("state").textContent=done?"Set complete. You can export now or review another set.":vote?"Choice saved. You can change it at any time.":"You can skip this pair if the face is obscured.";
+  el("save").textContent="Export choices ("+saved.size+")";
+}
+function frame(fig,item,crop,label){
+  const img=fig.querySelector("img"),[x,y,size]=crop;
+  img.style.cssText="width:"+(100*item.width/size)+"%;left:"+(-100*x/size)+"%;top:"+(-100*y/size)+"%";
+  img.src=item.file;
+  img.alt=label;
+}
+function drawRef(){
+  const r=portraits[view];
+  frame(figures[0],{...r,width:1024},r.crop,"Alex · "+r.title); seen.add(r.name);
+  Array.from(el("views").children).forEach((b,i)=>mark(b,i===view));
+}
+function check(){
+  const images=figures.map(f=>f.querySelector("img"));
+  const broken=images.some((im,i)=>im.complete&&(im.naturalWidth!==(i?1080:1024)||im.naturalHeight!==(i?1350:1024)));
+  el("warning").textContent=broken?"Check the original PNG files. A photo is missing or has changed size.":"";
+  for(const b of picks) b.disabled=!!b.dataset.pick&&(broken||images.some(im=>!im.complete));
+}
+function details(){
+  mark(el("show"),revealed);
+  el("show").textContent=revealed?"Hide settings":"Show settings";
+  const p=current();
+  p.frames.forEach((v,i)=>{
+    const info=figures[i+1].querySelector(".info");
+    info.hidden=!revealed;
+    info.textContent=revealed?[p.scene,v.batch,v.variant,v.stage,p.seed].join(" · "):"";
+  });
+}
+function display(){
+  seen=new Set();revealed=false;el("group").value=mode;
+  drawRef();const p=current();
+  p.frames.forEach((f,i)=>frame(figures[i+1],{...f,width:1080},p.crop,i?"Photo B":"Photo A"));
+  check();details();nav();
+}
+for(const [i,fig] of figures.entries()){
+  const im=fig.querySelector("img");
+  im.onload=check;im.onerror=check;
+  fig.querySelector("button").onclick=()=>{
+    el("big").src=im.src;
+    el("which").textContent=im.alt;
+    el("zoom").showModal();
+  };
+}
+el("hide").onclick=()=>el("zoom").close();
+for(const [i,r] of portraits.entries()){
+  const b=document.createElement("button");b.textContent=r.title;
+  b.onclick=()=>{view=i;drawRef();check()};
+  el("views").append(b);
+}
+el("full").onclick=()=>{full=!full;el("photos").classList.toggle("full",full);mark(el("full"),full);el("full").textContent=full?"Face crops":"Whole photos"};
+el("show").onclick=()=>{revealed=!revealed;details()};
+function vote(choice){
+  const p=current(),key=prefix+p.id;
+  const v={choice,view:portraits[view].name,portraitsViewed:[...seen],settingsVisible:revealed,wholePhotoVisible:full};
+  if(choice)saved.set(p.id,v);else saved.delete(p.id);
+  try{if(choice)localStorage.setItem(key,JSON.stringify(v));else localStorage.removeItem(key)}catch{fallback()}
+  nav();
+}
+picks.forEach(btn=>btn.onclick=()=>vote(btn.dataset.pick));
+function move(delta){
+  index+=delta;
+  if(index<0){mode=groups[Math.max(0,groups.indexOf(mode)-1)];index=nearest(mode).length-1}
+  if(index>=nearest(mode).length){mode=groups[(groups.indexOf(mode)+1)%groups.length];index=0}
+  display();
+}
+el("group").onchange=()=>{mode=el("group").value;index=0;display()};
+el("prev").onclick=()=>move(-1);el("next").onclick=()=>move(1);el("skip").onclick=()=>move(1);
+el("save").onclick=()=>{
+  const answers=deck.filter(p=>saved.has(p.id)).map(p=>({...p,...saved.get(p.id)}));
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,answers},null,2)],{type:"application/json"}));
+  link.download="alex-likeness.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+const resume=deck.find(p=>!saved.has(p.id));
+if(resume){mode=resume.group;index=nearest(mode).indexOf(resume)}
+display();
+</script></body></html>

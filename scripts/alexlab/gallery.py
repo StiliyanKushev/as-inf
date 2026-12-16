@@ -13,6 +13,7 @@ from collections import Counter
 
 from runner import sha
 from firstlook import write_review
+from likeness import write_likeness
 from briefing import write_briefing
 
 TITLES={
@@ -161,6 +162,12 @@ TITLES={
     "WN":"No Z finish · same portraits on another edit seed",
     "WL":"Z finish · compare five strengths and a codec round trip",
     "WG":"Z finish · repeat on other Klein images",
+    "WZ":"Z finish · additional noise at 0.20",
+    "WZS":"Z finish · additional noise at 0.20 on other Klein images",
+    "WZR":"Z finish · additional noise at 0.33",
+    "WLH":"Alex portrait plus a trained adapter · three new scenes",
+    "WLN":"Alex portrait plus a trained adapter · second edit seed",
+    "WLO":"Alex portrait plus a trained adapter · stairs, beach and plaza",
     "WK":"Same scenes · a sentence about moving visitors",
     "WA":"Aligned opening · portrait or plain text after four or five steps",
     "WB":"Short instruction · portrait after the aligned opening",
@@ -276,6 +283,14 @@ def label(name,batch=None):
         return {"front":"Neutral front","angle":"Three-quarter alone","smile":"Front smile",
                 "repeat":"Two copies of the front","close":"Front and tighter crop",
                 "second":"Front and three-quarter"}[name]
+    if batch in ("WLO","WLH","WLN"):
+        return {"plain":"Portrait","name":"Portrait and trigger",
+                "light":"0.35","light_name":"0.35 with trigger",
+                "standard":"0.70","standard_name":"0.70 with trigger"}[name]
+    if batch in ("WZ","WZR","WZS"):
+        return {"stock":"Standard sampler","custom":"Separate schedule · same settings",
+                "half_noise":"Half extra noise","no_noise":"No extra noise",
+                "zero_eta":"Eta zero","euler":"Euler"}[name]
     if batch in ("WL","WG"):
         return {"codec":"One VAE round trip","mild":"5 steps · 0.15","low":"5 steps · 0.20",
                 "medium":"5 steps · 0.25","long":"9 steps · 0.25","old":"5 steps · 0.33"}[name]
@@ -542,7 +557,7 @@ def assemble(root,batches,size=350):
             r["label"]="No extra adjustment"
         if r["batch"]=="JS" and r["variant"]=="phone":
             r["label"]="Phone lifts dark areas"
-        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG"):
+        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS"):
             r["original"]=r["outputs"]["scene"]
             r["default"]="post"
         elif r["batch"]=="WP":
@@ -574,6 +589,8 @@ def main():
     root=args.root.resolve()
     data=assemble(root,args.batches,args.size)
     print("First look pairs",write_review(root,data))
+    identities=write_likeness(root,data)
+    print("Alex comparisons",identities)
     count=write_briefing(root,data)
     print("Field notes",count)
     for row in data:
@@ -581,8 +598,9 @@ def main():
     payload=json.dumps(dict(items=data,titles=TITLES,stages=STAGES,library=(root/"library/index.html").exists()),
                        ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
     html=Path(__file__).with_name("gallery.html").read_text().replace("/*DATA*/null",payload)
-    if count:
-        html=html.replace("<!--EVIDENCE-->",'<a href="findings.html">Field notes</a>')
+    html=html.replace("<!--EVIDENCE-->",(
+        ('<a href="findings.html">Field notes</a>' if count else '')+
+        ('<a href="likeness.html">Alex likeness</a>' if identities else '')))
     target=root/"index.html"
     if target.exists() and "alexlab-gallery" not in target.read_text():
         raise FileExistsError(target)

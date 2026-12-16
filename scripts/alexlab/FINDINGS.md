@@ -4,6 +4,8 @@ These were exploratory tests on a fictional adult persona. Three original scenes
 
 ## Practical starting point
 
+**Keep the output before Z as the likeness baseline.** The current working compromise is **Light**, a separate five-step Z finish at .15. The reviewer accepted this provisionally after comparing the three newer faces side by side. With the input portrait visible the reviewer recognised Alex before Z, while the older .33 Z finish made the face look more photographic and more like somebody else. Several of those finished images had been preferred when the question was whether the scene looked photographic. The two questions need separate reviews. See the [likeness check](#where-did-the-likeness-go) below.
+
 For a reference, use [New Take](new-take.json) as the current comparison. In the three shots the reviewer kept coming back to, we held the aligned scene for four of eight steps on the staircase and five on the plaza and beach. Those examples used written scene descriptions. We then applied the identity edit to the new frame and tested the light Z finish separately. Compare the first scene before enabling either finish. The background people can still resemble those in the original, especially on the beach.
 
 The [Alex One Take](alex-one-take.json) [install and replay](README.md#open-alex-one-take) is a working technical experiment. On the new plaza seed the reviewer rejected both the depth-only scene and the same scene with Alex, despite their close pose scores. Even the version without depth was unconvincing. We stopped using depth guidance for the next reference trials. A misplaced hand, a hard shadow and an implausible expression each matter more than a smaller average landmark error.
@@ -36,8 +38,46 @@ Three WP controls replayed WJ exactly. Removing those leaves **27 different Klei
 * The difference is already present in the two raw decodes. It also survives the same posting transform on each branch. The texture pass is enough to account for a substantial change in this measurement. Fixed landmarks on the initial Krea picture can be misleading if the head has moved.
 * The earlier JA, J5 and TH comparisons offer another check. Their input Klein pixels match exactly within each pair. The reserve score fell on 13 of 14 posts. The exception was TH at the bakery (.251 to .268). The neutral front score fell in all 14. Even our more popular pictures had drift.
 * For scale, the six supplied portraits score .60–.74 against the reserve. Similarities among the six reserve pictures themselves have a median of .70. They are close headshots with different resolution and illumination from the posts. This comparison has no calibrated pass line. The selected character itself varies between angles.
+* We repeated the fixed-landmark measurement on temporary 112 px analysis inputs. Both candidates and all six comparison portraits received the same transform. The score still fell in 25/27 edits with colour removed, 26/27 with grayscale contrast equalised, 27/27 with the outer face attenuated and 25/27 with fine detail also suppressed in grayscale. In the last condition the median paired change was −.087 instead of −.149. Downsampling the original six portraits before alignment barely moved their median (.694–.701 for simulated box widths 48 to 192). None of these controls simulates an actual distant snapshot or identifies a unique cause.
+
+The local [likeness review](likeness.py) shows four selectable source portraits, matching crops of the generated photos and an option to see both full frames. The first six pairs are the three newer faces and three earlier scenes. Neither is a valid choice. [Two human experiments](https://journals.sagepub.com/doi/10.1177/17470218211009771) found multiple photos can help recognition, while also making people more likely to accept a match. The viewer records which portraits were inspected. Those experiments did not test synthetic identities. Our informal feedback came from one person who had seen labelled comparisons.
 
 A [Klein workflow creator](https://www.reddit.com/r/comfyui/comments/1v0ci54/character_creation_deep_dive_w_krea2_zimage_turbo/) recommends .2–.3 for skin and fabric. A [Qwen 2.1 practitioner](https://note.com/roomliveman_k/n/n4c5c3380d9fa) reported cheek spots and a shifting face at .38, choosing nine steps at .25. Both reports suggested testing the amount of re-rendering. [A separate Klein discussion](https://www.reddit.com/r/comfyui/comments/1r27m1y/face_fix_post_klein9b/) recommended a portrait plus a close crop. The [follow-ups](finish_identity.py) separate these interventions. In the two-portrait test the repeated front portrait controls for adding both a reference and plural wording.
+
+### Can one Krea render avoid the extra editor?
+
+WA held the original scene through the first four or five of eight steps, then used either the written instructions alone, Alex in the vision encoder with the identity adapter, or Alex plus the scene in that encoder. All 18 results had one main subject. Adding Alex changed the hair and face but the new identity still varied. Changing whether the scene was also visible helped at the plaza with four opening steps (.190 to .283 reserve cosine) and hurt with five (.263 to .195). At the beach the difference was under .011 in either direction. On the stairs the eyes and face retained a similarly pale, rounded appearance in both treatments. These are exploratory checks at one seed. The text controls also differed from J2 by 1.02–4.90 levels per channel on average, so they cannot serve as pixel-identical historical replays. Use the controls from the same run.
+
+### Change only the portraits
+
+WI uses one fixed generated frame per scene, the WP wording (one for red leaves and sunset, two for the sofa), the same Klein seed 27012026, and no Z. The front controls exactly replayed all three prior scenes, raw edits and posts. Each column gives median cosine similarity to six withheld Alex portraits at posting size. These are three examples at one seed. The two-portrait conditions change the wording from one numbered input to two. Use the duplicate column as the control for this.
+
+| Scene | Front | Side | Smiling front | Front twice | Front plus tighter crop | Front plus side |
+|---|---:|---:|---:|---:|---:|---:|
+| Red leaves | .512 | .507 | .482 | .512 | .481 | .551 |
+| Sunset | .466 | .574 | .483 | .542 | .511 | .590 |
+| Sofa | .533 | .531 | .542 | .565 | .560 | .576 |
+
+Two angles exceeded the repeated front in all three. Yet in the sunset photo the woman almost stopped smiling. The smiling front portrait kept the teeth visible in that frame. On the sofa she kept her eyes closed with all six inputs. Her head turned farther to the side with a single side portrait. These results suggest testing the expression and head direction as well as which person is depicted. The route with the closest score can lose the moment.
+
+### Is it the VAE or the redraw?
+
+WL starts with those same three Klein edits saved as PNGs. The codec row goes through the Z autoencoder with no diffusion. All other rows use Z-Image Turbo BF16, prompt `realism`, DPM++ 2M SDE, CFG 1, beta, shift 3 and seed 27012026. Compare the posted results made from the same head selection and palette correction. Below are the fixed-landmark changes in reserve cosine from no Z.
+
+| Pass | First sigma | Red leaves | Sunset | Sofa |
+|---|---:|---:|---:|---:|
+| Codec alone | — | +.009 | −.002 | −.003 |
+| Five steps at .15 | .205 | −.139 | −.044 | −.097 |
+| Five steps at .20 | .298 | −.228 | −.053 | −.125 |
+| Five steps at .25 | .392 | −.265 | −.066 | −.152 |
+| Nine steps at .25 | .392 | −.256 | −.082 | −.159 |
+| Five steps at .33 | .534 | −.287 | −.072 | −.153 |
+
+The codec alone had a small effect here. All 15 redraws lowered the score with either fixed or fresh landmarks. The weakest redraw had a smaller loss than the old setting on each frame. Nine steps instead of five at .25 did not consistently help. This says nothing by itself about whether people prefer a resulting photograph.
+
+The denoise slider selects a **tail of a discrete schedule**. For 5 at .33, this ComfyUI version constructs a 15-step beta schedule and keeps the last five steps plus zero. The first noise weight is .53351. At .15 it builds 33 steps, starting at .20466. The [scheduler](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/samplers.py#L1433-L1442) and [flow mixture](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/model_sampling.py) were checked by running the local KSampler code. These numbers do not specify a visual percentage retained.
+
+Replay caveat. The 3 scenes, 3 Klein inputs and 3 no-Z posts matched WP pixel for pixel. The .33 replay from a file instead of the in-graph tensor had small differences from WP. Mean absolute differences in the three 8-bit posts were .035 to .056 levels per channel. All comparisons above are internal to WL.
 
 ## Can an expression or lighting instruction rescue an edit?
 

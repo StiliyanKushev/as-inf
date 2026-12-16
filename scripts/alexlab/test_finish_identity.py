@@ -4,13 +4,42 @@ import unittest
 import numpy as np
 
 from finish_identity import (ANGLE, DOSES, FRONT, REFS, PLAN, VIEW_STAGES, portrait_graph,
-                             reference_options, dose_graph)
+                             reference_options, dose_graph, SDE, DEGREE, sampler_graph)
 from finish_words import SHOT, STAGES, BASE, SEEDS, make
 from runner import stage_graph
 from stage_faces import on_grid
 
 
 class FinishIdentity(unittest.TestCase):
+    def test_controlled_sampling(self):
+        self.assertEqual(DEGREE,{"WZ":"low","WZS":"low","WZR":"old"})
+        self.assertEqual(len(SDE),6)
+        for batch,level in DEGREE.items():
+            suite,seed=PLAN[batch]
+            self.assertEqual((suite,seed),("sde",SEEDS[int(batch=="WZS")]))
+            before=dose_graph("sunset",Path("scene.png"),Path("alex.png"),
+                              BASE+" Keep her face.",seed,level)
+            for name in SDE:
+                graph=sampler_graph(before,name)
+                self.assertEqual({k:v for k,v in graph.items() if k not in ("69","843","844")},
+                                 {k:v for k,v in before.items() if k!="69"})
+                stage_graph(graph,"sunset-"+str(seed)+"-"+name,STAGES,[])
+                a=graph["69"]["inputs"]
+                if name=="stock":
+                    self.assertEqual(before,graph)
+                elif name=="euler":
+                    self.assertEqual(a,{**before["69"]["inputs"],"sampler_name":"euler"})
+                else:
+                    self.assertEqual(a["noise_seed"],SEEDS[0])
+                    self.assertTrue(a["add_noise"])
+                    for field in ("model","cfg","positive","negative","latent_image"):
+                        self.assertEqual(a[field],before["69"]["inputs"][field])
+                    self.assertEqual(graph["844"]["inputs"],{k:before["69"]["inputs"][k]
+                                                            for k in ("model","steps","denoise","scheduler")})
+                    b=graph["843"]["inputs"]
+                    self.assertEqual((b["eta"],b["s_noise"]),SDE[name])
+                    self.assertEqual((b["solver_type"],b["noise_device"]),("midpoint","cpu"))
+
     def test_change_inputs_only(self):
         for scene in SHOT:
             text=BASE+" Keep that expression."
@@ -42,7 +71,7 @@ class FinishIdentity(unittest.TestCase):
                     self.assertEqual(g,groups.setdefault(len(refs),g))
 
     def test_finish_only(self):
-        self.assertEqual(len(PLAN),4)
+        self.assertEqual({k for k,v in PLAN.items() if v[0]!="sde"},{"WI","WN","WG","WL"})
         for seed in SEEDS:
             for scene in SHOT:
                 control=None

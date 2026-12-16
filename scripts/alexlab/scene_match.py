@@ -62,9 +62,10 @@ def match(generated, source):
 
 def reference_files(lab,batch):
     """Return each case's own input if several different scene sets exist."""
-    if batch in ("JM","WH","WJ","WK","WC","WP"):
-        # WP holds a new generated scene fixed during the second pass.
-        use="scene" if batch=="WP" else "source"
+    fixed=("WP","WI","WN","WG","WL","FH","FR","FW","FX","WLH","WLN","WLO","WZ","WZR","WZS")
+    if batch in ("JM","WH","WJ","WK","WC",*fixed):
+        # These edits hold a generated frame fixed throughout the trial.
+        use="scene" if batch in fixed else "source"
         return "case",{r["case"]:file for file,r in stages(lab,batch)
                         if r["stage"]==use}
     return "scene",{r["scene"]:file for file,r in stages(lab,"A")
