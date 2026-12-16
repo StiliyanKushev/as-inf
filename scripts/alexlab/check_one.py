@@ -79,6 +79,8 @@ def audit(lab,root,batch,suite,compare=None):
             target=f'{args["scene"]}-{args["seed"]}-both3'
         elif suite=="fraction" and args.get("portrait_fraction")==0:
             target=name.removesuffix("_zero")+"_one"
+        elif suite=="bracket" and args["route"]=="repeat":
+            target=name.removesuffix("_repeat")+"_full"
         elif suite in PERSPECTIVE and args["route"] in ("text","repeat"):
             target=f'bakery-{args["seed"]}-selfie_{args["variant"].split("_")[0]}'
         elif suite in CHANNELS and args["route"] in ("bare","standard"):

@@ -355,6 +355,22 @@ OC and OI split the paths of the [Ostris edit encoder](one_trial.py) in a single
 
 These are three-seed medians per shot. All six plain controls matched OT exactly and all six ordinary portrait controls matched OS. The vision-only score exceeded the text-only score in all six pairs. VAE only exceeded it once. Relative face angle itself affects that score. The adapter alone also changes the composition, particularly the third shoulder shot. Treat this as a reason to test **when** to give the encoder a portrait and which view to feed it. There is no evidence here of a universally better input. Inspect `CV-ceiling.jpg` and `CV-twist.jpg` before using the numbers.
 
+#### How little portrait influence will the first step tolerate?
+
+In the bakery, the **sweater and the near shoulder** tell the story. In all three rows of `CF-twist.jpg`, the subject has her back to the camera at 0 and 25%. At 50% the chest is facing the camera. The two higher weights keep that change. Even the partial turn of her head is smaller. One of the 0% frames has an extra phone which disappears at 25%.
+
+These are 36 new frames from OQ and OY. With no scene photo, start step one twice from the same noise. Combine the two proposals in a constant proportion everywhere, then use Alex for all seven remaining steps. This varies the whole portrait route, which includes the adapter and the instruction. Only the text-only control skips the portrait for all eight steps. The six zero-weight pictures matched the earlier one-step delay exactly. Splitting the plain text sampler at step one changed the output by 1.52–4.97 of 255 RGB levels on average per frame against the uninterrupted sampler. We therefore use the split text control for each pair.
+
+| Portrait weight on step one | Shoulder, absolute turn | Shoulder, Alex cosine | Low view, estimated tilt | Low view, Alex cosine |
+|---|---:|---:|---:|---:|
+| 0% | 35.9° | .293 | −8.6° | .281 |
+| 25% | 33.3° | .359 | −9.5° | .358 |
+| 50% | 25.0° | .323 | +0.9° | .304 |
+| 75% | 20.3° | .302 | +4.9° | .370 |
+| 100% | 19.1° | .299 | +4.7° | .396 |
+
+These three-seed medians suggest trying 25% for the turn. At that weight the lowest-scoring chin shot has a **lower** Alex cosine than the same-seed picture made without Alex (.183 vs .209). One chin shot also becomes an eye-level close-up. Check `CF-ceiling.jpg` before using this for a low view. There is no direct interpretation of the weight as a percentage of likeness.
+
 #### Is everything too sharply focused?
 
 This varies by image and by distance. In the bakery shoulder views the median visible face width was almost identical with and without Alex, **388 vs 389 pixels**. Distant edges were narrower in every Alex version, with a median of **3.17 vs 4.34 pixels**. Restricting contrast to 64–119 levels gave 2.87 vs 4.35. The composition and the pose still changed. Subject-to-camera distance is only one possible explanation.

@@ -101,6 +101,7 @@ TITLES={
     "OI":"Portrait inputs · vision only, adapter only, plain Turbo",
     "OQ":"First step · text control, full portrait and equal mixture",
     "OY":"First step · zero, quarter and three quarters portrait",
+    "OJ":"First step · repeat at full strength and test one and three eighths",
     "BKN":"Focus behind the subject · selfies",
     "BKW":"Focus behind the subject · wider views",
     "BKD":"Hair and background texture · light falloff",
@@ -242,13 +243,14 @@ def label(name,batch=None):
         return {"off":"Unchanged","light":"Lighter falloff","more":"Stronger falloff"}[name]
     if batch in ("MA","MK","MZ"):
         return {"visible":"Visible mouth and eye details","named":"Name the action"}[name]
-    if batch in ("OX","OP","OC","OI","OQ","OY"):
+    if batch in ("OX","OP","OC","OI","OQ","OY","OJ"):
         place,action=name.split("_")
         return ({"ceiling":"View from below","twist":"Over the shoulder"}[place]+" · "+
                 {"repeat":"Alex throughout","two":"After 2","four":"After 4","text":"No Alex",
                  "one":"After 1","three":"After 3","standard":"Alex as usual",
                  "direct":"Both inputs, plain words","latent":"VAE only",
                  "plain":"No portrait","zero":"First step 0%","quarter":"First step 25%",
+                 "eighth":"First step 12.5%","threeeighths":"First step 37.5%",
                  "half":"First step 50%","most":"First step 75%","full":"First step 100%",
                  "vision":"Vision only","patch":"Adapter only","bare":"Plain Turbo"}[action])
     if batch=="PG":

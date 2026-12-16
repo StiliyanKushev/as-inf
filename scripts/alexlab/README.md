@@ -268,11 +268,15 @@ OQ and OY use the two bakery requests without a scene photo. They compute the fi
 ~~~sh
 python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OQ --suite first --dry-run
 python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OY --suite fraction --dry-run
+python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OJ --suite bracket --dry-run
 python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OQ --suite first --compare OT --out "$lab/one-OQ.csv"
 python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OY --suite fraction --compare OP --out "$lab/one-OY.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OJ --suite bracket --compare OQ --out "$lab/one-OJ.csv"
 ~~~
 
 OQ has one step of plain text followed by seven more with plain text as the no-portrait control. Its other runs test 50% and 100% portrait in step one. OY adds 0%, 25% and 75%. Compare zero to OP one, which skips the uniform-weight calculation. Both zero and one should give identical pixels. Compare full to OS separately because that comparison also removes a sampling boundary. Inspect head turn, shoulder position, framing, stray phones, a duplicate subject and the strength of the perspective. Keep the low view separate from the shoulder turn.
+
+OJ checks the 100% endpoint against an ordinary portrait step using the same break after step one. The other weights in this batch are 12.5% and 37.5%. These were chosen **after** viewing the shoulder poses at 0, 25 and 50%. All three batches use the six plain OQ controls when measuring the face. Keep the two requested shots separate and use fresh seeds to confirm any apparent transition.
 
 #### Compare a generated face with its same-seed control
 

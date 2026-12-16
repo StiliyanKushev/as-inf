@@ -94,8 +94,10 @@ PERSPECTIVE={
     "timing":(("text",2),("one",1),("three",3)),
     "first":(("plain",1),("full",1),("half",1)),
     "fraction":(("zero",1),("quarter",1),("most",1)),
+    "bracket":(("repeat",1),("eighth",1),("threeeighths",1)),
 }
-MIX={"zero":0.,"quarter":.25,"half":.5,"most":.75,"full":1.}
+MIX={"zero":0.,"eighth":.125,"quarter":.25,"threeeighths":.375,
+     "half":.5,"most":.75,"full":1.}
 SHOTS=("ceiling","twist")
 # Compare the two separately controllable portrait inputs with an unchanged
 # adapter and the user's exact words, plus the two ordinary control panel paths.

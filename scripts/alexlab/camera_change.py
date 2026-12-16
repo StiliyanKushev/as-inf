@@ -18,7 +18,7 @@ from portrait_order import labels
 from runner import sha, stage_graph
 from scene_pairs import SEEDS
 
-TIMES={"OX":"split","OP":"timing","OQ":"first","OY":"fraction"}
+TIMES={"OX":"split","OP":"timing","OQ":"first","OY":"fraction","OJ":"bracket"}
 INPUTS={"OC":"paths","OI":"paths_other"}
 VARIANTS={"OS":"selfie","OT":"control",**TIMES,**INPUTS}
 
@@ -85,7 +85,7 @@ def changes(anchor,trial,reserve):
 def reference(batch,seed,shot):
     if shot not in SHOTS or seed not in SEEDS or batch not in VARIANTS:
         raise ValueError("Invalid reference")
-    if batch in ("OQ","OY"):
+    if batch in ("OQ","OY","OJ"):
         return "OQ",f"bakery-{seed}-{shot}_plain"
     return (("OP",f"bakery-{seed}-{shot}_text") if batch in TIMES
             else ("OT",f"bakery-{seed}-selfie_{shot}"))

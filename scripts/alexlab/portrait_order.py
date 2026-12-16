@@ -29,7 +29,8 @@ DETAIL={"OH":GROUPS["hair"],"PG":GROUPS["project"],"OE":GROUPS["resolution"],
 STYLE={"SK":tuple(k for k,_,_ in SKIN)}
 STYLE["SKB"]=STYLE["SK"]
 SHUTTER={b:tuple(shot+"_"+key for shot in SHOTS for key,_ in PERSPECTIVE[suite])
-         for b,suite in (("OX","split"),("OP","timing"),("OQ","first"),("OY","fraction"))}
+         for b,suite in (("OX","split"),("OP","timing"),("OQ","first"),
+                         ("OY","fraction"),("OJ","bracket"))}
 SHUTTER.update({b:tuple(shot+"_"+key for shot in SHOTS for key in CHANNELS[suite])
                 for b,suite in (("OC","paths"),("OI","paths_other"))})
 POST=(*STRESS,*STYLE,"OS","MA",*SHUTTER)

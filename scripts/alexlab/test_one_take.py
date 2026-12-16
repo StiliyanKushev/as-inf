@@ -102,11 +102,12 @@ class OneTake(unittest.TestCase):
         from gallery import label
         original=one_take.graph(request="Chin turned above the shoulder.")
         initial=json.dumps(original,sort_keys=True)
-        for batch,suite in (("OQ","first"),("OY","fraction")):
+        for batch,suite in (("OQ","first"),("OY","fraction"),("OJ","bracket")):
             self.assertEqual(len(cases(batch)),18)
             self.assertEqual(len({label(shot+"_"+v,batch)
                                   for shot in SHOTS for v,n in PERSPECTIVE[suite]}),6)
-        self.assertEqual(set(MIX.values()),{0,.25,.5,.75,1})
+        self.assertEqual(set(MIX.values()),{0,.125,.25,.375,.5,.75,1})
+        self.assertEqual(PERSPECTIVE["bracket"],(("repeat",1),("eighth",1),("threeeighths",1)))
         for weight in MIX.values():
             trial=first_step(original,weight)
             g=prune(trial,["56"])

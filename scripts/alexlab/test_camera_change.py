@@ -16,7 +16,7 @@ class CameraTests(unittest.TestCase):
         for batch in ("OC","OI","OS"):
             self.assertEqual(reference(batch,13042024,"ceiling"),
                              ("OT","bakery-13042024-selfie_ceiling"))
-        for batch in ("OQ","OY"):
+        for batch in ("OQ","OY","OJ"):
             self.assertEqual(reference(batch,13042024,"ceiling"),
                              ("OQ","bakery-13042024-ceiling_plain"))
         with self.assertRaises(ValueError):
