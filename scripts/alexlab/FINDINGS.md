@@ -513,6 +513,24 @@ The kitchen determines whether the edit follows an event instead of merely rearr
 
 These are correlated attempts at just three events. They motivate [another prompt comparison](recipes.py) using the position of one object relative to another. See the [contact checklist](https://ai.aivip100.com/guide-ai-hand-object-contact-image.html). Inspect the file pairs in `AW-shop.jpg`, `AW-bakery.jpg` and `AW-kitchen.jpg`, each with a separate `-detail.jpg` sheet in the local study folder.
 
+### Three new scene references
+
+The holdout contains a sunset beach, a seat beside red leaves, and an indoor sofa. None of these three photographs was used to choose the four- and five-step timings in J2. Each contributed four trials at seed 27012026. WJ used a written description or a blank request with automatic descriptions. Both approaches used the scene for the first four or five of eight Krea steps, followed by plain text. Klein then edited that **new scene**, using the same front portrait of Alex. Z-Image Turbo at .33 was tried separately. All 84 files and the 12 graphs passed the integrity checks.
+
+| Scene | Written | Automatic |
+|---|---|---|
+| Sunset | Both timings put a second woman in the same outfit on the left. She appears before Alex. | Both timings preserved the empty beach. Both lost the gentle smile at the Klein step. |
+| Red leaves | Her head still points toward the same side. The cheek and hair pick up conspicuous red. | In one of the two edits she turns to face the opposite direction. |
+| Sofa | Closed eyes and arm positions survive. Stronger eyelashes and a bright patch on the forehead stand out. | The eyes stay down. The head angle moves and the hair shifts away from her cheek. |
+
+The first sunset captions mention a smile. Both follow-up captions describe the clothes and turn and omit the smile. The measured mouth-corner coefficient falls from .437 to .003 after Klein for four steps and from .539 to .002 for five. The Z finish changes those to .005 and .002 at posting size. The written versions are unsuitable controls for this question because the people in the first frame changed. The bright red and added people are observations. Their causes need one-change comparisons.
+
+On red leaves with five automatic steps the second caption describes a slight right turn. The fitted horizontal turn moves from −14.7° to +25.6° before the Z pass. The difference in 3D orientation is about 45° with less than 1° spread from changing crop margins within each measurement. The error resembles the earlier bakery reversal in TH. On the sofa both written versions stay within 2° on the horizontal turn. Neither result measures the direction of the eyes.
+
+One [Klein workflow discussion](https://www.reddit.com/r/comfyui/comments/1rcemhe/best_faceswap_with_flux2klein9b_and_face_enhance/) raised the same issue with head direction and expression. A [Qwen detailer](https://github.com/ping1979ping/comfyui-FVMtools/blob/main/nodes/utils/qwen_ref.py) reports that naming the mouth action helped one laughing example. Its [automatic rule](https://github.com/ping1979ping/comfyui-FVMtools/blob/main/nodes/qwen_ref_detailer.py) can skip a closed smile when the portrait also has closed lips. This is worth testing against the neutral portrait, including subtle smiles and non-smiling controls. [Retinex-guided relighting](https://library.imaging.org/admin/apis/public/api/ist/website/downloadArticle/ei/38/4/MWSF-31) reports a loss of identity retrieval even as colour and other metrics improved for its combined pipeline. The comparison uses a different model and intervention.
+
+The pilot WH resolved a lazy switch twice with ComfyUI caching disabled. We recorded two complete series of model loads. WJ fixed the links to the selected branches for the trial. It still runs both parts of the eight-step Krea sampler, and logs one Klein edit and one Z pass per case. Execution took 106–134 seconds each locally, plus cooling time. WH took about 242 seconds, but the wording also changed, so this is not a controlled speed ratio.
+
 ### Head direction measurement
 
 As a second estimate, [direction.py](direction.py) projects the nose onto an eye-to-mouth axis in the generated image. Across 137 distinct scene files from the initial set, the two techniques returned usable measurements for 116. The strict thresholds kept 48, of which 39 pointed left and nine right. All 48 agreed with the other method on side and 44 had absolute yaw above 15°. Those thresholds were selected while looking at the same set. They declined 89 out of 137. Agreement is not ground truth. An excluded profile from P even had the opposite sign in its fitted 3D estimate on visual inspection.

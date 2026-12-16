@@ -60,25 +60,38 @@ def match(generated, source):
                 median=round(float(np.median([a[4] for a in data])),4) if data else 0.)
 
 
+def reference_files(lab,batch):
+    """Return each case's own input if several different scene sets exist."""
+    if batch in ("JM","WH","WJ","WK","WC","WP"):
+        # WP holds a new generated scene fixed during the second pass.
+        use="scene" if batch=="WP" else "source"
+        return "case",{r["case"]:file for file,r in stages(lab,batch)
+                        if r["stage"]==use}
+    return "scene",{r["scene"]:file for file,r in stages(lab,"A")
+                    if r["stage"]=="source" and r["variant"]=="control"}
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lab",type=Path)
     parser.add_argument("batch",nargs="+")
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--stages",nargs="+",default=["scene","identity","final"])
-    parser.add_argument("--scenes",nargs="+",default=["beach","plaza","stairs"])
+    parser.add_argument("--scenes",nargs="+")
     args=parser.parse_args()
     cv.setNumThreads(2)
-    src={r["scene"]:read(file) for file,r in stages(args.lab,"A")
-         if r["stage"]=="source" and r["variant"]=="control"}
     rows=[]
     for batch in args.batch:
-        paired=({r["case"]:file for file,r in stages(args.lab,batch)
-                 if r["stage"]=="source"} if batch=="JM" else {})
+        index,refs=reference_files(args.lab,batch)
+        default=None if index=="case" else ["beach","plaza","stairs"]
+        allowed=args.scenes or default
         for image,r in stages(args.lab,batch):
-            if r["stage"] not in args.stages or r["scene"] not in args.scenes:
+            if r["stage"] not in args.stages or (allowed and r["scene"] not in allowed):
                 continue
-            ref=read(paired[r["case"]]) if batch=="JM" else src[r["scene"]]
+            source=refs[r[index]]
+            if image==source:
+                continue
+            ref=read(source)
             rows.append(dict(**r,**match(read(image),ref),path=str(image.relative_to(args.lab))))
     if not rows:
         raise SystemExit("No entries selected")

@@ -35,6 +35,17 @@ def catalogue():
          for scene,name,steps,b,v in (("beach","Beach","5","J5","step5_short_z33"),
                                      ("plaza","Plaza","5","SB","guided_edge"),
                                      ("stairs","Stairs","4","JA","step4_short_z33"))])
+    yield chapter("fresh","New places","What changed on three other photographs?",
+        "Each row starts with a different reference and the same seed. The new frame used the "
+        "photograph for four of eight steps, then its description alone. The sunset request was blank. "
+        "The other two had written instructions.",
+        "At sunset the smile fades after adding Alex. At home the eyes stay closed and the dog "
+        "changes pose. The last row shows how much red reaches the cheek and hair. Switch to detail "
+        "view before deciding whether the face belongs in each picture.",
+        [(name,[photo(title,"WJ",scene,SEEDS[0],v,stage)
+                for title,stage in (("Inspiration","source"),("New frame","scene"),("With Alex","post"))])
+         for scene,name,v in (("sunset","Beach at sunset","auto4"),("sofa","At home","written4"),
+                              ("leaves","Flash and red leaves","written4"))])
     yield chapter("take","One Take","Can one render keep the original gesture?",
         "Three of eight steps use the photograph and its depth map. The remaining five bring in Alex. "
         "The request was blank. Look for differences in the people, background and camera position.",

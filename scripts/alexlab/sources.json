@@ -4558,5 +4558,101 @@
     "level": "Vendor tutorial",
     "finding": "The example chains a wardrobe edit and pose change. Broad promises of holding the rest of the picture exactly are not backed by a per-pixel comparison.",
     "test": "Save each intermediate. Evaluate head and non-head areas separately, including warm light across the face and the colour of the clothing."
+  },
+  {
+    "url": "https://www.merl.com/publications/docs/TR2007-114.pdf#page=6",
+    "level": "Relighting experiment",
+    "finding": "Performance relighting transferred reflectance from matched keyframes. Large geometry changes still changed shadows and reflections, and about one keyframe in four needed a manual alignment hint.",
+    "test": "Check face turns before matching colour. Their capture rig and multiple frames carry information our two rendered heads lack."
+  },
+  {
+    "url": "https://library.imaging.org/admin/apis/public/api/ist/website/downloadArticle/ei/38/4/MWSF-312#page=2",
+    "level": "Ablation and combined test",
+    "finding": "On CelebAMask-HQ the combined Retinex, synthesis and refinement pipeline moved FID 7.435 to 7.160, while top-1 identity retrieval fell from 96.3 to 81.6 percent. These numbers include all modules.",
+    "test": "Show the changing light and the fixed Alex references together. A colour improvement can conceal a loss of likeness."
+  },
+  {
+    "url": "https://arxiv.org/abs/2105.09034",
+    "level": "Image correction method",
+    "finding": "Shirai and Baba identify skin starting from a detected face, cluster the hue distribution, and steer the correction using a target colour image.",
+    "test": "Use the same generated frame as the guide. Check hand, neck and eye colours separately from the face."
+  },
+  {
+    "url": "https://arxiv.org/abs/2202.12972",
+    "level": "Face synthesis method",
+    "finding": "FSGANv2 explicitly addresses differences in lighting and skin tone with a learned blending stage inspired by Poisson blending.",
+    "test": "Test the change on the interior skin as well as at the seam. A well-hidden seam can still leave the wrong light."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1dc17fn/why_does_facedetailer_change_the_colorcontrast_of/",
+    "level": "Community troubleshooting",
+    "finding": "A ComfyUI thread describes internal contrast mismatch after detailing. A reply points out that matching the whole output leaves the edited face mismatched. Several settings changed in the thread.",
+    "test": "Compare corrections only on the regenerated face and verify untouched pixels on the arms and scene."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1o1dr94/qwen_edit_2509_experimental_face_swap_workflow/",
+    "level": "Community workflow feedback",
+    "finding": "A user reporting a colour matcher installation failure also saw weak results bypassing it. Other replies ask about softer intervention and localised swaps. No matched seeds are shown.",
+    "test": "Keep a fully bypassed comparison in every trial. This report does not establish a benefit from the dependency."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1rcemhe/best_faceswap_with_flux2klein9b_and_face_enhance/",
+    "level": "Community workflow and counterexamples",
+    "finding": "One Klein user liked the edit. Others noted a changed face width, an older-looking face and difficulty keeping the existing expression and angle. The discussion mixes several adapters.",
+    "test": "Check jaw shape, expression and angle independently before recommending an extra detail pass."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1xabhu9/best_result_i2i_face_swap_with_expression/",
+    "level": "User report and suggestions",
+    "finding": "A user found lighting, position and expression did not automatically transfer together. Replies suggested a larger head mask or Qwen. No controlled comparison was posted.",
+    "test": "Test content and context separately. Keep the regenerated background fixed."
+  },
+  {
+    "url": "https://note.com/sane_weasel8589/n/ne8649e756cbe",
+    "level": "Independent setup advice",
+    "finding": "A Draw Things guide advises an unobstructed reference with similar light and expression. It provides no measured advantage for that choice.",
+    "test": "Compare neutral and smiling versions of the same fictional persona under the same words."
+  },
+  {
+    "url": "https://comfy.icu/node/FVM_QwenRefHeadDetailer",
+    "level": "Node instructions",
+    "finding": "The FVM Qwen reference detailer offers masked sampling, multiple candidates, and an automatic expression hint. The author specifically reports instability just below full denoising.",
+    "test": "Read the actual scoring rule. The default does not establish a good denoise value for FLUX.2."
+  },
+  {
+    "url": "https://arxiv.org/abs/2307.07928",
+    "level": "Method paper",
+    "finding": "Reinforced Disentanglement describes a tradeoff between source likeness and retaining target attributes including expression and pose.",
+    "test": "Check the camera angle and mouth separately. Scores based only on the Alex portrait can prefer the wrong expression."
+  },
+  {
+    "url": "https://arxiv.org/abs/2106.06340",
+    "level": "Earlier method paper",
+    "finding": "SimSwap discusses how source expression and large pose changes can affect the final swap. Weak feature matching is introduced for attribute preservation.",
+    "test": "Test a smiling and a neutral portrait with the same caption and check their influence outside the edited area."
+  },
+  {
+    "url": "https://arxiv.org/abs/2503.22179",
+    "level": "Diffusion ablation",
+    "finding": "In the Figure 9 comparison, the first identity stage missed expression. The later attribute training stage improved it and the authors also report pose, gaze and lighting changes.",
+    "test": "Check when in the pipeline the smile disappears. The paper alters training and cannot validate a prompting technique."
+  },
+  {
+    "url": "https://github.com/ping1979ping/comfyui-FVMtools/blob/main/nodes/utils/qwen_ref.py",
+    "level": "Source code and author notes",
+    "finding": "The developer reports losing open-mouth smiles to neutral references on their test image. Their expression code measures lip separation and corner lift separately. Strong wording overshot mouth opening in one example.",
+    "test": "Test a named smile against a description of mouth and cheeks. Compare drift in both directions and check visible teeth."
+  },
+  {
+    "url": "https://github.com/ping1979ping/comfyui-FVMtools/blob/main/nodes/qwen_ref_detailer.py",
+    "level": "Source inspection",
+    "finding": "The automatic hint is skipped if the reference majority and the target match on mouth open versus closed. A note reports an identity score loss from adding unnecessary detail.",
+    "test": "A gentle closed smile and a neutral closed mouth may fall in the same group. Check that specific case before reusing this rule."
+  },
+  {
+    "url": "https://github.com/pjStyle/qwen_image_2.1_testing",
+    "level": "Workflow and test notes",
+    "finding": "The repository separates pose and expression prompts from a small vision model that reads examples. It saves the selected references and the prompt for each result.",
+    "test": "Save the actual text at both stages. Test if a generated description contradicts the first picture it saw."
   }
 ]

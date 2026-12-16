@@ -859,6 +859,15 @@ python3 scripts/alexlab/reference_holdout.py --lab "$lab" --root "$lab/local" --
 
 Compare four or five aligned steps out of eight, with either a handwritten description or no request and both automatic descriptions. WK adds a sentence asking other visitors to move to the handwritten trials. Check whether it creates extra people in an empty scene. The graph saves the exact source crop, new Krea frame, raw Klein and Z passes, local edit without Z, composite with Z and posting copy. Both composites use the generated scene as their base. There is no depth map or shadow adjustment. Fixing three switch links in these API runs avoids repeated model passes during lazy evaluation with caching disabled. The original switch-based WH pilot used the extra sentence and a single sunset trial.
 
+For the [empty beach check](solo_trial.py), hold the seed, photo crop, four-step opening, eight total steps and decoder fixed. Cross two ways to describe the direction of her back (toward a friend or toward the camera) with three endings (description alone, a moment later, or a moment later plus a request to reposition the visitors). For each of three seeds, count any extra foreground person, separate distant visitors and framing errors before considering likeness. Compare the friend / moment cell with WJ written4, and the friend / crowd cell with WH at seed 27012026. The trial saves the Krea stage alone.
+
+The [finish wording test](finish_words.py) needs a completed WJ. It reads a saved generated scene and checks its SHA-256 digest and the identity file. The unchanged scene and identity portrait feed Klein directly. Only the instruction changes within each group. The two seed values change Klein noise, leaving Z noise fixed. Verify the replay on seed 27012026 before comparing. For sunset, add a smile sentence or describe raised cheeks and lip corners. For red leaves, first drop the red light phrase, then drop the warm flash phrase too. For the sofa, add either room light or a cue for hair and shadow by the eyes. Compare both local versions, with and without Z.
+
+```bash
+python3 scripts/alexlab/solo_trial.py --lab "$lab" --root "$lab/local" --batch WC --base-url "$url" --dry-run
+python3 scripts/alexlab/finish_words.py --lab "$lab" --root "$lab/local" --batch WP --base-url "$url" --dry-run
+```
+
 ### Can a portrait take over after aligned scene steps?
 
 [The aligned portrait trial](aligned_portrait.py) joins the original aligned General Edit V2 opening to the [ReID](https://huggingface.co/yijunwang2/krea2-reid) portrait in one eight-step render. Keep the 1024 × 1280 resolution and FP8 encoder for the J2 control. Compare the plain text tail, portrait plus text and the same portrait plus the scene in the vision encoder. Only the portrait enters the reference latent in the last two. The same image VAE decodes once at the end. The control file is a small enlargement to 1080 × 1350.

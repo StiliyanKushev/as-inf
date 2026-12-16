@@ -151,6 +151,8 @@ TITLES={
     "VX":"One pass · a portrait and a scene at different resolutions",
     "WH":"Sunset pilot · before removing the crowd sentence",
     "WJ":"Three new photographs · written versus automatic",
+    "WC":"Empty beach · does mentioning a friend create another person?",
+    "WP":"Same new frame · expression and light in the Alex instruction",
     "WK":"Same scenes · a sentence about moving visitors",
     "WA":"Aligned opening · portrait or plain text after four or five steps",
     "WB":"Short instruction · portrait after the aligned opening",
@@ -256,6 +258,12 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch=="WC":
+        view,suffix=name.split("_")
+        return view.title()+" · "+{"brief":"description only","moment":"a moment later",
+                                  "crowd":"also move other visitors"}[suffix]
+    if batch=="WP":
+        return {"original":"Replay","one":"First change","two":"Second change"}[name]
     if batch in ("WH","WJ","WK"):
         kind={"written":"Written","auto":"Automatic","crowd":"With crowd sentence"}[name[:-1]]
         return kind+" · "+name[-1]+" scene steps"
@@ -514,7 +522,14 @@ def assemble(root,batches,size=350):
             r["label"]="No extra adjustment"
         if r["batch"]=="JS" and r["variant"]=="phone":
             r["label"]="Phone lifts dark areas"
-        if r["batch"] in ("JM","WH","WJ","WK"):
+        if r["batch"]=="WP":
+            r["original"]=r["outputs"]["scene"]
+            if r["variant"]!="original":
+                r["label"]={"sunset":["Keep smile","Describe cheeks and lips"],
+                            "leaves":["Remove red light","Also remove warm flash"],
+                            "sofa":["Soft room light","Hair and eyelid shadow"]
+                            }[r["scene"]][int(r["variant"]=="two")]
+        elif r["batch"] in ("JM","WH","WJ","WK","WC"):
             r["original"]=r["outputs"]["source"]
         elif has_source(r) and r["scene"] in originals:
             r["original"]=originals[r["scene"]]

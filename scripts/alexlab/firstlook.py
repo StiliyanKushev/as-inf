@@ -184,6 +184,11 @@ CONTRASTS = (
         ("Written or automatic","four steps","written4","auto4"),
         ("Written or automatic","five steps","written5","auto5"))),
     *(("Does the visitor sentence help?", "scene", "WJ",f"written{n}","WK",f"crowd{n}") for n in (4,5)),
+    *((f"Friend or camera · {v}","scene","WC","friend_"+v,"WC","camera_"+v)
+      for v in ("brief","moment","crowd")),
+    *((f"Move other visitors · {v}","scene","WC",v+"_moment","WC",v+"_crowd")
+      for v in ("friend","camera")),
+    *((f"Alex wording · {v}","post","WP","original","WP",v) for v in ("one","two")),
     *((f"Portrait alone or both images after step {n}", "post",b,f"alex{n}",b,f"pair{n}")
       for b in ("WA","WB") for n in (4,5)),
     *((f"Four or five aligned steps · {v}", "post",b,v+"4",b,v+"5")
