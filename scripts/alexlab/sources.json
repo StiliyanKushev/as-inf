@@ -2530,5 +2530,77 @@
     "level": "Implementation and author observations",
     "finding": "Changes reference keys separately from frequency strength. The claim that content is cleanly separated is limited to the creator's own examples.",
     "test": "Use an identifiable element from the original shot to check style leakage. Inspect foreground and background separately."
+  },
+  {
+    "url": "https://journals.sagepub.com/doi/10.1177/20563051261483376",
+    "level": "Preregistered user study",
+    "finding": "In an experiment using relatively low-quality pictures, distinguishing origin was difficult and confidence did not vary as expected across contexts. Experience also mattered.",
+    "test": "An easy judgment in a low-resolution preview says little about a full-size file. Record viewing conditions and avoid claiming human indistinguishability from a preference."
+  },
+  {
+    "url": "https://repository.lsu.edu/gradschool_theses/6491/",
+    "level": "Graduate thesis and qualitative survey",
+    "finding": "184 participants distinguished originals, edits and generated frames. Written reasons mentioned inconsistent light, background, text and anatomy. Reported confidence tracked correctness poorly.",
+    "test": "Let viewers flag defects and decline both options. Avoid turning a single confident choice into an estimate of realism."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qs7uxl/how_do_you_tell_ai_generated_photos_from_real_ones/",
+    "level": "Practitioner debate",
+    "finding": "Several responses question the coherence of surrounding objects, clothing design and writing. Others recount misclassifying real photos after zooming in.",
+    "test": "Inspect straps, ropes, handles and signs in context. Record the observed failure and consider alternate physical explanations before attributing it to a model."
+  },
+  {
+    "url": "https://arxiv.org/abs/2106.07226",
+    "level": "Earlier participant study on synthetic faces",
+    "finding": "Among those who explained their judgments the higher-performing group mentioned background and hair defects more often. Explanations were optional and few supplied one.",
+    "test": "Inspect surrounding objects alongside the hairstyle. The older cropped face generators and volunteer responses limit transfer to modern full scenes."
+  },
+  {
+    "url": "https://arxiv.org/abs/2409.15498",
+    "level": "Eye-tracking study on real and synthetic faces",
+    "finding": "Background was the most frequently reported cue, followed by details such as hair, ears and teeth. These are survey responses within the study, distinct from gaze fixation counts.",
+    "test": "Review a full-frame and side detail view. A perfect head crop cannot establish scene realism."
+  },
+  {
+    "url": "https://arxiv.org/abs/2505.19233",
+    "level": "Psychovisual assessment design",
+    "finding": "RAISE collected a continuous impression of realness for individual images, with similar mean viewing time for genuine and generated photos.",
+    "test": "Compare an isolated phone-size impression before revealing a source image, then give unlimited time for inspecting flaws."
+  },
+  {
+    "url": "https://arxiv.org/abs/2511.16908",
+    "level": "Evaluation methodology",
+    "finding": "Q-REAL separates appearance and plausibility and includes checks on the physical properties of objects, limb shape and incorrect writing.",
+    "test": "Separate the physics of how someone grips an object from the appearance of the skin. Do not equate any single quality score with a realistic post."
+  },
+  {
+    "url": "https://arxiv.org/abs/2509.12750",
+    "level": "Study of human and automated judging",
+    "finding": "The study reports closer agreement on overall preference than on several underlying attributes, including anatomical correctness and aesthetics.",
+    "test": "Leave the verdict to the viewer. Keep observed defects, quantitative comparisons and ratings separate."
+  },
+  {
+    "url": "https://github.com/EricRollei/Krea2_ComfyUI_Advanced/blob/main/_ref_latents.py",
+    "level": "Implementation notes",
+    "finding": "Documents two different forms of trained reference attention. An untrained model has no reason to interpret either scheme correctly.",
+    "test": "Check the native latent method with the same visual conditioning before assigning any improvement to a ReferenceLatent connection."
+  },
+  {
+    "url": "https://github.com/comfy-nodes/ComfyUI-Krea2Edit/blob/main/workflows/krea2_identity_edit.json",
+    "level": "Sample workflow inspected",
+    "finding": "Uses a v1.2 identity adapter, two VAE-encoded sources and visual conditioning at 768. The example uses ten Euler steps at CFG 1 for an outfit request.",
+    "test": "Moving to vision only changes multiple model paths. Keep a plain control for every comparison."
+  },
+  {
+    "url": "https://github.com/ClownsharkBatwing/RES4LYF/blob/56e44755d866c87ff9cb4b6608c8e42155db6ecc/sigmas.py",
+    "level": "Pinned installed source",
+    "finding": "This beta57 implementation calls the native beta scheduler with .5 and .7 before cutting to the desired steps.",
+    "test": "Use the same two shape parameters. The separate exponential sampler still differs from Euler."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/model_sampling.py",
+    "level": "Pinned runtime source",
+    "finding": "CONST weights the starting latent by one minus sigma. ModelSamplingFlux at the final discrete index gives sigma one.",
+    "test": "At full noise compare base and encoded starting latents, then test below full noise. This prediction is specific to the tested schedule and sampler."
   }
 ]

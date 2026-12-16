@@ -80,6 +80,9 @@ TITLES={
     "DP":"Depth · remake the scene from distances and words",
     "DV":"Krea · photo for appearance, depth for pose",
     "VE":"Krea · how much of a photo comes through the vision encoder alone?",
+    "VR":"Krea · initial photo and noise with an empty prompt",
+    "UP":"Krea · UNPOSED on and off in three sampling setups",
+    "SD":"Krea · seed diversity adapter during the first two steps",
     "BK":"Character adapters · Krea on an existing take",
     "BF":"Character adapters · FLUX.2 Klein on an existing take",
     "BQ":"Character adapters · Qwen 2.1 on an existing take",
@@ -177,7 +180,7 @@ def has_source(row):
         return row["scene"]=="plaza"
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch in ("DP","DV"):
+    if batch in ("DP","DV","VR"):
         return row["variant"]!="words"
     if batch in ("TA","TB","TZ","TD","TM","TX","TP","TH","LU","LW"):
         return row["scene"]!="bakery"

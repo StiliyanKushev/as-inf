@@ -474,6 +474,44 @@ def vision_only(template,old,scene,seed):
         yield scene_only(label,g)
 
 
+def beta57(g,index=36,*,method="euler",skip=0):
+    """Comfy's Beta(0.5, 0.7) and a native sampler. Default beta uses .6, .6."""
+    a=g[str(index)]["inputs"]
+    if skip not in (0,1) or a["steps"]!=8 or a["denoise"]!=1.:
+        raise ValueError("Check eight-step schedule and start")
+    g["750"]=node("BetaSamplingScheduler",model=a["model"],steps=a["steps"],alpha=.5,beta=.7)
+    g["751"]=node("KSamplerSelect",sampler_name=method)
+    sigmas=["750",0]
+    if skip:
+        g["752"]=node("SplitSigmas",sigmas=sigmas,step=skip)
+        sigmas=["752",1]
+    g[str(index)]=node("SamplerCustom",model=a["model"],positive=a["positive"],
+                       negative=a["negative"],latent_image=a["latent_image"],
+                       add_noise=True,noise_seed=a["seed"],cfg=a["cfg"],
+                       sampler=["751",0],sigmas=sigmas)
+
+
+def vision_schedule(template,old,scene,seed):
+    """Does passing the initial photograph through the VAE affect full denoise?
+
+    Compare against VE blank. Change decoder, schedule, weights, starting
+    content, then noise. Keep the vision input unchanged throughout.
+    """
+    for label in ("wan","beta","rank64","rank256","stored","lower"):
+        g=vision_graph(template,scene,seed)
+        change(g,12,vae_name=asset("wan_vae"))
+        if label not in ("wan","beta"):
+            change(g,10,unet_name=asset("raw"))
+            key="distill" if label=="rank64" else "distill256"
+            change(g,36,model=lora(g,748,["10",0],asset(key)))
+        if label in ("stored","lower"):
+            change(g,13,upscale_method="nearest-exact")
+            change(g,36,latent_image=["14",0])
+        if label!="wan":
+            beta57(g,skip=int(label=="lower"))
+        yield scene_only(label,g)
+
+
 def setting_order(template,old,scene,seed):
     who,where,objects=PLACE[scene]
     for label,lines in (("subject",(who,where)),("place",(where,who)),
@@ -659,6 +697,37 @@ MOMENTS={
         "A chalkboard, a few parked bikes and the kerb across the street. Sky light reaches "
         "through the doorway onto the floor."),
 }
+
+
+def unposed(template,old,scene,seed):
+    """Paired on/off tests. Shift 6 as flow is one reading of the model card."""
+    head,_,moving,tail=MOMENTS[scene]
+    text=" ".join((head,moving,tail))
+    for label in ("simple","ancestral","flow6"):
+        for enabled in (False,True):
+            g=txt(template,scene,seed,prompt=text)
+            model=["10",0]
+            if enabled:
+                model=lora(g,748,model,asset("unposed"),1.)
+            if label=="flow6":
+                g["749"]=node("ModelSamplingAuraFlow",model=model,shift=6.,sampling="flow")
+                model=["749",0]
+            change(g,36,model=model)
+            if label!="simple":
+                beta57(g,method="euler_ancestral")
+            yield scene_only(label+("_on" if enabled else "_off"),g)
+
+
+def diversity(template,old,scene,seed):
+    """Same initial noise. Both controls split after step two and continue."""
+    head,_,moving,tail=MOMENTS[scene]
+    text=" ".join((head,moving,tail))
+    for label in ("off","early"):
+        g=txt(template,scene,seed,prompt=text)
+        split_euler(g,2,"same")
+        if label=="early":
+            change(g,721,model=lora(g,748,["10",0],asset("sda"),1.))
+        yield scene_only(label,g)
 
 
 def action(template,old,scene,seed):
@@ -871,6 +940,7 @@ def raw(template, old, scene, seed):
 
 SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit, "action": action,
           "contact": contact,
+          "unposed":unposed,"diversity":diversity,
           "ancestral": ancestral,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
           "repeat_controls": repeat_controls, "adjacent":adjacent, "singular":singular, "timing":timing,
@@ -880,6 +950,7 @@ SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit, "a
           "scene_clauses":scene_clauses,
           "setting_order":setting_order,
           "vision_only":vision_only,
+          "vision_schedule":vision_schedule,
           "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}

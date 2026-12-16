@@ -276,6 +276,24 @@ Depth 1 restored the diagonal rail and bent knee. At 0.6 the lead leg and the wh
 
 This agrees with [the reported limitation on hand poses](https://www.reddit.com/r/comfyui/comments/1v4a0w9/krea_2_depth_lora_first_impressions_how_to_get/) and [a separate observation about style](https://note.com/kongo_jun/n/nb6f047a529c9) on these three examples. Use depth as a lead when a new place and people matter more than clothing, light or wrist detail. Repeat on other shots before drawing a general conclusion. The gap between .6 and 1 is worth testing at intermediate values.
 
+#### Can a photo work without an edit adapter?
+
+I traced the [posted empty-prompt example](https://www.reddit.com/r/StableDiffusion/comments/1uvcmi9/how_good_krea_2_turbo_is_at_making_realistic/) to its [actual workflow](https://github.com/mholtgraewe/comfyui-workflows/blob/main/krea-2-ref2img.json). It sends the image into the language model and an encoded image into the sampler. VE isolates the first path, with an empty starting latent and standard FP8 Turbo. There are 18 first passes at 1088 × 1360. All use seed 27012026. The sixth treatment adds an aligned image patch and General Edit to the first five steps. No Alex portrait was involved.
+
+| Median landmark travel, % of width, Full | Photo alone | Short request | Description | Description, photo for 5 steps | Plus aligned edit for 5 |
+|---|---:|---:|---:|---:|---:|
+| Beach | 10.8 | 12.4 | 13.0 | 11.6 | 1.4 |
+| Plaza | 16.8 | 17.3 | 8.7 | 9.0 | 0.8 |
+| Steps | 10.5 | 14.2 | 8.5 | 8.4 | 0.7 |
+
+With the photo alone, sunglasses and the colours of all three outfits survived. On the beach the figure shrank to about 60% of the reference landmark scale. A short request brought the hand back to her hip at this seed. In the plaza it still left the ankles together and the raised hand down. On the stairs the view became frontal. The smaller 512-pixel version lost the upstairs person in red and replaced part of the hanging decorations with circles on a wall.
+
+The short and empty arms use the native crop with a 1145-pixel limit. The longer descriptions share a different 768-pixel input. The large change from five to eight steps seen with aligned patches did not transfer to **visual conditioning alone**. With the same description, either duration gave a very similar camera position and pose. The two versions differ by 3.6 to 9.2 intensity levels on average, with about 1% to 7% of pixels changing more than 35 in some channel.
+
+All 15 visual-only results had zero high-correlation side tiles in their original positions. The three aligned results had 7, 14 and 24 at the beach, plaza and stairs. Inspect bystanders directly. The aligned stairs added two figures to an empty landing on the right. Having no matches on this test cannot guarantee that nobody was reproduced.
+
+This distinction between appearance and layout is consistent with an [independent conditioning study](https://github.com/fblissjr/krea-explorations/blob/main/docs/findings.md). The model knows many details about the scene without an aligned patch. It still needs a spatial constraint if the viewpoint and gesture matter.
+
 ### Repeating the split in other places
 
 J2 holds the 1024 × 1280 canvas and seed 27012026 fixed. Values count direct matches among up to 96 side patches at 640 pixels wide. This diagnostic can miss a person whose clothing, face or position has changed. A high count can include repeated architecture. The steps count how long the reference stays active, out of eight. They do not express a similarity percentage.

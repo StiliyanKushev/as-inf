@@ -186,7 +186,7 @@ class Trials(unittest.TestCase):
         for suite, make in {**SUITES, "ablate": ablations, "transfer": transfer,
                             "wearing": wearing, "composition": composition}.items():
             for scene in PHRASES:
-                if suite in ("action","contact"):
+                if suite in ("action","contact","unposed","diversity"):
                     continue
                 if suite in ("observer","reference_words") and scene != "beach":
                     continue
@@ -224,6 +224,16 @@ class Trials(unittest.TestCase):
                                 self.assertEqual(sample["latent_image"],["15",0])
                                 self.assertEqual(sample["positive"],["32",0])
                                 self.assertEqual(sample["model"],["10",0])
+                        if suite=="vision_schedule":
+                            self.assertEqual(api["32"]["inputs"]["prompt"],"")
+                            self.assertEqual("14" in api,name in ("stored","lower"))
+                            self.assertEqual("752" in api,name=="lower")
+                            self.assertEqual("748" in api,name not in ("wan","beta"))
+                            if name!="wan":
+                                self.assertEqual(api["750"]["inputs"]["beta"],.7)
+                                self.assertEqual(api["36"]["inputs"]["sigmas"],
+                                    ["752",1] if name=="lower" else ["750",0])
+                                self.assertEqual(api["36"]["inputs"]["model"],api["750"]["inputs"]["model"])
                         if suite in ("reference_words","edit_focus","native_styles","sample","raw"):
                             for k in ("7","8","62","28"):
                                 self.assertNotIn(k,api)
@@ -787,6 +797,36 @@ class Trials(unittest.TestCase):
                     self.assertEqual("15" in g,name!="off")
                     self.assertEqual(g["11"]["inputs"]["clip_name"].endswith("fp4mixed.safetensors"),
                                      name=="r64_te4")
+
+    def test_action_adapters(self):
+        from recipes import MOMENTS,asset
+        for scene in MOMENTS:
+            def cases(suite):
+                return {n:stage_graph(g,"Trial/T/x",st,extra)[0]
+                        for n,g,st,extra in SUITES[suite](self.base,DEFAULT_OLD,scene,27012026)}
+            base=cases("action")["action"]
+            unposed=cases("unposed")
+            self.assertEqual(unposed["simple_off"],base)
+            self.assertEqual(len(unposed),6)
+            for name,g in unposed.items():
+                self.assertEqual(g["30"],base["30"])
+                self.assertNotIn("1",g)
+                self.assertEqual("749" in g,name.startswith("flow6"))
+                self.assertEqual("748" in g,name.endswith("_on"))
+                if "748" in g:
+                    self.assertEqual(g["748"]["inputs"]["lora_name"],asset("unposed"))
+                if not name.startswith("simple"):
+                    self.assertEqual(g["751"]["inputs"]["sampler_name"],"euler_ancestral")
+                    self.assertEqual(g["750"]["inputs"]["alpha"],.5)
+            sd=cases("diversity")
+            self.assertEqual(sd["off"]["36"],sd["early"]["36"])
+            self.assertEqual(sd["early"]["721"]["inputs"]["end_at_step"],2)
+            self.assertEqual(sd["early"]["36"]["inputs"]["start_at_step"],2)
+            self.assertEqual(sd["early"]["36"]["inputs"]["model"],["10",0])
+            self.assertEqual(sd["early"]["36"]["inputs"]["add_noise"],"disable")
+            self.assertEqual(sd["early"]["721"]["inputs"]["model"],["748",0])
+            self.assertEqual(sd["early"]["748"]["inputs"]["lora_name"],asset("sda"))
+            self.assertEqual(sd["off"]["721"]["inputs"]["model"],["10",0])
 
     def test_depth_conditioning(self):
         from depth_trial import make,MODES

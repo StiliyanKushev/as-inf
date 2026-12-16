@@ -315,6 +315,28 @@ python3 scripts/alexlab/depth_trial.py --lab "$lab" --root "$lab/local" --batch 
 
 The empty-prompt arm varies strength through .75, 1 and 1.15. The short-instruction arm uses .85, 1 and 1 plus a hand/foot instruction. Compare each to VE at the same seed and size before drawing conclusions about depth. A useful result would keep the pose and reference light, avoid the original screenshot buttons and change the people behind the subject. Check whether anyone is duplicated and whether the hands touch the correct surfaces.
 
+VR tests more of the [shared empty prompt setup](https://github.com/mholtgraewe/comfyui-workflows/blob/main/krea-2-ref2img.json) at 1088 × 1360. Start with the VE blank result. Then vary only the decoder, then the schedule. Compare Turbo FP8 against RAW FP8 with rank-64 and rank-256 Turbo weights. For rank 256 compare two initial latents at the top of the schedule. A final check removes the first step before injecting noise into the encoded photograph. That changes step count as well as starting noise.
+
+The [native scheduler](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/samplers.py#L696) accepts alpha .5 and beta .7. These match the [beta57 schedule](https://github.com/ClownsharkBatwing/RES4LYF/blob/56e44755d866c87ff9cb4b6608c8e42155db6ecc/sigmas.py#L1420). The public graph uses a different sampler, exponential DDIM with eta .5, RAW INT8 and a larger canvas. Comfy's built-in ddim path calls Euler for this case. It cannot stand in for all of the other sampler's controls. Our Euler result isolates the initial latent within the test graph.
+
+~~~sh
+python3 scripts/alexlab/assets.py --models "$models" raw distill distill256 wan_vae
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$(dirname "$lab")" --batch VR --suite vision_schedule --scenes beach stairs plaza --seeds 27012026 --width 1088 --limit 18 --seconds 4800 --cooldown 35 --dry-run
+~~~
+
+### Do candid or diversity adapters help the action?
+
+UP uses the same three everyday activities as AW, [UNPOSED](https://civarchive.com/models/3059356?modelVersionId=3481276) at 0 and 1, each paired at identical seed and sampling settings. Euler and simple isolate the adapter against AW. The next pair uses Euler ancestral with beta57. The last adds a flow shift of 6, one interpretation of the creator's example. No trigger word. The shared demo has another aspect ratio and seed. Judge the contact between hand and object as well as whether the model looks into the lens.
+
+SD follows the [SDA author's](https://huggingface.co/F16/krea2-turbo-sda) recommendation of two early steps with six regular steps. Both arms split at the same place. Inspect the off arm against AW before interpreting it. Keep the three original seeds matched. Variation in layout across seeds and success of the requested action are two separate outcomes.
+
+~~~sh
+python3 scripts/alexlab/assets.py --models "$models" sda unposed
+actions=(--base-url "$url" --output "$(dirname "$lab")" --scenes shop bakery kitchen --width 1088 --seconds 4800 --limit 18 --cooldown 35)
+python3 scripts/alexlab/experiment.py "${actions[@]}" --batch UP --suite unposed --seeds 27012026 --dry-run
+python3 scripts/alexlab/experiment.py "${actions[@]}" --batch SD --suite diversity --seeds 27012026 13042024 31102025 --dry-run
+~~~
+
 ### Krea 2 Omni on generated scenes
 
 These are separate experiments. Use the independent study environment. The base is the J2 beach and plaza at five and the staircase at four, each with scene seed 27012026. This lets you inspect the first generated frame before comparing the identity edits. Use the three 1024 px synthetic portraits from `assets/persona_refs` in the input directory under their original names.
