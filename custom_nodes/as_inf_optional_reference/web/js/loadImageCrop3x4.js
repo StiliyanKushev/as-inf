@@ -188,6 +188,24 @@ function naturalSize(node) {
   return { w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, src: img.src };
 }
 
+// ComfyUI may request the same input a second time with a fresh cache
+// buster. Keep the saved crop across both draws. A different file, folder,
+// image type, dimension or ratio still starts a fresh selection.
+function cropImageKey(img) {
+  const src = img.src || "";
+  let base = src;
+  if (src.includes("rand=")) {
+    try {
+      const url = new URL(src, document.baseURI);
+      if (url.pathname.endsWith("/view")) {
+        url.searchParams.delete("rand");
+        base = url.href;
+      }
+    } catch { /* retain the given src */ }
+  }
+  return `${base}|${img.naturalWidth || img.width}x${img.naturalHeight || img.height}`;
+}
+
 /** Largest rect (normalized) with the given aspect ratio fitting the image. */
 function maxFitRatio(ratio, imgW, imgH) {
   if (ratio <= imgW / imgH) return { w: (ratio * imgH) / imgW, h: 1 };
@@ -419,12 +437,13 @@ function scheduleOverlay(node, ctx, widget, width, imgsArg) {
   st.rect = { x, y, w, h };
 
   // If the displayed image or the ratio changed -> (re)initialize the crop.
-  const key = `${img.src}|${ratioOf(node)}`;
+  const src = cropImageKey(img);
+  const key = `${src}|${ratioOf(node)}`;
   if (st.lastKey !== key) {
     st.lastKey = key;
     // a Free crop starts full-frame on a new image
-    if (ratioOf(node) === "free" && st.lastSrc !== img.src) st.crop = null;
-    st.lastSrc = img.src;
+    if (ratioOf(node) === "free" && st.lastSrc !== src) st.crop = null;
+    st.lastSrc = src;
     if (!st.cropFromWorkflow) {
       resetCrop(node);
       // write the crop into the (hidden) widgets so a run without mouse
@@ -835,7 +854,8 @@ function layoutVueOverlay(node) {
 
   const vw = parts.img.naturalWidth;
   const vh = parts.img.naturalHeight;
-  const key = `${parts.img.src}|${ratioOf(node)}|${vw}x${vh}`;
+  const src = cropImageKey(parts.img);
+  const key = `${src}|${ratioOf(node)}`;
   if (st.lastKey !== key) {
     st.lastKey = key;
     const r = ratioOf(node);
@@ -844,7 +864,7 @@ function layoutVueOverlay(node) {
     } else if (r === "free") {
       // Free: the default Free box on a new image, keep the drawn box on a
       // ratio-only change; clamp to bounds + min size
-      if (st.lastSrc !== parts.img.src || !st.crop) st.crop = freeCrop();
+      if (st.lastSrc !== src || !st.crop) st.crop = freeCrop();
       st.crop.w = Math.min(Math.max(st.crop.w, 0.02), 1);
       st.crop.h = Math.min(Math.max(st.crop.h, 0.02), 1);
       st.crop.x = Math.min(Math.max(0, st.crop.x), Math.max(0, 1 - st.crop.w));
@@ -870,7 +890,7 @@ function layoutVueOverlay(node) {
       const fr = maxFitRatio(r, vw, vh);
       st.crop = { x: (1 - fr.w) / 2, y: (1 - fr.h) / 2, w: fr.w, h: fr.h };
     }
-    st.lastSrc = parts.img.src;
+    st.lastSrc = src;
     st.cropFromWorkflow = false;
     writeCrop(node);
   }
@@ -1299,6 +1319,16 @@ function register(app) {
       proto.onConfigure = function (data) {
         const r = prevConfigure ? prevConfigure.call(this, data) : undefined;
         initNode(this);
+        // nodeCreated initializes the hidden widgets before LiteGraph applies
+        // the saved values. Read them again here so the first preview draw
+        // does not replace a saved off-centre crop with a new centred one.
+        if (data?.widgets_values && isCropNode(this)) {
+          const st = getState(this);
+          st.crop = null;
+          st.cropFromWorkflow = false;
+          st.lastKey = null;
+          initCropFromWidgets(this);
+        }
         return r;
       };
       const prevAdded = proto.onAdded;

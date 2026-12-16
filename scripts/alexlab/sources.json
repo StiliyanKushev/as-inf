@@ -5002,5 +5002,89 @@
     "level": "Model card",
     "finding": "RealVisXL V5 recommends DPM++ 2M with the Karras scheduler, 25 or more steps and a .10–.30 redraw for its enlargement stage. The primary generation recommendation is different.",
     "test": "Use the existing pinned checkpoint at original resolution to test texture. Check the VAE alone and complete image before local blending. The same-size pass is an adaptation."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1fs3wzg/",
+    "level": "Community question with examples",
+    "finding": "A Flux user reported a plastic appearance for animals and used stylized examples as a goal. Several replies switched prompts or generators. There is no controlled fur comparison.",
+    "test": "Test actual fur in the same room and compare the same dog's lighting and shape before treating a prompt as a fix."
+  },
+  {
+    "url": "https://www.reddit.com/r/GooglePixel/comments/18yngp5/",
+    "level": "Phone owner follow-up",
+    "finding": "An owner saw conspicuous differences between a dog and their own face in a Pixel 7 portrait. They found removing the portrait effect revealed both were a bit soft.",
+    "test": "Compare the face and the dog at a similar distance as well as against the far room. A phone can introduce an unconvincing cutout too."
+  },
+  {
+    "url": "https://www.reddit.com/r/pixel_phones/comments/1jkgu60/google_9_pro_smooths_out_photos_too_much/",
+    "level": "Anecdote and dissent",
+    "finding": "One Pixel owner objected to soft spots near a dog's nose and thought the foreground looked cleaner. A respondent could see no fault and the owner reported the dog was still.",
+    "test": "Ask for a judgement on the entire frame as well as the cropped muzzle. Sharpness preferences can differ."
+  },
+  {
+    "url": "https://graphics.stanford.edu/courses/cs348b-competition/cs348b-03/fur/",
+    "level": "Rendering class project",
+    "finding": "The authors simulated a dense coat with longer sparse strands extending over it. This is a geometric rendering example without a perception test.",
+    "test": "Look for variation between body hair, the outline and long hairs around the muzzle. Adding fine grain alone cannot supply their shape."
+  },
+  {
+    "url": "https://note.com/ace202500401/n/n05789da9785e",
+    "level": "Practitioner account of pet illustration",
+    "finding": "A Japanese creator using their own white Pomeranian described variations in apparent coat colour under different light and adjusted volume as well as colour. The target was illustration.",
+    "test": "Separate size, strands and shadow from the coat’s mean tint. A white dog can have a warm tint indoors."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1r6885b/stop_adjusting_denoise_when_switching_schedulers/",
+    "level": "Community implementation and replies",
+    "finding": "A user found that equal denoise settings did not give equivalent edits after changing the scheduler. A respondent mentioned scaling the curve as another way of controlling the strength.",
+    "test": "Hold the starting sigma exactly fixed at five sampling steps and vary only the path to zero."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1sohmns/clothing_consistency_issue_in_zit_refinement_any/",
+    "level": "User report and unverified advice",
+    "finding": "An outfit changed in a Turbo follow-up despite the user wanting only skin refinement. Replies proposed low denoise or a linear schedule. Nobody established a common starting sigma or showed a controlled identity comparison.",
+    "test": "Compare equal noise at entry. Treat the suggested higher values as unvalidated and examine the original appearance before and after the edit."
+  },
+  {
+    "url": "https://blog.adobe.com/en/publish/2019/05/14/from-the-acr-team-introducing-the-texture-control-uk",
+    "level": "Camera Raw team examples",
+    "finding": "Adobe illustrates a distinction between reducing contrast in mid-size features and suppressing all fine detail. The examples also show sharpening can emphasize noise in shadow.",
+    "test": "Check changes on several spatial scales, and consider leaving the smallest detail and eye edges intact. These examples do not specify an open-source algorithm."
+  },
+  {
+    "url": "https://pubmed.ncbi.nlm.nih.gov/22055429/",
+    "level": "Human perception experiment, abstract",
+    "finding": "In a hybrid-face adaptation experiment both shape and texture influenced identity aftereffects, with a larger contribution from shape. Texture contributed more to age aftereffects.",
+    "test": "Compare the appearance and likeness of the same photo separately. Look at geometry and the age impression when skin detail changes."
+  },
+  {
+    "url": "https://pubmed.ncbi.nlm.nih.gov/37782999/",
+    "level": "Four human perception experiments, abstract",
+    "finding": "204 participants judged age with or without surface tone and texture. The contribution depended on the age of the face.",
+    "test": "Do not equate smoothness with Face ID or age across photographs. This study did not evaluate diffusion-generated portraits."
+  },
+  {
+    "url": "https://github.com/mozhaa/ComfyUI-Actual-Denoise/blob/main/nodes.py",
+    "level": "Code inspection",
+    "finding": "get_sigmas builds a 1,000-step grid. The conversion helpers take a fraction of this grid to estimate other settings.",
+    "test": "Compute the actual finite schedule for the model, number of steps and denoise instead of substituting the 1,000-step approximation."
+  },
+  {
+    "url": "https://github.com/cyberdeliaAI/ComfyUI-CyberZiT",
+    "level": "Scheduler author",
+    "finding": "The fast trajectory is a straight line from one to zero. The author distinguishes a changed distribution of sigmas from a change to the model's sampling patch and lists simple-scheduler differences at nine steps.",
+    "test": "Try a straight line running from each observed starting value to zero and keep the original model and clip."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/blob/master/blueprints/Image%20Upscale%28Z-image-Turbo%29.json",
+    "level": "Official ComfyUI blueprint inspected",
+    "finding": "Nodes 69 and 70 in this revision of the upscaling blueprint set five steps, CFG 1, DPM++ 2M SDE, beta, denoise .33 and shift 3. The workflow template contains the same choices.",
+    "test": "A default for upscaling need not protect a specific person's face. Retain the old control and test the actual amount of latent change."
+  },
+  {
+    "url": "https://github.com/brahianrosswill/ComfyUI-CapitanZiT-Scheduler",
+    "level": "Scheduler documentation",
+    "finding": "The author describes the denoise parameter as the starting sigma on a custom curve.",
+    "test": "Report the full list and first sigma since a KSampler denoise field does something different."
   }
 ]

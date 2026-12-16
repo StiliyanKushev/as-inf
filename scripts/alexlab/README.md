@@ -1,5 +1,7 @@
 # AlexLab
 
+Start with [Alex Light](#open-alex-light) to compare the same photo of Alex before and after the lighter Z finish. See the [experiment findings](FINDINGS.md) for what went wrong as well as what worked.
+
 The starting point is the [saved Krea graph](../../workflows/final-kurva-maker-krea2-prealex-alex-finish-feathered.json) at d71b560. Its filename predates these tests. The saved control uses a fixed quarter-width shift. The runner rejects feathered modes. Treat configuration 017 as a control, including its weaknesses.
 
 ## Run under a memory cap on the lab PC
@@ -75,6 +77,44 @@ The default location is /workspace/ComfyUI/output/AlexLab-2026-12-14. The runner
 | raw | Distilled and undistilled Krea settings | Separate checkpoint and compute effects where possible |
 
 The six paths in klein.py are standalone native FLUX.2 Klein tests. Copy the source and first-pass stages of the A control as alexlab_source_SCENE_SEED.png and alexlab_scene_SCENE_SEED.png respectively. Use the actual scene name and decimal seed. The local server default for this script is 127.0.0.1 port 18319. Use --only to select individual cases, and check the trained adapter against staging.py before running the trained variant.
+
+## Open Alex Light
+
+[Alex Light](alex-light.json) saves the first take, Alex before Z, and Alex after a small redraw. It lives alongside the older experiments. Use the same first render to decide whether the last step improved the picture and whether you still recognise Alex.
+
+1. Select an inspiration photo and adjust the fixed 4∶5 box. Leave the scene request blank in **new take** mode for a first try. A written request adds a change. **Manual** replaces the scene description while keeping the image input. With no image the request describes the whole scene. Leave both blank to run the bakery example.
+2. Leave **Keep these details** empty for automatic wardrobe and pose notes on the new frame. If something goes missing, copy the useful words from the identity preview below and add one explicit cue such as “Keep her gentle smile.” Typing here replaces the automatic notes. Check the first take before trying to fix a problem with Alex.
+3. Keep the scene seed fixed to compare edits. **Guide with photo** uses the aligned image and edit adapter for the first four of eight steps, then drops them and continues on the same latent with text. Five is worth testing if the pose drifts. A step count has no fixed relationship to a percentage resemblance. With no photo all eight steps use just the scene text.
+4. The bundled 1024 px Alex portrait has a matching head crop. Check the crop if you replace it. The editor sees the whole new scene and this portrait. Automatic background protection keeps the edit around the head. Two similarly prominent people or a large pose change can stop the edit. Review the saved scene. Another seed, one clear subject, or an explicit mask on the generated scene can resolve this. Use the same mask on both **Keep scene** nodes if editing their connections.
+5. **Light** uses Z-Image Turbo with five steps, DPM++ 2M SDE, beta and denoise 0.15. The first slider compares Light with the cropped reference or the first render. The second compares Light with the result before Z. In the classic canvas, move the mouse across a comparison and move away to see Light alone. The older 0.33 setting often changed who the person looked like.
+
+The three PNGs go under `output/AlexLabLight/`. **Scene** is the 1024 × 1280 Krea frame at default settings. Klein processes 1088 × 1360. Both **portrait** and **light** come from the scene composite, resized from 1024 × 1280 to 1080 × 1350 at the default. Colour near the edited head is matched to its surroundings. Keep the originals when comparing artefacts. This is a posting workflow. There is no 4K detail stage, scene depth guidance, feathered reference offset, Alex LoRA, added background blur, external chat service or global colour grade.
+
+### Restore Alex Light
+
+Use the research branch with the [portrait](../../assets/persona_refs/persona_front_neutral.png) present as an image. In a separate [ComfyUI 0.43 checkout](https://github.com/Comfy-Org/ComfyUI/tree/4845e7a3ffc48a6961f15824239e9042cc7d4ad1), install ComfyUI's Python dependencies and an OpenCV build with YuNet and DNN support. The installer uses curl, Python and the two project node packages. Run it from this repository in that Python environment. Set `COMFY` to the clean checkout.
+
+~~~sh
+python3 scripts/alexlab/setup_light.py "$COMFY"
+python3 scripts/alexlab/setup_light.py "$COMFY" --verify-only
+~~~
+
+The first command verifies existing files and retrieves missing ones, roughly 62 GiB if empty. It refuses to overwrite different versions. Keep this checkout separate from pods with a patched Krea node. [setup_light.py](setup_light.py) and [assets.json](assets.json) give the model paths, revisions, sizes and digests. The plugins are [stock Krea2 Edit](https://github.com/lbouaraba/comfyui-krea2edit/tree/13ef60f20828949becada815d3cbc371eb5ccaab) and [rgthree](https://github.com/rgthree/rgthree-comfy/tree/2c5342a8cb0eaecaabf61435a5f37dd594c510ba). To skip rgthree, add `--plain` to both commands and open `alex-light-plain.json` instead. For offline installation, stage the verified weights, detector and `--archives` folder with `comfyui-krea2edit.tar.gz` and optionally `rgthree-comfy.tar.gz`. The verification command is offline.
+
+Start the separate ComfyUI and open **alex-light** under Workflows. For the memory-limited local setup above, the browser checks used `--cache-lru 8`, Python 3.12, PyTorch 2.14.0+cu130, OpenCV 5.0.0.93 and frontend 1.51.10. This is the tested environment. Versions can change results even when names and seeds match.
+
+### Browser checks for Alex Light
+
+The checks below are for reproducing the lab test. They require the original private study files for named scenes, Chromium, playwright-core, and a private local server on port 18319. Use a fresh replay directory. With no lab pictures choose only `--case default plain` and use those names in the last command too. The full verification requires the default installation with the comparison plugin. The plain graph uses Save Image previews. Review the API export without `--run` first. Do the pixel checks before stopping the server, since the slider inputs are temporary.
+
+~~~sh
+python3 scripts/alexlab/light_replay.py --core "$COMFY" --lab "$lab" --out "$replay"
+node scripts/alexlab/check_light_browser.cjs "$replay" sofa
+node scripts/alexlab/check_light_browser.cjs "$replay" default --run
+python3 scripts/alexlab/check_light_pixels.py --core "$COMFY" --lab "$lab" --replay "$replay" --case default --out "$replay/default.csv"
+~~~
+
+Repeat the last two commands with each remaining name, changing the CSV path. The browser test for the sofa without `--run` also forces a new preview URL and switches photos, checking crop retention and reset. The pixel test requires identical comparison inputs and records the differences between rerenders separately.
 
 ## Open Alex Focus to compare an existing picture
 
@@ -898,6 +938,26 @@ For the indoor scene check what the first pass does to the pet and the dark cush
 python3 scripts/alexlab/focus_trial.py --lab "$lab" --root "$lab/scratch/FocusCPU" --batch BKH --suite home --dry-run
 python3 scripts/alexlab/focus_pairs.py "$lab" BKH --out "$lab/planes-BKH.csv"
 python3 scripts/alexlab/solo_trial.py --lab "$lab" --root "$lab/local" --batch WD --suite home --base-url "$url" --dry-run
+~~~
+
+[Check the room detail](check_room.py) at the source's width of 676 and at posting width. The first experiment changes text. The next two change a specific region of three generated pictures. For those experiments keep WJ and WL. [WDX and WDZ](room_detail.py) take the final native image as context, then copy changes only into a rectangle covering the dog and cushion. The boundary of the mask has a 22-pixel margin. This is separate from changing where Krea places the reference. Never use the fixed rectangle on another scene. The full proposed redraw is saved for diagnostics only.
+
+~~~
+python3 scripts/alexlab/check_room.py "$lab" WD --out "$lab/room-WD.csv"
+python3 scripts/alexlab/assets.py --models "$root/models" realvisxl5 --verify-only
+python3 scripts/alexlab/room_detail.py --lab "$lab" --root "$root" --base-url "$url" --batch WDX --checkpoint "$root/models/checkpoints/RealVisXL_V5.0_fp16.safetensors" --dry-run
+python3 scripts/alexlab/room_detail.py --lab "$lab" --root "$root" --base-url "$url" --batch WDZ --dry-run
+python3 scripts/alexlab/check_room.py "$lab" WDX --out "$lab/room-WDX.csv"
+python3 scripts/alexlab/check_room.py "$lab" WDZ --out "$lab/room-WDZ.csv"
+~~~
+
+The [RealVisXL V5.0 card](https://huggingface.co/SG161222/RealVisXL_V5.0) gives settings for a second pass after enlargement. Here the frame stays at 1024 × 1280. WDX uses 25 DPM++ 2M steps, Karras, CFG 4 and denoise 0.25, 0.30 or 0.40, including a stronger setting outside the card's suggested range. WDZ uses the existing five-step Z-Image Turbo finish at 0.15, 0.25 or 0.33. Both have an encode and decode control, a short description, a more detailed description and an empty prompt. The check verifies the input and the untouched exterior at native size. The right edge of the frame contains both the dog and other materials. Its detail statistics do not measure naturalness.
+
+[Measure the finish](finish_detail.py) separately from face similarity. These commands require the pinned parsers in scratch/masks. The first uses free face crops. The second keeps the crop fixed to the pre-Z edit and intersects both masks on both images. The detail file reports different bands of L* at native resolution. Each band is the difference of consecutive versions at Gaussian standard deviations 0, 0.8, 2, 5 and 12 pixels. The residual after 12 is the coarse component. For the original 27 comparisons, use WJ and WP and exclude the three first-seed WP replays that end with `-27012026-original`. Treat WTH as a separate sample. See the [limitations](FINDINGS.md#the-face-could-look-more-real-with-less-fine-contrast).
+
+~~~
+python3 scripts/alexlab/face_contrast.py "$lab" WJ WP WL WTH --stages identity texture --out "$lab/contrast-raw.csv"
+python3 scripts/alexlab/finish_detail.py "$lab" WJ WP WL WTH --out "$lab/detail-raw.csv"
 ~~~
 
 ### Can exposure be corrected without redrawing the face?

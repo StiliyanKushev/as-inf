@@ -6,7 +6,13 @@ These were exploratory tests on a fictional adult persona. Three original scenes
 
 **Keep the output before Z as the likeness baseline.** The current working compromise is **Light**, a separate five-step Z finish at .15. The reviewer accepted this provisionally after comparing the three newer faces side by side. With the input portrait visible the reviewer recognised Alex before Z, while the older .33 Z finish made the face look more photographic and more like somebody else. Several of those finished images had been preferred when the question was whether the scene looked photographic. The two questions need separate reviews. See the [likeness check](#where-did-the-likeness-go) below.
 
-For a reference, use [New Take](new-take.json) as the current comparison. In the three shots the reviewer kept coming back to, we held the aligned scene for four of eight steps on the staircase and five on the plaza and beach. Those examples used written scene descriptions. We then applied the identity edit to the new frame and tested the light Z finish separately. Compare the first scene before enabling either finish. The background people can still resemble those in the original, especially on the beach.
+Start with [Alex Light](alex-light.json) and its [setup instructions](README.md#open-alex-light). One run saves the scene and both face versions. Four of eight steps use the aligned reference by default. In the three earlier shots the reviewer kept coming back to, we used four on the staircase and five on the plaza and beach. Those examples used written scene descriptions, followed by an identity edit and the older .33 Z finish. Background people can still resemble those in the original, especially on the beach. The older [New Take](new-take.json) graph is useful for switching the entire identity edit off.
+
+### Can the results be restored in the browser?
+
+Six complete submissions in an isolated 0.43 checkout covered the blank default, a photo with both fields empty, the same photo with the smile cue, two written reference examples and a text-only bookshop scene in the plain graph. The smile test reused the exact cached first scene. All 20 comparison inputs in the five slider runs matched the corresponding output or comparison image pixel for pixel. At 1080 × 1350 the three Light recreations differed from WL by a mean absolute 0.61, 2.44 and 0.99 levels per channel out of 255 for sunset, leaves and sofa respectively. The original and rerun captions matched. The first render already differed by 0.49, 2.24 and 0.81. Do not mix earlier files and rerenders for fine-grained comparisons.
+
+The browser check also exposed two failure cases. Opening a saved workflow could recentre an off-centre crop, especially if a second preview URL arrived. The revised widget kept the sofa crop when the cache key changed and reset the box when a different photo was selected. In a separate seventh submission the instruction to include a friend in the bookshop led to two prominent people. The identity stage stopped after saving the scene. Removing that sentence gave one clear foreground person and both Alex outputs. A single example cannot establish the failure rate.
 
 The [Alex One Take](alex-one-take.json) [install and replay](README.md#open-alex-one-take) is a working technical experiment. On the new plaza seed the reviewer rejected both the depth-only scene and the same scene with Alex, despite their close pose scores. Even the version without depth was unconvincing. We stopped using depth guidance for the next reference trials. A misplaced hand, a hard shadow and an implausible expression each matter more than a smaller average landmark error.
 
@@ -90,6 +96,39 @@ The codec alone had a small effect here. All 15 redraws lowered the score with e
 The denoise slider selects a **tail of a discrete schedule**. For 5 at .33, this ComfyUI version constructs a 15-step beta schedule and keeps the last five steps plus zero. The first noise weight is .53351. At .15 it builds 33 steps, starting at .20466. The [scheduler](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/samplers.py#L1433-L1442) and [flow mixture](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/model_sampling.py) were checked by running the local KSampler code. These numbers do not specify a visual percentage retained.
 
 Replay caveat. The 3 scenes, 3 Klein inputs and 3 no-Z posts matched WP pixel for pixel. The .33 replay from a file instead of the in-graph tensor had small differences from WP. Mean absolute differences in the three 8-bit posts were .035 to .056 levels per channel. All comparisons above are internal to WL.
+
+### The face could look more real with less fine contrast
+
+The Z pass could improve the impression of a photograph in side-by-side review. A natural guess was that it added pores. The measurements went the other way.
+
+[Two segmentation models](face_contrast.py) measured a decrease in the fine-contrast statistic in 24 and 22 of the 27 edits at 0.33. Their masks can move as features change. The [paired check](finish_detail.py) instead uses one fixed patch on the native 1088 × 1360 grid. Both parsers have to label each location skin in both images. A six-pixel margin removes locations near other features. The margin increases to twelve pixels for a second check.
+
+| Test | Common skin only | With the larger margin | Median movement of five landmarks |
+|---|---:|---:|---:|
+| Before and after 0.33, 27 edits | Down in 22, median −5.1% | Down in 24, median −6.3% | 3.9 px |
+| Before and after Light, 18 adapter variants | Down in 16, median −4.9% | Down in 15, median −4.7% | 2.9 px |
+
+These are paired relative changes in a compressed measure of variation in log lightness adapted from [Cho et al.](https://arxiv.org/html/2610.26517v1). Each row uses just three scene photographs. Differences between rows also reflect the different inputs. In a separate three-image control, the codec alone reduced this measure by a median 1.2% and the landmarks moved 0.4 pixels. A detector can move when contrast changes. The distances are approximate.
+
+With the small margin the median correlation between the finest variations before and after the strong pass was .17. For the smooth light and shade it was .96. At Light on the 18 adapter examples those values were .51 and .995. The fine detail was being changed substantially even as its contrast fell. A shift in position alone can also reduce the correlation.
+
+The [Camera Raw team](https://blog.adobe.com/en/publish/2019/05/14/from-the-acr-team-introducing-the-texture-control-uk) shows examples of reducing the contrast of medium features while leaving small details visible. [Face perception experiments](https://pubmed.ncbi.nlm.nih.gov/22055429/) also distinguish the roles of shape and texture in recognising a face and judging age. Neither establishes that artificially reducing contrast makes Alex look more real. A useful next comparison is to leave her features alone and change contrast very lightly on the skin.
+
+## Does a softer room make the dog look real?
+
+The reviewer noticed a plastic-looking dog in the generated sofa scene. All four WJ takes already show it before Alex. In a rectangle across the dog and cushion (columns 815 to 1023, rows 640 to 972), **every RGB value stayed the same through the final portrait edit**. Changing the face adapter cannot repair that area.
+
+A separate focus test softened fine detail in the room. It left the dog's eyes and unusually even fur much as they were. A [phone owner and their dog](https://www.reddit.com/r/GooglePixel/comments/18yngp5/) reported a similarly distracting difference in apparent sharpness even on a real device. [Other dog owners disagreed about the softness](https://www.reddit.com/r/pixel_phones/comments/1jkgu60/google_9_pro_smooths_out_photos_too_much/) visible in a second example. These are informal reports. They do not prove the same problem in the generated pictures.
+
+WD rerendered the first stage 18 times. Same photo, three seeds. Each seed used three descriptions with and without a short instruction to keep detail behind the woman soft and low contrast. It did **not** use a depth model or a feathered reference.
+
+* With a short mention of the white dog and dark green cushion, there was a dog in six of six pictures.
+* With that sentence omitted, the dog became a pale blanket in **all six**. Only the text changed. Four steps of aligned guidance kept the rough position and colour of the object even when the object itself changed.
+* Explicit detail about tufts of hair, darker strands and worn fabric produced six dogs, but light marks appeared on the green cushion in all six. This test bundles several words. It cannot attribute the marks to just one.
+
+For the short description, the median fine-detail residual on the right fell from 2.43 to 1.87 with the softer-room instruction. All three seeds went down, as did the three pairs with the more detailed description. The reference itself measured 1.49. This is the mean absolute high-pass residual on an 8-bit grey crop at width 676. The region also includes the cushion. It changes with exposure, motion, compression, pose and fabric. One generated image reached 1.48 while retaining the toy-like eyes. A match here is insufficient.
+
+When a detail needs to survive, name it once in the scene description. Check the first take before spending time on the face. The extra room instruction also moved the subject and introduced objects beside the sofa in one seed. It remains optional.
 
 ## Can an expression or lighting instruction rescue an edit?
 

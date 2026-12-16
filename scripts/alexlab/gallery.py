@@ -155,6 +155,8 @@ TITLES={
     "WJ":"Three new photographs · written versus automatic",
     "WC":"Empty beach · does mentioning a friend create another person?",
     "WD":"At home · change the description of fur and fabric",
+    "WDX":"At home · RealVisXL on the cushion and dog",
+    "WDZ":"At home · Z-Image on the cushion and dog",
     "WP":"Same new frame · expression and light in the Alex instruction",
     "FH":"Local light · first six pairs",
     "FR":"Local light · six more takes",
@@ -280,6 +282,12 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch in ("WDX","WDZ"):
+        from room_detail import VERSIONS
+        low,mid,high=VERSIONS[batch]
+        return {"codec":"Codec alone","low":f"Light · {low}","mid":f"Medium · {mid}",
+                "high":f"High · {high}","words":f"Fur prompt · {mid}",
+                "empty":f"Blank text · {mid}"}[name]
     if batch=="WD":
         phase,focus=name.split("_")
         return ({"still":"Short description","omit":"No pet words","texture":"Fur and fabric"}[phase]+
@@ -568,7 +576,7 @@ def assemble(root,batches,size=350):
             r["label"]="No extra adjustment"
         if r["batch"]=="JS" and r["variant"]=="phone":
             r["label"]="Phone lifts dark areas"
-        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN"):
+        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ"):
             r["original"]=r["outputs"]["scene"]
             r["default"]="post"
         elif r["batch"]=="WP":

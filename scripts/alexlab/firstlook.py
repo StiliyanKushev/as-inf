@@ -184,6 +184,9 @@ CONTRASTS = (
         ("Written or automatic","four steps","written4","auto4"),
         ("Written or automatic","five steps","written5","auto5"))),
     *(("Does the visitor sentence help?", "scene", "WJ",f"written{n}","WK",f"crowd{n}") for n in (4,5)),
+    *((label+" · pet detail","post",b,x,b,y)
+      for label,b in (("RealVisXL","WDX"),("Z-Image","WDZ"))
+      for x,y in (("codec","low"),("low","mid"),("mid","high"),("mid","words"),("mid","empty"))),
     *((f"Dog behind her · {v}","scene","WD",v+"_base","WD",v+"_phone")
       for v in ("still","omit","texture")),
     *((f"Dog texture · {f}","scene","WD",a+"_"+f,"WD",b+"_"+f)

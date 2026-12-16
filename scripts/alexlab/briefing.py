@@ -25,7 +25,7 @@ def chapter(key,section,title,body,evidence,rows,*,focus=None):
 def catalogue():
     yield chapter("near","References","How close is the new photo?",
         "Left is your actual reference. In the middle, Krea used it for the first four steps "
-        "on the stairs and five elsewhere. At right, Klein and a light Z pass bring Alex into "
+        "on the stairs and five elsewhere. At right, Klein and the old 0.33 Z pass bring Alex into "
         "that new frame. All three used written scene descriptions.",
         "These were the three examples you preferred to the depth trials. Compare the smile on the "
         "beach, the raised hand in the plaza and the light on the stairs. Several beach visitors "
@@ -39,8 +39,8 @@ def catalogue():
         "Each row starts with a different reference and the same seed. The new frame used the "
         "photograph for four of eight steps, then its description alone. The sunset request was blank. "
         "The other two had written instructions.",
-        "At sunset the smile fades after adding Alex. At home the eyes stay closed and the dog "
-        "changes pose. The last row shows how much red reaches the cheek and hair. Switch to detail "
+        "At sunset the smile fades after adding Alex. At home the dog already looks like a toy "
+        "in the middle picture. The last row shows how much red reaches the cheek and hair. Switch to detail "
         "view before deciding whether the face belongs in each picture.",
         [(name,[photo(title,"WJ",scene,SEEDS[0],v,stage)
                 for title,stage in (("Inspiration","source"),("New frame","scene"),("With Alex","post"))])
@@ -58,6 +58,38 @@ def catalogue():
         [(name+" · "+str(seed),[photo(label,"WP",s,seed,v,stage) for stage,label in
             (("scene","Before Alex"),("off","Alex without Z"),("post","With Z"))])
          for s,name,v in changes for seed in SEEDS[:2]])
+    yield chapter("finish","Light finish","How much of Alex survives the redraw?",
+        "Same photo and same Klein edit across each row. Left keeps that edit. The other two "
+        "run Z-Image Turbo for five steps at different strengths. Inspect her eyes, the corners "
+        "of her mouth and the shadow from the hat.",
+        "You preferred 0.15 as a compromise. It still moved the likeness check away from Alex "
+        "in all three. View the photo at normal size as well as the enlarged face. The red leaves "
+        "and sunset use the short edit hints. The indoor photo uses an eyelid and hair description.",
+        [(name,[photo(title,"WL",s,SEEDS[0],v,st) for title,v,st in (
+            ("Portrait before Z","mild","off"),("Light · 0.15","mild","post"),
+            ("Earlier · 0.33","old","post"))]) for s,name,_ in changes])
+    yield chapter("adapter","Alex LoRA","Does the old face adapter have a second use?",
+        "Only the face edit gets the Alex LoRA. The first render and the 0.15 finish stay fixed. "
+        "The second column contains the trigger in the prompt with the LoRA turned off. "
+        "It matters because that word alone changes the result.",
+        "At this seed, 0.35 with the word moved the likeness check closer to Alex in all three "
+        "pictures compared with the word by itself. Compare her smile at sunset and her head "
+        "angle on the sofa. A closer score can cost an expression.",
+        [(name,[photo(title,"WTH",s,SEEDS[0],v,"post") for title,v in (
+            ("Light alone","plain"),("Word only","name"),("Word + 0.35","light_name"),
+            ("Word + 0.70","standard_name"))]) for s,name,_ in changes])
+    yield chapter("room","At home","Why does the dog look plastic?",
+        "These are first renders, before Alex. Each row uses the same scene and seed. "
+        "Second column asks for a slightly softer room behind her. Third adds details about "
+        "the fur and fabric. Last keeps the softer room but omits the dog from the text.",
+        "In detail view, compare the muzzle and catchlights. Softer focus changes the cushion "
+        "and the room as well as the dog. Asking for worn fabric leaves bright marks. Omitting "
+        "the dog turned it into a pale blanket in all six trials, including three without the "
+        "softness instruction. Each row here shows four of the six settings.",
+        [("Seed "+str(seed),[photo(title,"WD","sofa",seed,v) for title,v in (
+            ("Short description","still_base"),("Softer room","still_phone"),
+            ("More detail","texture_phone"),("Dog omitted","omit_phone"))])
+         for seed in SEEDS],focus="98% 67%")
     yield chapter("hint","Edit words","Which details survive a short instruction?",
         "Same Klein seed within each row. Same initial photograph and no Z pass. At sunset "
         "compare naming the smile with describing the lip corners. In the flash scene first "

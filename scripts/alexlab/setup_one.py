@@ -87,7 +87,7 @@ def external(name,archives):
         return unpack(name,path)
 
 
-def local(comparer=True):
+def local_nodes():
     files={}
     for key in ("as_inf_scene_lock","as_inf_optional_reference"):
         src=REPO/"custom_nodes"/key
@@ -100,6 +100,11 @@ def local(comparer=True):
     if sha(face)!="d21d085f2d22e8f085b6f1fa48a07190d0ecb8cd32cb01d5b1678d925320ba06":
         raise ValueError("Check Git LFS and the tracked Alex reference")
     files[Path("input")/PORTRAIT]=face.read_bytes()
+    return files
+
+
+def local(comparer=True):
+    files=local_nodes()
     workflow=Path("user/default/workflows")
     if comparer:
         files[workflow/WORKFLOW]=(Path(__file__).parent/WORKFLOW).read_bytes()
@@ -118,12 +123,12 @@ def target(root,rel):
     return dest
 
 
-def verify_files(root,files,require_all=False):
+def verify_files(root,files,require_all=False,*,allow_project_patch=True):
     for rel,content in files.items():
         dest=target(root,rel)
         if dest.exists():
             if not dest.is_file() or dest.stat().st_size!=len(content) or dest.read_bytes()!=content:
-                if (rel==Path("custom_nodes/comfyui-krea2edit/__init__.py")
+                if (allow_project_patch and rel==Path("custom_nodes/comfyui-krea2edit/__init__.py")
                         and dest.is_file() and sha(dest)==PATCHED):
                     continue
                 raise FileExistsError(f"Different {rel}. Use a separate ComfyUI root.")
@@ -131,7 +136,7 @@ def verify_files(root,files,require_all=False):
             raise FileNotFoundError(rel)
 
 
-def check_installed(root,name):
+def check_installed(root,name,*,allow_project_patch=True):
     base=target(root,Path("custom_nodes")/name)
     if not base.is_dir():
         raise FileNotFoundError(base)
@@ -141,7 +146,7 @@ def check_installed(root,name):
         if p.is_file() and selected(name,rel):
             target(root,p.relative_to(root))
             data[rel.as_posix()]=p.read_bytes()
-    if name=="comfyui-krea2edit" and "__init__.py" in data:
+    if allow_project_patch and name=="comfyui-krea2edit" and "__init__.py" in data:
         if hashlib.sha256(data["__init__.py"]).hexdigest()==PATCHED:
             # The pre-existing project patch only changes reference token
             # placement in the separate edit model. GroundedEncode is identical.
