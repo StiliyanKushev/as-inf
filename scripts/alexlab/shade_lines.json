@@ -1,0 +1,803 @@
+[
+  {
+    "label": "Pavement",
+    "phone": "shade-01",
+    "size": [
+      1350,
+      1012
+    ],
+    "traces": [
+      [
+        "lower leg",
+        [
+          703,
+          912,
+          696,
+          981
+        ],
+        "left",
+        15
+      ],
+      [
+        "mid leg",
+        [
+          741,
+          773,
+          729,
+          806
+        ],
+        "left",
+        14
+      ],
+      [
+        "upper leg",
+        [
+          776,
+          646,
+          763,
+          706
+        ],
+        "left"
+      ],
+      [
+        "torso",
+        [
+          854,
+          293,
+          828,
+          334
+        ],
+        "left"
+      ]
+    ]
+  },
+  {
+    "label": "Park grass",
+    "phone": "shade-03",
+    "size": [
+      1012,
+      1350
+    ],
+    "traces": [
+      [
+        "lower leg",
+        [
+          316,
+          1061,
+          300,
+          1171
+        ],
+        "left",
+        28
+      ],
+      [
+        "head",
+        [
+          459,
+          234,
+          436,
+          311
+        ],
+        "left",
+        28
+      ]
+    ]
+  },
+  {
+    "label": "Path",
+    "phone": "shade-05",
+    "size": [
+      1350,
+      1071
+    ],
+    "traces": [
+      [
+        "lower leg edge",
+        [
+          425,
+          948,
+          418,
+          1031
+        ],
+        "left",
+        26
+      ],
+      [
+        "higher leg edge",
+        [
+          434,
+          840,
+          426,
+          903
+        ],
+        "left",
+        26
+      ],
+      [
+        "arm",
+        [
+          444,
+          481,
+          430,
+          549
+        ],
+        "left",
+        26
+      ],
+      [
+        "head",
+        [
+          602,
+          159,
+          578,
+          244
+        ],
+        "left",
+        26
+      ]
+    ]
+  },
+  {
+    "label": "Fountain",
+    "phone": "shade-15",
+    "size": [
+      1012,
+      1350
+    ],
+    "traces": [
+      [
+        "head",
+        [
+          843,
+          704,
+          848,
+          762
+        ],
+        "left",
+        20
+      ],
+      [
+        "head opposite side",
+        [
+          925,
+          705,
+          914,
+          758
+        ],
+        "right",
+        20
+      ],
+      [
+        "shoulder",
+        [
+          750,
+          870,
+          717,
+          913
+        ],
+        "left",
+        17
+      ],
+      [
+        "metal fitting",
+        [
+          691,
+          650,
+          650,
+          756
+        ],
+        "right",
+        17
+      ]
+    ]
+  },
+  {
+    "label": "Courtyard path",
+    "phone": "shade-17",
+    "size": [
+      1350,
+      1012
+    ],
+    "traces": [
+      [
+        "head",
+        [
+          425,
+          80,
+          418,
+          115
+        ],
+        "left",
+        16
+      ],
+      [
+        "shoulder",
+        [
+          808,
+          258,
+          854,
+          308
+        ],
+        "right",
+        18
+      ],
+      [
+        "torso",
+        [
+          942,
+          489,
+          1026,
+          594
+        ],
+        "right",
+        18
+      ],
+      [
+        "hip",
+        [
+          1026,
+          594,
+          1110,
+          721
+        ],
+        "right",
+        18
+      ],
+      [
+        "nearer leg",
+        [
+          1126,
+          740,
+          1249,
+          906
+        ],
+        "right",
+        17
+      ],
+      [
+        "other leg",
+        [
+          839,
+          878,
+          913,
+          987
+        ],
+        "left",
+        17
+      ]
+    ]
+  },
+  {
+    "label": "Seafront",
+    "phone": "shade-22",
+    "size": [
+      1350,
+      1012
+    ],
+    "traces": [
+      [
+        "photographer left",
+        [
+          353,
+          797,
+          341,
+          969
+        ],
+        "left",
+        19
+      ],
+      [
+        "photographer right",
+        [
+          488,
+          799,
+          501,
+          946
+        ],
+        "right",
+        19
+      ],
+      [
+        "walker torso",
+        [
+          609,
+          513,
+          651,
+          536
+        ],
+        "up",
+        17
+      ],
+      [
+        "walker hip",
+        [
+          659,
+          540,
+          700,
+          597
+        ],
+        "right",
+        13
+      ]
+    ]
+  },
+  {
+    "label": "Sand",
+    "phone": "shade-26",
+    "size": [
+      1012,
+      1350
+    ],
+    "traces": [
+      [
+        "outer left leg",
+        [
+          170,
+          1150,
+          159,
+          1270
+        ],
+        "left",
+        18
+      ],
+      [
+        "inner left leg",
+        [
+          316,
+          1140,
+          299,
+          1270
+        ],
+        "right",
+        17
+      ],
+      [
+        "hip",
+        [
+          165,
+          880,
+          161,
+          951
+        ],
+        "left",
+        20
+      ],
+      [
+        "left shoulder",
+        [
+          242,
+          425,
+          180,
+          481
+        ],
+        "up",
+        18
+      ],
+      [
+        "right shoulder",
+        [
+          747,
+          425,
+          788,
+          490
+        ],
+        "right",
+        20
+      ],
+      [
+        "side",
+        [
+          831,
+          620,
+          830,
+          718
+        ],
+        "right",
+        18
+      ],
+      [
+        "right leg",
+        [
+          650,
+          1085,
+          686,
+          1269
+        ],
+        "left",
+        20
+      ]
+    ]
+  },
+  {
+    "label": "Street",
+    "phone": "shade-32",
+    "size": [
+      1012,
+      1350
+    ],
+    "traces": [
+      [
+        "upper part",
+        [
+          757,
+          810,
+          753,
+          869
+        ],
+        "right",
+        16
+      ],
+      [
+        "middle",
+        [
+          577,
+          981,
+          534,
+          1090
+        ],
+        "right",
+        15
+      ],
+      [
+        "nearer foot",
+        [
+          515,
+          1116,
+          486,
+          1187
+        ],
+        "right",
+        13
+      ],
+      [
+        "photographer",
+        [
+          903,
+          1122,
+          882,
+          1188
+        ],
+        "right",
+        19
+      ]
+    ]
+  },
+  {
+    "label": "Source",
+    "file": "A/plaza-27012026-control/source_00001_.png",
+    "sha256": "82d8bd4070a62311f920984b03ccd2ef441a68a62f4098ff61763d41fa1bdf07",
+    "size": [
+      1080,
+      1350
+    ],
+    "traces": [
+      [
+        "tile",
+        [
+          510,
+          1200,
+          547,
+          1227
+        ],
+        "down"
+      ]
+    ]
+  },
+  {
+    "label": "Original pass",
+    "file": "SB/plaza-27012026-neutral/post_00001_.png",
+    "sha256": "4fb98a8ed369fd39b64ad4689ee91cc8a2038ef227e362dbb34e36a42d6318cb",
+    "size": [
+      1080,
+      1350
+    ],
+    "traces": [
+      [
+        "tile",
+        [
+          498,
+          1208,
+          535,
+          1232
+        ],
+        "down"
+      ]
+    ]
+  },
+  {
+    "label": "Tested exposure and edge",
+    "file": "SB/plaza-27012026-guided_edge/post_00001_.png",
+    "sha256": "4abce1954057235f108f471d06f87581c38037688c0862c144b268ac82c25a07",
+    "size": [
+      1080,
+      1350
+    ],
+    "traces": [
+      [
+        "tile",
+        [
+          498,
+          1208,
+          535,
+          1232
+        ],
+        "down"
+      ]
+    ]
+  },
+  {
+    "label": "One Take 13042024",
+    "file": "RZ/plaza-13042024-both3/scene_00001_.png",
+    "sha256": "58eee9f780d2b2c85b390f60736795c070e662579da77d7be2e65c1f2fd92a7d",
+    "size": [
+      1080,
+      1350
+    ],
+    "traces": [
+      [
+        "tile",
+        [
+          495,
+          1228,
+          532,
+          1220
+        ],
+        "down",
+        15
+      ]
+    ]
+  },
+  {
+    "label": "One Take 31102025",
+    "file": "RZ/plaza-31102025-both3/scene_00001_.png",
+    "sha256": "1adb43949ed9956f7a78e72e1b2ba09a75b587609bee84a6fb2f6a6678148027",
+    "size": [
+      1080,
+      1350
+    ],
+    "traces": [
+      [
+        "tile",
+        [
+          495,
+          1228,
+          532,
+          1221
+        ],
+        "down",
+        15
+      ]
+    ]
+  },
+  {
+    "label": "courtyard 706201 linked",
+    "file": "TS/courtyard-706201-linked/post_00001_.png",
+    "sha256": "f866c2055de67f6e8ccf6999a7b8ab668e5a3cbe516560a685ab05ebab84f7e5",
+    "size": [
+      1080,
+      1350
+    ],
+    "traces": [
+      [
+        "shoe near",
+        [
+          436,
+          1245,
+          539,
+          1255
+        ],
+        "up",
+        13
+      ],
+      [
+        "shoe farther",
+        [
+          637,
+          1267,
+          798,
+          1286
+        ],
+        "up",
+        14
+      ],
+      [
+        "foot far end",
+        [
+          831,
+          1291,
+          918,
+          1300
+        ],
+        "up",
+        14
+      ],
+      [
+        "other side",
+        [
+          533,
+          1289,
+          766,
+          1320
+        ],
+        "down",
+        15
+      ]
+    ]
+  },
+  {
+    "label": "courtyard 706239 linked",
+    "file": "TS/courtyard-706239-linked/post_00001_.png",
+    "sha256": "2e5f1fc3f7b5c342b6bbc5697c6d4aaef297250a267655515c8151bdb5a55490",
+    "size": [
+      1080,
+      1350
+    ],
+    "traces": [
+      [
+        "back leg",
+        [
+          495,
+          1231,
+          561,
+          1252
+        ],
+        "up",
+        14
+      ],
+      [
+        "post",
+        [
+          853,
+          1220,
+          1013,
+          1304
+        ],
+        "up",
+        15
+      ],
+      [
+        "post other side",
+        [
+          849,
+          1263,
+          941,
+          1316
+        ],
+        "down",
+        15
+      ]
+    ]
+  },
+  {
+    "label": "courtyard 706134 short",
+    "file": "TS/courtyard-706134-short/post_00001_.png",
+    "sha256": "1966d94d5548ef84f1b03cbee1d113c09ad06924d090170d0ebaae3dad53b78b",
+    "size": [
+      1080,
+      1350
+    ],
+    "traces": [
+      [
+        "post",
+        [
+          60,
+          1295,
+          152,
+          1269
+        ],
+        "up",
+        16
+      ],
+      [
+        "post other side",
+        [
+          80,
+          1327,
+          174,
+          1296
+        ],
+        "down",
+        14
+      ]
+    ]
+  },
+  {
+    "label": "cafe 706134 linked",
+    "file": "TS/cafe-706134-linked/post_00001_.png",
+    "sha256": "c46e420ec63bac58bbcae592f78108158d72d875740abaf0b2aefb2c99537d04",
+    "size": [
+      1080,
+      1350
+    ],
+    "traces": [
+      [
+        "right edge",
+        [
+          625,
+          1213,
+          712,
+          1157
+        ],
+        "down",
+        16
+      ],
+      [
+        "right edge farther",
+        [
+          714,
+          1156,
+          798,
+          1086
+        ],
+        "down",
+        16
+      ]
+    ]
+  },
+  {
+    "label": "marina 706201 linked",
+    "file": "TS/marina-706201-linked/post_00001_.png",
+    "sha256": "2289aaa7c7b84383dbc61322b1f568106a817bc55d9d7b9961c5cce00c90c7f0",
+    "size": [
+      1080,
+      1350
+    ],
+    "traces": [
+      [
+        "joint shadow",
+        [
+          847,
+          1204,
+          999,
+          1227
+        ],
+        "up",
+        16
+      ],
+      [
+        "ground edge",
+        [
+          901,
+          1303,
+          992,
+          1320
+        ],
+        "down",
+        16
+      ]
+    ]
+  },
+  {
+    "label": "marina 706239 linked",
+    "file": "TS/marina-706239-linked/post_00001_.png",
+    "sha256": "762ca68f6a5ba4f936c6448ec7387f064027c2a2132eaa21940daaf8300eb25a",
+    "size": [
+      1080,
+      1350
+    ],
+    "traces": [
+      [
+        "joint shadow",
+        [
+          680,
+          1163,
+          855,
+          1150
+        ],
+        "up",
+        15
+      ],
+      [
+        "other side",
+        [
+          697,
+          1275,
+          841,
+          1226
+        ],
+        "down",
+        15
+      ]
+    ]
+  }
+]

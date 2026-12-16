@@ -385,6 +385,19 @@ These are 36 new frames from OQ and OY. With no scene photo, start step one twic
 
 These three-seed medians suggest trying 25% for the turn. At that weight the lowest-scoring chin shot has a **lower** Alex cosine than the same-seed picture made without Alex (.183 vs .209). One chin shot also becomes an eye-level close-up. Check `CF-ceiling.jpg` before using this for a low view. There is no direct interpretation of the weight as a percentage of likeness.
 
+#### Does the shoulder turn hold up outside the bakery?
+
+TV kept the camera instruction and changed the setting and seeds. Each frame has one clear lead. Six new rows used the same portrait for steps two to eight. Only the contribution of the portrait branch in the **first** step varied. All 18 posting files matched a single Lanczos downsample of their native renders.
+
+| Scene | Median absolute head turn, 0% | 25% | 50% |
+|---|---:|---:|---:|
+| Tram stop at dusk | 38.2° | 35.9° | 18.5° |
+| Crossing at noon | 37.3° | 35.7° | 33.3° |
+
+At 25%, all six pictures showed a back and a head turned toward the camera. The turn stayed to the same side as at zero in all six. At the tram stop, all three 50% cases showed the sweater front. At the crossing, two 50% images still clearly show her back. In the third the head changed side and the shoulder faces the viewer. Head angle and body orientation are separate observations. The estimated absolute head turn decreased from 25 to 50% in all six pairs. The held-out portrait comparison rose in four of the six, including all three crossing shots.
+
+The three seeds repeat across both settings. A clock becomes a sign at the stop and illegible markings remain around ticket machines. The 25% setting is a useful candidate for a look-back shot, with no universal transition at 50%. This first-step fraction applies to these **prompt-only** tests. It does not specify how closely a scene should resemble an uploaded photograph.
+
 #### Is everything too sharply focused?
 
 This varies by image and by distance. In the bakery shoulder views the median visible face width was almost identical with and without Alex, **388 vs 389 pixels**. Distant edges were narrower in every Alex version, with a median of **3.17 vs 4.34 pixels**. Restricting contrast to 64–119 levels gave 2.87 vs 4.35. The composition and the pose still changed. Subject-to-camera distance is only one possible explanation.
@@ -1085,6 +1098,46 @@ The [darktable manual](https://docs.darktable.org/usermanual/5.6/en/module-refer
 The original edge treatment discounted the orange tile as a change of material. Normalizing the colour differences for brightness (SR) helped, but changed 17.7% of the sampled white trouser fold. SB uses the same relative colour test, restricts it by surrounding brightness and uses a 1.5 pixel radius. That edge pass alone changed 2.71% of plaza pixels, none in the selected shirt or trouser patches. The exposure and edge treatment combined changed 0.09% of the trouser patch. Other edges can still be affected. A protection mask can exclude individual regions.
 
 The parameters were adjusted while looking at this particular edge. These numbers measure the fit to one example. All shared columns on the same boundary are correlated. [Research on shadow perception](https://people.csail.mit.edu/gdp/papers/shadows.pdf) connects transition width to light geometry and surface distance. A convincing photograph needs a range of widths. [Cast and attached shadows](https://github.com/cvlab-stonybrook/ShadowDetectionAttached) are distinct phenomena. Neither experimental control understands geometry. Leave them off by default, especially in dim indoor shots.
+
+### Is a harsh shadow necessarily unrealistic?
+
+A viewer preferred the **earlier corrected version** in a four-picture comparison with the source and two One Take pictures. On the new crops the shadow also falls in a different direction. This is a reason to compare the same patch of floor more carefully. The selection cannot tell us whether the viewer responded to width, brightness, or the different shoes and paving.
+
+We checked 34 downloadable iPhone originals on Wikimedia Commons, selected eight for line measurements and recorded 35 boundaries. Five phones yielded 19 usable segments. The [full list](camera_shadows.json) credits each author and records the licence, file hash, model and software. These files supply camera examples only. A real phone can render a deeper shadow than the generated images.
+
+* On [Liabilly Wildflower's pavement photograph](https://commons.wikimedia.org/wiki/File:Simply_Shadows.JPG), measured 30–70% width increases from 2.60 pixels at the lower leg to 2.94, 3.33 and 4.06 toward the torso. The change across the shadow stays around 103–116 grey levels.
+* On [JHSmithArch's photograph of the Poe Park paving](https://commons.wikimedia.org/wiki/File:2016-10-15-PoeParkVisitorsCenter-Shadows.jpg), a leg edge spans 1.95 pixels, the torso 2.40 and the head 4.86. The brightness differences are 166, 157 and 157 levels. Another hip stretch failed the texture and alignment checks.
+* On [Mike's Birds' beach photograph](https://commons.wikimedia.org/wiki/File:Shadow_(33087711486).jpg), two edges of the left leg are about 1.6 pixels wide and the hip is 2.4. One shoulder has too few clean readings. [Dieterdreist's fountain picture](https://commons.wikimedia.org/wiki/File:Disused_nasone,_viale_giulio_agricola,_Cinecitt%C3%A0,_Italia_Apr_24,_2021_05-12-39_PM.jpeg) shows a much sharper edge from a different object in the same picture.
+
+The [outdoor-light model in Huang et al.](https://www.mcs.anl.gov/~xhuang/publications/2011_Huang_ShadowDetection_ICCV.pdf) helps explain why the partially lit area grows with the gap between object and ground. Distance from the camera, perspective, scoring direction and surface texture also matter. [Hu et al.](https://openaccess.thecvf.com/content/WACV2025/papers/Hu_Shadow_Removal_Refinement_via_Material-Consistent_Shadow_Edges_WACV_2025_paper.pdf) compare materials across a boundary. [Shor and Lischinski](https://pages.cs.huji.ac.il/danix/ShadowRemoval/shadow_eg08.pdf) show an example where a good selection over pebbles still gives a bad result. None of these studies establishes a single correct width for a generated picture.
+
+#### Check a comparable piece of tile
+
+The new [line measurement](shadow_line.py) corrects the rise and width for the annotated slope and uses unsmoothed display pixels on a 1350-pixel long side. It also calculates the gap on each crossing before taking the median. These numbers differ from the earlier **vertical** readings above. The comparison uses one procedure for all five images.
+
+| Tile between the shoes | Usable crossings | Gap, levels | Peak rise per pixel | Inner width, px | 20–80% width, px |
+|---|---:|---:|---:|---:|---:|
+| Inspiration | 37/38 | 59.8 | 17.2 | 1.61 | 2.99 |
+| Earlier version | 38/38 | 80.0 | 45.8 | 0.75 | 1.17 |
+| Earlier version, exposure and edge | 38/38 | 64.5 | 15.9 | 1.73 | 2.79 |
+| One Take 13042024 | 37/38 | 125.6 | 72.6 | 0.74 | 1.21 |
+| One Take 31102025 | 24/38 | 125.7 | 72.6 | 0.75 | 1.22 |
+
+Using a narrower 12-pixel sampling radius kept the two One Take gaps above 123 against 52 for the source. Increasing the radius to 21 pixels rejected the second One Take line. The first still measured 128 against 62. At the original radii, reapplying the older exposure and edge code in memory lifted the dark portion of both new examples. The gaps fell to 113 and their peak rises to about 60 and 58. Exposure alone gave those same peak rises. The edge detector intentionally excluded strong changes and missed the centres on both new frames. Expanding it globally risks softening shoes and clothing.
+
+#### Other daylight scenes and smaller displays
+
+TS posed Alex outdoors with shoes and a nearby object. In the courtyard, specifying left sunlight alone gave two shadows toward the left and one shaded walkway. Adding the lighting relationship and a shadow to the right put the cast shadow on the requested side in all three. It also changed the pose, the bollard or the sleeve length. The marina already showed shadows toward the right. At the café the chair and leg shadows overlap, making it hard to separate their edges. The added instruction helps in one setting but does not enforce physically consistent lighting.
+
+On the middle courtyard seed the measured ground edge broadened from 0.69 to 0.79 to 0.96 pixels away from the raised shoe. On the last courtyard seed the bollard and leg edges both measured about 0.7. Four marina lines failed the material checks. Across the six inspected TS frames, four supported ten usable traces out of fifteen. Larger parts of the shadows were outside the frame in other shots.
+
+| Display check | Phone examples, inner width | TS, inner width | One Take plaza | Plaza source |
+|---|---:|---:|---:|---:|
+| Long side 1350 | 3.13 (5 photos) | 0.74 (4) | 0.74 (2) | 1.61 |
+| JPEG quality 88 | 3.04 (5) | 0.75 (4) | 0.75 (2) | 1.61 |
+| JPEG then 675 | 1.66 (5) | 0.63 (3) | 0.66 (1) | 1.03 |
+
+These are medians of per-photo medians. The [viewing test](shadow_display.py) reports coverage alongside the widths. A value below one pixel comes from interpolating between pixel centres. The phone set contains older camera models and much larger projected silhouettes than many TS frames. All four marked lines in the iPhone 14 Pro street image failed. Selection favours clean surfaces. The remaining difference after compression warrants a local test. It cannot establish how often viewers would detect it.
 
 ## Does precision explain the colour problem?
 

@@ -23,12 +23,17 @@ class FieldNotes(unittest.TestCase):
         items = fixtures()
         chapters = collect([{"batch": "archive"}, *reversed(items)])
         self.assertEqual([x["key"] for x in chapters],
-                         ["take", "camera", "moment", "focus", "hair",
-                          "depth", "edits", "expression", "decoder", "shadow"])
-        self.assertEqual([len(x["groups"]) for x in chapters], [3, 6, 6, 12, 6, 3, 3, 9, 9, 1])
+                         ["take", "camera", "moment", "street", "focus", "hair",
+                          "depth", "edits", "expression", "decoder", "shadow", "ground", "shoes"])
+        self.assertEqual([len(x["groups"]) for x in chapters], [3, 6, 6, 6, 12, 6, 3, 3, 9, 9, 1, 2, 9])
         self.assertEqual([r["stage"] for r in chapters[0]["groups"][1]["items"]],
                          ["source", "scene", "scene"])
         named={p["key"]:p for p in chapters}
+        self.assertEqual([r["stage"] for r in named["ground"]["groups"][1]["items"]],
+                         ["source","post","scene"])
+        for g in named["shoes"]["groups"]:
+            self.assertEqual([r["stage"] for r in g["items"]],["post","post"])
+            self.assertEqual(len({r["seed"] for r in g["items"]}),1)
         for i,group in enumerate(named["expression"]["groups"]):
             self.assertEqual(len(group["items"]),4)
             self.assertEqual({i["seed"] for i in group["items"][1:]},
@@ -52,7 +57,7 @@ class FieldNotes(unittest.TestCase):
         items = fixtures()
         next(row for row in items if row["batch"] == "VD")["outputs"].pop("hd")
         chapters = collect(items)
-        self.assertEqual(len(chapters), 9)
+        self.assertEqual(len(chapters), 12)
         self.assertNotIn("decoder", [x["key"] for x in chapters])
         with self.assertRaises(ValueError):
             collect([*items, items[0]])
@@ -64,11 +69,11 @@ class FieldNotes(unittest.TestCase):
             self.assertEqual(write_briefing(folder, []), 0)
             self.assertFalse(out.exists())
             items[0]["outputs"]["source"] = "</script>12.png"
-            self.assertEqual(write_briefing(folder, items), 10)
+            self.assertEqual(write_briefing(folder, items), 13)
             self.assertEqual(out.stat().st_mode & 0o777, 0o600)
             self.assertNotIn("</script>12.png", out.read_text())
             self.assertIn(r"\u003c/script>12.png", out.read_text())
-            self.assertEqual(write_briefing(folder, items), 10)
+            self.assertEqual(write_briefing(folder, items), 13)
             out.write_text("Personal notes")
             with self.assertRaises(FileExistsError):
                 write_briefing(folder, items)

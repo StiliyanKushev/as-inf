@@ -4360,5 +4360,77 @@
     "level": "Outdoor optical model and measurements",
     "finding": "Huang et al. relate the cast transition on flat ground to the blocker height, the sun’s apparent size and the angle of incidence. They measure a relative blue shift in part of the shade.",
     "test": "Check whether the width changes along one shadow. Compare colours across the same material. A JPEG and unknown perspective cannot recover exact object height or ambient irradiance."
+  },
+  {
+    "url": "https://ueaeprints.uea.ac.uk/id/eprint/63266/1/ivc_final.pdf",
+    "level": "Image and Vision Computing · removal",
+    "finding": "Gong and Cosker use an example stroke over both lit and shaded pixels, adaptive profiles through the boundary, and regional colour correction. Figure 11 shows failures shared across the compared approaches.",
+    "test": "An optional marked patch on a single material makes a more testable local control. Keep the existing shadow and treat full removal as a different problem."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/WACV2025/papers/Hu_Shadow_Removal_Refinement_via_Material-Consistent_Shadow_Edges_WACV_2025_paper.pdf",
+    "level": "WACV 2025 · material matching",
+    "finding": "Hu and colleagues sample both sides where a segment straddles the shadow, and use texture comparisons within the segment. A shadow crossing from one surface to another breaks that comparison.",
+    "test": "Reject a line through grout, laces or a shoe before fitting a pavement transition. Keep rejected cases visible."
+  },
+  {
+    "url": "https://pages.cs.huji.ac.il/danix/ShadowRemoval/shadow_eg08.pdf",
+    "level": "Eurographics 2008 · failure analysis",
+    "finding": "A detected shadow over self-shadowing pebbles still defeated a single colour transformation. The authors also show a failure with coloured transmitted light.",
+    "test": "Keep grass, granular paths and smooth tiles separate. Require evidence on one surface before using a brightness adjustment."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2021/papers/Fu_Auto-Exposure_Fusion_for_Single-Image_Shadow_Removal_CVPR_2021_paper.pdf",
+    "level": "CVPR 2021 · decomposition",
+    "finding": "The authors vary exposure to recover shadowed material. Section 3.4 separately handles partially illuminated boundary pixels because changing exposure leaves edge traces.",
+    "test": "Measure both the plateau gap and the central rise. A softer edge can leave a shadow much too dark."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content_ICCV_2019/papers/Le_Shadow_Removal_via_Shadow_Image_Decomposition_ICCV_2019_paper.pdf",
+    "level": "ICCV 2019 · image decomposition",
+    "finding": "Le and Samaras separate shadow parameters from a spatial matte. Figure 6 shows over-lightening and incorrect colour in failed outputs.",
+    "test": "Check whether the direction of the colour change is preserved and keep the result weaker than complete shadow removal."
+  },
+  {
+    "url": "https://community.adobe.com/questions-680/blur-around-masking-a-subject-when-changing-exposure-907220",
+    "level": "Photographer report · masking",
+    "finding": "A Lightroom user saw a visible ring around hair after exposing the subject and background differently. The suggested repair needed local brush work.",
+    "test": "Keep the shadow correction away from hair. Check edge pixels on the face even when a ground selection looks good."
+  },
+  {
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/a1d2eca2159af6978ff2633454d8db81-Abstract-Conference.html",
+    "level": "NeurIPS 2025 · shadow opacity",
+    "finding": "The authors treat pixel opacity as graded. A binary shadow decision discards detail near the boundary and within shadows.",
+    "test": "Treat an area of interest and its degree of shadow as separate quantities. Test whether surface texture remains visible."
+  },
+  {
+    "url": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/7860_ECCV_2024_paper.php",
+    "level": "ECCV 2024 · portrait relighting",
+    "finding": "COMPOSE addresses directional hard shadows on people while aiming to preserve the wider lighting situation. A change to the whole lighting setup is a different target.",
+    "test": "Check face and ground independently, then check whether head and ground illumination agree. No tested model transfer to Krea here."
+  },
+  {
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0097849313001842",
+    "level": "Computers & Graphics · outdoor boundaries",
+    "finding": "The authors describe how variation in a textured surface is still visible through soft shadows. They consider intensity and its changes along an edge normal.",
+    "test": "Sample at right angles to a boundary and reject a patch if texture obscures the transition. Our measurements use explicit lines."
+  },
+  {
+    "url": "https://www.guilhemkuczynski.com/writing/what-makes-a-shadow-soft",
+    "level": "Photographic explanation",
+    "finding": "The apparent angular size of the source and distance to the receiving surface govern the partly lit region under a simple area light.",
+    "test": "Compare the outline near the feet and further up one projected figure. Do not equate any fixed width with reality."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v9ux5y/problems_with_hard_contrasts_make_artefacts_in/",
+    "level": "Krea Turbo user report",
+    "finding": "A user reported marks along a vivid red dress in a selective colour scene at eight steps and CFG 1. They later reported success with another model in a discussion that also mentions a different decoder.",
+    "test": "Anecdote about object boundaries. Test shadow transitions separately from the VAE grid artifact and from recolouring."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1ur2afm/krea_2_depth_controlnet/",
+    "level": "Depth ControlNet discussion",
+    "finding": "One participant reports a poor Turbo experience with an early depth option. The thread contains no matched lighting test.",
+    "test": "Keep the depth model version, full settings and source photo fixed when checking the impact of its strength."
   }
 ]

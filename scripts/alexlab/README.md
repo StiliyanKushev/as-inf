@@ -296,6 +296,21 @@ python3 scripts/alexlab/phone_files.py "$lab/library/comparisons" --shadows --ve
 
 For the [separate photographic examples](camera_shadows.json), omit `--verify-only` on first use to fetch public originals. The file records authors, licence links, hashes and source pages. Search results include a mix of subjects, cameras and lighting. Some do not contain a measurable shadow or come from artificial lighting. Only use visually checked portions for the direct-sun comparison. Keep original files and EXIF local. None are prompts or input to the image model.
 
+#### Measure a cast shadow on one surface
+
+[The fixed line list](shade_lines.json) covers eight public phone files, the plaza source and four different saved versions, plus six TS shots. It records both useful stretches and difficult ones over grass or cobbles. Keep the 34 [camera sources](camera_shadows.json) separate from the generation inputs. Only the eight selected photos have line measurements.
+
+~~~sh
+python3 scripts/alexlab/shadow_line.py "$lab" --out "$lab/shade-ground.csv"
+python3 scripts/alexlab/shadow_display.py "$lab" --out "$lab/display-shade.csv"
+~~~
+
+Both require the files named in the list. To repeat just the camera tests, pass `--traces` with a copy of the JSON array retaining only items with a `phone` key. The code checks file hashes before taking measurements. Choose the surface and line segment by looking at the picture, before scoring it. Stay on a single material and away from grout or shoes. The last field after the brighter direction is an optional sampling radius in pixels. The annotated endpoints describe the approximate centre of the transition. They are in the oriented photo with its longer side scaled to 1350 pixels.
+
+[The measurement](shadow_line.py) crosses the boundary on the original rows or columns of this grid. It uses display luma, rejects weak, textured, reversing or misplaced transitions and measures distance normal to the annotated edge. Require twelve valid crossings and at least 60% of the segment. The central 30–70% width and wider 20–80% width use linear interpolation between neighbouring pixel centres. A width below one only describes an abrupt transition on this grid. It does not resolve a physical distance smaller than a pixel. The estimate of blue relative to red is also in display values.
+
+[The viewing check](shadow_display.py) compares radii of 12 and 21 pixels, JPEG quality 88 with 4:2:0 sampling, a 1080-pixel long side, and a 675-pixel long side both before and after JPEG. Those are local stress tests. No social platform's compression pipeline is assumed. The summary retains lines accepted at original size, lists any further failures and counts each photograph once. Each photo contributes the median of its accepted segments. Check segment labels and subject distance before comparing groups.
+
 #### Isolate the source of a dark ground shadow
 
 The [daylight tests](daylight_trial.py) start from all four fresh One Take browser exports and the same portrait directory. The supplied scene sets the camera view. UE uses the plaza and all three existing seeds. Compare the picture with depth off, at 0.5 and at 1.0, then the same depth-1.0 run split after step three. At that split replace the final five steps with the portrait path, first unchanged and then with a direction cue on both sides. A difference between the two depth-1.0 runs measures the effect of introducing another sampler boundary. Compare the split with its Alex counterpart to measure the bundled change of model, prompts and references.

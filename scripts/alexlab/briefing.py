@@ -51,6 +51,17 @@ def catalogue():
           for label,b,v in (("0%","OY","zero"),("25%","OY","quarter"),("50%","OQ","half"))])
          for shot,name in (("twist","Shoulder"),("ceiling","Low view"))
          for i,seed in enumerate(SEEDS)],focus="45% 45%")
+    yield chapter("street","Outside","When does the camera move?",
+        "Each row uses one new seed. Start with the tram stop, then try the street crossing. "
+        "The first step uses different amounts of the portrait. For the other seven steps the "
+        "portrait is fully active. There is no scene photograph in this test.",
+        "At 25% all six kept the look over the shoulder. At 50% the tram images turned around. "
+        "The crossing was different. Two still show her back, while one switches the side of the "
+        "head turn. Look at the sweater and signs as well as the face.",
+        [(name+" · "+str(i+1),[photo(label,"TV",scene,seed,v)
+          for label,v in (("0%","zero"),("25%","quarter"),("50%","half"))])
+         for scene,name in (("platformside","Tram"),("crossing","Street"))
+         for i,seed in enumerate((706134,706201,706239))],focus="48% 58%")
     yield chapter("focus","Focus","How sharp should the street be?",
         "Start with the bright road sign beyond the window. Zoom in and look at the eyelashes "
         "and the bakery rack. The filter estimates distance from the face and changes the same "
@@ -122,11 +133,33 @@ def catalogue():
         "The dark edge was already present before the identity pass. Changing the exposure alone "
         "reduced the contrast but left the transition unusually abrupt. The third picture also softens isolated edges.",
         "On a 39-column stretch of floor the peak change per row fell from 33.6 levels to 13.4. "
-        "The reference measured 13.1. This was tuned on the same boundary. It can affect other edges "
-        "and needs testing on unrelated shadows before use as a default.",
+        "The reference measured 13.1. This was tuned on the same boundary. The filter missed the much "
+        "stronger edge on two One Take pictures. Leave it off by default.",
         [("Plaza",[photo(c,"SB","plaza",27012026,v,"post") for c,v in
             (("Baseline","neutral"),("Exposure","guided"),("Exposure and edge","guided_edge"))])],
         focus="50% 94%")
+    yield chapter("ground","Shadows","A shadow can be dark and still have a soft edge",
+        "Compare the direction of the dark patch and the transition between shade and sunlight. "
+        "The two rows use different seeds. Zoom in on the tile between the shoes.",
+        "On a short stretch of tile the reference changes by about 60 grey levels. The middle "
+        "example from an earlier workflow changes by 65 after correction. The two One Take shots "
+        "change by 126 across about half the distance. Separate iPhone pictures show even bigger "
+        "changes on softer edges. Both the ground material and the height of the object matter.",
+        [("Plaza · "+str(i+1),[ref("plaza"),
+          photo("Earlier, corrected","SB","plaza",27012026,"guided_edge","post"),
+          photo("One Take","RZ","plaza",seed,"both3")])
+         for i,seed in enumerate(SEEDS[1:])],focus="48% 91%")
+    yield chapter("shoes","Direct sun","Follow the shadows under the shoes",
+        "On the left the request asks for afternoon sun from the left. On the right it also "
+        "links the light on the clothing to the ground and asks for a shadow to the right. "
+        "There is no scene photo. Compare the direction of nearby object shadows.",
+        "In the courtyard the added words put the shadow on the requested side in all three "
+        "shots. The shoe and the post can still disagree. At the marina even the short request "
+        "gave rightward shadows. At the café the chair, feet and storefront overlap.",
+        [(name+" · "+str(i+1),[photo(title,"TS",scene,seed,v,"post")
+          for title,v in (("Sun from left","short"),("Add shadow direction","linked"))])
+         for scene,name in (("courtyard","Courtyard"),("marina","Marina"),("cafe","Café"))
+         for i,seed in enumerate((706134,706201,706239))],focus="60% 92%")
 
 
 CLOSE=(("Window","low",900127),("Rack","shoulder",900127),("Bread","solo",27012026),
