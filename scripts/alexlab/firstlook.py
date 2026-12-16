@@ -1,0 +1,97 @@
+"""Build a private queue of matched comparisons from the verified gallery records."""
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+
+
+# A comparison is two (batch, variant) choices at the same scene, seed
+# and stage. Batches that aren't available produce no pairs. No image
+# metrics, outcome ratings or selections by seed enter the assignment.
+CONTRASTS = (
+    ("Short instruction, add depth", "scene", "VE", "short", "DV", "brief100"),
+    ("Empty instruction, add depth", "scene", "VE", "blank", "DV", "blank100"),
+    ("Depth and photograph, describe contact", "scene", "DV", "brief100", "DV", "touch100"),
+    ("Photograph only, add a short request", "scene", "VE", "blank", "VE", "short"),
+    ("Short request and depth, additional seeds", "scene", "VW", "short", "DW", "brief100"),
+    ("Empty request and depth, additional seeds", "scene", "VW", "blank", "DW", "blank100"),
+    ("Describe contact, additional seeds", "scene", "DW", "brief100", "DW", "touch100"),
+    ("Five steps of depth on Turbo", "scene", "DT", "turbo_full", "DT", "turbo_five"),
+    ("Depth during the two RAW steps", "scene", "DT", "raw_none", "DT", "raw_two"),
+    ("Four steps, add texture pass", "final", "JA", "step4_short_off", "JA", "step4_short_z33"),
+    ("Five steps, add texture pass", "final", "J5", "step5_short_off", "J5", "step5_short_z33"),
+    ("Head description, add texture pass", "final", "TH", "head", "TH", "head_z"),
+    ("Ask about the head", "final", "TH", "check", "TH", "head"),
+    ("Smile cue", "final", "TN", "lips", "TN", "lips_smile"),
+    ("Protect the folds and soften dark edges", "post", "SB", "guided", "SB", "guided_edge"),
+    ("Adjust the shadow exposure", "post", "SB", "neutral", "SB", "guided"),
+    ("Reference colour adjustment", "final", "CG", "neutral", "CG", "cg35"),
+    ("Set an action", "scene", "AW", "objects", "AW", "action"),
+    ("Describe what is touching", "scene", "AW", "action", "AX", "visible_state"),
+    ("Add the camera position", "scene", "AX", "visible_state", "AX", "viewpoint"),
+    ("UNPOSED with simple schedule", "scene", "UP", "simple_off", "UP", "simple_on"),
+    ("UNPOSED with ancestral sampler", "scene", "UP", "ancestral_off", "UP", "ancestral_on"),
+    ("UNPOSED with flow shift", "scene", "UP", "flow6_off", "UP", "flow6_on"),
+    ("Early diversity adapter", "scene", "SD", "off", "SD", "early"),
+)
+
+
+def digest(s):
+    return hashlib.sha256(("alexlab-deck-v1|" + s).encode()).hexdigest()[:20]
+
+
+def matches(rows, contrasts=CONTRASTS):
+    groups = {}
+    for row in rows:
+        key = (row["scene"], str(row["seed"]))
+        bucket = groups.setdefault(key, {})
+        pair = row["batch"], row["variant"]
+        if pair in bucket:
+            raise ValueError(f"Duplicate observation {key} {pair}")
+        bucket[pair] = row
+    seen = set()
+    decks = []
+    for title, stage, b0, v0, b1, v1 in contrasts:
+        token = "|".join((stage, b0, v0, b1, v1))
+        # Alternate order within each contrast. Use a fixed shuffle so that
+        # opening the page in a second browser cannot change the comparison.
+        eligible = []
+        for (scene, seed), bucket in groups.items():
+            left, right = bucket.get((b0, v0)), bucket.get((b1, v1))
+            if not all(r and stage in r["outputs"] for r in (left, right)):
+                continue
+            frames = [
+                dict(id=r["id"], batch=r["batch"], variant=r["variant"],
+                     file=r["outputs"][stage], sha=r["digests"][stage]) for r in (left, right)
+            ]
+            if frames[0]["sha"] == frames[1]["sha"]:
+                continue
+            identity = digest(stage + "|" + "|".join(sorted(f["id"] + f["sha"] for f in frames)))
+            if identity in seen:
+                raise ValueError(f"Repeated pair {identity}")
+            seen.add(identity)
+            # Do not suggest a single shared source if the sources differ.
+            ref = left.get("original") if left.get("original") == right.get("original") else None
+            eligible.append(dict(id=identity, scene=scene, seed=seed, stage=stage, question=title,
+                                 reference=ref, frames=frames))
+        eligible.sort(key=lambda p: digest(p["id"] + "shuffle"))
+        flip = int(digest(token), 16) % 2
+        for position, pair in enumerate(eligible):
+            if (flip + position) % 2:
+                pair["frames"].reverse()
+            decks.append((position, digest(token + str(position)), pair))
+    # Interleave questions, with one example of each before the next seed.
+    return [p for _, _, p in sorted(decks, key=lambda x: x[:2])]
+
+
+def write_review(root, rows):
+    pairs = matches(rows)
+    html = Path(__file__).with_name("firstlook.html").read_text()
+    payload = json.dumps(pairs, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    target = root/"first-look.html"
+    if target.is_symlink() or (target.exists() and 'content="alexlab-firstlook"' not in target.read_text()):
+        raise FileExistsError(target)
+    with tempfile.NamedTemporaryFile(mode="w", dir=root, delete=False) as out:
+        out.write(html.replace("/*PAIRS*/null", payload))
+    Path(out.name).replace(target)
+    return len(pairs)

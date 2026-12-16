@@ -9,8 +9,8 @@ import argparse
 from pathlib import Path
 
 from prepare_depth import verify, FIXED, SCENES
-from recipes import asset,node,ADJACENT,VISION_BRIEF
-from experiment import SCENES as PHOTOS
+from recipes import asset,node,ADJACENT,VISION_BRIEF,split_euler
+from experiment import SCENES as PHOTOS,lora
 from runner import Session,check_name,stage_graph,sha
 
 CONTROL_COMMIT="79ebfd3bd80d2180b334dd7ce57f3c9ddaa0848f"
@@ -34,7 +34,11 @@ LIGHT={
 MODES={"words":0.,"light":.6,"normal":1.,"strong":1.15,"contact":1.,"colours":1.}
 IMAGE={"blank75":.75,"blank100":1.,"blank115":1.15,"brief85":.85,
        "brief100":1.,"touch100":1.}
-SUITES={"depth":MODES,"vision":IMAGE}
+# Depth at full strength on the early steps. The no-control split on the
+# same solver tests the sampler boundary before comparing the tail changes.
+TIMED={"turbo_full":1.,"turbo_two":1.,"turbo_five":1.,
+       "raw_none":0.,"raw_two":1.,"raw_three":1.}
+SUITES={"depth":MODES,"vision":IMAGE,"timed":TIMED}
 
 
 def make(scene,seed,mode,depth,width=1024,*,suite="depth"):
@@ -68,7 +72,7 @@ def make(scene,seed,mode,depth,width=1024,*,suite="depth"):
                      strength=strength)
         g["19"]=node("Krea2ControlApply",model=["18",0],control_latent=["17",0])
         g["36"]["inputs"]["model"]=["19",0]
-    if suite=="vision":
+    if suite in ("vision","timed"):
         caption="" if mode.startswith("blank") else VISION_BRIEF
         if mode=="touch100":
             caption+=CONTACT[scene]
@@ -78,6 +82,21 @@ def make(scene,seed,mode,depth,width=1024,*,suite="depth"):
                     crop_x=0.,crop_y=0.,crop_w=1.,crop_h=1.)
         g["30"]=node("Krea2EditGroundedEncode",clip=["11",0],image=["1",0],
                      prompt=caption,grounding_px=1145,system_prompt="")
+    if suite=="timed":
+        if mode.startswith("turbo"):
+            # One split control that should reproduce DV brief100.
+            n=5 if mode=="turbo_five" else 2
+            split_euler(g,n,"same" if mode=="turbo_full" else "vision")
+        else:
+            # Two RAW steps followed by eight of RAW + Turbo LoRA, etc.
+            # Share sigmas, latent, image tokens, prompt and seed. Never
+            # route the control projection into the final eight steps.
+            g["10"]["inputs"]["unet_name"]=asset("raw")
+            model=lora(g,748,["10",0],asset("distill256"))
+            n=3 if mode=="raw_three" else 2
+            split_euler(g,n,"same")
+            g["721"]["inputs"].update(steps=10)
+            g["36"]["inputs"].update(steps=10,end_at_step=10,model=model)
     return g
 
 
@@ -102,7 +121,7 @@ def main():
         parser.error("Use a new label")
     for scene in args.scenes:
         _,depth,record=verify(args.root,lab,scene)
-        if args.suite=="vision":
+        if args.suite in ("vision","timed"):
             rgb=args.root/"input"/PHOTOS[scene]
             if rgb.is_symlink() or not rgb.is_file():
                 parser.error(f"Missing original {PHOTOS[scene]}")
@@ -114,6 +133,7 @@ def main():
                 kind="depth" if args.suite=="depth" else "depth_"+args.suite
                 metadata=dict(scene=scene,seed=seed,suite=kind,variant=label,width=args.width,
                               control=record if variants[label] else None,control_version=CONTROL_COMMIT,
+                              photo_hash=record.get("photo"),
                               strength=variants[label])
                 cases.append((name,g,{"scene":["37",0]},metadata))
     if len(cases)>18 or len({c[0] for c in cases})!=len(cases):

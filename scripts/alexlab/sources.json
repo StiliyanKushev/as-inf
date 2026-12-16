@@ -2602,5 +2602,35 @@
     "level": "Pinned runtime source",
     "finding": "CONST weights the starting latent by one minus sigma. ModelSamplingFlux at the final discrete index gives sigma one.",
     "test": "At full noise compare base and encoded starting latents, then test below full noise. This prediction is specific to the tested schedule and sampler."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v4a1t8/krea_2_depth_lora_first_impressions_how_to_get/",
+    "level": "Discussion with conflicting user reports",
+    "finding": "Same opening report as the cross-post. Comments diverge on Turbo and RAW. One uses two or three steps of RAW with depth and seven to nine with RAW and Turbo weights. Others report lost limbs and a change of body shape. No complete graph or timings.",
+    "test": "Use the same caption and vision tokens throughout. Isolate cutting off the control on Turbo first, then test RAW plus a Turbo adapter on a shared schedule. Check individual wrists in addition to camera position."
+  },
+  {
+    "url": "https://note.com/grand_egret9211/n/n5c28eae4d588",
+    "level": "Small author-scored comparison, two character styles",
+    "finding": "On two front-facing poses the author reports 23 of 24 pose matches with Qwen Image Edit 2.1 and 7 of 12 with Krea. The hairstyle reference included a competitor face. All four five-image photoreal Qwen cases lost the intended face. The set includes anime and changes scale with image count.",
+    "test": "Limit the number of faces visible in competing inputs. Compare photo, masked identity region, and depth for the scene against the same Alex view. Count errors in pose separately from face drift."
+  },
+  {
+    "url": "https://note.com/blackcat9627/n/n4deb5f8c6f1c",
+    "level": "Creator examples on Mac",
+    "finding": "blackcat preferred Encode Rebalance over the other image editing node for clothing and hair. References for face, clothing and background alone left pose poorly specified. Report includes very short image-role labels and no matched multi-seed test.",
+    "test": "Try giving the scene at low spatial resolution and a single portrait at high resolution, then add a separate geometry cue at fixed crop."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v2sfs8/krea_2_the_higher_the_steps_the_older_she_gets/",
+    "level": "One-seed sampler demonstration and replies",
+    "finding": "Changing step count on an exponential DDIM and beta57 setup produced a perceived age change. Replies attribute some changes to skin detail and others to the sampler. Late solver swap and a single example limit generalization.",
+    "test": "Compare at matched final size. Raise step count on one setup at a time and inspect the same face landmarks, age, pores and cheek lighting."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v4pmp6/qwen_image_vae_sharp_for_krea_2_turboraw_cleaner/",
+    "level": "Decoder developer example and criticism",
+    "finding": "The author presents sharper details in a modified Qwen decoder. Replies specifically ask for a direct Wan 2.1 comparison and question whether the differences are visible at viewing size.",
+    "test": "Leads to a same-latent decoder comparison including Wan. Order by ordinary display before inspecting magnification and numerical phase statistics."
   }
 ]

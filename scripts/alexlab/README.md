@@ -154,6 +154,14 @@ python3 scripts/alexlab/gallery.py "$lab" E F G C B K A D archive
 
 Include only batches that exist locally. The gallery checks graph and PNG hashes for current trials. The archive uses a separate CSV inventory. Open index.html locally, select a stage or scene, pin two pictures and compare at full size. Hiding the labels shuffles the cards. The private images, prompts, metrics and web caches stay outside the repository.
 
+### First impressions
+
+The same command builds `first-look.html`. Use a folder with completed pairs, for example `VE DV AW TH TN SB A`. The **First look** link in the gallery opens it. Start with a single whole frame, show B and then compare. A first impression is optional. Choose either, a tie or neither. You can flag a defect separately on each frame and add a note. **Reveal settings** shows the method and the common photograph if available. The scene tests can contain the reference subject. They precede the Alex pass.
+
+The queue uses a fixed shuffle. It alternates A and B assignments within each comparison, with the same scene, seed and output stage on both sides. Each question appears once before the second round. The set excludes missing pairs and pairs with identical file hashes. Different file hashes can still encode identical pixels. Author and camera information in the file itself remain accessible, so this is a convenience for personal review. It cannot establish independent human agreement.
+
+The page reads local PNGs. Notes stay in this browser when local storage is available. Export a copy before moving the folder, clearing the browser or closing a private window. The JSON maps the photos and decisions back to runs, records whether settings had been shown, and includes the text you typed. Keep it private. There is no automatic upload.
+
 ## Camera tests
 
 Batch L uses text only. P repeats the photographer wording at three seeds. R checks a related wording change with a reference image. U checks guidance in that edit path. Run separate batches for native_styles and quant when checking style adapters and precision. Each command below prints its plan before any GPU work. These examples assume the earlier setup and a local test server with the pinned nodes.
@@ -322,6 +330,16 @@ The [native scheduler](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6
 ~~~sh
 python3 scripts/alexlab/assets.py --models "$models" raw distill distill256 wan_vae
 python3 scripts/alexlab/experiment.py --base-url "$url" --output "$(dirname "$lab")" --batch VR --suite vision_schedule --scenes beach stairs plaza --seeds 27012026 --width 1088 --limit 18 --seconds 4800 --cooldown 35 --dry-run
+~~~
+
+### How long should the depth constraint last?
+
+DT follows a [second thread on Patil's depth model](https://www.reddit.com/r/StableDiffusion/comments/1v4a1t8/krea_2_depth_lora_first_impressions_how_to_get/). The original post repeats another report, while the comments disagree on Turbo and suggest starting with two or three RAW steps. These are adaptations. The exact schedule and CFG were unspecified.
+
+Keep the DV short instruction, crop, image tokens, depth weight 1 and seed. First check that two plus six Euler steps with full control recover the unsplit eight-step image. Then stop the depth control after step two or five. Separately, use one ten-step schedule at CFG 1, RAW FP8 for two or three steps, then the same RAW model with a rank-256 Turbo adapter. Compare two steps against the same split without depth. All continuations use the leftover latent with no new noise. The RAW series tests a hybrid. RAW alone requires separate tuning.
+
+~~~sh
+python3 scripts/alexlab/depth_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch DT --suite timed --width 1088 --dry-run
 ~~~
 
 ### Do candid or diversity adapters help the action?

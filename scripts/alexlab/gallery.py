@@ -12,6 +12,7 @@ import subprocess
 from collections import Counter
 
 from runner import sha
+from firstlook import write_review
 
 TITLES={
     "A":"Krea · 017 and the stages of an edit",
@@ -79,6 +80,9 @@ TITLES={
     "LW":"Fine texture · rounded brightness at posting size",
     "DP":"Depth · remake the scene from distances and words",
     "DV":"Krea · photo for appearance, depth for pose",
+    "DW":"Krea · check depth again on fresh seeds",
+    "DT":"Krea · limit depth to the first steps on Turbo and RAW",
+    "VW":"Krea · image conditioning controls on fresh seeds",
     "VE":"Krea · how much of a photo comes through the vision encoder alone?",
     "VR":"Krea · initial photo and noise with an empty prompt",
     "UP":"Krea · UNPOSED on and off in three sampling setups",
@@ -180,7 +184,7 @@ def has_source(row):
         return row["scene"]=="plaza"
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch in ("DP","DV","VR"):
+    if batch in ("DP","DV","DW","DT","VR","VW"):
         return row["variant"]!="words"
     if batch in ("TA","TB","TZ","TD","TM","TX","TP","TH","LU","LW"):
         return row["scene"]!="bakery"
@@ -273,6 +277,7 @@ def assemble(root,batches,size=350):
                 data.append(dict(batch=batch,scene=params["scene"],seed=str(params["seed"]),
                                  variant=params["variant"],label=label(params["variant"]),outputs=outputs,
                                  graph=graph_path.relative_to(root).as_posix(),
+                                 digests={k:v["sha256"] for k,v in obj["files"].items()},
                                  seconds=round(obj["seconds"],1),suite=params["suite"]))
         if len(data)==start:
             raise ValueError("No complete cases for "+batch)
@@ -280,6 +285,8 @@ def assemble(root,batches,size=350):
         row["default"]=first_view(row["outputs"])
         if row.get("suite")=="action" and row["variant"]=="objects":
             row["label"]="Objects only"
+        if row["batch"] in ("VE","VW") and row["variant"]=="short":
+            row["label"]="Photo with a short instruction"
         row["previews"]={}
         row["info"]={}
         for stage,path in row["outputs"].items():
@@ -323,6 +330,9 @@ def main():
     args=parser.parse_args()
     root=args.root.resolve()
     data=assemble(root,args.batches,args.size)
+    print("First look pairs",write_review(root,data))
+    for row in data:
+        row.pop("digests",None)
     payload=json.dumps(dict(items=data,titles=TITLES,stages=STAGES,library=(root/"library/index.html").exists()),
                        ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
     html=Path(__file__).with_name("gallery.html").read_text().replace("/*DATA*/null",payload)

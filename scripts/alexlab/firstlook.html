@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="generator" content="alexlab-firstlook">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>First look · Alex Lab</title>
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f6f5f2,#191b1d);--ink:light-dark(#212624,#eef1ed);--sub:light-dark(#545c5c,#bcc5c0);--edge:light-dark(#c4c6bf,#525756);--active:light-dark(#215646,#add9c8);--contrast:light-dark(white,#0e2420)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.45 system-ui,sans-serif}
+body>header,main,footer{max-width:1530px;margin:auto;padding:16px clamp(14px,3vw,48px)}
+header,.line,.group,.flags,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--edge)}
+header b{letter-spacing:.1em;font-size:13px;margin-right:8px}
+header a{color:inherit;text-underline-offset:3px}
+#progress{margin-left:auto;font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0}
+h1{font-size:clamp(20px,2.1vw,30px);letter-spacing:-.03em;line-height:1.15;font-weight:550}
+h2{font-size:15px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,29vw,420px);gap:clamp(16px,2.4vw,36px);align-items:start}
+small,p,footer{color:var(--sub)}
+button,textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--edge);border-radius:8px;padding:8px 13px}
+button{cursor:pointer;line-height:1.25}
+button:not(:disabled):hover{border-color:var(--active)}
+button:disabled{opacity:.52;cursor:default}
+.primary,button[aria-pressed=true]{background:var(--active);border-color:var(--active);color:var(--contrast)}
+button[aria-pressed=true]::before{content:"✓ ";font-weight:bold}
+textarea{width:100%;display:block;resize:vertical;margin-top:8px;font-size:16px}
+aside{display:grid;gap:18px;min-width:0}
+section{min-width:0}
+.group{margin-top:8px}
+#photos{display:flex;gap:10px;justify-content:center;align-items:flex-start}
+figure{margin:0;min-width:0;max-width:min(100%,65vh)}
+figcaption{padding:9px 0 0;text-align:center;overflow-wrap:anywhere;color:var(--sub);font-size:14px}
+.zoom{display:block;width:100%;border:0;padding:0;cursor:zoom-in}
+img{display:block;max-width:100%;margin:auto}
+.zoom img{width:100%;height:auto;max-height:81vh;object-fit:contain;aspect-ratio:4/5}
+#revealdetail{padding:14px 0;border-top:1px solid var(--edge);display:grid;grid-template-columns:auto 1fr;gap:12px;overflow-wrap:anywhere}
+#revealdetail figure{width:105px}
+#revealdetail div{grid-column:-2/-1}
+#revealdetail figcaption{font-size:13px}
+dialog{background:var(--paper);border:0;padding:0;color:var(--ink);max-width:97vw;max-height:95vh}
+dialog::backdrop{background:rgb(8 10 9 / .74)}
+dialog .line{position:sticky;top:0;left:0;padding:8px;background:var(--paper)}
+dialog img{max-width:100%;cursor:zoom-in}
+dialog img.full{max-width:none;cursor:zoom-out}
+footer{padding-top:0;font-size:13px;justify-content:space-between}
+details{margin-top:3px}summary{cursor:pointer}.flags{gap:7px;margin-top:8px}
+.flags button{padding:7px 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--active);outline-offset:3px}
+[hidden]{display:none!important}
+#err{color:light-dark(#963b27,#f2b3a5)}
+@media(max-width:850px){main{grid-template-columns:1fr}#progress{margin-left:0}figure{max-width:min(100%,44vh)}.zoom img{max-height:55vh}aside{gap:16px}header{font-size:14px}}
+@media(pointer:coarse){button,summary{min-height:44px}}
+</style></head>
+<body><header><b>ALEX LAB</b><a href="index.html">All results</a>
+<span id="progress" aria-live="polite"></span><button id="export" disabled>Export notes</button></header>
+<main id="viewer">
+  <section><div id="photos"></div><p id="err" role="alert"></p></section>
+  <aside>
+    <div class="line"><button id="prev" aria-label="Previous pair">←</button><span id="counter"></span>
+      <button id="next">Next pair →</button><button id="unseen">Unrated</button></div>
+    <section><h1>First look</h1><p id="question">Could this pass as an ordinary phone photo?</p>
+      <div id="rating" class="group" role="group" aria-label="First impression"></div></section>
+    <div class="line" id="switcher">
+      <button id="single">Show B</button><button id="pair">Compare</button><button id="reveal">Reveal settings</button>
+    </div>
+    <section id="pairvote" hidden><h2>Which feels more like a real photo?</h2>
+      <div id="choices" class="group" role="group" aria-label="Overall preference"></div></section>
+    <section id="revealdetail" hidden></section>
+    <details id="issues"><summary>Flag a specific problem</summary><div id="checklist"></div></details>
+    <label>Notes for this pair<textarea id="notes" rows="2" maxlength="1600" placeholder="What caught your eye?"></textarea></label>
+    <small id="state" role="status"></small>
+  </aside>
+</main>
+<footer><span>Open a photo for a closer look. Use ← and → to change pairs.</span>
+  <span>Only generated photos appear in the comparison. The reference stays hidden until you reveal it.</span></footer>
+<dialog id="zoom"><div class="line"><button id="close">Close</button><button id="scale">Original size</button><span id="dims"></span></div><img id="large" alt="Enlarged photo"></dialog>
+<script>
+"use strict";
+const deck=/*PAIRS*/null;
+const $=id=>document.getElementById(id);
+const storageKey="alexlab.firstlook.v1";
+const flags=["Lighting","Colour","Skin","Eyes or hair","Expression","Hands","Body","Crowd","Text or objects","Blur","Repeating details"];
+const message="Notes stay in this browser on this PC. Export a copy to keep or share your review.";
+let local=true, db={seen:{},position:null};
+try {
+  const prior=JSON.parse(localStorage.getItem(storageKey));
+  if (prior && prior.seen && typeof prior.seen==="object") db=prior;
+  localStorage.setItem(storageKey,JSON.stringify(db));
+} catch { local=false; }
+let cursor=Math.max(0,deck.findIndex(p=>p.id===db.position));
+let pair,record,view,shown=false;
+function status(){
+  const n=deck.filter(p=>db.seen[p.id]?.choice).length;
+  $("progress").textContent=n+" of "+deck.length+" pairs rated";
+  $("state").textContent=local?message:"Storage is unavailable here. Export notes before leaving or reloading this page.";
+  $("export").disabled=!deck.some(p=>db.seen[p.id]);
+  $("unseen").disabled=n===deck.length;
+}
+function save(){
+  db.seen[pair.id]=record;
+  db.position=pair.id;
+  if(local)try{localStorage.setItem(storageKey,JSON.stringify(db));}catch{local=false;}
+  status();
+}
+function el(tag,txt){let x=document.createElement(tag);if(txt)x.textContent=txt;return x;}
+function controls(target,opts,get,set){
+  target.replaceChildren();
+  for(const name of opts){
+    let b=el("button",name);
+    b.setAttribute("aria-pressed",get(name));
+    b.onclick=()=>{
+      set(name);
+      for(const elem of target.children)elem.setAttribute("aria-pressed",get(elem.textContent));
+      save();
+    };
+    target.append(b);
+  }
+}
+function zoom(img){
+  const large=$("large");large.src=img.src;large.alt=img.alt;large.className="";
+  $("dims").textContent=img.naturalWidth+" × "+img.naturalHeight;
+  $("scale").textContent="Original size";$("zoom").showModal();
+  $("zoom").scrollTo(0,0);
+}
+$("scale").onclick=$("large").onclick=()=>{
+  const full=$("large").classList.toggle("full");
+  $("scale").textContent=full?"Fit":"Original size";
+};
+$("close").onclick=()=>$("zoom").close();
+function photo(path,caption){
+  const f=el("figure"),b=el("button"),img=el("img");
+  b.className="zoom";b.setAttribute("aria-label","Inspect "+caption);img.alt=caption;
+  b.onclick=()=>zoom(img);
+  img.onerror=()=>{$("err").textContent="Photo unavailable. Open the page inside the original study folder.";};
+  img.src=path;b.append(img);f.append(b,el("figcaption",caption));return f;
+}
+function context(){
+  return {settingsShown:!!record.revealed,bothSeen:record.views.A && record.views.B,view};
+}
+function load(i){
+  if(i<0||i>=deck.length)return;
+  cursor=i;pair=deck[i];
+  record=db.seen[pair.id] || {order:pair.frames.map(f=>f.id),rating:{},flags:{A:[],B:[]},views:{A:false,B:false},notes:"",choice:"",events:[]};
+  // Keep the labels of previous votes stable even if a new seed is added.
+  if(record.order[0]!==pair.frames[0].id)pair.frames.reverse();
+  $("notes").value=record.notes;$("issues").open=!!(record.flags.A.length+record.flags.B.length);
+  $("counter").textContent="Pair "+(i+1)+" / "+deck.length;
+  $("prev").disabled=!i;$("next").disabled=i===deck.length-1;
+  shown=false;display("A");window.scrollTo(0,0);
+  db.position=pair.id;
+  if(local)try{localStorage.setItem(storageKey,JSON.stringify(db));}catch{local=false;}
+  status();
+}
+function display(which){
+  view=which;
+  const both=which==="both", visible=both?["A","B"]:[which];
+  $("photos").replaceChildren();$("checklist").replaceChildren();$("err").textContent="";
+  for(const id of visible){
+    const frame=pair.frames[id==="A"?0:1];
+    const label="Photo "+id+(shown?" · "+frame.batch+" · "+frame.variant.replaceAll("_"," "):"");
+    const fig=photo(frame.file,label);
+    $("photos").append(fig);record.views[id]=true;
+    const target=el("div");target.className="flags";
+    $("checklist").append(el("h2","Photo "+id),target);
+    controls(target,flags,name=>record.flags[id].includes(name),name=>{
+      const list=record.flags[id],idx=list.indexOf(name);
+      if(idx>=0)list.splice(idx,1);else list.push(name);
+      record.events.push({action:"flag",id,name,on:idx<0,...context()});
+    });
+  }
+  $("question").textContent=both?"Judge both photos together.":"Could photo "+which+" pass as an ordinary phone photo?";
+  $("rating").hidden=both;
+  if(!both)controls($("rating"),["Yes","Unsure","No"],x=>record.rating[which]===x,x=>{
+    record.rating[which]=record.rating[which]===x?"":x;
+    record.events.push({action:"impression",id:which,value:record.rating[which],...context()});
+  });
+  $("single").textContent=which==="A"?"Show B":"Show A";
+  $("pair").hidden=both;
+  $("pairvote").hidden=!both;
+  controls($("choices"),["A","B","Tie","Neither"],x=>record.choice===x,x=>{
+    record.choice=record.choice===x?"":x;
+    record.events.push({action:"preference",value:record.choice,...context()});
+  });
+  $("reveal").textContent=shown?"Hide settings":"Reveal settings";
+  const info=$("revealdetail");info.hidden=!shown;info.replaceChildren();
+  if(shown){
+    if(pair.reference)info.append(photo(pair.reference,"Reference"));
+    let meta=el("div");
+    meta.append(el("h2",pair.question),el("p",[pair.scene,pair.stage,"Seed "+pair.seed].join(" · ")));
+    pair.frames.forEach((f,i)=>{
+      meta.append(el("p",(i?"B":"A")+" · "+f.batch+" · "+f.variant.replaceAll("_"," ")));
+    });
+    if(record.revealed)meta.append(el("small","This pair has been revealed before or during this review."));
+    info.append(meta);
+  }
+}
+$("single").onclick=()=>display(view==="A"?"B":"A");
+$("pair").onclick=()=>display("both");
+$("reveal").onclick=()=>{
+  shown=!shown;
+  if(shown){record.revealed=true;record.events.push({action:"reveal",view});save();}
+  display(view);
+};
+$("next").onclick=()=>load(cursor+1);
+$("prev").onclick=()=>load(cursor-1);
+$("unseen").onclick=()=>{
+  for(let i=1;i<=deck.length;i++){
+    const idx=(cursor+i)%deck.length;
+    if(!db.seen[deck[idx].id]?.choice){load(idx);return;}
+  }
+};
+$("notes").oninput=()=>{record.notes=$("notes").value;save();};
+$("export").onclick=()=>{
+  const snapshot=deck.filter(p=>db.seen[p.id]).map(p=>{
+    const report=db.seen[p.id],frames=report.order.map(id=>p.frames.find(f=>f.id===id));
+    return {...p,frames,report};
+  });
+  const a=el("a");
+  a.download="AlexLab-review-"+new Date().toISOString().slice(0,10)+".json";
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({schema:1,pairs:snapshot},null,2)],{type:"application/json"}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("textarea,input,select")||$("zoom").open||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==="ArrowLeft")$("prev").click();
+  if(e.key==="ArrowRight")$("next").click();
+});
+if(deck.length)load(cursor);
+else $("viewer").replaceChildren(el("p","No complete pairs yet. The gallery holds all available frames."));
+</script></body></html>

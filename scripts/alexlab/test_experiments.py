@@ -873,6 +873,63 @@ class Trials(unittest.TestCase):
         with self.assertRaises(ValueError):
             make("stairs",1,"blank100",Path("depth.png"))
 
+    def test_depth_cutoff(self):
+        from depth_trial import make,TIMED
+        from recipes import asset
+        for mode,weight in TIMED.items():
+            g=make("plaza",31102025,mode,Path("depth.png"),1088,suite="timed")
+            api,_=stage_graph(g,"split",{"scene":["37",0]})
+            early=api["721"]["inputs"]
+            late=api["36"]["inputs"]
+            self.assertEqual(early["noise_seed"],late["noise_seed"])
+            self.assertEqual(early["positive"],late["positive"])
+            self.assertEqual(early["steps"],late["steps"])
+            self.assertEqual(early["end_at_step"],late["start_at_step"])
+            self.assertEqual(early["end_at_step"],{"turbo_five":5,"raw_three":3}.get(mode,2))
+            self.assertEqual(early["return_with_leftover_noise"],"enable")
+            self.assertEqual(late["add_noise"],"disable")
+            self.assertEqual(late["latent_image"],["721",0])
+            self.assertEqual(early["model"],["19" if weight else "10",0])
+            if mode.startswith("raw"):
+                self.assertEqual(early["steps"],10)
+                self.assertEqual(late["model"],["748",0])
+                self.assertEqual(api["10"]["inputs"]["unet_name"],asset("raw"))
+                self.assertEqual(api["748"]["inputs"]["model"],["10",0])
+                self.assertEqual(api["748"]["inputs"]["lora_name"],asset("distill256"))
+            else:
+                self.assertEqual(early["steps"],8)
+                self.assertEqual(late["model"],["19" if mode=="turbo_full" else "10",0])
+
+    def test_review_pairs(self):
+        from firstlook import matches,write_review
+        rows=[]
+        for seed in range(6):
+            for name in ("action","objects"):
+                identity=name+str(seed)
+                rows.append(dict(batch="AW",variant=name,id=identity,seed=seed,scene="shop",
+                                 outputs={"scene":identity+".png"},digests={"scene":identity}))
+        pairs=matches(rows)
+        self.assertEqual(len(pairs),6)
+        self.assertEqual(pairs,matches(reversed(rows)))
+        self.assertEqual(sum(p["frames"][0]["variant"]=="objects" for p in pairs),3)
+        self.assertFalse(any(p["reference"] for p in pairs))
+        for p in pairs:
+            self.assertTrue(all(f["id"].endswith(p["seed"]) for f in p["frames"]))
+        self.assertEqual(len(matches(rows[:-1])),5)
+        self.assertRaises(ValueError,matches,rows+[rows[0]])
+        rows[-1]["digests"]=rows[-2]["digests"]
+        rows[-3]["outputs"]={"identity":"other.png"}
+        self.assertEqual(len(matches(rows)),4)
+        rows[0]["outputs"]["scene"]="</script>"
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            page=root/"first-look.html"
+            self.assertEqual(write_review(root,rows),4)
+            self.assertEqual(page.read_text().count("</script>"),1)
+            self.assertNotIn("/*PAIRS*/null",page.read_text())
+            page.write_text("Personal file")
+            self.assertRaises(FileExistsError,write_review,root,rows)
+
     def test_serial(self):
         with tempfile.TemporaryDirectory() as d:
             session=Session("http://127.0.0.1:8188",d,"Run","B",1,100)

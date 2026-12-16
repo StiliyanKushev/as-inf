@@ -294,6 +294,20 @@ All 15 visual-only results had zero high-correlation side tiles in their origina
 
 This distinction between appearance and layout is consistent with an [independent conditioning study](https://github.com/fblissjr/krea-explorations/blob/main/docs/findings.md). The model knows many details about the scene without an aligned patch. It still needs a spatial constraint if the viewpoint and gesture matter.
 
+#### Combining the photo with depth
+
+This changed the tradeoff. DV has 18 first takes at 1088 × 1360. It uses the same cropped photograph, starting seed, sampling and short or empty text as the VE photo controls. Add one greyscale depth map as a separate input to the control adapter. The table shows median movement in percent of width with Full / Heavy. The hand cue adds a sentence at the same strength. No identity finish was active.
+
+| Scene | Short request, no depth | Add depth 0.85 | Add depth 1 | At 1 plus hand cue | No request, depth 1 |
+|---|---:|---:|---:|---:|---:|
+| Beach | 12.4 / 13.6 | 2.5 / 1.6 | 2.7 / 1.7 | 2.8 / 0.9 | 3.2 / 1.2 |
+| Plaza | 17.3 / 18.1 | 6.6 / 5.0 | 1.9 / 2.3 | 1.8 / 2.2 | 2.3 / 2.3 |
+| Stairs | 14.2 / 15.5 | 3.6 / 2.7 | 1.4 / 1.1 | 1.5 / 1.0 | 1.5 / 0.7 |
+
+At strength 1 with a short request there were 1, 0 and 0 matching side tiles in the original positions. Compare 7, 14 and 24 on the aligned edit above. That comparison also changes wording and the resolution supplied to the vision encoder. The beach patrons, lamp shapes and cables change visibly. The plaza tiles, canal and skyline are recognizable but some of the buildings change and the whites get brighter. The stairs gain an extra light above the woman. In the versions with depth, the green dress gets darker and the black sleeves come out shiny. The pose figures cannot detect those differences.
+
+**The plaza hand exposes a limitation.** The short request at depth 1 leaves a hand in a pocket instead of near the shoulder. The two estimators measure 14.8% and 18.9% of width at that wrist despite a good median across the whole body. Describing the arm gets the wrist closer at 7.1% and 5.4%. It still misses the shoulder. At the beach we have only one wrist in common with the source in Full and neither in Heavy. Do not conclude that both hands match. A [separate discussion of the depth model](https://www.reddit.com/r/StableDiffusion/comments/1v4a1t8/krea_2_depth_lora_first_impressions_how_to_get/) also reports inconsistent limbs in Turbo and suggests ending the depth control early.
+
 ### Repeating the split in other places
 
 J2 holds the 1024 × 1280 canvas and seed 27012026 fixed. Values count direct matches among up to 96 side patches at 640 pixels wide. This diagnostic can miss a person whose clothing, face or position has changed. A high count can include repeated architecture. The steps count how long the reference stays active, out of eight. They do not express a similarity percentage.
