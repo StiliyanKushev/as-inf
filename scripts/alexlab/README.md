@@ -146,6 +146,26 @@ python3 scripts/alexlab/region_trial.py "${one[@]}" --batch LH --suite face --dr
 
 The [PersonaHOI paper](https://openaccess.thecvf.com/content/CVPR2025/papers/Hu_PersonaHOI_Effortlessly_Improving_Face_Personalization_in_Human-Object_Interaction_Generation_CVPR_2025_paper.pdf) motivates separating identity and action during generation. [DiffEdit](https://arxiv.org/abs/2210.11427) uses differences between two conditioned predictions to find a region. Our masks are fixed before the test. This is a separate experiment on Krea. Inspect the mask boundary, clothing length, other people and original lighting before calling an edit local.
 
+### Six more compositions
+
+[Stress trial](stress_trial.py) holds out a new seed, 900127. Its reference photos are explicitly synthetic, from the earlier L, AW and SF problems. Each is the fixed scene file before any Alex finish. They challenge a different part of the workflow. The awkward hand position and other imperfections in a source image must be distinguished from errors introduced by the new graph.
+
+| Scene | Check before looking at settings |
+|---|---|
+| Boarding | A person with a blue jacket at the bus, another waiting. Check for identical heads and for an extra person instead of a reflection. |
+| Laugh | Eyes and mouth in mid-laugh, mug held in both hands, a visible bulb and light from the left. |
+| Door | Contact between a hand and the door handle, bag under the other arm, dark interior against a bright street. |
+| Fruit | Gaze toward the fruit, arm reaching out, paper bag in the opposite hand. |
+| Shoulder | Back towards the camera, turned chin and head close to the left edge. |
+| Up | Low viewpoint, chin, ceiling panels and the edge of the frame. Check for an extra phone. |
+
+~~~sh
+python3 scripts/alexlab/stress_trial.py "${one[@]}" --batch XA --suite blank --stage --dry-run
+python3 scripts/alexlab/stress_trial.py "${one[@]}" --batch XB --suite action --dry-run
+~~~
+
+`--stage` copies six checked PNG files into the study input directory, even with `--dry-run`. Use `--use-replays` to allow a local reproduction that still matches its own manifest. XA compares scene only, three steps before Alex and two steps before Alex. XB repeats the three-step opening, adds a target instruction in the last five steps only, then uses it in both phases. The wording combines the desired gesture and setting. These images can expose mistakes. They cannot validate generalisation to previously unseen phone photographs.
+
 ## Open New Take
 
 The [separate research graph](new-take.json) has a 4∶5 photo crop, a request box, two seeds, a first-take preview, two optional finishing steps and an image comparison. It is an experiment on ComfyUI 0.43.0. It has no dependency on Ollama. The earlier saved workflow is unchanged.
