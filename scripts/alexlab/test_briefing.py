@@ -23,21 +23,32 @@ class FieldNotes(unittest.TestCase):
         items = fixtures()
         chapters = collect([{"batch": "archive"}, *reversed(items)])
         self.assertEqual([x["key"] for x in chapters],
-                         ["take", "camera", "depth", "edits", "expression", "decoder", "shadow"])
-        self.assertEqual([len(x["groups"]) for x in chapters], [3, 6, 3, 3, 3, 9, 1])
+                         ["take", "camera", "moment", "focus", "hair",
+                          "depth", "edits", "expression", "decoder", "shadow"])
+        self.assertEqual([len(x["groups"]) for x in chapters], [3, 6, 6, 12, 6, 3, 3, 3, 9, 1])
         self.assertEqual([r["stage"] for r in chapters[0]["groups"][1]["items"]],
                          ["source", "scene", "scene"])
-        for group in chapters[5]["groups"]:
+        named={p["key"]:p for p in chapters}
+        for group in named["decoder"]["groups"]:
             self.assertEqual([r["sha"] for r in group["items"]],
                              ["scene_digest", "hd_digest", "fix_digest"])
-        self.assertEqual(chapters[3]["groups"][2]["items"][2]["path"],
+        self.assertEqual(named["edits"]["groups"][2]["items"][2]["path"],
                          "LM/plaza/13042024/small/scene.png")
+        for key in ("moment","hair","focus"):
+            for group in named[key]["groups"]:
+                self.assertEqual(len({(r["seed"],r["scene"]) for r in group["items"]}),1)
+                self.assertEqual({r["stage"] for r in group["items"]},
+                                 {"scene" if key=="moment" else "post"})
+        self.assertEqual(named["moment"]["groups"][0]["items"][1]["path"],
+                         "OY/bakery/27012026/twist_quarter/scene.png")
+        self.assertEqual(named["hair"]["groups"][0]["items"][2]["path"],
+                         "BKF/low/900127/texture/post.png")
 
     def test_omit_incomplete_chapter_only_and_reject_duplicates(self):
         items = fixtures()
         next(row for row in items if row["batch"] == "VD")["outputs"].pop("hd")
         chapters = collect(items)
-        self.assertEqual(len(chapters), 6)
+        self.assertEqual(len(chapters), 9)
         self.assertNotIn("decoder", [x["key"] for x in chapters])
         with self.assertRaises(ValueError):
             collect([*items, items[0]])
@@ -49,11 +60,11 @@ class FieldNotes(unittest.TestCase):
             self.assertEqual(write_briefing(folder, []), 0)
             self.assertFalse(out.exists())
             items[0]["outputs"]["source"] = "</script>12.png"
-            self.assertEqual(write_briefing(folder, items), 7)
+            self.assertEqual(write_briefing(folder, items), 10)
             self.assertEqual(out.stat().st_mode & 0o777, 0o600)
             self.assertNotIn("</script>12.png", out.read_text())
             self.assertIn(r"\u003c/script>12.png", out.read_text())
-            self.assertEqual(write_briefing(folder, items), 7)
+            self.assertEqual(write_briefing(folder, items), 10)
             out.write_text("Personal notes")
             with self.assertRaises(FileExistsError):
                 write_briefing(folder, items)

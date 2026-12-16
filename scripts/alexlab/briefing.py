@@ -39,6 +39,42 @@ def catalogue():
         "The Alex switch adds the adapter, portrait and identity instruction together. The original "
         "FP8 recipe is a separate baseline. All six examples come from one setting.",
         camera_rows())
+    yield chapter("moment","Step one","An over-the-shoulder shot becomes a selfie",
+        "Two predictions use the same starting noise. The percentages show how much of the first "
+        "step came from the Alex version. After that, all three use her portrait for seven steps. "
+        "Follow the sweater from left to right.",
+        "At 25% all three subjects keep their backs turned. At 50% the chest faces the lens. "
+        "In the first row the extra phone disappears at 25%. The view from below is less consistent. "
+        "All six comparisons use one bakery, three seeds and no scene photo. The percentages control "
+        "the first step only. They do not measure likeness.",
+        [(name+" · "+str(i+1),[photo(label,b,"bakery",seed,shot+"_"+v)
+          for label,b,v in (("0%","OY","zero"),("25%","OY","quarter"),("50%","OQ","half"))])
+         for shot,name in (("twist","Shoulder"),("ceiling","Low view"))
+         for i,seed in enumerate(SEEDS)],focus="45% 45%")
+    yield chapter("focus","Focus","How sharp should the street be?",
+        "Start with the bright road sign beyond the window. Zoom in and look at the eyelashes "
+        "and the bakery rack. The filter estimates distance from the face and changes the same "
+        "saved photo. Each row has an untouched original.",
+        "The lighter setting left the pixels in our eye checks unchanged in 12 of 12 pictures. "
+        "The stronger setting changed two of the checks by up to four levels. Both can take "
+        "texture out of the distance and soften stray hairs. The next comparison tests a repair. "
+        "These settings are experimental lens sizes in millimetres.",
+        [(name,[photo(label,b,scene,s,v,"post") for label,v in
+                zip(("Off",*values),("off","light","more"))])
+         for b,values,shots in (
+            ("BKN",("1.25","2.4"),CLOSE),
+            ("BKW",("2.4","4.0"),WIDE))
+         for name,scene,s in shots],focus="79% 44%")
+    yield chapter("hair","Fine hairs","The window softens. What happens to her hair?",
+        "Look for wisps against the dark window frame. Each version here uses the stronger "
+        "2.4 setting. The centre column protects hair using an estimate of partial transparency. "
+        "The right also brings back some of the original fine texture.",
+        "In a small patch of hair on the first photo, the average change from the original "
+        "dropped from 9.42 to 3.26 levels. A patch of street stayed at 6.36. We selected both "
+        "patches after looking. Check the other rows for doubled strands, bright rims or grain.",
+        [(name,[photo(label,"BKF",scene,s,v,"post") for label,v in
+                (("Distance only","same"),("Protect hair","hair"),("Hair and texture","texture"))])
+         for name,scene,s in CLOSE],focus="74% 44%")
     yield chapter("depth","Geometry","Depth helps hold the pose",
         "Both versions start with a written description and the same photo. Only the right one "
         "also gets a depth map for its first two steps. Look at the position of the torso and shoes.",
@@ -89,6 +125,12 @@ def catalogue():
         [("Plaza",[photo(c,"SB","plaza",27012026,v,"post") for c,v in
             (("Baseline","neutral"),("Exposure","guided"),("Exposure and edge","guided_edge"))])],
         focus="50% 94%")
+
+
+CLOSE=(("Window","low",900127),("Rack","shoulder",900127),("Bread","solo",27012026),
+       ("Ceiling","tilt",27012026),("Phone","turn",27012026),("Turn","late",13042024))
+WIDE=(("Kitchen","kitchen",900127),("Market","market",900127),("Stairs","stairs",13042024),
+      ("Plaza","plaza",13042024),("Beach","beach",13042024),("Bakery","bakery",13042024))
 
 
 def camera_rows():
