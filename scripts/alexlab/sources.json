@@ -5182,5 +5182,119 @@
     "level": "Creator clarification",
     "finding": "Their progressive upscale method takes the tail of a sigma sequence. It does not expose a conventional strength slider.",
     "test": "Log the actual start sigma and remaining steps in a comparison. The name alone says little about how much can move."
+  },
+  {
+    "url": "https://note.com/short_neta_lab/n/n1b566934174b",
+    "level": "Practitioner example with an explicit limit",
+    "finding": "The writer points to a bright face against a dark neck and suggests the source direction and specific occlusion or contact shadow. They show one after-only window example and state that it was not a comparison.",
+    "test": "Measure the difference between the generated face and adjacent regions. Compare an instruction tied to the hat with a general request on the exact same scene."
+  },
+  {
+    "url": "https://note.com/nikohulu/n/n1d899ce7d7ab",
+    "level": "Prompt examples",
+    "finding": "The author connects studio brightness under clouds and weak contact with chairs or pavement to a pasted-on impression.",
+    "test": "Audit light outside the edited region too. Matching a cheek cannot repair a missing shadow on the floor."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1wmuasu/facehead_swap_with_qwen_21/",
+    "level": "Community workflow and objection",
+    "finding": "The Qwen edit request refers illumination and skin to the scene photo. A respondent points out that the matched source camera angles make a weak stress test.",
+    "test": "Retain a front portrait against a downward view, a tilted hat, and closed eyes. This is a different editor."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vsf1ez/i_got_tired_of_blurry_face_swap_so_i_built_an/",
+    "level": "Creator report, no independent control",
+    "finding": "The author specifies scene-based shadow and neck integration for Klein 9B with eight steps in LanPaint. The linked graph is behind Discord.",
+    "test": "Test the visual instructions independently of changing sampler or pixel count. Do not report the complete recipe as replicated."
+  },
+  {
+    "url": "https://ceciliavision.github.io/project-pages/portrait.html",
+    "level": "Research project and examples",
+    "finding": "Portrait Shadow Manipulation treats shadows cast by other objects separately from shadows made by facial shape.",
+    "test": "A hat should cast shade even if the global face exposure matches. Check the under-brim contrast separately from a chin or nose shadow."
+  },
+  {
+    "url": "https://arxiv.org/abs/2304.06711",
+    "level": "Research ablation",
+    "finding": "DiffusionRig compares 1, 5, 10 and 20 images for personalized editing. Twenty helped detailed facial traits there. Its limitations include background changes at large rotations.",
+    "test": "The model and training differ from ours. Compare unfamiliar views, including the surrounding scene, if fitting another adapter."
+  },
+  {
+    "url": "https://arxiv.org/abs/2403.17664",
+    "level": "Research failure examples",
+    "finding": "DiffFAE illustrates semantic failures for a profile and multiple faces in the supplement, even with its learned tokens.",
+    "test": "Keep difficult head poses and crowd images separate. A missing measurement must not silently count as a good face."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/ICCV2023/papers/Zhao_Towards_Authentic_Face_Restoration_with_Iterative_Diffusion_Models_and_Beyond_ICCV_2023_paper.pdf",
+    "level": "Perceptual test design",
+    "finding": "Ten raters saw a ground truth image for comparisons of synthetic degradation and restoration. Table 3 gives their preferences. A recognition score appears separately.",
+    "test": "That is a restoration task. Compare Alex with her portrait present for identity and separately without it for photographic appearance."
+  },
+  {
+    "url": "https://github.com/Pikselkroken/ComfyUI-PixlStash/blob/main/nodes/local_lightness_match.py",
+    "level": "Implementation review",
+    "finding": "PixlStash measures the mask width above .5. The default Gaussian sigma is a tenth of that width. It adds the smoothed Lab lightness difference to the whole edited crop. Mask extent rather than mask membership controls that calculation.",
+    "test": "Test in generated head crops with fixed outer composition. Inspect bright background leakage when the hat or pose moves."
+  },
+  {
+    "url": "https://github.com/r-vage/ComfyUI_Eclipse_Nova/blob/main/Readme/Integrated_Detailer.md",
+    "level": "Author documentation",
+    "finding": "This detailer describes matching tones before returning the detail crop and using a mask to limit the pixels supplying the statistics. It also documents a wavelet option.",
+    "test": "Compare shared facial skin as the source of light with all overlapping pixels as the source. Keep outer composition unchanged."
+  },
+  {
+    "url": "https://dev.to/deepswapai_ai/a-hat-brim-is-a-shade-table-for-a-face-swap-50no",
+    "level": "Vendor checklist, unvalidated",
+    "finding": "A commercial blog points out that a brim can place eyes and mouth in different exposure zones. The actual division depends on the light direction and the shape of the hat.",
+    "test": "Compare up-down shading as well as mean lightness. Read where the shadow actually falls in the input."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1lij9jr/photorealistic_how_to_match_skin_tone_with_face/",
+    "level": "User failure report",
+    "finding": "The author saw the face diverge from the arms. Low-denoise skin inpainting did not correct it for them.",
+    "test": "Measure face relative to a stable patch on the body across the same shot."
+  },
+  {
+    "url": "https://note.com/mute_sheep3232/n/nb2ac53f376e7",
+    "level": "Independent workflow comparison",
+    "finding": "A creator compared a synthetic adult reference at .45, .55 and .65 on majicMIX lux. They report the strongest weight can also pull camera distance, clothing and pose.",
+    "test": "Check movement of the camera separately from facial likeness. The weights cannot be transplanted into Krea."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1y704f7/i_built_a_singlenode_face_swapper_for_comfyui/",
+    "level": "Creator benchmark",
+    "finding": "An AlphaFace node author separately tests a box and a semantic mask with occlusion protection. They publish throughput figures.",
+    "test": "Boundary protection deserves its own comparison. Timing does not establish a visual improvement."
+  },
+  {
+    "url": "https://note.com/ecailabo/n/ne7bfa39f405f",
+    "level": "Independent clothing photo pilot",
+    "finding": "The creator reports 148 respondents each judged 33 images. Judges citing overall perfection were right more often than those citing background integration or focus. The groups and cues were self-selected.",
+    "test": "Ask about the whole photo before prompting the reviewer to inspect focus. The image mix, people and use of actual models differ from fictional Alex."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12521686/",
+    "level": "Human image study",
+    "finding": "In a face task spanning fictional and familiar identities, extra authentic comparison examples gave limited benefit for detecting generated images.",
+    "test": "A likeness reference answers a different question from whether the photograph feels credible by itself."
+  },
+  {
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/acp.4245",
+    "level": "Human image study",
+    "finding": "Pooling across observers improved decisions more than asking the same person twice in an experiment on synthetic faces.",
+    "test": "Repeat responses by the same reviewer are useful for stability only. Avoid treating them as independent votes."
+  },
+  {
+    "url": "https://hcirxiv.org/2025.chi.874/",
+    "level": "Human image study, CHI",
+    "finding": "A visual study of 450 diffusion examples and 149 photographs separates classes of visual implausibility.",
+    "test": "Use concrete reasons for a reaction and keep unclassifiable responses. Do not equate any single score to realism."
+  },
+  {
+    "url": "https://arxiv.org/abs/2512.22236",
+    "level": "Exploratory human test",
+    "finding": "The authors describe 233 sessions from 165 users on a deliberately difficult set of 120 curated images, with 20 shown one at a time. Similar content across real and synthetic sets could give away the pairing.",
+    "test": "Never show two versions of the same photo in a first-impression block. Separate later comparisons and report unique viewers separately from total answers."
   }
 ]

@@ -212,6 +212,36 @@ The directional change improved vertical contrast in 13 of 15, with two misses. 
 
 Every native pixel outside the saved support remained the same. A separate SegFormer parser disagreed with the editing parser on some boundaries. It marked 22 changed pixels as eyes, 100 as lips, 145 as glasses and 543 as hair across the 15 directional edits. Its training labels overlap those used by the editing parser. Neither is ground truth. Matching this measurement cannot redraw an occlusion, a hat shadow or an expression. See also the [skin transfer evaluation](https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/ipr2.70374) on disagreements between metrics and preference.
 
+### Where did the shade under the brim go?
+
+[WQ](finish_cues.py) replays exactly the same three first renders with two identity seeds, each with a control and two changes to the identity prompt. All 18 original stages on the six plain controls (scene, identity, no-Z post) matched WP pixel for pixel. With the new .15 Z finish, the first seed differed from WL by .016–.034 levels at posting size, averaged across pixels and channels out of 255. Reusing the in-memory identity frame instead of loading the saved PNG changes the inputs to Z slightly. Keep the controls within each batch.
+
+The [shade check](check_shade.py) measures median skin L* minus a small fixed patch on the body. The starting frames and patches were inspected by hand. Both face parsers share training data. They are two ways to locate skin, without independent ground truth. These are rendered brightness differences. Makeup, albedo, facial geometry and exposure all matter.
+
+| Sunset, seed 27012026 | First scene | Klein | Z .15 | Posted with Klein only | Posted with Light |
+|---|---:|---:|---:|---:|---:|
+| Face minus shoulder L*, SegFormer | −14.1 | −2.7 | −3.4 | −1.4 | −1.6 |
+| Face minus shoulder L*, ResNet | −14.1 | −2.6 | −3.4 | −1.4 | −1.6 |
+
+Most of that loss is already present after Klein. Both the face and the shoulder move in brightness before recomposition. At posting size, naming the shade under the hat changed the two control gaps from −1.6 and −1.4 to −3.6 and −3.9, averaged across parsers. Asking to preserve lighting in general reached −2.1 and −1.3. In the sofa example the first render also had a left-right skin difference of 16.6 points. Naming the light on the hands moved the controls from 5.0 and 9.6 to 3.3 and 8.7. Prompting can change exposure but did not reliably restore the pattern.
+
+### Can a broad correction recover the missing shade?
+
+The [PixlStash node](https://github.com/Pikselkroken/ComfyUI-PixlStash/blob/main/nodes/local_lightness_match.py) smooths a difference in lightness and applies it to the edited image. Our [experiment](../../custom_nodes/as_inf_skin_response/local_shade.py) uses a tenth of the detected face width, caps the adjustment and limits it to a soft area around the face. The three versions estimate differences at the same pixels, after five-point registration, or just on overlapping skin after registration. In the last version, local estimates with few samples shrink toward the median. No reference photograph is used in this step.
+
+LS, LSA and LSF give 54 CPU runs on the same six generated pairs. All six bypasses match WQ at native and posting size. The six overlapping-skin repeats at .60 matched in both sizes and masks. At native size every pixel outside the saved support remained fixed. An alternative face parser provided these L* measurements on the fixed region.
+
+| Lightness of the face | First render | Alex Light | .60, same pixels | .60, shared skin | Full, shared skin |
+|---|---:|---:|---:|---:|---:|
+| Sunset, 27012026 | 29.8 | 42.3 | 36.3 | 35.2 | 30.5 |
+| Sunset, 13042024 | 29.8 | 42.5 | 36.6 | 35.3 | 30.1 |
+| Flash, 27012026 | 64.8 | 65.5 | 65.2 | 64.0 | 63.3 |
+| Flash, 13042024 | 64.8 | 65.3 | 64.7 | 64.5 | 63.7 |
+| Sofa, 27012026 | 55.2 | 58.2 | 55.4 | 55.0 | 52.8 |
+| Sofa, 13042024 | 55.2 | 54.6 | 53.1 | 51.3 | 49.3 |
+
+The full correction moved both sunset edits within one point of the starting face. Look at the eyes and mouth before accepting it. At sunset the average change in the labelled lips reached 31 luma levels out of 255, and pixels labelled hair changed too. The full correction on the last sofa edit darkened a face already slightly darker than its guide. At .60 the simple grid reduced the median absolute gap from 1.86 to 1.25, yet the lateral lighting difference on the sofa remained far off. These six inputs give no basis for a universal strength. The effect stays out of the default.
+
 ## Evidence by trial
 
 | Question | Controlled comparison | Observation | Limitation |

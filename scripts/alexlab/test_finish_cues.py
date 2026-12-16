@@ -1,6 +1,6 @@
 from unittest import TestCase
 from pathlib import Path
-from finish_cues import BASE, SHOT, SEEDS, STAGES, PLANS, SHADOW, GESTURE, LIGHT, instruction, graph
+from finish_cues import BASE, SHOT, SEEDS, STAGES, PLANS, SHADOW, GESTURE, REGION, LIGHT, instruction, graph
 from runner import stage_graph
 
 
@@ -22,7 +22,8 @@ class Cues(TestCase):
                         self.assertEqual([k for k in job if job[k]!=original[k]],[] if key=="plain" else ["232"])
                         self.assertEqual(job["232"]["inputs"]["value"],text)
                         self.assertEqual(SHADOW[scene] in text,key in ("both","shadows"))
-                        self.assertEqual(GESTURE[scene] in text,key in ("feature","both"))
+                        self.assertEqual(GESTURE[scene] in text,key in ("feature","both","together"))
+                        self.assertEqual(REGION[scene] in text,key in ("region","together"))
                         self.assertEqual(LIGHT in text,key=="image")
                         stage_graph(job,f"{scene}-{seed}-{key}",STAGES,["321"])
 

@@ -135,6 +135,17 @@ def catalogue():
                 photo("Before","FW",s,SEEDS[0],"off","post"),
                 photo("With adjustment","FW",s,SEEDS[0],"direction","post")])
          for s,name,_ in changes])
+    yield chapter("brim","Hat and shadows","Where did the shade go?",
+        "Each pair of rows uses the same scene with two seeds for the Alex edit. "
+        "The first picture supplies the light. The next is Alex Light. The last two change only the "
+        "brightness across her face, measured on skin visible in both versions.",
+        "On both sunset edits full correction restores the average shade under the hat. Watch the "
+        "mouth and eyes. Inside, it makes one face too dark. The final column shows why this "
+        "setting stays experimental. Zoom in on the eyelashes and the hair.",
+        [(f"{name} · {seed}",[photo(label,b,s,seed,v,stage) for label,b,v,stage in (
+            ("First render","LS","off","source"),("Alex Light","LS","off","post"),
+            ("60%","LS","shared","post"),("Full","LSF","shared","post"))])
+         for s,name,_ in changes for seed in SEEDS[:2]])
     yield chapter("take","One Take","Can one render keep the original gesture?",
         "Three of eight steps use the photograph and its depth map. The remaining five bring in Alex. "
         "The request was blank. Look for differences in the people, background and camera position.",

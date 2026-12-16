@@ -168,6 +168,10 @@ TITLES={
     "WP":"Same new frame · expression and light in the Alex instruction",
     "WQ":"Face lighting · generic and specific directions",
     "WQE":"Light finish · expression or pose cues",
+    "WQS":"Light finish · face compared with body",
+    "LS":"Broad light · compare two corrections with Light",
+    "LSA":"Broad light · change the guide pixels",
+    "LSF":"Broad light · full correction",
     "WZM":"Light finish · additional noise at 0.15",
     "FH":"Local light · first six pairs",
     "FR":"Local light · six more takes",
@@ -322,10 +326,15 @@ def label(name,batch=None):
     if batch in ("HK","HKA","HZA","HTA","HKB","HZB","HCB","HTB"):
         return {"off":"Unchanged","reduce":"Lower contrast","increase":"More contrast",
                 "fine":"Fine detail","middle":"Middle frequencies","detail":"Fine and middle"}[name]
-    if batch in ("WQ","WQE"):
+    if batch in ("LS","LSA","LSF"):
+        return {"off":"Unchanged Light","old":"Lighting slope on skin only",
+                "grid":"Same coordinates","aligned":"Aligned face pixels",
+                "shared":"Only comparable skin as guide"}[name]
+    if batch in ("WQ","WQE","WQS"):
         return {"plain":"Earlier instruction","image":"Lighting from first image",
                 "shadows":"Local shadow or flash","feature":"One visible feature",
-                "both":"Feature and light"}[name]
+                "both":"Feature and light","region":"Describe two regions",
+                "together":"Feature and two regions"}[name]
     if batch in ("WZ","WZR","WZS","WZM"):
         return {"stock":"Standard sampler","custom":"Separate schedule · same settings",
                 "half_noise":"Half extra noise","no_noise":"No extra noise",
@@ -597,7 +606,7 @@ def assemble(root,batches,size=350):
             r["label"]="No extra adjustment"
         if r["batch"]=="JS" and r["variant"]=="phone":
             r["label"]="Phone lifts dark areas"
-        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ","WQ","WQE","WZM"):
+        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ","WQ","WQE","WQS","WZM","LS","LSA","LSF"):
             r["original"]=r["outputs"]["scene"]
             r["default"]="post"
         elif r["batch"] in ("HK","HKA","HZA","HTA","HKB","HZB","HCB","HTB"):

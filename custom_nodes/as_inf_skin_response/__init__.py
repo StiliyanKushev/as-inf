@@ -96,7 +96,7 @@ def protect(mask,face):
     return out
 
 
-def calibrated(root,first,second,protect_eyes):
+def measured(root,first,second,*,fixed=False):
     import nodes
     if "ASInfFaceLight" not in nodes.NODE_CLASS_MAPPINGS:
         raise RuntimeError("Enable as_inf_scene_lock in this study install")
@@ -109,12 +109,17 @@ def calibrated(root,first,second,protect_eyes):
     det=cv.FaceDetectorYN.create(keep.weights(root/"face_detection_yunet_2023mar.onnx"),
                                  "",(512,512),.75)
     a,b=[helper.head(im,det) for im in (first,second)]
-    helper.align(a,b)
+    m=helper.align(a,b)
     delta=np.linalg.norm((a[4:14]-b[4:14]).reshape(5,2),axis=1)
-    if delta.max()>.13*min(a[2],b[2]):
+    if fixed and delta.max()>.13*min(a[2],b[2]):
         raise ValueError("Different expressions or head positions")
     net=cv.dnn.readNetFromONNX(str(path))
     left,right=helper.skin(first,a,net),helper.skin(second,b,net)
+    return a,b,left,right,m
+
+
+def calibrated(root,first,second,protect_eyes):
+    a,b,left,right,_=measured(root,first,second,fixed=True)
     return (protect(left,a),protect(right,b)) if protect_eyes else (left,right)
 
 
@@ -159,5 +164,8 @@ class Study:
         return output.unsqueeze(0).to(base),torch.from_numpy(m[None]),msg
 
 
-NODE_CLASS_MAPPINGS={"ASInfStudyDetail":Study}
-NODE_DISPLAY_NAME_MAPPINGS={"ASInfStudyDetail":"AlexLab · Matched skin contrast study"}
+from .local_shade import ShadeStudy
+
+NODE_CLASS_MAPPINGS={"ASInfStudyDetail":Study,"ASInfStudyShade":ShadeStudy}
+NODE_DISPLAY_NAME_MAPPINGS={"ASInfStudyDetail":"AlexLab · Matched skin contrast study",
+                            "ASInfStudyShade":"AlexLab · Shading study"}

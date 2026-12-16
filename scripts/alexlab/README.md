@@ -932,12 +932,19 @@ The gallery also builds `likeness.html` when a relevant pair is available. It in
 
 ### The mouth, the light and the edit
 
-WQ and WQE reuse the three generated WJ scenes and both WP identity seeds. Each has one unmodified prompt per combination. The Z finish remains at .15. WQ compares a general instruction with a description of a specific shadow. WQE names a visible feature, either alone or with that shadow. Use WZM for the existing sampler comparison at Light's .15 setting.
+WQ, WQE and WQS reuse the three generated WJ scenes and both WP identity seeds. Each has one unmodified prompt per combination. The Z finish remains at .15. WQ compares a general instruction with a description of a specific shadow. WQE names a visible feature, either alone or with that shadow. WQS names two areas and their relative brightness. Use WZM for the existing sampler comparison at Light's .15 setting.
 
 ~~~sh
 python3 scripts/alexlab/finish_cues.py --lab "$lab" --root "$lab/local" --batch WQ --base-url "$url" --dry-run
 python3 scripts/alexlab/finish_cues.py --lab "$lab" --root "$lab/local" --batch WQE --base-url "$url" --dry-run
+python3 scripts/alexlab/finish_cues.py --lab "$lab" --root "$lab/local" --batch WQS --base-url "$url" --dry-run
 python3 scripts/alexlab/finish_identity.py --lab "$lab" --root "$lab/local" --batch WZM --base-url "$url" --dry-run
+~~~
+
+The [lightness check](check_shade.py) needs the two face parsers in the private lab. It checks every generated starting frame against the original three BGR pixel digests before reporting results. For another shot, inspect the frame and choose new patch centres, radii and checksums. Legitimate regenerations that look similar can fail this strict test. Run only on completed batches.
+
+~~~sh
+python3 scripts/alexlab/check_shade.py "$lab" WQ --out "$lab/shade-audit-WQ.csv"
 ~~~
 
 [Measure the gap](lip_check.py) between the lips, opening area, jaw, smile and local brightness separately. Use the same environment, verified face landmark task and YuNet model as [the motion check](motion.py). Supply the private lab directory containing the trials listed in the script. The first command reads only the selected generated stages. The second uses the same RGB hash order and the limited visual labels. For new frames pass `--extra` and the generated trial names to the first command with a fresh CSV path, then review those separately.
@@ -992,6 +999,19 @@ python3 scripts/alexlab/check_face_light.py "$lab" FH FR FW FX --out "$lab/light
 ~~~
 
 Point `$cpu` to that instance's base directory and `$cpu_url` to its loopback URL. Each suite reads the exact earlier inputs listed in [face_light_trial.py](face_light_trial.py). The dry run stages and checks inputs only. Run the audit after the four completed suites. Contact sheets and blind review use the same local gallery command. The gallery preserves skipped frames for inspection and omits the corresponding no-op comparisons from blind review.
+
+### Does broad shading still follow the face?
+
+Install the research copy of [as_inf_skin_response](../../custom_nodes/as_inf_skin_response) beside `as_inf_scene_lock` on the same isolated CPU instance. LS, LSA and LSF take WQ's six unchanged Light controls. Each compares three variants, crossing three first renders with two seeds of the identity edit. Local measurements only use generated frames. Check `source` for the lighting guide, `scene` for the previous Light result, `mask` for adjustment coverage and `post` for the adjusted image at 1080 × 1350. The final mask includes lips and eyes, and can affect stray hairs. These experiments do not change the default workflow.
+
+~~~sh
+for batch in LS LSA LSF
+do
+  python3 scripts/alexlab/shade_trial.py --lab "$lab" --root "$cpu" --base-url "$cpu_url" --batch "$batch" --dry-run
+done
+# Run again without --dry-run to submit to the CPU instance. Verify finished runs.
+python3 scripts/alexlab/check_face_light.py "$lab" LS LSA LSF --out "$lab/light-audit-pair.csv"
+~~~
 
 ### How much does skin detail alone change a generated face?
 

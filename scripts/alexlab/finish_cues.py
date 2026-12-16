@@ -26,14 +26,21 @@ GESTURE={
     "leaves":"Her nose points to the viewer's left, at the same angle as in image 1.",
     "sofa":"Both eyelids are closed, the cheeks relaxed.",
 }
-PLANS={"WQ":("plain","image","shadows"),"WQE":("plain","feature","both")}
+REGION={
+    "sunset":"The wide brim casts shade across her eyes and cheeks, visibly darker than her bare shoulder.",
+    "leaves":"Her bare arm and cheeks catch the same flash. Keep the shadow under the black cap.",
+    "sofa":"The light on her forehead fades to a darker cheek under her hair. Her knuckles stay brighter than her cheeks.",
+}
+PLANS={"WQ":("plain","image","shadows"),"WQE":("plain","feature","both"),
+       "WQS":("plain","region","together")}
 
 
 def instruction(scene,variant,base):
     if not base.startswith(BASE+" ") or scene not in SHOT:
         raise ValueError("Check input description")
     words={"plain":"","image":LIGHT,"shadows":SHADOW[scene],
-           "feature":GESTURE[scene],"both":GESTURE[scene]+" "+SHADOW[scene]}
+           "feature":GESTURE[scene],"both":GESTURE[scene]+" "+SHADOW[scene],
+           "region":REGION[scene],"together":GESTURE[scene]+" "+REGION[scene]}
     return (base+" "+words[variant]).strip()
 
 
