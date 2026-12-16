@@ -1,0 +1,83 @@
+"""Replay fixed, synthetic AlexLab frames through the optional focus node.
+
+Use a separate CPU ComfyUI with the scene-lock and detector files. All
+branches share identical pixels when the finish is disabled. Save changes
+only in a fresh batch for review. No real phone controls or uploads here.
+"""
+import argparse
+from pathlib import Path
+
+from recipes import node
+from runner import Session,sha,stage_graph
+from stage_inputs import reuse
+
+# Different subject sizes, lighting and existing depth cues.
+SOURCES={
+    "near":(
+        ("shoulder","XB","shoulder",900127,"late","post"),
+        ("low","XB","up",900127,"late","post"),
+        ("solo","OS","bakery",27012026,"selfie_ceiling","post"),
+        ("tilt","SF","bakery",27012026,"selfie_ceiling","scene"),
+        ("turn","OP","bakery",27012026,"twist_one","post"),
+        ("late","OX","bakery",13042024,"twist_two","post"),
+    ),
+    "wide":(
+        ("kitchen","XB","laugh",900127,"late","post"),
+        ("market","XB","fruit",900127,"late","post"),
+        *((s,"OU",s,13042024,"blank","post") for s in ("stairs","plaza","beach","bakery")),
+    )
+}
+VALUES={"near":(0,1.25,2.4),"wide":(0,2.4,4.)}
+OPTIONS=("off","light","more")
+
+
+def graph(path,stage,pupil):
+    g={"10":node("LoadImage",image=path)}
+    src=["10",0]
+    if stage=="scene":
+        g["11"]=node("ImageScale",image=src,width=1080,height=1350,
+                     upscale_method="lanczos",crop="center")
+        g["12"]=node("ASInfStoredPixels",image=["11",0])
+        src=["12",0]
+    elif stage!="post":
+        raise ValueError("Check input stage")
+    g["13"]=node("ASInfFocus",image=src,pupil_mm=float(pupil))
+    return g,{"post":["13",0]}
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root",type=Path,required=True)
+    parser.add_argument("--lab",type=Path,required=True)
+    parser.add_argument("--batch",required=True)
+    parser.add_argument("--suite",choices=list(SOURCES),required=True)
+    parser.add_argument("--base-url",default="http://127.0.0.1:18323")
+    parser.add_argument("--dry-run",action="store_true")
+    args=parser.parse_args()
+    lab=args.lab.resolve()
+    cases=[]
+    if args.batch in {r[1] for l in SOURCES.values() for r in l}:
+        parser.error("Choose a separate output batch")
+    code=Path(__file__).resolve().parents[2]/"custom_nodes"/"as_inf_scene_lock"
+    digests={k:sha(code/k) for k in ("__init__.py","focus.py","keep.py","depth.py")}
+    for label,b,scene,seed,var,stage in SOURCES[args.suite]:
+        path=reuse(args.root,b,scene,seed,var,stage,lab=lab)
+        for tag,pupil in zip(OPTIONS,VALUES[args.suite],strict=True):
+            g,stages=graph(path.name,stage,pupil)
+            params=dict(suite="focus_"+args.suite,scene=label,variant=tag,seed=seed,
+                        origin=f"{b}/{scene}-{seed}-{var}",input_stage=stage,
+                        pupil_mm=pupil,images={path.name:sha(path)},code=digests)
+            cases.append((f"{label}-{seed}-{tag}",g,stages,params))
+    if len(cases)!=len({p[0] for p in cases}) or not 1<=len(cases)<=18:
+        parser.error("Empty, duplicate or oversized batch")
+    if args.dry_run:
+        for name,g,stages,_ in cases:
+            print(name,len(stage_graph(g,name,stages)[0]))
+        return
+    session=Session(args.base_url,lab.parent,lab.name,args.batch,18,1200)
+    for case in cases:
+        session.run(*case)
+
+
+if __name__=="__main__":
+    main()

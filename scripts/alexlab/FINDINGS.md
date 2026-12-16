@@ -338,6 +338,46 @@ The [comparison](camera_change.py) uses six separate fictional Alex portraits fo
 
 Both controls split after step two. Repeating the same inputs on either side of that boundary changed image values slightly compared with uninterrupted sampling. Mean absolute differences ranged from 0.58 to 1.90 levels per channel on 0–255 without the portrait and 1.24 to 2.48 with the portrait. The contact sheets show similar body orientation on these controls. The one-, three- and four-step tests also move the split location.
 
+#### Which portrait input pulls the camera around?
+
+The strongest shift coincided with putting Alex's portrait into **Qwen's visual input**. Removing that image from the text encoder let some poses come back, but resemblance to Alex generally fell back toward the text-only result. A phrase telling the model to use Picture 1 explains little of the effect in these two setups.
+
+OC and OI split the paths of the [Ostris edit encoder](one_trial.py) in a single eight-step render without a scene photo. All rows except plain Turbo use the same ReID adapter and model patch. VAE only supplies a latent copy of the head to the image model. Vision only sends the photograph through the multimodal text encoder. This also adds the image marker required by that encoder. Both inputs use the same cropped portrait. Only the last row explicitly requests the woman from Picture 1.
+
+| Input to the render | Low view, estimated tilt | Low view, Alex score | Shoulder, absolute turn | Shoulder, Alex score |
+|---|---:|---:|---:|---:|
+| Plain Turbo | −17.2° | .220 | 43.6° | .220 |
+| Adapter without image | −18.4° | .203 | 31.5° | .246 |
+| VAE only | −18.0° | .206 | 31.2° | .223 |
+| Vision only | +2.0° | .333 | 22.9° | .347 |
+| Both inputs | +3.7° | .338 | 23.8° | .323 |
+| Both plus the usual instruction | +4.0° | .386 | 19.0° | .305 |
+
+These are three-seed medians per shot. All six plain controls matched OT exactly and all six ordinary portrait controls matched OS. The vision-only score exceeded the text-only score in all six pairs. VAE only exceeded it once. Relative face angle itself affects that score. The adapter alone also changes the composition, particularly the third shoulder shot. Treat this as a reason to test **when** to give the encoder a portrait and which view to feed it. There is no evidence here of a universally better input. Inspect `CV-ceiling.jpg` and `CV-twist.jpg` before using the numbers.
+
+#### Is everything too sharply focused?
+
+This varies by image and by distance. In the bakery shoulder views the median visible face width was almost identical with and without Alex, **388 vs 389 pixels**. Distant edges were narrower in every Alex version, with a median of **3.17 vs 4.34 pixels**. Restricting contrast to 64–119 levels gave 2.87 vs 4.35. The composition and the pose still changed. Subject-to-camera distance is only one possible explanation.
+
+Across 183 frames the [focus study](focus_planes.py) looks at the distance of each isolated edge relative to the main face, avoiding depth boundaries. It uses the median 15–85% transition width within each 40-pixel square and then the median across squares. The normalized depth spans the median around the eyes to the far 2nd percentile in each image. These are relative, predicted planes. A distant wall can have different texture and contrast from hair or skin. A wide edge can itself be a shadow. This method does not recover the lens or assign a realism score.
+
+At 1080 × 1350 with a main face 300–499 pixels wide, six of nine real iPhone front-camera controls had enough usable edges for both distances. The median distant width was 4.05 pixels. Four of six rear-camera controls passed, with median 6.88. Capture distance, scene, camera mode, processing, compression and missing measurements all limit the comparison. The rear examples may include synthetic Portrait mode. The same test found 4.21 in ten of twelve OT frames and 2.84 in eighteen of eighteen OS frames. **Do not force all backgrounds to one target.** The extra-sharp shoulder shot in XB measured 1.91 and a view of market produce already measured 4.87.
+
+The direction of the complaint varies in the field. [Krea users](https://www.reddit.com/r/StableDiffusion/comments/1ujid04/krea_2_prompt_adherence/) report difficulty removing background blur. [A viewer](https://www.reddit.com/r/isitAI/comments/1yfzdzr/are_these_ai_generated/) called out excessive uniform focus alongside other issues. [A photographer](https://note.com/neko_lab2025/n/n6867262ea1fa) still saw a cutout around the person after trying to match focus at a railing. The [DXOMARK protocol](https://www.dxomark.com/evaluating-computational-bokeh-test-smartphone-portrait-modes/) evaluates the transition between depths and the quality of boundaries. Its target is an intentional portrait effect.
+
+The first BKN and BKW experiment uses the [same saved pixels](focus_trial.py) at three settings. A small defocus disk grows with relative depth behind the face and the apparent size of the head. All settings preserve a band around the subject. These are extra amounts of spread on top of existing softness. They are experimental, and disabled by default. The [paired measurement](focus_pairs.py) locks each edge position and direction, head location and depth to the original. It keeps only profiles measurable in all three versions. Widths here can differ from measurements that select edges independently above.
+
+| Group and treatment | Subject plane | Middle distance | Distant | Distant fine variation |
+|---|---:|---:|---:|---:|
+| Six close views, unchanged | 5.69 | 4.62 | 3.56 | .69 |
+| Light | 5.69 | 4.68 | 3.84 | .37 |
+| More | 5.69 | 4.69 | 4.57 | .28 |
+| Six wider views, unchanged | 4.51 | 3.33 | 2.55 | .54 |
+| Light | 4.51 | 3.32 | 2.67 | .35 |
+| More | 4.51 | 3.33 | 3.12 | .30 |
+
+First three columns are the median widths in posting pixels. Last column is median high-pass standard deviation in low-variation patches, in 8-bit grey levels. It mixes noise and actual texture. The light setting left the measured eye strip byte-identical on all twelve examples. On two close shots the stronger setting changed points near the edge of this strip by up to four levels. The effect on the wire rack is visible in `Focus-38-detail.jpg`. Some loose hairs against the window also soften. The backgrounds lose fine texture, especially on the second and third shots. [Wadhwa et al., figures 12 and 14](https://graphics.stanford.edu/papers/portrait/wadhwa-portrait-sig18.pdf) distinguish foreground bleed from an abrupt change in noise. [Google's later Pixel selfie method](https://research.google/blog/accurate-alpha-matting-for-portrait-mode-selfies-on-pixel-6/) tackles the hair boundary using fractional opacity. These are reasons to test the two changes separately.
+
 ### How much expression can the editor read automatically?
 
 QA asked Krea's own BF16 Qwen encoder ten questions about each of 18 generated examples. [Reference labels](cue_trial.py) were recorded before any answers. Each query saw the same picture independently, without a text history. Three of the four eyes-squeezed examples are variants of a single kitchen view. Results describe these cases only.

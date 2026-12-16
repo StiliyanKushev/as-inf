@@ -26,6 +26,7 @@ def check(path, record):
 def fetch(root, record, *, verify_only=False):
     target = root / record["destination"]
     tool = record["destination"] in ("alexlab/selfie_multiclass_256x256.onnx",
+                                     "alexlab/modnet.onnx",
                                      "alexlab/garment/config.json","alexlab/garment/preprocessor_config.json",
                                      "alexlab/dpt/config.json","alexlab/dpt/preprocessor_config.json")
     if not target.resolve().is_relative_to(root.resolve()) or (target.suffix != ".safetensors" and not tool):

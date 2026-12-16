@@ -7,6 +7,7 @@ from .handoff import Handoff
 from .colour_noise import ColourNoise
 from .texture import LumaTexture
 from .odds import KleinOdds
+from .focus import Focus
 
 
 class SubjectView:
@@ -182,6 +183,7 @@ class ShadowExposure:
 
 
 NODE_CLASS_MAPPINGS={"ASInfTakeSettings":TakeSettings,"ASInfTakePrompt":TakePrompt,
+                     "ASInfFocus":Focus,
                      "ASInfHandoff":Handoff,
                      "ASInfColourNoise":ColourNoise,
                      "ASInfDepthSmall":DepthSmall,"ASInfDepthSettings":DepthSettings,
@@ -193,6 +195,7 @@ NODE_CLASS_MAPPINGS={"ASInfTakeSettings":TakeSettings,"ASInfTakePrompt":TakeProm
                      "ASInfKeepScene":KeepScene,"ASInfStoredPixels":StoredPixels,
                      "ASInfEdgeControl":EdgeControl,"ASInfShadowExposure":ShadowExposure}
 NODE_DISPLAY_NAME_MAPPINGS={"ASInfTakeSettings":"AlexLab · Scene settings",
+                            "ASInfFocus":"AlexLab · Focus behind the subject",
                             "ASInfHandoff":"AlexLab · One take",
                             "ASInfColourNoise":"AlexLab · Broad colour in initial noise",
                             "ASInfDepthSmall":"AlexLab · Estimate scene depth",

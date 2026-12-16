@@ -1121,6 +1121,22 @@ Report the number of comparable faces and their width distribution. At least 100
 
 See [DXOMARK's front camera protocol](https://www.dxomark.com/dxomark-selfie-how-we-test-smartphone-front-camera-still-image-quality/) for the importance of subject distance. Their [consumer panel](https://www.dxomark.com/smartphone-portraits-skin-tone-rendering/) also separates preference from simply increasing brightness.
 
+### Small changes to focus on finished images
+
+These are separate tests. They do not update the One Take preset. BKN and BKW were run in a CPU-only ComfyUI 0.43 process using the same model paths for the depth weights and YuNet. Install the scene lock package, the detector and the local depth estimator. Keep this process on a different local port from the generation server. Use its base directory for `$focus` and set its output directory to the parent of `$lab`.
+
+```bash
+python scripts/alexlab/focus_planes.py "$lab" phone SF OT OS XA XB OX OP OC OU --out "$lab/planes-1.csv"
+python scripts/alexlab/focus_trial.py --root "$focus" --lab "$lab" --batch BKN --suite near --dry-run
+python scripts/alexlab/focus_trial.py --root "$focus" --lab "$lab" --batch BKW --suite wide --dry-run
+# Remove --dry-run to save 18 post files in each batch, then measure.
+python scripts/alexlab/focus_pairs.py "$lab" BKN BKW --out "$lab/focus-pairs-1.csv"
+```
+
+The graphs take six verified local synthetic frames at a time. Off, light and more use effective pupil scales of 0, 1.25, 2.4 mm for the closer takes and 0, 2.4, 4 mm for the wider ones. The added far-field disk diameter in pixels is approximately the apparent face width times that scale divided by an assumed 150 mm face width. For an ideal thin lens, the projected width of a target is magnification times its real width. The circle diameter at infinity is the same magnification times the entrance pupil diameter. See the [camera geometry in this bokeh benchmark](https://www.dxomark.cn/wp-content/uploads/2018/02/image-quality-benchmark.pdf). A cropped detector box and a relative depth prediction are rough guides. The camera may already have produced some of this blur.
+
+The maximum additional spread per axis is capped at 1.65 pixels at 1080 across. Eleven off outputs match their existing posting PNGs exactly. The SF example only has a native take, so that one is scaled and quantized once for all comparisons. Inspect `BKN-morning.jpg`, `BKN-turn.jpg`, `BKW-market.jpg` and `BKW-street.jpg`. Use the source PNG at 100% as a second check. Only `focus_planes.py` reads the licensed real-phone control set for aggregate measurements. No phone control was used in a generation or finish graph.
+
 ### Selfie framing in one location
 
 SF adapts [the Photoshoot wording study](https://github.com/phareworks/ComfyUI-Photoshoot/blob/main/docs/GUIDE.md) to a dressed adult at a bakery, three seeds and a 4∶5 frame. It keeps framing first, followed by the camera, person and room, without a style adapter. The original used other seeds, prompts, dimensions and a different scene. Inspect each frame for a separate visible phone, a foreground arm that actually exits the frame, a low view showing the underside of the chin, the observer's view of the ceiling and a shoulder in front of the turned head. A centred face alone cannot decide perspective. The text-only images test camera control before any identity edit.

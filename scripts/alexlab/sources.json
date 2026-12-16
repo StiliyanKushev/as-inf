@@ -4174,5 +4174,155 @@
     "level": "Training-free compositing paper",
     "finding": "Teleportraits uses mask-guided attention throughout with later latent mixing, on SDXL and a 50-step DDIM schedule.",
     "test": "Preserving one generated setting while changing its lead subject differs from making a second take. Treat the blend window as an experiment."
+  },
+  {
+    "url": "https://www.reddit.com/r/GeminiAI/comments/1xjbn7h/what_gives_away_these_bw_ai_landscapes_as_fake/",
+    "level": "Viewer reaction",
+    "finding": "A reviewer of generated landscapes cited near and far details both resolving very clearly as a cue. No portrait, measured depth or controlled viewer test.",
+    "test": "Check distance consistency separately from detail level. A phone can also keep much of a distant view sharp."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ujid04/krea_2_prompt_adherence/",
+    "level": "Krea prompt discussion",
+    "finding": "The opening complaint was persistent background blur. One participant got a sharper distance after asking for a specific object far away and naming a wide view.",
+    "test": "Test both directions. Compare adjacent objects against distant ones before adding any artificial blur."
+  },
+  {
+    "url": "https://tensor.art/models/1037629942180882638",
+    "level": "Slider listing",
+    "finding": "This Krea 2 focus slider advertises softening with positive weights and more detail with negative ones. The description includes stronger isolation as an intended effect.",
+    "test": "Compare changes at a fixed scene and seed. Treat the advertised endpoints as claims, with identity, hair and composition at risk."
+  },
+  {
+    "url": "https://note.com/neko_lab2025/n/n6867262ea1fa",
+    "level": "Compositing diary",
+    "finding": "A photographer matched the subject plane to a railing, then noticed the hair, shoulder and clothing still looked equally sharp throughout. Matching contrast and saturation helped only partly.",
+    "test": "Keep nearby rails and subject detail together. Check gradual changes and whether a whole person looks pasted on."
+  },
+  {
+    "url": "https://www.reddit.com/r/portraitphotography/comments/1q83ate/i_took_a_portrait_but_i_feel_like_i_edited_it_too/",
+    "level": "Human photograph critique",
+    "finding": "Viewers of a real portrait questioned the amount of background softness and the lack of visible fill in the eyes. Other comments disagreed about the cause.",
+    "test": "Check both excess blur and subject lighting. Photography critique can misidentify edited photos as generated."
+  },
+  {
+    "url": "https://research.google/blog/portrait-mode-on-the-pixel-2-and-pixel-2-xl-smartphones/?m=1",
+    "level": "Camera implementation",
+    "finding": "Google distinguishes shallow lens blur from portrait-mode approximations. A two-layer segmentation cannot vary blur with distance within a layer.",
+    "test": "Use a near plane and allow small changes at different distances. Keep a second version without added blur."
+  },
+  {
+    "url": "https://support.apple.com/en-us/111831",
+    "level": "Device specifications",
+    "finding": "Apple lists an f/1.9 autofocus front camera and different main and ultrawide camera optics on iPhone 15.",
+    "test": "Use the physical focal length from each camera when estimating blur. A main-camera example need not apply to a selfie."
+  },
+  {
+    "url": "https://www.dxomark.com/introducing-the-dxomark-selfie-test-protocol/",
+    "level": "Phone test protocol",
+    "finding": "DXOMARK tests selfie cameras at 30, 55 and 120 cm and gives separate checks to computational bokeh.",
+    "test": "Divide the public comparisons by camera and subject size. Keep face distance uncertainty explicit."
+  },
+  {
+    "url": "https://www.dxomark.com/evaluating-computational-bokeh-test-smartphone-portrait-modes/",
+    "level": "Phone test protocol",
+    "finding": "The bokeh test explicitly evaluates how blur changes with depth, subject boundaries and the noise relationship between the sharp and blurred areas.",
+    "test": "Measure focus by distance and inspect boundaries at full size. The protocol is for portrait mode, so the strength is a poor target for an ordinary phone snap."
+  },
+  {
+    "url": "https://www.reddit.com/r/generativeAI/comments/1y93c6r/why_your_ai_photography_looks_fake_the_dead/",
+    "level": "Community impression",
+    "finding": "A commenter describes uniform circular blur and an exceptionally sharp subject edge as resembling a cutout. The pro lens prompt they propose is unvalidated.",
+    "test": "Inspect natural edges of hair and clothing at original size rather than relying on a global sharpness score."
+  },
+  {
+    "url": "https://arxiv.org/abs/2509.23289",
+    "level": "Defocus analysis",
+    "finding": "The authors study differences in local defocus in real and generated images and list content, compression, motion, lenses and low light as confounds. They do not measure an ideal amount for phone portraits.",
+    "test": "Do not equate wider edges with more realistic pictures. Compare the same objects and check the final file at its intended size."
+  },
+  {
+    "url": "https://graphics.stanford.edu/papers/portrait/wadhwa-portrait-sig18.pdf",
+    "level": "Computational photography",
+    "finding": "Wadhwa and colleagues demonstrate bleed across occlusions in Fig. 12 and map disparity around an in-focus region to blur radius in Eq. 5.",
+    "test": "Adapt the focus dead band and depth-edge safeguards. Their phone portrait mode uses calibrated optics and aims for much stronger blur."
+  },
+  {
+    "url": "https://www.reddit.com/r/isitAI/comments/1yfzdzr/are_these_ai_generated/",
+    "level": "Viewer comment",
+    "finding": "One viewer flagged uniformly sharp detail together with a light fixture and colour. The thread contains several other cues. There is no verified lens, label or isolated comparison.",
+    "test": "Check for excessive distant detail at a fixed head size. Do not equate any single cue with artificial origin."
+  },
+  {
+    "url": "https://comfy.icu/node/NKDFieldBlur",
+    "level": "Plugin listing",
+    "finding": "The author of a blur-node overview associates uniform focus with a synthetic look and describes a pin tool and a texture discontinuity after blur. No blinded comparison is supplied.",
+    "test": "Freeze the unprocessed take. Measure far-field texture before drawing any conclusion about more blur."
+  },
+  {
+    "url": "https://tools.novamor.jp/iphone-fu-ai-photo/",
+    "level": "Prompt guide",
+    "finding": "An iPhone-style prompting guide recommends keeping a recognisable setting and avoiding very shallow portrait focus for a casual phone shot. It provides examples, no matched trials.",
+    "test": "Retain the unaltered and restrained options. Look at nearby objects as well as very distant ones."
+  },
+  {
+    "url": "https://www.flyaigh.com/realistic-ai-photo-prompts",
+    "level": "Creator comparison",
+    "finding": "A market-stall experiment reports grade changes without the expected change of viewpoint or light placement from adding stock image-quality terms. The subjects and engines differ from our tests.",
+    "test": "Reserve identical frames to test changes to local detail. Repeated rerenders confound background and exposure."
+  },
+  {
+    "url": "https://research.google/blog/accurate-alpha-matting-for-portrait-mode-selfies-on-pixel-6/",
+    "level": "Camera implementation",
+    "finding": "Pixel 6 portrait selfies combine coarse person segmentation with high-resolution estimation of fractional opacity near hair. The authors include in-house portraits and relit studio captures.",
+    "test": "Try a soft matte at subject boundaries. A binary cutout loses the space between flyaway hairs."
+  },
+  {
+    "url": "https://www.reddit.com/r/MoodCamera/comments/1u1ibj4/how_can_i_improve_the_detection_of_small_objects/",
+    "level": "Phone user report",
+    "finding": "An iPhone discussion describes missed fine hair, small objects and visible errors in simulated foreground blur. These complaints concern camera portrait mode.",
+    "test": "Inspect hair against bright windows and small openings around hands even if a detector reports a good face."
+  },
+  {
+    "url": "https://library.imaging.org/admin/apis/public/api/ist/website/downloadArticle/ei/30/12/art00014#page=1",
+    "level": "Measurement study",
+    "finding": "A camera testing protocol varies near and far layers, evaluates fine transitions and includes detail around hair. Its target is portrait simulation rather than the ordinary photo mode.",
+    "test": "Measure the same edge with distance held fixed. Keep medium-distance and distant tiles separate."
+  },
+  {
+    "url": "https://huggingface.co/Xenova/modnet/blob/main/onnx/model.onnx",
+    "level": "Model file",
+    "finding": "ONNX export of the MODNet portrait matting network. The pinned full-precision weights can run through OpenCV DNN on CPU.",
+    "test": "Verify the exact 25,888,640 byte object before use. Compare against depth alone for light and dark hair."
+  },
+  {
+    "url": "https://github.com/ZHKKKe/MODNet",
+    "level": "Model implementation",
+    "finding": "The project describes a trimap-free human matte. Its current README and Apache license cover the implementation and model. The ONNX example normalizes RGB to [-1,1] with dimensions divisible by 32.",
+    "test": "Run an independent matte on the generated frame. It has no notion of which person is intended to be in focus."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Zhu_BokehDiff_Neural_Lens_Blur_with_One-Step_Diffusion_ICCV_2025_paper.pdf",
+    "level": "Peer-reviewed method",
+    "finding": "BokehDiff shows loss of wisps and fur in previous rendering methods and trains a one-step restoration model. An original portrait serves as the input without added diffusion noise.",
+    "test": "Treat wisps as a measurable failure and compare unchanged pixels. A full neural renderer might introduce other differences."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Seizinger_Bokehlicious_Photorealistic_Bokeh_Rendering_with_Controllable_Apertures_ICCV_2025_paper.pdf",
+    "level": "Peer-reviewed dataset",
+    "finding": "RealBokeh brackets apertures mostly within two seconds. To avoid pose movement when recording hair detail the authors use a life-size human prop. The camera experiment does not directly measure casual phone portrait preference.",
+    "test": "Compare within the same frame and distinguish optical fidelity from lifelike human movement."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2022/papers/Peng_BokehMe_When_Neural_Rendering_Meets_Classical_Rendering_CVPR_2022_paper.pdf",
+    "level": "Peer-reviewed method",
+    "finding": "BokehMe uses a lens-model error map to find discontinuities where an analytic computation can fail, then repairs those areas using learning.",
+    "test": "Test a high-contrast synthetic step and inspect actual boundary cases in addition to global width estimates."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2023/papers/Alzayer_DC2_Dual-Camera_Defocus_Control_by_Learning_To_Refocus_CVPR_2023_paper.pdf",
+    "level": "Peer-reviewed method",
+    "finding": "DC2 uses complementary captures from two cameras. Its reported failure cases include a region out of focus in an auxiliary view. A single generated frame has no complementary optical information.",
+    "test": "Keep sharpening and deblurring out of this comparison. With no other view, limit added spread when detail is already faint."
   }
 ]
