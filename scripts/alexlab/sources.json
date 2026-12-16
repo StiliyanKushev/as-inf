@@ -3874,5 +3874,29 @@
     "level": "Illustration-only negative transfer control",
     "finding": "Twenty edits of an owl included failures to preserve beak geometry when modifying expression. The author changes mask boundaries.",
     "test": "This cannot validate face realism. It illustrates the importance of choosing what may move during a local expression change."
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.04780",
+    "level": "Research preprint, controlled gaze tests",
+    "finding": "Karmakar et al. separated gaze targets and hands in 52 photographs and included hand removal controls. Qwen3-VL-8B often answered with the hand or held object. The staged photos use one person.",
+    "test": "Inspect where the nose points and whether eyes are visible. Do not infer the gaze target from an object held by the subject."
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.13820",
+    "level": "Research preprint, table 2",
+    "finding": "The 8B and 2B Qwen3-VL models had eye-state balanced accuracies .802 and .725 and gaze recalls .177 and .153 on their tasks. Chance and scoring rules differ. The exact Krea encoder is missing.",
+    "test": "Run a separate measured check with its actual local 4B weights. Keep eye closure separate from camera and head direction."
+  },
+  {
+    "url": "https://link.springer.com/article/10.1007/s10919-026-00517-3",
+    "level": "Human study, abstract",
+    "finding": "Participants judged the synthetic expressions as more intense and more easily identified than posed photographs across a ChatGPT test set. Relevance to Krea remains untested.",
+    "test": "Avoid equating more recognizable expression with stronger realism. Preserve subtle smiles in addition to laughs."
+  },
+  {
+    "url": "https://3dagentworld.github.io/CameraVLM/",
+    "level": "Benchmark project site",
+    "finding": "The video benchmark notes large left-right errors for many models as screen motion conflicts with camera motion.",
+    "test": "A question about the direction a face points in one displayed picture need not imply physical camera movement. Check answers independently."
   }
 ]

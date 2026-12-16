@@ -262,6 +262,22 @@ The low-angle selfie was already level before adding Alex. All three over-the-sh
 
 Comparing the synthetic Alex portraits only, all five measurable scenes had higher median similarity to the six other Alex portraits after the two-step opening than after three. The biggest change was the bakery (.276 to .394). The head turned toward the camera by 33° at the same time. A more front-facing result can score better while missing a requested pose. We exclude the bus pair and the scene-only controls.
 
+#### A laugh and a low viewpoint need different changes
+
+XB repeated all six three-step openings with a blank request, then supplied a sentence about the action in the last five steps only or throughout. Every blank control matched XA pixel for pixel. [The prompts](stress_trial.py) also mention some lighting or clothing. A nonempty request changes the instruction around the user's words as well. This is a workflow comparison with one seed per image.
+
+| What the scene showed | Input | Blank | Last five steps | Throughout |
+|---|---:|---:|---:|---:|
+| Kitchen jaw opening | .07 | .02 | .07 | .05 |
+| Kitchen eyelid closure | .39 | .14 | .49 | .44 |
+| Kitchen head tilt | −7° | 4° | −7° | −6° |
+| Shoulder selfie horizontal turn | 46° | 31° | 31° | 48° |
+| Low selfie head tilt | −13° | 2° | 1° | 5° |
+
+With the words in the final five steps, the woman in the kitchen showed a broader laugh with narrowed eyes and an open mouth. The blank frame already showed **some teeth**. The glass, sleeve and fridge also change, even with the late cue. Median similarity to six synthetic Alex portraits was .271 for blank, .270 for late and .301 for both phases on this kitchen frame. Inspect the expression in addition to those numbers.
+
+The shoulder turn approached the original horizontal angle only when described from the start. Similarity to the other portraits then fell from .358 to .257 and the expression flattened. All three kept an invented menu. On the low selfie, describing the underside of the jaw and ceiling gave the model more ceiling to draw, yet none of the three reproduced the original view up at the face. The fitted head tilt can change because either the camera or the head moved.
+
 ### What was in the Alex training data?
 
 The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.

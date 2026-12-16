@@ -190,6 +190,18 @@ python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch XC
 
 For these synthetic tests the landmark reports keep smile, jaw, blink and squint coefficients separate. Averages across the two sides can conceal a wink. Crops of the same image are a robustness check. Look at the eyes and mouth in the actual frame before interpreting a coefficient.
 
+### Can the scene supply the missing words?
+
+XB can change the expression by describing it. The user should be able to leave the request empty. [PsyPhys-Bench](https://arxiv.org/abs/2612.13820) reported stronger performance on eyelids than on detailed gaze for other Qwen3-VL sizes. [The hand bias experiment](https://arxiv.org/abs/2612.04780) showed that a model can name a held object that the person is looking away from. These are reasons to ask about visible details and accept uncertain responses.
+
+The [question trial](cue_trial.py) records tentative visual labels before querying the encoder. It uses 18 generated source images from five earlier experiments. Three of the kitchen examples share the same composition and some pictures are particularly easy. The selection includes four obvious low angles, deliberately excludes hard-to-judge angles, and contains only one visible phone. These are checks on this set with unknowns excluded. They cannot establish accuracy on unrelated images. In particular these labels record head direction relative to the viewer, not what the person is looking at. The two prose questions also need direct inspection.
+
+~~~sh
+python3 scripts/alexlab/cue_trial.py "${one[@]}" --batch QA --dry-run
+~~~
+
+This command verifies the earlier scene files, stages them in the study server's input folder and checks the crop for each. Remove `--dry-run` to run five full-frame questions with fixed answers, three repeated on a 448 px face crop, an action description and a head description. The 4B BF16 encoder uses deterministic decoding. The runner writes its text under `meta/captions/QA` and creates `cues-QA.csv` once. To reconstruct a missing table from saved answers, use `--report` with that batch. The report checks graph equality, metadata, source paths and digests before counting a response. Unsure and invalid responses both count against the number correct on labelled items.
+
 ## Open New Take
 
 The [separate research graph](new-take.json) has a 4∶5 photo crop, a request box, two seeds, a first-take preview, two optional finishing steps and an image comparison. It is an experiment on ComfyUI 0.43.0. It has no dependency on Ollama. The earlier saved workflow is unchanged.
