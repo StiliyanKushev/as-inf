@@ -165,6 +165,21 @@ Visual inspection found sunglasses on all 12 outdoor leads. One parser missed on
 
 **Working choice.** Three scene steps as a starting option, two for comparison if a dark ponytail returns. Four sometimes restores architectural detail. A pose score can conceal a changed gesture. None of these settings guarantees likeness or authorship of background details.
 
+#### Does the actual One Take interface work?
+
+I loaded [One Take](alex-one-take.json) in a browser against a separate ComfyUI 0.43 process. All 46 nodes resolved across 32 types, all four frontend exports retained the named control values, and their live schema matched the saved one. The trials used those exported graphs with the same seed 13042024. The lab runner saved intermediate stages under separate names. It omits the display-only comparison widget during API execution.
+
+All 12 jobs finished. [The independent audit](check_one.py) verified 42 PNGs, including nine exact source crops, nine exact depth maps, twelve 1088 × 1360 native files and twelve exact Lanczos reductions at 1080 × 1350. All **three** blank-request photos matched RZ at three scene steps down to the last native pixel. The runs took 28–40 seconds each on this desktop with thermal pauses inside the sampler and a separate 35-second gap between jobs. This is a wiring and repeatability result.
+
+The short requests still failed. The fixed-seed sheet `OU-replay.jpg` shows input, full depth with Alex off, three-step handoff with Alex and a blank request, and the same handoff plus an edit.
+
+* **Beach.** The dress stayed green when asked for deep red. Red-dominant pixels were 0.0% and 0.4% in the top and bottom samples. The flag changed. A red garment in the background was already present in the blank control.
+* **Stairs.** The top turned blue, the skirt stayed black. Blue-dominant pixels rose to 92.3% in the upper clothing region and stayed at 0% lower down. Both body landmark tracks also measured a large blue margin in the chest and zero in the skirt.
+* **Plaza.** Both parsers and visual inspection still found sunglasses. The head turned slightly. The arm missed the lifted-hand pose even with Alex off.
+* **No scene input.** The empty field yielded the bakery scene with and without Alex. A full description moved Alex to the grocery store with the requested yellow pullover and pears. See `OU-bakery.jpg`.
+
+The different outcomes in [another multi-model editing test](https://note.com/mattariyukkuri/n/na16b13810840) make the case for checking multiple samples per instruction. [LOCI](https://arxiv.org/abs/2610.31950) separates target response from unrelated changes. [Reference K/V guidance](https://arxiv.org/abs/2612.19179) measures background preservation alongside edit fidelity. Those studies use other models. For this project a different background is intentional when making a new take. A further request to change one thing should be evaluated against that **new** image as well as against the original.
+
 ### What was in the Alex training data?
 
 The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.
