@@ -79,7 +79,7 @@ def initial(image=EMPTY, *, width=1088, steps=5, seed=FIXED, request="", mode="n
 
 
 def graph(*,use_identity=True,texture=False,details="",auto=True,comparer=True,
-          subject=None,**settings):
+          subject=None,depth=None,**settings):
     g=initial(**settings)
     edit=combined("generic",texture=texture)
     for k in ("100","39","95","96","97","99"):
@@ -109,6 +109,9 @@ def graph(*,use_identity=True,texture=False,details="",auto=True,comparer=True,
         g["235"]=switch(["200",2],["100",0],["213",0])
         g["236"]=node(COMPARE,image_a=["94",0],image_b=["235",0])
         outputs.append("236")
+    if depth is not None:
+        from depth_ui import adapt
+        adapt(g,request=settings.get("request",""),**depth)
     return prune(g,outputs)
 
 
@@ -180,6 +183,8 @@ def workflow(g,spec,tag):
     for k in ("223","224","225"):
         conv[k,"noise_seed"]=FIXED
     for k in ("213","215"):
+        if k not in g:
+            continue
         conv[k,"width"]=1088
         conv[k,"height"]=1360
     panels=[
@@ -204,6 +209,10 @@ def workflow(g,spec,tag):
         panels[-1:]=[
             ("06    /    DETAILS    •    READ THE GENERATED SCENE",[0,4192,2810,536],"#535f80"),
             ("07    /    FILES    •    NATIVE AND POST",[0,4744,2810,866],"#3e6e62")]
+    if "261" in g:
+        from depth_ui import layout_and_controls
+        family+="-depth"
+        layout_and_controls(layout,panels,conv)
     out=make(g,spec,tag,layout=layout,panels=panels,family=family,converted=conv)
     # Classic LiteGraph skips labels when the opening zoom is too low.
     out["extra"]["ds"]=dict(scale=.65,offset=[112,174])
@@ -221,10 +230,13 @@ def main():
     p.add_argument("--no-comparer",action="store_true")
     p.add_argument("--scene-only",action="store_true")
     p.add_argument("--texture",action="store_true")
+    p.add_argument("--depth",action="store_true",help="Use local depth control and the photo encoder")
     p.add_argument("--subject",choices=("check eyewear","head and eyewear","outfit only","manual"))
     opt=p.parse_args()
     args=dict(width=opt.width,comparer=not opt.no_comparer,use_identity=not opt.scene_only,
               texture=opt.texture,subject=opt.subject)
+    if opt.depth:
+        args["depth"]={}
     if opt.scene:
         args["image"]=SCENES[opt.scene]
     g=graph(**args)

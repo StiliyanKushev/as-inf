@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from .brief import FinishPrompt, SubjectPrompt, TakePrompt, TakeSettings
+from .depth import DepthPrompt, DepthSettings, DepthSmall
 from .texture import LumaTexture
 from .odds import KleinOdds
 
@@ -179,6 +180,8 @@ class ShadowExposure:
 
 
 NODE_CLASS_MAPPINGS={"ASInfTakeSettings":TakeSettings,"ASInfTakePrompt":TakePrompt,
+                     "ASInfDepthSmall":DepthSmall,"ASInfDepthSettings":DepthSettings,
+                     "ASInfDepthPrompt":DepthPrompt,
                      "ASInfLumaTexture":LumaTexture,
                      "ASInfKleinOdds":KleinOdds,
                      "ASInfSubjectPrompt":SubjectPrompt,"ASInfSubjectView":SubjectView,
@@ -186,6 +189,9 @@ NODE_CLASS_MAPPINGS={"ASInfTakeSettings":TakeSettings,"ASInfTakePrompt":TakeProm
                      "ASInfKeepScene":KeepScene,"ASInfStoredPixels":StoredPixels,
                      "ASInfEdgeControl":EdgeControl,"ASInfShadowExposure":ShadowExposure}
 NODE_DISPLAY_NAME_MAPPINGS={"ASInfTakeSettings":"AlexLab · Scene settings",
+                            "ASInfDepthSmall":"AlexLab · Estimate scene depth",
+                            "ASInfDepthSettings":"AlexLab · Depth settings",
+                            "ASInfDepthPrompt":"AlexLab · Photo and request",
                             "ASInfLumaTexture":"AlexLab · Dim room texture study",
                             "ASInfKleinOdds":"AlexLab · Klein portrait timing study",
                             "ASInfSubjectPrompt":"AlexLab · Read generated scene",

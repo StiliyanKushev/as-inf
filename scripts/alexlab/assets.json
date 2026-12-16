@@ -1,4 +1,28 @@
 {
+  "snapshot05": {
+    "repo": "uzumix/krea2_realisticSnapshot",
+    "revision": "28c06ccb14ffaa358d15aa3b5065b3eb3e5b5a1e",
+    "path": "RealisticSnapshotKrea2.safetensors",
+    "bytes": 228587720,
+    "sha256": "dfd67eb881bec4caeb9409e5b7c127adcb9fb724e6007e1e77165af51e6f908d",
+    "destination": "loras/RealisticSnapshotKrea2.safetensors"
+  },
+  "casual2": {
+    "repo": "yannikrhl/candid_snap_krea2_v2",
+    "revision": "c2ad14d6c62f039727f392a953b45ad4d690851e",
+    "path": "candid_snap_krea2_v2.safetensors",
+    "bytes": 234702976,
+    "sha256": "cca51103c5183ecf229df990aad7f4031c63990d1a271e5f774bee53c56f172e",
+    "destination": "loras/candid_snap_krea2_v2.safetensors"
+  },
+  "mobile2": {
+    "repo": "RunningHubAI/rh-krea2-mobile-snapshot-v2-lora",
+    "revision": "5928bb7b6707f6f4a861c64be16a82f48526e031",
+    "path": "krea2-mobile-snapshot-v2.safetensors",
+    "bytes": 228587400,
+    "sha256": "e3dbd655f33c9d9ebf9df9d8842ea4a84840a881ed66f07e8e1a3194bf9a093b",
+    "destination": "loras/krea2-mobile-snapshot-v2.safetensors"
+  },
   "distill256": {
     "repo": "Kutches/Kr3a",
     "revision": "078749da4db0426964ce714399c78e21b2997968",

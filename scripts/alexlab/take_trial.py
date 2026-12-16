@@ -16,9 +16,9 @@ SCENARIOS=(*SCENES,"generic")
 CROPS=("crop_x","crop_y","crop_w","crop_h")
 
 
-def checked_export(data,scene,*,subject=None):
+def checked_export(data,scene,*,subject=None,depth=None):
     """Only allow graphs from take_ui.py. Never replay arbitrary API exports."""
-    expected=take_ui.graph(image=SCENES.get(scene,take_ui.EMPTY),subject=subject)
+    expected=take_ui.graph(image=SCENES.get(scene,take_ui.EMPTY),subject=subject,depth=depth)
     graph=deepcopy(data)
     for n in graph.values():
         n.pop("_meta",None)
@@ -46,10 +46,16 @@ def options(suite,scene):
     if suite=="detail":
         for variant in ("check","head","head_z"):
             yield variant,True,variant=="head_z","krea_vae"
-    elif suite=="check":
+    elif suite in ("check","depth"):
         yield "disabled",False,False,"krea_vae"
         yield "alex",True,False,"krea_vae"
         yield "alex_z",True,True,"krea_vae"
+    elif suite=="change":
+        if scene=="generic":
+            yield "whole",True,False,"krea_vae"
+        else:
+            for name in ("alone","extra","shorter"):
+                yield name,True,False,"krea_vae"
     elif suite=="decode":
         for key in ("texture","wan"):
             for z in (False,True):
@@ -68,6 +74,18 @@ def trial(graph,scene,variant,identity,z,decoder,lab):
     g["90"]["inputs"]["switch"]=z
     if variant in ("head","head_z"):
         g["232"]["inputs"]["read_scene"]="head and eyewear"
+    if variant in ("whole","alone","extra","shorter"):
+        request={"generic":"A casual phone photo in a grocery shop. An adult woman with light brown "
+                           "hair in a yellow pullover is looking at the price of pears. The fluorescent "
+                           "lights are reflected on the fruit and the counter. A few customers queue.",
+                 "beach":"Her entire dress is deep red, including both long sleeves.",
+                 "plaza":"Her face is bare and both eyes are visible, looking down. Remove her sunglasses.",
+                 "stairs":"She wears a cobalt blue long-sleeved dress."}[scene]
+        g["202"]["inputs"]["request"]=request
+        if variant=="alone":
+            g["202"]["inputs"]["instruction"]="request alone"
+        if variant=="shorter":
+            g["203"]["inputs"]["depth_steps"]=5
     if decoder!="krea_vae":
         g["240"]=node("VAELoader",vae_name=asset(decoder+"_vae"))
         g["227"]["inputs"]["vae"]=["240",0]
@@ -88,6 +106,8 @@ def trial(graph,scene,variant,identity,z,decoder,lab):
     stages={"scene":["100",0],"final":["234",0],"post":["94",0]}
     if scene!="generic":
         stages["source"]=["200",0]
+        if "261" in g:
+            stages.update(depth=["261",0],scaled=["260",0])
     extra=["222","236"]
     if identity:
         g["241"]=node("PreviewAny",source=["232",0])
@@ -105,7 +125,7 @@ def main():
     p.add_argument("--lab",type=Path,required=True)
     p.add_argument("--root",type=Path,required=True,help="Folder with ComfyUI input/")
     p.add_argument("--base-url",default="http://127.0.0.1:18319")
-    p.add_argument("--suite",choices=["check","decode","manual","detail"],required=True)
+    p.add_argument("--suite",choices=["check","decode","manual","detail","depth","change"],required=True)
     p.add_argument("--scenes",choices=SCENARIOS,nargs="+",default=list(SCENES))
     p.add_argument("--batch",required=True)
     p.add_argument("--limit",type=int,default=12)
@@ -116,10 +136,12 @@ def main():
     lab=args.lab.resolve()
     cases=[]
     for scene in args.scenes:
-        details=args.suite=="detail"
-        family="detail" if details else "take"
+        depth=args.suite in ("depth","change")
+        details=args.suite=="detail" or depth
+        family="depth" if depth else "detail" if details else "take"
         path=lab/"meta"/f"export-{family}-{scene}.json"
-        g=checked_export(json.loads(path.read_text()),scene,subject="check eyewear" if details else None)
+        g=checked_export(json.loads(path.read_text()),scene,subject="check eyewear" if details else None,
+                         depth={} if depth else None)
         images=[g["105"]["inputs"]["image"]]
         if scene!="generic":
             images.append(SCENES[scene])

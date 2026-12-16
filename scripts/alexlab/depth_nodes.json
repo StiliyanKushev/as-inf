@@ -1,0 +1,1078 @@
+{
+  "ASInfDepthPrompt": {
+    "inputs": {
+      "has_reference": [
+        "BOOLEAN",
+        false
+      ],
+      "instruction": [
+        "COMBO",
+        false
+      ],
+      "request": [
+        "STRING",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "scene_text",
+        "STRING"
+      ]
+    ]
+  },
+  "ASInfDepthSettings": {
+    "inputs": {
+      "strength": [
+        "FLOAT",
+        false
+      ],
+      "depth_steps": [
+        "INT",
+        false
+      ],
+      "size": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "strength",
+        "FLOAT"
+      ],
+      [
+        "release_step",
+        "INT"
+      ],
+      [
+        "width",
+        "INT"
+      ],
+      [
+        "height",
+        "INT"
+      ],
+      [
+        "all_steps",
+        "BOOLEAN"
+      ]
+    ]
+  },
+  "ASInfDepthSmall": {
+    "inputs": {
+      "image": [
+        "IMAGE",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "near_white",
+        "IMAGE"
+      ]
+    ]
+  },
+  "ASInfEdgeControl": {
+    "inputs": {
+      "image": [
+        "IMAGE",
+        false
+      ],
+      "mode": [
+        "COMBO",
+        false
+      ],
+      "radius": [
+        "FLOAT",
+        false
+      ],
+      "amount": [
+        "FLOAT",
+        false
+      ],
+      "protect": [
+        "MASK",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "image",
+        "IMAGE"
+      ],
+      [
+        "influence",
+        "MASK"
+      ]
+    ]
+  },
+  "ASInfKeepScene": {
+    "inputs": {
+      "scene": [
+        "IMAGE",
+        false
+      ],
+      "edited": [
+        "IMAGE",
+        false
+      ],
+      "context_colour": [
+        "FLOAT",
+        false
+      ],
+      "edge_px": [
+        "INT",
+        false
+      ],
+      "manual_mask": [
+        "MASK",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "image",
+        "IMAGE"
+      ],
+      [
+        "edit_area",
+        "MASK"
+      ]
+    ]
+  },
+  "ASInfOptionalReferenceCropSRGB4x5": {
+    "inputs": {
+      "image": [
+        "COMBO",
+        false
+      ],
+      "crop_x": [
+        "FLOAT",
+        false
+      ],
+      "crop_y": [
+        "FLOAT",
+        false
+      ],
+      "crop_w": [
+        "FLOAT",
+        false
+      ],
+      "crop_h": [
+        "FLOAT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "image",
+        "IMAGE"
+      ],
+      [
+        "mask",
+        "MASK"
+      ],
+      [
+        "has_reference",
+        "BOOLEAN"
+      ]
+    ]
+  },
+  "ASInfShadowExposure": {
+    "inputs": {
+      "image": [
+        "IMAGE",
+        false
+      ],
+      "mode": [
+        "COMBO",
+        false
+      ],
+      "stops": [
+        "FLOAT",
+        false
+      ],
+      "radius": [
+        "INT",
+        false
+      ],
+      "mask": [
+        "MASK",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "image",
+        "IMAGE"
+      ],
+      [
+        "influence",
+        "MASK"
+      ]
+    ]
+  },
+  "ASInfStoredPixels": {
+    "inputs": {
+      "image": [
+        "IMAGE",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ]
+  },
+  "ASInfSubjectPrompt": {
+    "inputs": {
+      "caption": [
+        "STRING",
+        false
+      ],
+      "eyewear": [
+        "STRING",
+        false
+      ],
+      "head": [
+        "STRING",
+        false
+      ],
+      "read_scene": [
+        "COMBO",
+        false
+      ],
+      "details": [
+        "STRING",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "identity_text",
+        "STRING"
+      ]
+    ]
+  },
+  "ASInfSubjectView": {
+    "inputs": {
+      "image": [
+        "IMAGE",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "head_view",
+        "IMAGE"
+      ]
+    ]
+  },
+  "CFGGuider": {
+    "inputs": {
+      "model": [
+        "MODEL",
+        false
+      ],
+      "positive": [
+        "CONDITIONING",
+        false
+      ],
+      "negative": [
+        "CONDITIONING",
+        false
+      ],
+      "cfg": [
+        "FLOAT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "GUIDER",
+        "GUIDER"
+      ]
+    ]
+  },
+  "CLIPLoader": {
+    "inputs": {
+      "clip_name": [
+        "COMBO",
+        false
+      ],
+      "type": [
+        "COMBO",
+        false
+      ],
+      "device": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "CLIP",
+        "CLIP"
+      ]
+    ]
+  },
+  "CLIPTextEncode": {
+    "inputs": {
+      "text": [
+        "STRING",
+        false
+      ],
+      "clip": [
+        "CLIP",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "CONDITIONING",
+        "CONDITIONING"
+      ]
+    ]
+  },
+  "ComfySwitchNode": {
+    "inputs": {
+      "switch": [
+        "BOOLEAN",
+        false
+      ],
+      "on_false": [
+        "COMFY_MATCHTYPE_V3",
+        false
+      ],
+      "on_true": [
+        "COMFY_MATCHTYPE_V3",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "output",
+        "COMFY_MATCHTYPE_V3"
+      ]
+    ]
+  },
+  "EmptyFlux2LatentImage": {
+    "inputs": {
+      "width": [
+        "INT",
+        false
+      ],
+      "height": [
+        "INT",
+        false
+      ],
+      "batch_size": [
+        "INT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "LATENT",
+        "LATENT"
+      ]
+    ]
+  },
+  "EmptySD3LatentImage": {
+    "inputs": {
+      "width": [
+        "INT",
+        false
+      ],
+      "height": [
+        "INT",
+        false
+      ],
+      "batch_size": [
+        "INT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "LATENT",
+        "LATENT"
+      ]
+    ]
+  },
+  "Flux2Scheduler": {
+    "inputs": {
+      "steps": [
+        "INT",
+        false
+      ],
+      "width": [
+        "INT",
+        false
+      ],
+      "height": [
+        "INT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "SIGMAS",
+        "SIGMAS"
+      ]
+    ]
+  },
+  "Image Comparer (rgthree)": {
+    "inputs": {
+      "image_a": [
+        "IMAGE",
+        false
+      ],
+      "image_b": [
+        "IMAGE",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "images",
+        "IMAGE"
+      ]
+    ]
+  },
+  "ImageCrop": {
+    "inputs": {
+      "image": [
+        "IMAGE",
+        false
+      ],
+      "width": [
+        "INT",
+        false
+      ],
+      "height": [
+        "INT",
+        false
+      ],
+      "x": [
+        "INT",
+        false
+      ],
+      "y": [
+        "INT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ]
+  },
+  "ImageScale": {
+    "inputs": {
+      "image": [
+        "IMAGE",
+        false
+      ],
+      "upscale_method": [
+        "COMBO",
+        false
+      ],
+      "width": [
+        "INT",
+        false
+      ],
+      "height": [
+        "INT",
+        false
+      ],
+      "crop": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ]
+  },
+  "ImageScaleToTotalPixels": {
+    "inputs": {
+      "image": [
+        "IMAGE",
+        false
+      ],
+      "upscale_method": [
+        "COMBO",
+        false
+      ],
+      "megapixels": [
+        "FLOAT",
+        false
+      ],
+      "resolution_steps": [
+        "INT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ]
+  },
+  "KSampler": {
+    "inputs": {
+      "model": [
+        "MODEL",
+        false
+      ],
+      "seed": [
+        "INT",
+        true
+      ],
+      "steps": [
+        "INT",
+        false
+      ],
+      "cfg": [
+        "FLOAT",
+        false
+      ],
+      "sampler_name": [
+        "COMBO",
+        false
+      ],
+      "scheduler": [
+        "COMBO",
+        false
+      ],
+      "positive": [
+        "CONDITIONING",
+        false
+      ],
+      "negative": [
+        "CONDITIONING",
+        false
+      ],
+      "latent_image": [
+        "LATENT",
+        false
+      ],
+      "denoise": [
+        "FLOAT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "LATENT",
+        "LATENT"
+      ]
+    ]
+  },
+  "KSamplerAdvanced": {
+    "inputs": {
+      "model": [
+        "MODEL",
+        false
+      ],
+      "add_noise": [
+        "COMBO",
+        false
+      ],
+      "noise_seed": [
+        "INT",
+        true
+      ],
+      "steps": [
+        "INT",
+        false
+      ],
+      "cfg": [
+        "FLOAT",
+        false
+      ],
+      "sampler_name": [
+        "COMBO",
+        false
+      ],
+      "scheduler": [
+        "COMBO",
+        false
+      ],
+      "positive": [
+        "CONDITIONING",
+        false
+      ],
+      "negative": [
+        "CONDITIONING",
+        false
+      ],
+      "latent_image": [
+        "LATENT",
+        false
+      ],
+      "start_at_step": [
+        "INT",
+        false
+      ],
+      "end_at_step": [
+        "INT",
+        false
+      ],
+      "return_with_leftover_noise": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "LATENT",
+        "LATENT"
+      ]
+    ]
+  },
+  "KSamplerSelect": {
+    "inputs": {
+      "sampler_name": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "SAMPLER",
+        "SAMPLER"
+      ]
+    ]
+  },
+  "Krea2ControlApply": {
+    "inputs": {
+      "model": [
+        "MODEL",
+        false
+      ],
+      "control_latent": [
+        "LATENT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "MODEL",
+        "MODEL"
+      ]
+    ]
+  },
+  "Krea2ControlImageEncode": {
+    "inputs": {
+      "control_image": [
+        "IMAGE",
+        false
+      ],
+      "vae": [
+        "VAE",
+        false
+      ],
+      "resize": [
+        "COMBO",
+        false
+      ],
+      "upscale_method": [
+        "COMBO",
+        false
+      ],
+      "crop": [
+        "COMBO",
+        false
+      ],
+      "channel_mode": [
+        "COMBO",
+        false
+      ],
+      "normalize": [
+        "COMBO",
+        false
+      ],
+      "invert": [
+        "BOOLEAN",
+        false
+      ],
+      "batch_mode": [
+        "COMBO",
+        false
+      ],
+      "latent": [
+        "LATENT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "control_latent",
+        "LATENT"
+      ],
+      [
+        "encoded_control_image",
+        "IMAGE"
+      ]
+    ]
+  },
+  "Krea2ControlLoRALoader": {
+    "inputs": {
+      "model": [
+        "MODEL",
+        false
+      ],
+      "lora_name": [
+        "COMBO",
+        false
+      ],
+      "strength": [
+        "FLOAT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "MODEL",
+        "MODEL"
+      ]
+    ]
+  },
+  "Krea2EditGroundedEncode": {
+    "inputs": {
+      "clip": [
+        "CLIP",
+        false
+      ],
+      "prompt": [
+        "STRING",
+        false
+      ],
+      "image": [
+        "IMAGE",
+        false
+      ],
+      "image_b": [
+        "IMAGE",
+        false
+      ],
+      "grounding_px": [
+        "INT",
+        false
+      ],
+      "system_prompt": [
+        "STRING",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "CONDITIONING",
+        "CONDITIONING"
+      ]
+    ]
+  },
+  "LoadImage": {
+    "inputs": {
+      "image": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ],
+      [
+        "MASK",
+        "MASK"
+      ]
+    ]
+  },
+  "ModelSamplingAuraFlow": {
+    "inputs": {
+      "model": [
+        "MODEL",
+        false
+      ],
+      "shift": [
+        "FLOAT",
+        false
+      ],
+      "sampling": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "MODEL",
+        "MODEL"
+      ]
+    ]
+  },
+  "PreviewAny": {
+    "inputs": {
+      "source": [
+        "*",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "STRING",
+        "STRING"
+      ]
+    ]
+  },
+  "PrimitiveBoolean": {
+    "inputs": {
+      "value": [
+        "BOOLEAN",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "BOOLEAN",
+        "BOOLEAN"
+      ]
+    ]
+  },
+  "PrimitiveInt": {
+    "inputs": {
+      "value": [
+        "INT",
+        true
+      ]
+    },
+    "outputs": [
+      [
+        "INT",
+        "INT"
+      ]
+    ]
+  },
+  "RandomNoise": {
+    "inputs": {
+      "noise_seed": [
+        "INT",
+        true
+      ]
+    },
+    "outputs": [
+      [
+        "NOISE",
+        "NOISE"
+      ]
+    ]
+  },
+  "ReferenceLatent": {
+    "inputs": {
+      "conditioning": [
+        "CONDITIONING",
+        false
+      ],
+      "latent": [
+        "LATENT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "CONDITIONING",
+        "CONDITIONING"
+      ]
+    ]
+  },
+  "SamplerCustomAdvanced": {
+    "inputs": {
+      "noise": [
+        "NOISE",
+        false
+      ],
+      "guider": [
+        "GUIDER",
+        false
+      ],
+      "sampler": [
+        "SAMPLER",
+        false
+      ],
+      "sigmas": [
+        "SIGMAS",
+        false
+      ],
+      "latent_image": [
+        "LATENT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "output",
+        "LATENT"
+      ],
+      [
+        "denoised_output",
+        "LATENT"
+      ]
+    ]
+  },
+  "SaveImage": {
+    "inputs": {
+      "images": [
+        "IMAGE",
+        false
+      ],
+      "filename_prefix": [
+        "STRING",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "images",
+        "IMAGE"
+      ]
+    ]
+  },
+  "TextGenerate": {
+    "inputs": {
+      "clip": [
+        "CLIP",
+        false
+      ],
+      "prompt": [
+        "STRING",
+        false
+      ],
+      "max_length": [
+        "INT",
+        false
+      ],
+      "sampling_mode": [
+        "COMFY_DYNAMICCOMBO_V3",
+        false
+      ],
+      "image": [
+        "IMAGE",
+        false
+      ],
+      "video": [
+        "IMAGE",
+        false
+      ],
+      "audio": [
+        "AUDIO",
+        false
+      ],
+      "thinking": [
+        "BOOLEAN",
+        false
+      ],
+      "use_default_template": [
+        "BOOLEAN",
+        false
+      ],
+      "mtp": [
+        "COMBO",
+        false
+      ],
+      "system_prompt": [
+        "STRING",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "generated_text",
+        "STRING"
+      ],
+      [
+        "thinking",
+        "STRING"
+      ]
+    ]
+  },
+  "UNETLoader": {
+    "inputs": {
+      "unet_name": [
+        "COMBO",
+        false
+      ],
+      "weight_dtype": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "MODEL",
+        "MODEL"
+      ]
+    ]
+  },
+  "VAEDecode": {
+    "inputs": {
+      "samples": [
+        "LATENT",
+        false
+      ],
+      "vae": [
+        "VAE",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ]
+  },
+  "VAEEncode": {
+    "inputs": {
+      "pixels": [
+        "IMAGE",
+        false
+      ],
+      "vae": [
+        "VAE",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "LATENT",
+        "LATENT"
+      ]
+    ]
+  },
+  "VAELoader": {
+    "inputs": {
+      "vae_name": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "VAE",
+        "VAE"
+      ]
+    ]
+  }
+}

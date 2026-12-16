@@ -98,7 +98,7 @@ def make(graph, spec, tag, *, layout=LAYOUT, panels=None, family="klein-finish",
         props={"Node name for S&R":typ}
         if typ=="Image Comparer (rgthree)":
             props.update(cnr_id="rgthree-comfy",comparer_mode="Slide")
-        elif not typ.startswith(("ASInf","Krea2Edit")):
+        elif not typ.startswith(("ASInf","Krea2Edit","Krea2Control")):
             props["cnr_id"]="comfy-core"
         outs=[dict(name=name,type=output_type(key,j),links=[])
               for j,(name,_) in enumerate(spec[typ]["outputs"])]

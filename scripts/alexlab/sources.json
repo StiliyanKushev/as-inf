@@ -2632,5 +2632,107 @@
     "level": "Decoder developer example and criticism",
     "finding": "The author presents sharper details in a modified Qwen decoder. Replies specifically ask for a direct Wan 2.1 comparison and question whether the differences are visible at viewing size.",
     "test": "Leads to a same-latent decoder comparison including Wan. Order by ordinary display before inspecting magnification and numerical phase statistics."
+  },
+  {
+    "url": "https://note.com/veluna/n/n107a59a75904",
+    "level": "Five Krea examples with settings, one author's assessment",
+    "finding": "The author reports Krea 2 Turbo FP8, stock Qwen VAE, 768 by 1368, 12 Euler steps, beta and CFG 1. Examples use shared wind across hair and clothes, or tie an action to props and light from the scene. The full prompt collection is gated.",
+    "test": "Test a short shared-light clause with one environmental action against the same scene without it. Preserve model, seed, capture distance and outfit. Check attention to the setting and whether anything is touching."
+  },
+  {
+    "url": "https://note.com/aminome_ai_lab/n/na4747015497d",
+    "level": "Creator's informal experiment",
+    "finding": "For a seated adult, the author describes a social reaction with the cheeks, gaze and lean. A glass is on the table instead of up for the camera, with food at the edge and the window visible. Six face variations do not form a controlled test of expression alone.",
+    "test": "Try the moment between poses. Compare smiles using a cue about the situation, a cue about the expression, and both on the same scenes. Record whether the result faces the lens."
+  },
+  {
+    "url": "https://www.dxomark.com/the-glass-to-glass-experience-is-what-you-see-truly-what-you-truly-get-on-your-smartphone/",
+    "level": "Independent camera laboratory demonstration",
+    "finding": "Five current-at-test phones differed in luminance and colour on capture and when displaying the same files. Even lab photos showed white balance and skin-tone differences on a common display.",
+    "test": "Separate the original RGB file, transfer to a messaging client and final screen. Check the same pair on one display before changing skin hue."
+  },
+  {
+    "url": "https://www.dxomark.com/feature-focus-diving-into-the-apple-iphone-16-series-undertones-functionality/",
+    "level": "Camera laboratory test of iPhone 16 series",
+    "finding": "Tests of photographic styles measured skin on cheeks and forehead with neutral references. The undertone setting could change overall colour with little change to facial brightness.",
+    "test": "Monitor the same white object as well as skin hue, brightness and blue sky. A global colour change may harm a plausible face."
+  },
+  {
+    "url": "https://mplough.github.io/2022/03/18/iphone-sharpening.html",
+    "level": "Single-device experiment under digital zoom",
+    "finding": "Ringing on small screen lettering is evident in the author's close-range iPhone 13 Pro HEIF test. The requested 3x camera was replaced with a digital crop because of the short subject distance.",
+    "test": "Use high-contrast text as a stress check for halos. Do not copy this pattern as a universal signature of ordinary phone images."
+  },
+  {
+    "url": "https://note.com/veluna/n/n546d8f11e190",
+    "level": "Creator comparison, forty Krea pictures",
+    "finding": "Ten identity LoRAs, each tested at four framings. Close-ups and forward-facing shots did not predict side and rear views. A shared realism adapter, multiple passes and FaceDetailer also contributed.",
+    "test": "Measure direction and occlusion alongside identity. Include a small and turned head when evaluating any control introduced for frontal photos."
+  },
+  {
+    "url": "https://civarchive.com/models/3012015?modelVersionId=3512791",
+    "level": "Adapter author's account, eight matching faces",
+    "finding": "Report pairs Krea RAW BF16 with a rank-64 Turbo adapter and the phone adapter at .85, eight res_2s steps, bong_tangent and Wan 2.1 followed by an upscale. On eight pictures the reported face score changed from .765 to .771. No real-world validation on Alex.",
+    "test": "Distinguish Civitai version 3512791 from the other models. The author says the trigger is optional. Do not attribute final gallery results to the adapter alone or assume other snapshot adapters are equivalent."
+  },
+  {
+    "url": "https://app.aiflux.dev/blog/krea-2-best-samplers",
+    "level": "Hosted service's recommendations",
+    "finding": "The vendor suggests res_2s on bong_tangent for fidelity and res_multistep on simple for speed. It mentions slower generations and warns of identity drift with er_sde. The article does not show enough comparisons for an independent check.",
+    "test": "Cross the two samplers and two schedules. Keep Euler and LCM controls. Evaluate visible defects and record seconds with the same hardware and thermal policy."
+  },
+  {
+    "url": "https://civarchive.com/models/2790570?modelVersionId=3371956",
+    "level": "Adapter creator description, trade-off stated",
+    "finding": "The creator describes Casual Snapshot Realism Krea V2 as softer than V1 with changed captions and rank. The trigger in the version metadata is candid_snap. The example text on the page for V1 uses a different word.",
+    "test": "Compare V2 and a bare baseline with the same scene. Add the trigger separately. Measure loss of detail at the sides and look for changes of pose or daylight."
+  },
+  {
+    "url": "https://civarchive.com/models/2268008?modelVersionId=3084537",
+    "level": "Adapter creator description, multiple versions",
+    "finding": "Realistic Snapshot Krea 0.5 is the initial experimental port trained on a stated 600 phone images. The page also recommends 1.5 for a later full retrain, Krea 1.0.",
+    "test": "Verify file hashes against version 3084537. Avoid transferring weight recommendations across versions. Compare against the V2 Casual Snapshot adapter independently."
+  },
+  {
+    "url": "https://civarchive.com/models/2815209?modelVersionId=3175105",
+    "level": "Author report outside the training range",
+    "finding": "A shallow focus control for Krea 2 Turbo reports a small reverse effect at negative .3 even though it was not trained for negative weights.",
+    "test": "Use a deliberate positive blur as a sensitivity check only. If testing the negative direction, measure both main subject detail and distinct planes of background detail."
+  },
+  {
+    "url": "https://link.springer.com/content/pdf/10.3758/s13414-020-02080-5.pdf#page=1",
+    "level": "Dynamic smile study",
+    "finding": "The observers rated smile sequences with different onset and offset durations. Timing is part of expression authenticity in video.",
+    "test": "A still cannot measure onset timing. Inspect a still face in relation to gaze, shoulders and context. Do not infer genuine emotion from a static mouth cue."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ummd2h/krea_2_depth_controlnet_lora/",
+    "level": "Adapter author and counterexample",
+    "finding": "The release shows an object keeping its shape. A different user in the thread reported success on standing people and poorer results with more involved poses. No matched seed pair is provided.",
+    "test": "Test wrists and contact separately. The whole-body median can hide a hand tucked into a pocket."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v2vctn/been_experimenting_with_krea_2s_new_controlnet/",
+    "level": "Independent depth demo",
+    "finding": "A second Krea user reports keeping the overall composition while generating new details. The post does not give a reproducible sweep of settings.",
+    "test": "Compare fixed landmark positions and visible changes in people, lighting and details at the edges separately."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v8r9ql/krea2_controlling_posing_with_prompt_descriptors/",
+    "level": "Independent workflow example",
+    "finding": "The author describes each body part, head turn, balance and centre of gravity in separate labelled fields and gives running as an example.",
+    "test": "Compare the same spatial instruction in prose and in short labelled fields. Avoid changing lens or lighting at the same time."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xn145z/i_trained_and_released_a_pose_control_lora_for/",
+    "level": "Author discussion and release notes",
+    "finding": "The developer separates model loading from sampling in version 1.1.0 and describes deliberately including difficult poses and groups in training.",
+    "test": "Identify the exact adapter and loader when reproducing a pose report. Depth, trained keypoints and prompt coordinates use different information."
+  },
+  {
+    "url": "https://huggingface.co/darask0/Krea-2-color-depth-control",
+    "level": "Third-party model card, indexed copy only",
+    "finding": "This adapter uses a region map with categorical colours and a depth map. The examples include mannequin poses and illustrated page layouts. The live public model endpoint returned 401 during this review.",
+    "test": "Keep regional control distinct from preserving the colours of an actual photograph. No weights were installed for this entry."
   }
 ]

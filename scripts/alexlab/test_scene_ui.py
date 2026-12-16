@@ -7,11 +7,62 @@ import unittest
 
 
 class Brief(unittest.TestCase):
+    def test_native_protection_and_post_copy(self):
+        import numpy as np
+        from PIL import Image
+        from check_take import check_pixels
+        scene=np.zeros((10,8,3),np.uint8)
+        mask=scene.copy()
+        mask[2:4,3:5]=255
+        final=scene.copy()
+        final[2:4,3:5]=170
+        post=np.array(Image.fromarray(final).resize((4,5),Image.Resampling.LANCZOS))
+        sizes=dict(size=(4,5))
+        self.assertEqual(check_pixels(scene,final,post,mask,**sizes)["changed_native"],4)
+        self.assertEqual(check_pixels(scene,scene,np.zeros_like(post),**sizes)["protected_pct"],100)
+        with self.assertRaisesRegex(ValueError,"outside"):
+            check_pixels(scene,final,post,**sizes)
+        for invalid in (scene,mask+1,mask[:,:4]):
+            with self.assertRaises(ValueError):
+                check_pixels(scene,final,post,invalid,**sizes)
+        with self.assertRaisesRegex(ValueError,"Post"):
+            check_pixels(scene,final,np.zeros_like(post),mask,**sizes)
+        final[0,0,1]=1
+        with self.assertRaisesRegex(ValueError,"outside"):
+            check_pixels(scene,final,post,mask,**sizes)
+
     def setUp(self):
         sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
         self.addCleanup(sys.path.pop,0)
         from custom_nodes.as_inf_scene_lock import brief
         self.b=brief
+
+    def test_local_depth(self):
+        from assets import TABLE
+        from recipes import VISION_BRIEF
+        from custom_nodes.as_inf_scene_lock import depth
+        self.assertEqual(depth.BRIEF,VISION_BRIEF)
+        for key in ("dav2","dav2_cfg","dav2_pp"):
+            item=TABLE[key]
+            self.assertEqual(depth.WEIGHTS[Path(item["destination"]).name],item["sha256"])
+        q=depth.DepthPrompt()
+        self.assertEqual(q.compose(False,"new take","scene "),("scene",))
+        self.assertIn("bakery",q.compose(False,"request alone"," ")[0])
+        self.assertEqual(q.compose(True,"new take",""),(VISION_BRIEF,))
+        self.assertEqual(q.compose(True,"request alone",""),("",))
+        self.assertEqual(q.compose(True,"new take"," Dress."),(VISION_BRIEF+" Dress.",))
+        ctrl=depth.DepthSettings()
+        for n in (1,5,8):
+            self.assertEqual(ctrl.prepare(1.,n,"1088 × 1360"),(1.,n,1088,1360,n==8))
+        for n in (-1,False,9,1.5):
+            self.assertRaises(ValueError,ctrl.prepare,1.,n,"1088 × 1360")
+        for strength in (0,-.5,float("nan"),1.4,True):
+            self.assertRaises(ValueError,ctrl.prepare,strength,8,"1088 × 1360")
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)
+            self.assertRaises(FileNotFoundError,depth.verify,path)
+            (path/"model.safetensors").write_text("stale")
+            self.assertRaises(ValueError,depth.verify,path)
 
     def test_caption_switch(self):
         p=self.b.TakePrompt()
@@ -137,6 +188,38 @@ class TakeGraph(unittest.TestCase):
                 c,d=later["size"]
                 self.assertTrue(x+w<=a or a+c<=x or y+h+28<=b or b+d+28<=y,
                                 (node["id"],later["id"]))
+
+    def test_depth_workflow(self):
+        from runner import graph_from_ui
+        from take_trial import checked_export,options,trial
+        spec=json.loads(Path(self.module.__file__).with_name("depth_nodes.json").read_text())
+        for compare in (True,False):
+            for n in (5,8):
+                settings={"steps":n}
+                g=self.module.graph(subject="check eyewear",depth=settings,comparer=compare)
+                ui=self.module.workflow(g,spec,"generic")
+                self.check_layout(ui)
+                self.assertEqual(graph_from_ui(ui),g)
+                self.assertEqual(g["218"]["inputs"]["image"],["200",0])
+                self.assertNotIn("201",g)
+                self.assertEqual(g["203"]["inputs"]["depth_steps"],n)
+                self.assertEqual(g["265"]["inputs"]["model"],["264",0])
+                self.assertEqual(g["224"]["inputs"]["positive"],["218",0])
+                self.assertEqual(g["224"]["inputs"]["model"],["210",0])
+                self.assertEqual(g["265"]["inputs"]["positive"],["218",0])
+                self.assertEqual(g["265"]["inputs"]["latent_image"],["215",0])
+                self.assertEqual(g["226"]["inputs"]["on_false"],["225",0])
+                self.assertEqual(g["266"]["inputs"]["on_true"],["265",0])
+                self.assertEqual(g["266"]["inputs"]["on_false"],["224",0])
+                if compare:
+                    self.assertEqual(g,checked_export(g,"generic",subject="check eyewear",depth=settings))
+                    self.assertRaises(ValueError,checked_export,g,"generic",subject="check eyewear")
+        for scene in ("generic","stairs","plaza","beach"):
+            for plan in options("change",scene):
+                out,stages,_=trial(g,scene,*plan,None)
+                self.assertTrue(out["202"]["inputs"]["request"])
+                self.assertEqual("depth" in stages,scene!="generic")
+                self.assertEqual(out["203"]["inputs"]["depth_steps"],5 if plan[0]=="shorter" else 8)
 
     def test_browser_export(self):
         from take_trial import checked_export,options,trial

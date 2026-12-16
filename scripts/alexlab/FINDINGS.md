@@ -308,6 +308,37 @@ At strength 1 with a short request there were 1, 0 and 0 matching side tiles in 
 
 **The plaza hand exposes a limitation.** The short request at depth 1 leaves a hand in a pocket instead of near the shoulder. The two estimators measure 14.8% and 18.9% of width at that wrist despite a good median across the whole body. Describing the arm gets the wrist closer at 7.1% and 5.4%. It still misses the shoulder. At the beach we have only one wrist in common with the source in Full and neither in Heavy. Do not conclude that both hands match. A [separate discussion of the depth model](https://www.reddit.com/r/StableDiffusion/comments/1v4a1t8/krea_2_depth_lora_first_impressions_how_to_get/) also reports inconsistent limbs in Turbo and suggests ending the depth control early.
 
+#### What if the depth signal stops early?
+
+DT uses the same single seed as DV. In the first three columns Turbo runs eight Euler steps. The first column is a two plus six split with depth on throughout. The next two switch the depth adapter off for the last three or six steps while keeping the photo in the vision encoder. The last three columns use a separate ten-step schedule starting with RAW and ending with RAW plus the rank-256 Turbo adapter. These columns report the median Full displacement as a percentage of the frame width.
+
+| Scene | All eight | First five | First two | RAW start without depth | RAW two with depth | RAW three with depth |
+|---|---:|---:|---:|---:|---:|---:|
+| Beach | 2.91 | 3.09 | 3.69 | 12.48 | 4.42 | 3.07 |
+| Plaza | 2.27 | 2.02 | 3.41 | 7.33 | 4.74 | 2.54 |
+| Stairs | 1.48 | 1.83 | 1.88 | 16.11 | 5.04 | 3.77 |
+
+Two steps were sufficient for the approximate body outline here. At the plaza, the left wrist error fell from 15.1 to 6.5 but the right rose from 0.6 to 8.2, and she looked up and away. Five and eight kept her hand in a pocket. The beach median lightness went from 44.4 with eight to 51.0 with two, the dress getting noticeably lighter. The stairs median rose from 8.1 to 13.0. Neither number guarantees the right illumination on her face.
+
+The [community suggestion](https://www.reddit.com/r/StableDiffusion/comments/1v4a1t8/krea_2_depth_lora_first_impressions_how_to_get/) to start with RAW did move the figure much closer to the right place compared with the RAW start alone. It also changed skin, fabrics and accessories. Check the right corner and rail on the three-step stairs result and the strap arrangement at the beach. The switch from two to three also changes the length of the RAW stage. It is not a pure depth comparison.
+
+The split control was visually close to the uninterrupted DV scene. Its mean absolute RGB differences were 2.69, 2.78 and 1.56 levels out of 255 at the beach, plaza and stairs. Treat small shifts on this scale cautiously. The [depth workflow](new-take-depth.json) uses the single uninterrupted sampler for eight steps to preserve the original comparison.
+
+#### Can we run it from the ComfyUI control panel?
+
+DI uses [New Take with depth](new-take-depth.json) on the guarded desktop instance. The 76-node graph regenerated from the live schema was identical to the stored file. The browser exported all four inputs with valid crop values. The test runner checked those exports before changing the two toggles, instrumenting the outputs and running the resulting graphs. There were 12 successful runs and 83 intermediate or final files. Each row has **one seed**. The first three rows used a blank request with a reference. The fourth left both fields blank.
+
+| Scene | Native frame outside the head edit, Alex / Alex with Z | Alex reference similarity, scene / Alex / Alex with Z |
+|---|---:|---:|
+| Beach | 94.0% / 95.2% | .288 / .520 / .250 |
+| Plaza | 95.1% / 95.1% | .287 / .436 / .243 |
+| Stairs | 96.9% / 96.8% | .284 / .662 / .428 |
+| Bakery | 98.4% / 98.3% | .137 / .272 / .083 |
+
+The [audit](check_take.py) reproduced all nine crops, depth maps and DV first takes at pixel precision. All four disabled native outputs matched their scenes. No pixel changed outside the saved edit masks on the eight edited native outputs. All 12 posting copies were byte-for-byte identical in decoded RGB to the Lanczos reduction from 1088 × 1360 to 1080 × 1350.
+
+The right column is a similarity diagnostic against held-out synthetic views. The face in the bakery measured only about 63 pixels wide. Eyewear and angle affect these values. The texture pass changed the face noticeably, especially the lips at the beach and the eyes on the stairs. The glasses stayed visible at the beach, plaza and bakery and absent on the stairs. The shape of the frames changed. In the bakery picture her face turned about 21° toward the camera after the edit. The automatic description called both the beach and bakery expressions neutral. The slight smile at the stairs was correctly described but weakened in the direct Alex result. This leaves an expression problem even with a correct caption.
+
 ### Repeating the split in other places
 
 J2 holds the 1024 × 1280 canvas and seed 27012026 fixed. Values count direct matches among up to 96 side patches at 640 pixels wide. This diagnostic can miss a person whose clothing, face or position has changed. A high count can include repeated architecture. The steps count how long the reference stays active, out of eight. They do not express a similarity percentage.

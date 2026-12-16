@@ -186,7 +186,7 @@ class Trials(unittest.TestCase):
         for suite, make in {**SUITES, "ablate": ablations, "transfer": transfer,
                             "wearing": wearing, "composition": composition}.items():
             for scene in PHRASES:
-                if suite in ("action","contact","unposed","diversity"):
+                if suite in ("action","contact","unposed","diversity","snapshots"):
                     continue
                 if suite in ("observer","reference_words") and scene != "beach":
                     continue
@@ -827,6 +827,27 @@ class Trials(unittest.TestCase):
             self.assertEqual(sd["early"]["721"]["inputs"]["model"],["748",0])
             self.assertEqual(sd["early"]["748"]["inputs"]["lora_name"],asset("sda"))
             self.assertEqual(sd["off"]["721"]["inputs"]["model"],["10",0])
+
+    def test_candid_and_samplers(self):
+        def cases(suite,scene):
+            return {k:stage_graph(g,"test",out)[0] for k,g,out,_ in
+                    SUITES[suite](self.base,DEFAULT_OLD,scene,27012026)}
+        for scene in ("kitchen","bakery","shop"):
+            runs=cases("snapshots",scene)
+            self.assertEqual(len(runs),6)
+            self.assertEqual(runs["bare"],cases("action",scene)["action"])
+            self.assertEqual(runs["v2_word"]["30"],runs["word"]["30"])
+            self.assertEqual(runs["v2_word"]["748"],runs["v2"]["748"])
+            self.assertEqual(runs["snap05"]["30"],runs["v2"]["30"])
+            self.assertNotIn("748",runs["word"])
+        for scene in PHRASES:
+            rows=cases("res_samplers",scene)
+            self.assertEqual(rows["euler"],cases("vision_only",scene)["short"])
+            for name,graph in rows.items():
+                self.assertEqual(graph["32"],rows["euler"]["32"])
+                self.assertEqual(graph["36"]["inputs"]["steps"],8)
+                self.assertEqual(graph["36"]["inputs"]["scheduler"],
+                                 "bong_tangent" if name.endswith("_bong") else "simple")
 
     def test_depth_conditioning(self):
         from depth_trial import make,MODES

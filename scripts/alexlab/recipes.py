@@ -737,6 +737,33 @@ def action(template,old,scene,seed):
         yield scene_only(label,txt(template,scene,seed,prompt=text))
 
 
+def snapshots(template,old,scene,seed):
+    """First screening across three actions. Matched bare and trigger controls."""
+    head,_,moving,tail=MOMENTS[scene]
+    original=" ".join((head,moving,tail))
+    for label,key,weight,prefix in (
+        ("bare",None,0.,""), ("snap05","snapshot05",.85,""),
+        ("v2","casual2",.85,""), ("word",None,0.,"candid_snap, "),
+        ("v2_word","casual2",.85,"candid_snap, "), ("rh2","mobile2",.7,""),
+    ):
+        g=txt(template,scene,seed,prompt=prefix+original)
+        if key:
+            change(g,36,model=lora(g,748,["10",0],asset(key),weight))
+        yield scene_only(label,g)
+
+
+def res_samplers(template,old,scene,seed):
+    """One graph, one prompt. Retain the photograph but no aligned patch."""
+    for label,sampler,scheduler in (
+        ("euler","euler","simple"),("lcm","lcm","simple"),
+        ("multi","res_multistep","simple"),("two","res_2s","simple"),
+        ("multi_bong","res_multistep","bong_tangent"),("two_bong","res_2s","bong_tangent"),
+    ):
+        g=vision_graph(template,scene,seed,VISION_BRIEF)
+        sample(g,36,sampler=sampler,scheduler=scheduler)
+        yield scene_only(label,g)
+
+
 CONTACT={
     "shop":(
         "The rim of the open brown paper bag hides the lower half of a yellow pear. "
@@ -941,6 +968,7 @@ def raw(template, old, scene, seed):
 SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit, "action": action,
           "contact": contact,
           "unposed":unposed,"diversity":diversity,
+          "snapshots":snapshots,"res_samplers":res_samplers,
           "ancestral": ancestral,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
           "repeat_controls": repeat_controls, "adjacent":adjacent, "singular":singular, "timing":timing,

@@ -82,6 +82,10 @@ TITLES={
     "DV":"Krea · photo for appearance, depth for pose",
     "DW":"Krea · check depth again on fresh seeds",
     "DT":"Krea · limit depth to the first steps on Turbo and RAW",
+    "DI":"Depth workflow · finished pictures before and after the identity pass",
+    "DQ":"Depth workflow · request changes to the first scene",
+    "CS":"Candid snapshots · three adapters and a trigger control",
+    "RS":"Sampler comparison · RES, LCM and Euler with the photo encoder",
     "VW":"Krea · image conditioning controls on fresh seeds",
     "VE":"Krea · how much of a photo comes through the vision encoder alone?",
     "VR":"Krea · initial photo and noise with an empty prompt",
@@ -121,6 +125,7 @@ def first_view(outputs):
 
 
 STAGES.update(wan="Wan 2.1",hd="HD VAE",real="Real VAE",fix="Texture Fix")
+STAGES.update(depth="Estimated depth",scaled="Crop for depth")
 LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "plain":"Scene only","phone":"Phone","objects":"Phone + depth cues",
         "visible_state":"Describe the contact","viewpoint":"Contact and viewpoint",
@@ -184,9 +189,9 @@ def has_source(row):
         return row["scene"]=="plaza"
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch in ("DP","DV","DW","DT","VR","VW"):
+    if batch in ("DP","DV","DW","DT","VR","VW","RS"):
         return row["variant"]!="words"
-    if batch in ("TA","TB","TZ","TD","TM","TX","TP","TH","LU","LW"):
+    if batch in ("TA","TB","TZ","TD","TM","TX","TP","TH","LU","LW","DI","DQ"):
         return row["scene"]!="bakery"
     if batch in ("JM","OM","OR","OG","OD","CG","JV","JS","JF","JO","JP","VD","SL","SC","SR","SX","SB","SQ","BK","BF","BQ","VE"):
         return True

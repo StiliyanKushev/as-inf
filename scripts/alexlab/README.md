@@ -99,6 +99,27 @@ python3 scripts/alexlab/take_trial.py --lab "$lab" --root "$lab/local" --batch T
   --suite check --scenes beach stairs plaza generic --cooldown 35 --dry-run
 ```
 
+### New Take with depth
+
+[Open the separate depth workflow](new-take-depth.json) in ComfyUI. Install the New Take nodes above with the current version of `as_inf_scene_lock`, the [depth adapter nodes](https://github.com/facok/comfyui-krea2-controlnet/tree/79ebfd3bd80d2180b334dd7ce57f3c9ddaa0848f) and the four local assets in the [depth instructions](#use-distances-instead-of-the-original-photograph). Use the main ComfyUI models folder for the three files in `alexlab/dpt`. Transformers loads them locally on CPU. Keep the 1024 px neutral portrait in the input folder. The graph uses the same optional identity finish and comparison as New Take. Files go to `AlexLabDepth`.
+
+* With a reference, the crop goes to the vision encoder. The other branch estimates relative depth from the same crop and uses the result to guide the shape of the scene. The sampler starts with noise. There is no aligned or offset copy of the photo in the diffusion canvas.
+* Start with **new take**, blank request, strength 1 and 8 steps. This reproduces the short DV instruction. With **request alone**, Krea gets just the request, or an empty string if the box is empty. With no photo both choices use the full scene description or the built-in bakery example.
+* **Depth steps** chooses how early to drop the constraint. Two holds the main outline fairly well in the first tests but can change the gaze or hands. Eight runs a single uninterrupted pass. The photo in the vision encoder stays active for all eight steps.
+* The eyewear check reads the generated first take. It can preserve a mistake from that take. Check that preview first. Z-Image, shadow lift and edge adjustments default to off.
+
+To reproduce the browser check, generate the four UI files as above with the extra options `--depth --subject 'check eyewear'` and this schema. Name the exports `export-depth-{scene}.json`. Keep the original DV controls for the pixel audit. Run the jobs without `--dry-run` after inspecting the plans.
+
+~~~sh
+python3 scripts/alexlab/take_ui.py --depth --subject 'check eyewear' --schema scripts/alexlab/depth_nodes.json --out /tmp/verify-depth.json
+python3 scripts/alexlab/take_trial.py --lab "$lab" --root "$lab/local" --batch DI --suite depth --scenes beach stairs plaza generic --cooldown 35 --dry-run
+python3 scripts/alexlab/take_trial.py --lab "$lab" --root "$lab/local" --batch DQ --suite change --scenes beach stairs plaza generic --cooldown 35 --dry-run
+python scripts/alexlab/check_take.py "$lab" DI --inputs "$lab/local/input" --compare DV --out "$lab/take-DI.csv"
+python scripts/alexlab/check_take.py "$lab" DQ --inputs "$lab/local/input" --out "$lab/take-DQ.csv"
+~~~
+
+The check verifies the input hashes, graph, saved files, scaled photograph, depth map, exact native pixels outside the edit, and the Lanczos copy at 1080 × 1350. The optional comparison also requires all unmodified photo cases to reproduce the standalone DV first take. Changing the hardware, weights or kernels can break an exact replay. Run this with the default shade and edge controls off.
+
 ## Open the separate identity editor
 
 [Klein finish](klein-finish.json) is a native ComfyUI second pass. This uses the K second_crop design. It does not create a new setting or new background people by itself. Use a generated first render, with the outfit and overall composition already in place.
@@ -353,6 +374,23 @@ python3 scripts/alexlab/assets.py --models "$models" sda unposed
 actions=(--base-url "$url" --output "$(dirname "$lab")" --scenes shop bakery kitchen --width 1088 --seconds 4800 --limit 18 --cooldown 35)
 python3 scripts/alexlab/experiment.py "${actions[@]}" --batch UP --suite unposed --seeds 27012026 --dry-run
 python3 scripts/alexlab/experiment.py "${actions[@]}" --batch SD --suite diversity --seeds 27012026 13042024 31102025 --dry-run
+~~~
+
+### Three different snapshot adapters
+
+CS uses the AW action sentence and seed on the same plain Krea Turbo graph. One short screening across three scenes. Bare, [Realistic Snapshot Krea 0.5](https://civarchive.com/models/2268008?modelVersionId=3084537) at .85, [Casual Snapshot V2](https://civarchive.com/models/2790570?modelVersionId=3371956) at .85, the V2 trigger by itself, the same V2 weight plus the trigger and [Mobile Snapshot V2](https://huggingface.co/RunningHubAI/rh-krea2-mobile-snapshot-v2-lora) at .7. The first two weights match the hashes of Civitai versions 3084537 and 3371956. The 1.5 recommendation on the first page belongs to a later retrain. The two .85 weights are starting values chosen for this test. [Candid Amateur iPhone](https://civarchive.com/models/3012015?modelVersionId=3512791) is a fourth adapter, omitted here. Its official file endpoint required sign-in.
+
+~~~sh
+python3 scripts/alexlab/assets.py --models "$models" snapshot05 casual2 mobile2
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$(dirname "$lab")" --batch CS --suite snapshots --scenes shop bakery kitchen --seeds 27012026 --width 1088 --limit 18 --seconds 4800 --cooldown 35 --dry-run
+~~~
+
+### RES samplers with one photograph
+
+RS compares the VE short instruction with Euler and LCM on simple, then res_multistep and res_2s on simple and bong_tangent. Use the same [RES4LYF version](https://github.com/ClownsharkBatwing/RES4LYF/tree/56e44755d866c87ff9cb4b6608c8e42155db6ecc). [AIFLUX](https://app.aiflux.dev/blog/krea-2-best-samplers) recommends one combination for quality and the other for speed. The local comparison crosses the two controls. The number of model evaluations can differ even at eight steps. Time includes temperature pauses and can include model loading.
+
+~~~sh
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$(dirname "$lab")" --batch RS --suite res_samplers --scenes beach stairs plaza --seeds 27012026 --width 1088 --limit 18 --seconds 4800 --cooldown 35 --dry-run
 ~~~
 
 ### Krea 2 Omni on generated scenes
