@@ -158,6 +158,9 @@ TITLES={
     "WDX":"At home · RealVisXL on the cushion and dog",
     "WDZ":"At home · Z-Image on the cushion and dog",
     "WP":"Same new frame · expression and light in the Alex instruction",
+    "WQ":"Face lighting · generic and specific directions",
+    "WQE":"Light finish · expression or pose cues",
+    "WZM":"Light finish · additional noise at 0.15",
     "FH":"Local light · first six pairs",
     "FR":"Local light · six more takes",
     "FW":"Local light · different wording and head turns",
@@ -306,7 +309,11 @@ def label(name,batch=None):
         return {"plain":"Portrait","name":"Portrait and trigger",
                 "light":"0.35","light_name":"0.35 with trigger",
                 "standard":"0.70","standard_name":"0.70 with trigger"}[name]
-    if batch in ("WZ","WZR","WZS"):
+    if batch in ("WQ","WQE"):
+        return {"plain":"Earlier instruction","image":"Lighting from first image",
+                "shadows":"Local shadow or flash","feature":"One visible feature",
+                "both":"Feature and light"}[name]
+    if batch in ("WZ","WZR","WZS","WZM"):
         return {"stock":"Standard sampler","custom":"Separate schedule · same settings",
                 "half_noise":"Half extra noise","no_noise":"No extra noise",
                 "zero_eta":"Eta zero","euler":"Euler"}[name]
@@ -576,7 +583,7 @@ def assemble(root,batches,size=350):
             r["label"]="No extra adjustment"
         if r["batch"]=="JS" and r["variant"]=="phone":
             r["label"]="Phone lifts dark areas"
-        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ"):
+        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ","WQ","WQE","WZM"):
             r["original"]=r["outputs"]["scene"]
             r["default"]="post"
         elif r["batch"]=="WP":

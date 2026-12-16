@@ -130,6 +130,21 @@ For the short description, the median fine-detail residual on the right fell fro
 
 When a detail needs to survive, name it once in the scene description. Check the first take before spending time on the face. The extra room instruction also moved the subject and introduced objects beside the sofa in one seed. It remains optional.
 
+### What if only the dog and cushion change?
+
+I compared 18 RealVisXL proposals and 18 Z-Image proposals using three generated versions of this room. The two models saw the whole native frame. The final change was limited to the right-hand corner. The [pixel check](check_room.py) confirmed that no RGB value outside the mask support changed in any of the 36 native results. The mask has a soft edge. The image itself gets no blur filter.
+
+| At the 676 px reference width, dog and cushion patch | Median high-frequency residual | Median edge width |
+|---|---:|---:|
+| Inspiration, single sample | 1.49 | 4.61 px |
+| Original generated room | 2.10 | 3.60 px |
+| RealVisXL at .30 | 1.77 | 3.79 px |
+| RealVisXL at .40 | 1.86 | 3.96 px |
+| Z at .25 | 2.44 | 3.62 px |
+| Z at .33 | 2.74 | 3.64 px |
+
+Each method's row is the median across the three room versions, using the short description. Values cover a region, so changes in shape and texture can move the numbers. The [RealVisXL](https://huggingface.co/SG161222/RealVisXL_V5.0) pass smooths fur but makes dark eyes even less distinct in the first version. Z separates tufts at the expense of changing the eyes, chest and hairline. On these three variants the two models moved surface contrast in opposite directions. The original photograph already differs in pose and detail, so matching these numbers would be a poor reason to prefer one. Neither repair runs by default.
+
 ## Can an expression or lighting instruction rescue an edit?
 
 [WP](finish_words.py) reused the three WJ frames shown to the reviewer. Its first seed replicated all three controls pixel for pixel at all six recorded stages. The other seed changes Klein noise alone. Z always gets the first seed. This tests repeatability of a face edit on **the same generated take**.
@@ -137,6 +152,22 @@ When a detail needs to survive, name it once in the scene description. Check the
 * Under the hat, naming the gentle smile brings back some of it in both Klein outputs. Describing rising cheeks and lip corners alone produced nearly neutral mouths. Smile estimates on the new Krea frame were .437. Before Z they were .003 and .001 on the original descriptions, .167 and .328 with the short addition and below .001 with the longer one. The smile is still weak. The eyes and chin differ from the portrait.
 * In the red leaves, removing just the instruction about red light on the hair reduced the strongly red hair cast on both seeds. The striking **cheek** result was seed-specific. Median skin a* on the post fell from 24.5 to 17.2 on seed 27012026. On 13042024 it went from 18.3 to 18.5. A second version also omitted the warm flash sentence. This didn't fix identity.
 * On the sofa, a general instruction about room light changed skin L* by at most one unit on either seed. Mentioning hair across a cheek and shadow on the eyelids reduced it by 2.2 and 2.7 units. This also moved highlights and made a new nose shadow. Hair and eyelid instructions were changed together.
+
+### A better way of finding small changes in a smile
+
+The sunset example has visible teeth. Its jaw coefficient was only .0016. The distance between the inner lips was about 13% of mouth width. A lip opening is different from exposing teeth, and exposed teeth are different from a smile. [Mileva and Burton](https://eprints.whiterose.ac.uk/id/eprint/132466/1/Smiles_in_face_matching_Mileva_Burton_2018.pdf) found that open smiles helped people compare unfamiliar faces. Their experiment did not test synthetic faces.
+
+I reviewed 192 distinct generated face crops in hash order, hiding the measurements. The labels were my own visual judgements. Of 204 different frames, 12 had insufficient detections. I developed thresholds on 97 and used 95 from six different batches for the check. Several prompts, subjects and scenes recur across batches. There are only 11 clear positive examples in the check set. Three more were ambiguous. The table excludes those three.
+
+| Cue in the check set | Detected of 11 clearly showing teeth | Incorrect flags among 81 with none visible |
+|---|---:|---:|
+| Jaw coefficient ≥ .02 | 4 | 0 |
+| Jaw coefficient ≥ .005 | 8 | 4 |
+| Smile coefficient ≥ .55 | 10 | 18 |
+| Lip gap / mouth width ≥ .08 | 11 | 0 |
+| Gap plus an interior region brighter and less red than the lips | 10 | 0 |
+
+The gap alone flagged five of twelve ambiguous cases on the development set. The combined rule missed a smiling subject in warm side light in the check set. A talking mouth or a dark space between the lips could break the gap rule. This is a reason to run more difficult controls before letting the workflow write an automatic instruction. [Code and thresholds](lip_rules.py) include a check against accidental relabelling of a different image set.
 
 ## Can a local light adjustment keep the rest of the picture?
 

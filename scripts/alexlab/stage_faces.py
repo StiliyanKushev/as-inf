@@ -69,7 +69,7 @@ def audit(p, batch, case, files):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lab",type=Path)
-    parser.add_argument("batches",nargs="+",choices=("WP","WJ","WG","WL","WZ","WZR","WZS","WTH","WTO","WTN","WTI","WTR"))
+    parser.add_argument("batches",nargs="+",choices=("WP","WJ","WG","WL","WZ","WZR","WZS","WTH","WTO","WTN","WTI","WTR","WQ","WQE","WZM"))
     parser.add_argument("--reserve",type=Path,required=True)
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()

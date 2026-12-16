@@ -5086,5 +5086,53 @@
     "level": "Scheduler documentation",
     "finding": "The author describes the denoise parameter as the starting sigma on a custom curve.",
     "test": "Report the full list and first sigma since a KSampler denoise field does something different."
+  },
+  {
+    "url": "https://research.bond.edu.au/files/80515733/AM_Smiles_in_face_matching.pdf#page=3",
+    "level": "Human studies, unfamiliar face matching",
+    "finding": "Pairs with open smiles were easier to match. Isolating the smile still helped on same-person trials but the gain disappeared on mismatch trials in the isolated condition.",
+    "test": "Compare Alex to neutral and smiling anchors. Verify eyes and cheeks as well as tooth visibility. The studies do not establish that adding a smile makes a generated image more plausible."
+  },
+  {
+    "url": "https://comfy.icu/models/2363566/Flux2-Klein-face-expression-transfer/2658160/9B-v1-0",
+    "level": "Adapter author's limitation",
+    "finding": "The 9B expression transfer author reports better results with matching head direction and says most training was on drawings.",
+    "test": "Start with photo controls and expression-specific language. Do not rank this adapter by its name."
+  },
+  {
+    "url": "https://huggingface.co/happyinhappy/flux2-klein-face-restore-lora",
+    "level": "Model card only",
+    "finding": "This restoration objective replaces shut eyes, severe shade and other expressions. No public weights on the card.",
+    "test": "Those are desired details in three test shots. A generic portrait restoration pass would actively work against the task."
+  },
+  {
+    "url": "https://github.com/tantskii/Smile-and-Open-Mouth-Detection",
+    "level": "Implementation report",
+    "finding": "The author describes poorer transfer of the smile and open-mouth detector from MTFL to a second image distribution and discusses threshold selection.",
+    "test": "Keep the landmarks as continuous observations and reserve unseen scenes for checking visible teeth."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/docs/blob/main/built-in-nodes/MediaPipeFaceLandmarker.mdx",
+    "level": "ComfyUI documentation",
+    "finding": "The built-in landmark output distinguishes the face points from the separate expression coefficients.",
+    "test": "Measure lip distance and jaw opening separately. An open gap alone cannot identify teeth."
+  },
+  {
+    "url": "https://github.com/odinfree/natural-faceswap-workflow",
+    "level": "Workflow implementation",
+    "finding": "This video project transfers the inside of the mouth more strongly than the outer lip area. It expects matched frames.",
+    "test": "Test the inner mouth as a separate outcome. Do not carry features from the inspiration person into the identity."
+  },
+  {
+    "url": "https://github.com/jseobyun/FaceParsing",
+    "level": "Face parser annotation scheme",
+    "finding": "This project uses a single region for mouth interior. That region could be dark space, lip boundary errors or teeth.",
+    "test": "Pair shape with pixel contrast and manual review before using the interior as a cue."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1t1jjc1/fast_clean_face_swap_workflow_for_comfyui_flux/",
+    "level": "Community example",
+    "finding": "One reply specifically calls for eye direction and expression in the instruction. The example uses a different image ordering and different processing.",
+    "test": "Name which frame supplies the expression. Compare with a more literal cue using the exact same scene."
   }
 ]

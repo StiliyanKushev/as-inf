@@ -930,6 +930,23 @@ python3 scripts/alexlab/finish_adapter.py --lab "$lab" --root "$lab/local" --bat
 
 The gallery also builds `likeness.html` when a relevant pair is available. It includes a controlled set of four synthetic Alex portraits under `review-persona` with verified file digests. Both photos show the same pixel window from the stored posts. The choices live in browser storage and can be exported as JSON. Choose likeness separately from the photographic impression in `first-look.html`. Toggling settings reveals the batch, variant, stage and seed. Pair keys include frame hashes, order and portrait setup. The viewer itself sends no requests outside the local files.
 
+### The mouth, the light and the edit
+
+WQ and WQE reuse the three generated WJ scenes and both WP identity seeds. Each has one unmodified prompt per combination. The Z finish remains at .15. WQ compares a general instruction with a description of a specific shadow. WQE names a visible feature, either alone or with that shadow. Use WZM for the existing sampler comparison at Light's .15 setting.
+
+~~~sh
+python3 scripts/alexlab/finish_cues.py --lab "$lab" --root "$lab/local" --batch WQ --base-url "$url" --dry-run
+python3 scripts/alexlab/finish_cues.py --lab "$lab" --root "$lab/local" --batch WQE --base-url "$url" --dry-run
+python3 scripts/alexlab/finish_identity.py --lab "$lab" --root "$lab/local" --batch WZM --base-url "$url" --dry-run
+~~~
+
+[Measure the gap](lip_check.py) between the lips, opening area, jaw, smile and local brightness separately. Use the same environment, verified face landmark task and YuNet model as [the motion check](motion.py). Supply the private lab directory containing the trials listed in the script. The first command reads only the selected generated stages. The second uses the same RGB hash order and the limited visual labels. For new frames pass `--extra` and the generated trial names to the first command with a fresh CSV path, then review those separately.
+
+~~~sh
+python3 scripts/alexlab/lip_check.py "$lab" --out "$lab/mouth-first.csv"
+python3 scripts/alexlab/lip_rules.py "$lab/mouth-first.csv"
+~~~
+
 ### How much detail belongs behind the person?
 
 For the indoor scene check what the first pass does to the pet and the dark cushion. The reference stays fixed in WD. Three descriptions (short, none and specific fur and fabric) cross the focus wording with three seeds. In BKH each of the four original indoor posts and two outdoor controls is unchanged, processed with focus scale 2.4 or processed at 4. Use the same CPU study server as in the focus experiments for BKH. Compare against the input from WJ before a human review. WD is a new first-stage render on the GPU.

@@ -207,7 +207,10 @@ CONTRASTS = (
         ("low","medium","Small change in strength"),
         ("medium","long","Five steps or nine?"),
         ("medium","old","What happens to the eyes and chin?"))),
-    *((label,"post",b,x,b,y) for b in ("WZ","WZR","WZS") for x,y,label in (
+    *((label,"post",b,"plain",b,v) for b,v,label in (
+        ("WQ","image","Lighting from image one"),("WQ","shadows","Name a specific shadow"),
+        ("WQE","feature","Specify one pose detail"),("WQE","both","Specify pose detail and light"))),
+    *((label,"post",b,x,b,y) for b in ("WZ","WZR","WZS","WZM") for x,y,label in (
         ("custom","no_noise","Does the added noise help?"),
         ("custom","half_noise","Less noise per step"),
         ("no_noise","zero_eta","Different step direction"),

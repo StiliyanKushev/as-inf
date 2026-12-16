@@ -27,8 +27,9 @@ DOSES={"codec":(0,0.),"mild":(5,.15),"low":(5,.20),"medium":(5,.25),
        "long":(9,.25),"old":(5,.33)}
 PLAN={"WI":("views",SEEDS[0]),"WN":("views",SEEDS[1]),
       "WL":("finish",SEEDS[0]),"WG":("finish",SEEDS[1]),
-      "WZ":("sde",SEEDS[0]),"WZR":("sde",SEEDS[0]),"WZS":("sde",SEEDS[1])}
-DEGREE={"WZ":"low","WZR":"old","WZS":"low"}
+      "WZ":("sde",SEEDS[0]),"WZR":("sde",SEEDS[0]),"WZS":("sde",SEEDS[1]),
+      "WZM":("sde",SEEDS[0])}
+DEGREE={"WZ":"low","WZR":"old","WZS":"low","WZM":"mild"}
 # eta affects both drift and diffusion. s_noise changes only the stochastic
 # increment inside sample_dpmpp_2m_sde. The initial noise stays enabled.
 SDE={"stock":None,"custom":(1.,1.),"half_noise":(1.,.5),
@@ -83,7 +84,7 @@ def sampler_graph(g,variant):
     a=g["69"]["inputs"]
     if (variant not in SDE or g["69"]["class_type"]!="KSampler"
             or a["sampler_name"]!="dpmpp_2m_sde" or a["scheduler"]!="beta"
-            or a["steps"]!=5 or a["cfg"]!=1. or a["denoise"] not in (.2,.33)
+            or a["steps"]!=5 or a["cfg"]!=1. or a["denoise"] not in (.15,.2,.33)
             or "843" in g or "844" in g):
         raise ValueError("Check Z sampler")
     g=copy.deepcopy(g)

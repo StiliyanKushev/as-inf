@@ -12,7 +12,7 @@ from stage_faces import on_grid
 
 class FinishIdentity(unittest.TestCase):
     def test_controlled_sampling(self):
-        self.assertEqual(DEGREE,{"WZ":"low","WZS":"low","WZR":"old"})
+        self.assertEqual(DEGREE,{"WZ":"low","WZS":"low","WZR":"old","WZM":"mild"})
         self.assertEqual(len(SDE),6)
         for batch,level in DEGREE.items():
             suite,seed=PLAN[batch]

@@ -20,7 +20,7 @@ from stage_faces import on_grid
 
 METHODS=("base","grey","contrast","inner","lowpass","inner_lowpass")
 WIDTHS=(48,72,96,128,160,192)
-SOURCE=("WP","WJ","WL","WG","WZ","WZR","WZS","WTH","WTO","WTN","WTI","WTR")
+SOURCE=("WP","WJ","WL","WG","WZ","WZR","WZS","WTH","WTO","WTN","WTI","WTR","WQ","WQE","WZM")
 
 
 def transform(sample,method):
