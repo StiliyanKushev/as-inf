@@ -12,6 +12,32 @@ class Spatial(unittest.TestCase):
     def setUp(self):
         self.base=np.random.default_rng(42).integers(0,256,(800,640),np.uint8)
 
+    def test_pose_control_check(self):
+        from pose_check import select,compare
+        x=np.ones((13,4),float)
+        x[:,:2]=self.base[:13,:2]/512+.15
+        y=x.copy()
+        y[:,:2]=x[:,:2]*1.2+[.03,.04]
+        r=compare(x,y)
+        self.assertAlmostEqual(r["scale"],1.2)
+        self.assertEqual(r["common"],13)
+        self.assertEqual(r["centred"],0)
+        self.assertGreater(r["median"],5)
+        self.assertEqual(select([x,y])[1],"multiple")
+        y=x.copy()
+        y[:,0]=1.-y[:,0]
+        self.assertTrue(compare(x,y).get("max_centred",100)>1)
+        y=x.copy()
+        y[5,3]=.1
+        y[6,1]=1.31
+        self.assertEqual(compare(x,y)["wrists"],0)
+        self.assertEqual(compare(x,y)["common"],11)
+        self.assertEqual(compare(x,y)["median"],0.)
+        y[:,2]=0
+        self.assertEqual(compare(x,y)["status"],"sparse")
+        self.assertEqual(select([y])[1],"absent")
+        self.assertIs(select([y,x])[0],x)
+
     def test_transition_width(self):
         from edge_width import sample,summary,diagnostic
         a=np.zeros((240,240),np.uint8)

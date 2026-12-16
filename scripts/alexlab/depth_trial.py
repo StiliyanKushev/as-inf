@@ -1,7 +1,7 @@
-"""Can a camera-shaped scene be remade without an RGB reference?
+"""Compare the depth map alone and combinations with image tokens.
 
-Only the earlier 8-bit inverse depth and manually written words enter ComfyUI.
-All six variants retain the same Turbo model, schedule, size and sampler.
+The first suite uses only 8-bit inverse depth and words. The vision
+suite adds a photograph through the language model. No latent patch.
 """
 from __future__ import annotations
 
@@ -9,8 +9,9 @@ import argparse
 from pathlib import Path
 
 from prepare_depth import verify, FIXED, SCENES
-from recipes import asset,node,ADJACENT
-from runner import Session,check_name,stage_graph
+from recipes import asset,node,ADJACENT,VISION_BRIEF
+from experiment import SCENES as PHOTOS
+from runner import Session,check_name,stage_graph,sha
 
 CONTROL_COMMIT="79ebfd3bd80d2180b334dd7ce57f3c9ddaa0848f"
 CONTACT={
@@ -31,12 +32,15 @@ LIGHT={
              "brown timber is in shade, the ground is warm beige sand."),
 }
 MODES={"words":0.,"light":.6,"normal":1.,"strong":1.15,"contact":1.,"colours":1.}
+IMAGE={"blank75":.75,"blank100":1.,"blank115":1.15,"brief85":.85,
+       "brief100":1.,"touch100":1.}
+SUITES={"depth":MODES,"vision":IMAGE}
 
 
-def make(scene,seed,mode,depth,width=1024):
-    if mode not in MODES or scene not in SCENES or width not in (896,1024,1088):
+def make(scene,seed,mode,depth,width=1024,*,suite="depth"):
+    if mode not in SUITES.get(suite,{}) or scene not in SCENES or width not in (896,1024,1088):
         raise ValueError("Check scene, size and treatment")
-    strength=MODES[mode]
+    strength=SUITES[suite][mode]
     prompt=ADJACENT[scene]
     if mode in ("contact","colours"):
         prompt+=CONTACT[scene]
@@ -64,6 +68,16 @@ def make(scene,seed,mode,depth,width=1024):
                      strength=strength)
         g["19"]=node("Krea2ControlApply",model=["18",0],control_latent=["17",0])
         g["36"]["inputs"]["model"]=["19",0]
+    if suite=="vision":
+        caption="" if mode.startswith("blank") else VISION_BRIEF
+        if mode=="touch100":
+            caption+=CONTACT[scene]
+        # Match the original RGB input, crop and caption used for VE. Keep
+        # the same geometry map as DP. No extra upsample before the VLM.
+        g["1"]=node("ASInfOptionalReferenceCrop4x5",image=PHOTOS[scene],
+                    crop_x=0.,crop_y=0.,crop_w=1.,crop_h=1.)
+        g["30"]=node("Krea2EditGroundedEncode",clip=["11",0],image=["1",0],
+                     prompt=caption,grounding_px=1145,system_prompt="")
     return g
 
 
@@ -76,23 +90,31 @@ def main():
     parser.add_argument("--cooldown",type=int,default=35)
     parser.add_argument("--scenes",choices=SCENES,nargs="+",default=SCENES)
     parser.add_argument("--seeds",type=int,nargs="+",default=[FIXED])
-    parser.add_argument("--only",nargs="+",choices=tuple(MODES),default=tuple(MODES))
+    parser.add_argument("--suite",choices=tuple(SUITES),default="depth")
+    parser.add_argument("--only",nargs="+")
     parser.add_argument("--width",type=int,default=1024)
     parser.add_argument("--dry-run",action="store_true")
     args=parser.parse_args()
     lab=args.lab.resolve()
     cases=[]
+    variants=SUITES[args.suite]
     if check_name(args.batch)=="A":
         parser.error("Use a new label")
     for scene in args.scenes:
         _,depth,record=verify(args.root,lab,scene)
+        if args.suite=="vision":
+            rgb=args.root/"input"/PHOTOS[scene]
+            if rgb.is_symlink() or not rgb.is_file():
+                parser.error(f"Missing original {PHOTOS[scene]}")
+            record=dict(record,photo=sha(rgb))
         for seed in args.seeds:
-            for label in args.only:
-                g=make(scene,seed,label,depth,width=args.width)
+            for label in args.only or variants:
+                g=make(scene,seed,label,depth,width=args.width,suite=args.suite)
                 name=f"{scene}-{seed}-{label}"
-                metadata=dict(scene=scene,seed=seed,suite="depth",variant=label,width=args.width,
-                              control=record if MODES[label] else None,control_version=CONTROL_COMMIT,
-                              strength=MODES[label])
+                kind="depth" if args.suite=="depth" else "depth_"+args.suite
+                metadata=dict(scene=scene,seed=seed,suite=kind,variant=label,width=args.width,
+                              control=record if variants[label] else None,control_version=CONTROL_COMMIT,
+                              strength=variants[label])
                 cases.append((name,g,{"scene":["37",0]},metadata))
     if len(cases)>18 or len({c[0] for c in cases})!=len(cases):
         parser.error("Max 18 distinct cases")

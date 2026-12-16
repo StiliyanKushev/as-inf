@@ -78,6 +78,8 @@ TITLES={
     "LU":"Fine texture · a test at posting size",
     "LW":"Fine texture · rounded brightness at posting size",
     "DP":"Depth · remake the scene from distances and words",
+    "DV":"Krea · photo for appearance, depth for pose",
+    "VE":"Krea · how much of a photo comes through the vision encoder alone?",
     "BK":"Character adapters · Krea on an existing take",
     "BF":"Character adapters · FLUX.2 Klein on an existing take",
     "BQ":"Character adapters · Qwen 2.1 on an existing take",
@@ -175,11 +177,11 @@ def has_source(row):
         return row["scene"]=="plaza"
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch=="DP":
+    if batch in ("DP","DV"):
         return row["variant"]!="words"
     if batch in ("TA","TB","TZ","TD","TM","TX","TP","TH","LU","LW"):
         return row["scene"]!="bakery"
-    if batch in ("JM","OM","OR","OG","OD","CG","JV","JS","JF","JO","JP","VD","SL","SC","SR","SX","SB","SQ","BK","BF","BQ"):
+    if batch in ("JM","OM","OR","OG","OD","CG","JV","JS","JF","JO","JP","VD","SL","SC","SR","SX","SB","SQ","BK","BF","BQ","VE"):
         return True
     if batch=="K":
         return row["variant"]!="restage"

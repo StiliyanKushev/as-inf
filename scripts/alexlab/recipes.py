@@ -439,6 +439,41 @@ PLACE={
 }
 
 
+def vision_graph(template,scene,seed,caption="",*,projection="1",cap=1145):
+    """Image tokens in the language model. No latent reference or edit LoRA.
+
+    The 4:5 image at 916 by 1145 approximates TextEncodeKrea2's 1 Mi-pixel
+    resize. Our encoder only reduces larger inputs. Keep small inputs native.
+    """
+    g=compact_edit(first(template,scene,seed,mode=ALIGNED,boost=2.,prompt=caption))
+    # first() treats "" as a request for the pre-written caption. Set it last.
+    change(g,32,prompt=caption,image=[projection,0],grounding_px=cap,system_prompt="")
+    change(g,30,text=caption)
+    change(g,36,model=["10",0],positive=["32",0],negative=["31",0],
+           latent_image=["15",0],denoise=1.)
+    return g
+
+
+VISION_BRIEF=("An ordinary phone photograph taken a moment later. "
+              "Keep the pose, the clothes, the light and the framing.")
+
+
+def vision_only(template,old,scene,seed):
+    """Shared image-only recipe, two resolutions, two prompts, timed controls."""
+    words=ADJACENT[scene]+NEXT
+    yield scene_only("blank",vision_graph(template,scene,seed))
+    yield scene_only("blank_small",vision_graph(template,scene,seed,cap=512))
+    yield scene_only("short",vision_graph(template,scene,seed,VISION_BRIEF))
+    for label in ("caption","early","joint"):
+        if label=="joint":
+            g=compact_edit(first(template,scene,seed,mode=ALIGNED,boost=2.,prompt=words))
+        else:
+            g=vision_graph(template,scene,seed,words,projection="13",cap=768)
+        if label!="caption":
+            split_euler(g,5,"text")
+        yield scene_only(label,g)
+
+
 def setting_order(template,old,scene,seed):
     who,where,objects=PLACE[scene]
     for label,lines in (("subject",(who,where)),("place",(where,who)),
@@ -844,6 +879,7 @@ SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit, "a
           "decode":decoder_test,
           "scene_clauses":scene_clauses,
           "setting_order":setting_order,
+          "vision_only":vision_only,
           "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}

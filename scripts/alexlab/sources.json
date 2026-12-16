@@ -2356,5 +2356,179 @@
     "level": "Research preprint",
     "finding": "Order Is Not Layout finds object position and role assignments can depend on mention order even in image-to-image tasks. It does not show that front-loading a location changes focus.",
     "test": "Swap the unchanged sentences and check head positions, layout and focus as different outcomes."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wwlo18/psa_krea_2_variance_is_easy_in_comfyui_no_loras/",
+    "level": "Practitioner workflow and five examples",
+    "finding": "One Krea user separated a prompt-expansion seed from the sampling seed to create substantially different compositions from a short phone prompt. The text encoder produced the expansion.",
+    "test": "Try this for text-only inputs. Keep the reference prompt stable when comparing sensor or focus changes."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uvcmi9/how_good_krea_2_turbo_is_at_making_realistic/",
+    "level": "Photographer comparison with linked graph",
+    "finding": "A commenter reworked one Krea photo challenge with a vision-aware text encoder, RAW plus the rank-256 Turbo adapter, an eight-step RES4LYF recipe and the Wan VAE. Other commenters thought generator outputs converged on similar averages.",
+    "test": "Check which image connections in the linked graph affect denoising. Hold the model fixed while testing visual tokens without a spatial edit adapter."
+  },
+  {
+    "url": "https://huggingface.co/F16/krea2-turbo-sda",
+    "level": "Adapter author's evaluation",
+    "finding": "F16's Turbo diversity adapter targets the second high-noise step. Their ten-prompt panel reports more variation across 16 shared seeds per prompt. Enabling the adapter throughout all eight steps hurt quality.",
+    "test": "Use two early steps, then six base steps with the same remaining noise. Compare against an identical unmodified split. Distinguish seed variety from ordinary phone realism."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wbit1s/krea_2_turbo_sda_diversity_lora_restores_the/",
+    "level": "Community tests of early gating",
+    "finding": "Users describe two chained advanced samplers to restrict SDA to the opening steps. The post repeats the author's claims. The starter says they had not tested the supplied ComfyUI graph.",
+    "test": "Follow the downloadable graph and verify the actual split locally. Look for coarser texture or colour changes even when layout diversity increases."
+  },
+  {
+    "url": "https://civarchive.com/models/3059356?modelVersionId=3481276",
+    "level": "Adapter gallery and file metadata",
+    "finding": "The UNPOSED release targets Krea Turbo candids. Its gallery reports eight ancestral Euler steps at CFG 1, beta57, shift 6 and model weight one. Its file hash matches the public mirror. The exact scheduler node is unspecified.",
+    "test": "Separate the contribution of the adapter from the sampling curve. Check whether a model-only application covers all keys."
+  },
+  {
+    "url": "https://huggingface.co/thatboymentor/SEEDRAAI-UNPOSED-Candid-Photography-Krea2",
+    "level": "Public weights mirror",
+    "finding": "The UNPOSED mirror lists the subject matter, no activation word, seed 9 and 896 by 1184. Its description repeats the release page and cannot count as independent evidence.",
+    "test": "Pin and hash the one tensor file for personal research. Do not redistribute it with workflow code or infer rights from the mirror."
+  },
+  {
+    "url": "https://potionui.com/docs/techniques/samplers-and-schedules",
+    "level": "Sampler documentation",
+    "finding": "PotionUI describes beta57 as a beta schedule with shape parameters .5 and .7, matching the local RES4LYF implementation.",
+    "test": "Use the core BetaSamplingScheduler node. Record shift separately because a flow shift and a Flux log shift have different scales."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ug5lsp/testing_comfyuikrea2textencoder/",
+    "level": "Independent negative result",
+    "finding": "Trying masks and system prompts with the Krea vision encoder did not produce identity consistency for this user. An attempted colour change produced a duplicate object.",
+    "test": "Count duplicated subjects and check colour edits separately. A usable source of layout cues need not be a precise editor."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xyixro/has_anyone_tried_the_krea2textencoder_for/",
+    "level": "Independent workflow example",
+    "finding": "The poster used Krea Turbo with the visual encoder for reference-inspired compositions. A separate comment suggests dropping the visual reference after a few steps. These were qualitative reports.",
+    "test": "Test a blank prompt, a short fixed instruction and limited early visual guidance without the edit model patch."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uqq4l4/krea_reason_comfyui_node_improved_krea_2_image/",
+    "level": "Alternative tool author's explanation",
+    "finding": "Krea Reason describes a reference, then rewrites the description to isolate a requested trait. This differs from directly supplying the reference tokens.",
+    "test": "Keep a text-only baseline alongside visual conditioning. Look for invented lighting or focus language before blaming the sampler."
+  },
+  {
+    "url": "https://github.com/ethanfel/ComfyUI-Krea2TextEncoder/blob/main/nodes.py",
+    "level": "Encoder implementation",
+    "finding": "EthanFel crops masked inputs, then caps the image area and submits image tokens with the Krea descriptor instruction. A single input uses no picture number.",
+    "test": "For an unmasked 4 by 5 source, a one-megapixel cap at 1024 squared rounds to 916 by 1145 pixels. Use area downsampling, the same vision-before-text template and fixed seeds."
+  },
+  {
+    "url": "https://github.com/fblissjr/krea-explorations/blob/main/docs/krea2_text_encode.md",
+    "level": "Independent implementation notes",
+    "finding": "Krea Explorations documents separate system instructions, image placement and visual resolution controls for Qwen3-VL. Its author distinguishes text-template effects from reference fidelity.",
+    "test": "Keep the system template unchanged when adjusting image size. Verify the encoder works locally. Reports about FP8 vary by version."
+  },
+  {
+    "url": "https://github.com/mholtgraewe/comfyui-workflows/blob/main/krea-2-ref2img.json",
+    "level": "Shared graph examined",
+    "finding": "The attached workflow feeds the image to a Krea vision encoder with an empty prompt and to a VAE for the starting latent. Full denoise, RAW INT8 with rank-256 Turbo, Wan 2.1, eight steps, exponential DDIM and beta57 are specified.",
+    "test": "Compare empty visual conditioning against text and a joint edit. Verify any dependence on encoded starting content. Our core sampler and FP8 model are an adaptation."
+  },
+  {
+    "url": "https://github.com/s-adhit/krea2-pose-control-LoRA/blob/main/docs/evaluation/release/final_release_v1.json",
+    "level": "Pose adapter author evaluation",
+    "finding": "In its own evaluation mixing pose guidance raised the fraction of points within .10 from .1101 to .6043. The hard-pose split performed less well on groups. Stronger control was not consistently better.",
+    "test": "Check gross geometry, hand placement and bystanders separately. Our local normalized displacement is different from the author's detection protocol."
+  },
+  {
+    "url": "https://github.com/s-adhit/krea2-pose-control-LoRA",
+    "level": "Primary model design",
+    "finding": "This pose implementation adds a skeleton latent to the input of Krea, using a trained input expansion and rank-64 adapters. The training checkpoint and inference backbone differ.",
+    "test": "Distinguish a skeleton cue for the main subject from a full depth map that includes other people and architectural detail."
+  },
+  {
+    "url": "https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/python/vision/pose_landmarker.py",
+    "level": "Pose estimator source",
+    "finding": "The offline Pose Landmarker interface can return several candidates per image and normalized landmarks with visibility and presence. Occlusion and low resolution still affect estimates.",
+    "test": "Use two variants of the same family. Reject uncertain, off-frame or ambiguous joints, keep wrist counts visible and inspect disagreements."
+  },
+  {
+    "url": "https://github.com/google-ai-edge/mediapipe-samples/blob/main/examples/pose_landmarker/ios/RunScripts/download_models.sh",
+    "level": "Published model paths",
+    "finding": "Google's sample lists three landmark packages. It uses a moving revision.",
+    "test": "Freeze the full and heavy packages at revision one with exact hashes. These are local diagnostics only."
+  },
+  {
+    "url": "https://github.com/fblissjr/krea-explorations/blob/main/docs/findings.md",
+    "level": "Independent conditioning measurements",
+    "finding": "The author compared matching and conflicting image prompts against text-only variants. Composition and the depicted subject weighed heavily. The system prompt had little effect on drift for those references.",
+    "test": "Compare photo-only, brief instruction, manual description and the same description with aligned source tokens. Check pose separately from clothing and light."
+  },
+  {
+    "url": "https://github.com/KonokoAz/ComfyUI-Krea2-Reference/blob/master/workflows/krea2_reference_character_pose.json",
+    "level": "Shared workflow inspected",
+    "finding": "Uses high-detail content for the subject, low-detail content for pose and no layout split. Eight Euler steps on an empty latent with Turbo, BF16 vision, CFG 1.",
+    "test": "Test 1024 versus 256 views and their order. The sample asks for the first image's outfit. Our outfit belongs to the scene."
+  },
+  {
+    "url": "https://github.com/KonokoAz/ComfyUI-Krea2-Reference/blob/master/README.md",
+    "level": "Node source and reference graph",
+    "finding": "The node labels pictures by number. Its low and high inputs resize to 256 and 1024 long edges. Content keeps the layout. Style shuffles patches. The optional split begins with text only.",
+    "test": "Separate the resize from role, age of the weights and delayed identity injection. Report when camera framing is affected."
+  },
+  {
+    "url": "https://github.com/EricRollei/Krea2_ComfyUI_Advanced/blob/main/workflows/README.md",
+    "level": "Independent implementation guide",
+    "finding": "Separates the vision prompt, reference latents, initial latent, control, and edits with a trained adapter in the examples.",
+    "test": "Name the active paths in each study. A workflow with an input image does not specify which path has an effect."
+  },
+  {
+    "url": "https://github.com/filliptm/ComfyUI_Fill-Nodes/blob/main/docs/krea-reference-control.md",
+    "level": "Implementation guide",
+    "finding": "Fill's guide describes a per-reference time window, target role, resolution and contribution. A smaller source stays at its original resolution.",
+    "test": "Treat early and late picture conditioning as different experiments. Explicitly record the size of the actual crop."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1w5garw/testing_krea_2_style_transfer/",
+    "level": "Community example and replies",
+    "finding": "A user held seed and prompt fixed across artistic references. An implementing commenter describes changes in artifacts with the injection layer.",
+    "test": "The art transfer example does not validate photographs. Check a camera scene for borrowed textures and incorrect bystanders before treating a style route as helpful."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1um78fr/comfyuikrea2styletransfer_trainingfree_krea2/",
+    "level": "Author account",
+    "finding": "Describes reducing imported scene content by separating frequency controls from a reference key adjustment. Warns that multiple references can compete.",
+    "test": "Keep comparison controls to one style source initially and record composition drift and unwanted clothing changes independently."
+  },
+  {
+    "url": "https://huggingface.co/spaces/multimodalart/Krea-2-Image-Reference/blob/main/krea2_image_reference_example.py",
+    "level": "Hosted example source",
+    "finding": "The example calls an untwisting style implementation, with a target and reference batched together and high-frequency contribution falling to zero. This differs from a Qwen visual input.",
+    "test": "Do not conflate this recipe with direct use of a vision encoder. The doubled batch also changes the memory requirement."
+  },
+  {
+    "url": "https://www.earngenix.com/tutorials/krea-2-character-consistency-comfyui",
+    "level": "Tutorial needing a version check",
+    "finding": "Recommends TextEncodeQwenImageEditPlus together with a latent reference. The cited ComfyUI version and a native Krea model need checking for compatibility.",
+    "test": "In the local 0.43 snapshot a reference latent only enters Krea attention if the method is set. Compare the native method explicitly against its no-method control."
+  },
+  {
+    "url": "https://comfyui-wiki.com/en/news/2026-08-04-krea-2-pose-controlnet",
+    "level": "Independent release coverage",
+    "finding": "Describes a skeleton map from DWPose for a separate, pose-only adapter. A skeleton leaves clothing and much of the surrounding scene unspecified.",
+    "test": "Distinguish a depth-driven scene from a skeleton-driven subject. Do not expect clothes or eye direction from a body-only control."
+  },
+  {
+    "url": "https://github.com/DocWorkBox/ComfyUI_Krea2_Style_Refrence/blob/main/README.md",
+    "level": "Implementation guide",
+    "finding": "Separates direct visual conditioning through the language model from targeting the initial VAE latent.",
+    "test": "At full denoise compare the same noise with an encoded starting photograph versus empty initialization. Verify the starting noise level."
+  },
+  {
+    "url": "https://github.com/nkxx188/ComfyUI-Krea2-StyleTransfer/blob/main/README.md",
+    "level": "Implementation and author observations",
+    "finding": "Changes reference keys separately from frequency strength. The claim that content is cleanly separated is limited to the creator's own examples.",
+    "test": "Use an identifiable element from the original shot to check style leakage. Inspect foreground and background separately."
   }
 ]

@@ -256,6 +256,26 @@ The first J run used the same camera, subject description, green clothes and req
 
 Separating the early and late sampling steps gave another control. Use the same eight-step Euler schedule and initial noise throughout. In the first part, include both grounded vision and the aligned reference with General Edit. In the second part use the original Turbo model and plain text with the remaining noise. In the beach trial, cutting over after steps 2, 4 and 6 gave 1, 1 and 13 direct tile matches, respectively. Using reference conditioning for all 8 gave 85. The dress neckline changed after 2. The hand, sunglasses and single subject survived after 4. After 6 some bystanders remained close to the same places. This varies several forms of conditioning together. It does not isolate a particular module. A control split between steps 4 and 5 without an input change was close to the continuous render, with an average absolute channel difference of 0.26 on an 8-bit scale. It was not pixel identical.
 
+### How much moved, and did the pose actually change?
+
+On the original 017 plaza frame the woman moved right by about **26% of the width**. Once scale and position are accounted for, the median remaining joint movement was only 0.48% with the Full estimator and 0.60% with Heavy. The stairs moved right by about 24%, with 1.67% and 1.15% remaining. The beach was different. The centre of its visible joints moved right by about 7%, and neither estimator saw two wrists. Translating the reference grid can move an almost identical pose across the frame. The actual change depends on the photograph.
+
+I compared 66 first passes in A, J2, J3, JD and TB to the corresponding A crop using [two MediaPipe pose models](https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/python/vision/pose_landmarker.py). Both models rejected three duplicated plaza subjects in J3 and missed a clear single match for three beach results. They are related estimators. Agreement is only a sanity check. The numbers below are distances in the picture plane. They do not measure identity, camera realism or the shape of the fingers.
+
+#### Rebuilding the room from depth
+
+DP has 18 first passes at seed 27012026. [Patil's depth adapter](https://huggingface.co/Patil/Krea-2-depth-controlnet) saw a greyscale estimate from [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf). There was no colour image or Alex portrait in the generator. Each value is the median distance over visible body landmarks as a percentage of frame width, before adjusting position. Values are Full / Heavy. The last column uses the earlier joint image and word conditioning for five of eight steps and a longer prompt. It is a point of reference, outside the controlled sweep.
+
+| Scene | Words | Depth 0.6 | Depth 1 | Depth 1.15 | J2 at five |
+|---|---:|---:|---:|---:|---:|
+| Beach | 17.2 / 13.6 | 15.7 / 14.6 | 3.2 / 1.2 | 2.5 / 1.2 | 1.6 / 0.7 |
+| Plaza | 20.8 / 21.0 | 19.3 / 19.0 | 2.9 / 3.6 | 2.9 / 4.0 | 0.8 / 0.8 |
+| Stairs | 14.9 / 19.7 | 19.1 / 15.2 | 2.6 / 1.7 | 1.3 / 1.2 | 0.6 / 0.6 |
+
+Depth 1 restored the diagonal rail and bent knee. At 0.6 the lead leg and the whole figure moved. At 1.15 the stair pose was closer but the bright window, flash and distribution of gold discs still changed. On the beach the gathered sage dress became a darker flowing green one. The bar customers visibly changed, an advantage when a new group is wanted. On the plaza at 1 the one shared wrist moved 8.7% of the width by Full. At 1.15 the worse wrist moved **22%**, even though the median barely changed. Extra pose and light instructions at strength 1 left a 9.6% wrist error. The source's hand-to-rail relationship still needs inspection.
+
+This agrees with [the reported limitation on hand poses](https://www.reddit.com/r/comfyui/comments/1v4a0w9/krea_2_depth_lora_first_impressions_how_to_get/) and [a separate observation about style](https://note.com/kongo_jun/n/nb6f047a529c9) on these three examples. Use depth as a lead when a new place and people matter more than clothing, light or wrist detail. Repeat on other shots before drawing a general conclusion. The gap between .6 and 1 is worth testing at intermediate values.
+
 ### Repeating the split in other places
 
 J2 holds the 1024 × 1280 canvas and seed 27012026 fixed. Values count direct matches among up to 96 side patches at 640 pixels wide. This diagnostic can miss a person whose clothing, face or position has changed. A high count can include repeated architecture. The steps count how long the reference stays active, out of eight. They do not express a similarity percentage.

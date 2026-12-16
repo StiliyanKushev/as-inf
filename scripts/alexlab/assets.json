@@ -1,4 +1,28 @@
 {
+  "distill256": {
+    "repo": "Kutches/Kr3a",
+    "revision": "078749da4db0426964ce714399c78e21b2997968",
+    "path": "krea2_raw_to_turbo_r256_comfy.safetensors",
+    "bytes": 1717623768,
+    "sha256": "e9e99b6f28a8fcae4ad7d0298c185b23af71f5fc85ad1819d624724c98df4892",
+    "destination": "loras/krea2_raw_to_turbo_r256_comfy.safetensors"
+  },
+  "sda": {
+    "repo": "F16/krea2-turbo-sda",
+    "revision": "cb18dce26a4db307b7e4cf1cce3192e4de0d6160",
+    "path": "krea2_turbo_sda_v1.0_comfy.safetensors",
+    "bytes": 469315664,
+    "sha256": "0fafed045c53c4acd6165eb55da6ec04b24785b1eeed6f1be37b2cdcb66dba2b",
+    "destination": "loras/krea2_turbo_sda_v1.0_comfy.safetensors"
+  },
+  "unposed": {
+    "repo": "thatboymentor/SEEDRAAI-UNPOSED-Candid-Photography-Krea2",
+    "revision": "38620ea9564c84879daf86489dce3e997637a4a4",
+    "path": "SEEDRAAI-UNPOSED-KREA2TURBO-v1.0.safetensors",
+    "bytes": 234680592,
+    "sha256": "4aa7f3ad282c94d71908277f51e7b414428a7e35dda4560e5f9a1e37b21a2cfb",
+    "destination": "loras/SEEDRAAI-UNPOSED-KREA2TURBO-v1.0.safetensors"
+  },
   "depth_krea": {
     "repo": "Patil/Krea-2-depth-controlnet",
     "revision": "21889413aa7282a6e78bd510247cceccad034b24",

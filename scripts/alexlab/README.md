@@ -283,6 +283,38 @@ python3 scripts/alexlab/depth_trial.py --lab "$lab" --root "$lab/local" --batch 
 
 Remove the dry-run flag to render. Use one fixed seed across all six variants per scene, eight Euler steps, simple, CFG 1, 1024 × 1280. First compare words alone with three adapter strengths at .6, 1 and 1.15. Then keep strength 1 and add a sentence about hand or foot placement, then a sentence about light and colour. The node varies the block weights. The expanded control projection stays attached across all nonzero strengths. This measures a control package. It does not isolate a linear percentage of resemblance. There is no RGB reference, Alex, style adapter or other edit in the sampler.
 
+### Compare pose before and after a camera shift
+
+The CPU analysis uses MediaPipe 0.10.32 in a separate environment with OpenCV and NumPy. Download both [pose landmarker bundles](https://github.com/google-ai-edge/mediapipe-samples/blob/main/examples/pose_landmarker/ios/RunScripts/download_models.sh) with the version fixed below. The script checks their SHA-256 digests before loading. Keep the cropped A sources local.
+
+~~~sh
+mkdir -p "$lab/scratch/masks"
+for kind in full heavy
+do
+    name="pose_landmarker_$kind"
+    curl --fail --location --retry 2 "https://storage.googleapis.com/mediapipe-models/pose_landmarker/$name/float16/1/$name.task" --output "$lab/scratch/masks/$name.task"
+done
+python scripts/alexlab/pose_check.py "$lab" A J2 J3 JD TB DP --out "$lab/pose.csv"
+~~~
+
+Each row compares a generated scene to the A crop before any identity edit. The estimator needs five shared points from the nose, shoulders, elbows, wrists, hips, knees and ankles, each with presence and visibility at least .55. Width is the unit for both axes. The median distance captures framing as well as pose. The centred distance removes scale and translation only. A left or right label uses the subject's own side. Check missing wrists, large individual residuals and detector failures. These two related estimators can both miss the same mistake.
+
+### Can the vision encoder carry a new scene on its own?
+
+VE adapts [this shared Krea graph](https://github.com/mholtgraewe/comfyui-workflows/blob/main/krea-2-ref2img.json). Use the same native Turbo FP8, Euler, simple, CFG 1, eight steps across this study. Compare an empty prompt with the scene picture in the visual language model at a long side of 1145 versus 512, then compare the larger one with a short instruction. A second group uses the normal 768 projection and a scene description. Compare image tokens for all eight steps with the first five. In the last control restore General Edit and its aligned source patch for the same first five. The reference graph uses a different model package, latent initialization, sampler and schedule. These six cases isolate the image-conditioning idea.
+
+~~~sh
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$(dirname "$lab")" --batch VE --suite vision_only --scenes beach stairs plaza --seeds 27012026 --width 1088 --limit 18 --seconds 4800 --cooldown 35 --dry-run
+~~~
+
+DV pairs the first and third VE inputs with the depth control. The original source crop stays at native resolution in this experiment. On our three original uploads the long side after cropping was 1130, 1125 and 1190 px (beach, stairs and plaza). The cap reduces only the last to 1145. The depth map comes from the same crop independently resized and saved by A. Keep the original three reference files in place. The command records their checksums along with those of the depth path.
+
+~~~sh
+python3 scripts/alexlab/depth_trial.py --lab "$lab" --root "$lab/local" --batch DV --base-url "$url" --suite vision --width 1088 --dry-run
+~~~
+
+The empty-prompt arm varies strength through .75, 1 and 1.15. The short-instruction arm uses .85, 1 and 1 plus a hand/foot instruction. Compare each to VE at the same seed and size before drawing conclusions about depth. A useful result would keep the pose and reference light, avoid the original screenshot buttons and change the people behind the subject. Check whether anyone is duplicated and whether the hands touch the correct surfaces.
+
 ### Krea 2 Omni on generated scenes
 
 These are separate experiments. Use the independent study environment. The base is the J2 beach and plaza at five and the staircase at four, each with scene seed 27012026. This lets you inspect the first generated frame before comparing the identity edits. Use the three 1024 px synthetic portraits from `assets/persona_refs` in the input directory under their original names.

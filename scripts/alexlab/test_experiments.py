@@ -212,6 +212,18 @@ class Trials(unittest.TestCase):
                             self.assertEqual(api["36"]["inputs"]["model"],["10",0])
                             self.assertNotIn("1", api)
                             self.assertNotIn("28", api)
+                        if suite=="vision_only":
+                            self.assertIn("1",api)
+                            self.assertEqual(api["32"]["inputs"]["prompt"]=="",name.startswith("blank"))
+                            self.assertEqual("721" in api,name in ("early","joint"))
+                            self.assertEqual("16" in api,name=="joint")
+                            if name!="joint":
+                                for unused in ("6","7","8","62","14","17","28"):
+                                    self.assertNotIn(unused,api)
+                                sample=api["721" if name=="early" else "36"]["inputs"]
+                                self.assertEqual(sample["latent_image"],["15",0])
+                                self.assertEqual(sample["positive"],["32",0])
+                                self.assertEqual(sample["model"],["10",0])
                         if suite in ("reference_words","edit_focus","native_styles","sample","raw"):
                             for k in ("7","8","62","28"):
                                 self.assertNotIn(k,api)
@@ -800,6 +812,26 @@ class Trials(unittest.TestCase):
             self.assertTrue(prompts["colours"].startswith(prompts["contact"]))
         with self.assertRaises(ValueError):
             make("stairs",1,"unknown",path)
+
+    def test_depth_with_image(self):
+        from depth_trial import make,IMAGE
+        for scene in PHRASES:
+            ve={n:g for n,g,*_ in SUITES["vision_only"](self.base,DEFAULT_OLD,scene,27012026)}
+            for k,boost in IMAGE.items():
+                g=make(scene,27012026,k,Path("depth.png"),1088,suite="vision")
+                plain=ve["blank" if k.startswith("blank") else "short"]
+                self.assertEqual(g["1"]["inputs"],plain["1"]["inputs"])
+                if k!="touch100":
+                    self.assertEqual(g["30"]["inputs"],plain["32"]["inputs"])
+                else:
+                    self.assertTrue(g["30"]["inputs"]["prompt"].startswith(plain["32"]["inputs"]["prompt"]))
+                self.assertEqual(g["18"]["inputs"]["strength"],boost)
+                self.assertEqual(g["36"]["inputs"]["model"],["19",0])
+                self.assertEqual(g["36"]["inputs"]["positive"],["30",0])
+                self.assertEqual(g["36"]["inputs"]["latent_image"],["15",0])
+                self.assertEqual(g["16"]["inputs"],{"image":"depth.png"})
+        with self.assertRaises(ValueError):
+            make("stairs",1,"blank100",Path("depth.png"))
 
     def test_serial(self):
         with tempfile.TemporaryDirectory() as d:
