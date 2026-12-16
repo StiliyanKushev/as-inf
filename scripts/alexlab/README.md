@@ -243,6 +243,18 @@ python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OI
 
 Use the direct version against standard for the prefix. Compare direct with latent for the contribution of the vision input including its Picture marker. Adding the VAE portrait also activates the cached reference attention path. Without it, the edit patch calls the model's original forward function. The last two controls have no Alex image and are excluded from likeness measurements. The two middle OI conditions are diagnostic. Only the standard route follows the [author's two-input convention](https://huggingface.co/yijunwang2/krea2-reid/discussions/1) with the identity instruction used in One Take. The author's ComfyUI backbone is INT8 ConvRot. The experiments here use FP8-scaled Turbo throughout.
 
+#### Compare a generated face with its same-seed control
+
+[Camera change](camera_change.py) covers only those two synthetic bakery requests. Run `face_view.py` with `--out "$lab/view-BATCH.csv"` for each input batch. Inspect each frame before recording `labels-BATCH.csv` in the [manual portrait check](portrait_order.py) format. Use `control` for OP text, OI patch and OI bare. OT instead needs only the independent control check below. Never substitute someone else's photo.
+
+In `camera-controls.csv` use the four columns `batch,case,sha256,single`. For each of the six OT ceiling and shoulder controls, the six OP text controls and the twelve OI controls, check for one clear subject and supply the hash of the verified scene PNG and `yes`. Only the groups required for the selected test are necessary. If a control fails review, omit that test. Use the same six disjoint synthetic validation images as for the other Alex comparisons.
+
+~~~sh
+python3 scripts/alexlab/camera_change.py "$lab" OS --root "$lab/local" --reserve "$reserve" --controls "$lab/camera-controls.csv" --out "$lab/camera-OS.csv"
+~~~
+
+For timing use `OX OP` in place of OS with an unused output name. For the input comparison use `OC OI`. OT is the no-portrait comparison for a single sampler. OP text is the no-portrait comparison for split sampling. At openings other than two steps the split point itself changes. The script rechecks the planned jobs, PNGs, prompt hashes, camera table and controls before computing any similarity. The separate no-Alex baseline can resemble Alex by chance. Compare the difference in the two medians as well as how closely each generated face resembles its control. A pose change can affect both quantities. Never turn these values into a pass threshold.
+
 ### Expression generalization
 
 The [source-free set](moments.py) uses three new everyday settings, each with a short action description and a version spelling out visible features. All six repeat seeds 27012026, 13042024 and 31102025. All are fictional adults. The camera, clothing and light words stay fixed within a pair. This is separate from the 180-question audit. In the diner look for the open jaw, teeth, cheek lift and squeezed eyelids. On the platform look for a small round opening while speaking. On the steps check the smile and sunglasses together. In all three review mouth shape, eye asymmetry, duplicated teeth and any distant people. Label the actual rendered state before evaluating a caption. A requested state is never a reference label.

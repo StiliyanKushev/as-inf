@@ -4048,5 +4048,17 @@
     "level": "Independent illustration experiment",
     "finding": "A single reviewer records camera criteria ahead of time. A low view held for one of three local SD examples. Four successful overhead PixAI examples all acquired an unrequested blue scarf.",
     "test": "List expected geometry and accidental additions separately. The model, illustration style and tiny sample preclude a Krea estimate."
+  },
+  {
+    "url": "https://arxiv.org/abs/2312.13016",
+    "level": "View synthesis · paper and supplementary failures",
+    "finding": "DiffPortrait3D Appendix C and Figure 15 show identity changes and errors on occluded regions, sunglasses, hands and flowers as the viewpoint changes. The model uses explicit camera control.",
+    "test": "Check whether the requested accessory and occluding limb survive separately from the face angle. This is a different model and task."
+  },
+  {
+    "url": "https://arxiv.org/abs/2404.12333",
+    "level": "Object viewpoint control · different task",
+    "finding": "Kumari and colleagues report failures for large changes in focal length, off-centre compositions and multiple objects in Figure 10, including a return to a seen viewpoint.",
+    "test": "Record camera angle, subject location and aspect of an off-centre composition separately. Do not equate centring with successful identity transfer."
   }
 ]
