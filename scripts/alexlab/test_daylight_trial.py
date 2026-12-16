@@ -45,6 +45,28 @@ class DaylightTests(unittest.TestCase):
         a["34"]=b["34"]
         self.assertEqual(prune(a,["62"]),both)
 
+    def test_release(self):
+        first,normal=(self.make(t,"release") for t in ("image_only","alex"))
+        self.assertNotIn("18",first)
+        self.assertEqual(normal,self.make("alex"))
+        self.assertEqual(normal["36"],first["36"])
+        for at,tag in enumerate(["one","two"],1):
+            drop,keep=(self.make(t,"release") for t in (tag,"split_"+tag))
+            self.assertEqual(drop["36"],normal["36"])
+            for item in (drop,keep):
+                a,b=(item[k]["inputs"] for k in ("731","721"))
+                self.assertEqual(a["model"],["19",0])
+                self.assertEqual((a["end_at_step"],b["start_at_step"]),(at,at))
+                self.assertEqual(b["end_at_step"],["3",0])
+                self.assertEqual((b["add_noise"],b["return_with_leftover_noise"]),("disable","enable"))
+                self.assertEqual(b["latent_image"],["731",0])
+                self.assertEqual(a["positive"],b["positive"])
+                self.assertEqual(a["noise_seed"],b["noise_seed"])
+            self.assertEqual(drop["721"]["inputs"]["model"],["10",0])
+            self.assertEqual(keep["721"]["inputs"]["model"],["19",0])
+            drop["721"]["inputs"]["model"]=["19",0]
+            self.assertEqual(drop,keep)
+
     def test_portrait_grids(self):
         for suite,field,key,values in (
             ("weight","42","strength_model",[.5,1.,1.5]),

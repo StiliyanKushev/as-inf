@@ -31,9 +31,10 @@ MODES={
     "wording":("first","last","early_tone","late_tone","joint","joint_tone"),
     "weight":("weak","alex","strong"),
     "expression":("alex","smile","angle"),
+    "release":("image_only","one","split_one","two","split_two","alex"),
 }
-BATCH={"UE":"ground","UL":"wording","UR":"weight","UV":"expression"}
-SINGLE=("ground","wording")
+BATCH={"UE":"ground","UL":"wording","UR":"weight","UV":"expression","UT":"release"}
+SINGLE=("ground","wording","release")
 PLAIN=("scene","colour","half","break3")
 GAIN={"weak":.5,"strong":1.5}
 # Left and right name the direction of the nose in the portrait file.
@@ -80,6 +81,19 @@ def change(base,scene,seed,suite,mode):
         if mode not in ("first","early_tone"):
             from bridge_trial import JOINT
             g["34"]["inputs"]["prompt"]=JOINT+LIGHT[part]
+    elif suite=="release":
+        # Preserve the three-step opening and identical portrait from step 4.
+        # Re-using the same sampler start and stop avoids a new noise draw.
+        if mode=="image_only":
+            g["721"]["inputs"]["model"]=["10",0]
+        elif mode!="alex":
+            at={"one":1,"split_one":1,"two":2,"split_two":2}[mode]
+            g["731"]=deepcopy(g["721"])
+            g["731"]["inputs"]["end_at_step"]=at
+            rest=g["721"]["inputs"]
+            rest.update(start_at_step=at,latent_image=["731",0],add_noise="disable")
+            if not mode.startswith("split_"):
+                rest["model"]=["10",0]
     elif mode in GAIN:
         g["42"]["inputs"]["strength_model"]=GAIN[mode]
     elif mode in ("smile","angle"):

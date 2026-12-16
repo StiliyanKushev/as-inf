@@ -339,6 +339,15 @@ python3 scripts/alexlab/pose_check.py "$lab" UE --out "$lab/pose-UE.csv"
 python3 scripts/alexlab/plaza_compare.py "$lab" UE --out "$lab/plaza-UE.csv"
 ~~~
 
+UT checks the timing of the depth signal. All six versions keep the same words and first photograph for three steps, then use Alex for the remaining five. Compare depth for zero, one, two or three opening steps. The other two cases keep depth for all three and repeat the extra sampler boundary at step one or two. Compare the early releases with the controls at their respective boundaries. The [community example](https://www.reddit.com/r/comfyui/comments/1pr41uz/) uses a similar split on Z-Image. Our test uses Krea, the same daylight scene and the same three seeds as UE. Check the base frame against the corresponding UE Alex case and the other two against RZ. Review each face before measuring it.
+
+~~~sh
+python3 scripts/alexlab/daylight_trial.py "${one[@]}" --batch UT --dry-run
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch UT --suite plaza_release --compare RZ --out "$lab/one-UT.csv"
+python3 scripts/alexlab/pose_check.py "$lab" UT --out "$lab/pose-UT.csv"
+python3 scripts/alexlab/plaza_compare.py "$lab" UE UT --out "$lab/plaza-UE-UT.csv"
+~~~
+
 #### Compare a generated face with its same-seed control
 
 [Camera change](camera_change.py) covers only those two synthetic bakery requests. Run `face_view.py` with `--out "$lab/view-BATCH.csv"` for each input batch. Inspect each frame before recording `labels-BATCH.csv` in the [manual portrait check](portrait_order.py) format. Use `control` for OP text, OQ plain, OI patch and OI bare. OT instead needs only the independent control check below. Never substitute someone else's photo.

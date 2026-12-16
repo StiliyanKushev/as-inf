@@ -106,6 +106,7 @@ TITLES={
     "TW":"Low views · garage and record store",
     "TS":"Daylight · ground shadows in direct sun",
     "UE":"Plaza · what changes the light on the ground?",
+    "UT":"Plaza · keep the camera, let go of depth",
     "UL":"Plaza · when to describe a shadow",
     "UR":"One Take · portrait adapter weight",
     "UV":"One Take · front, smiling and turned portraits",
@@ -245,7 +246,7 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
-    if batch in ("UE","UL","UR","UV"):
+    if batch in ("UE","UL","UR","UV","UT"):
         return {"colour":"Photo, depth off","half":"Photo, depth 0.5",
                 "scene":"Photo, depth 1.0","break3":"Same, split at step 3",
                 "alex":"One Take · Alex at step 4","direction":"With shadow direction",
@@ -253,7 +254,10 @@ def label(name,batch=None):
                 "early_tone":"Tile colour · first three","late_tone":"Tile colour · last five",
                 "joint":"Direction and colour · both","joint_tone":"Tile colour · both",
                 "weak":"Portrait weight 0.5","strong":"Portrait weight 1.5",
-                "smile":"Front, smiling","angle":"Three-quarter portrait"}[name]
+                "smile":"Front, smiling","angle":"Three-quarter portrait",
+                "image_only":"No depth in opening","one":"Depth · first step",
+                "two":"Depth · first two","split_one":"Depth · all three, split at 1",
+                "split_two":"Depth · all three, split at 2"}[name]
     if batch in ("TV","TW"):
         return {"zero":"First step 0%","quarter":"First step 25%","half":"First step 50%"}[name]
     if batch=="TS":
@@ -349,7 +353,7 @@ def has_source(row):
         return row["variant"]!="text"
     if batch=="RX":
         return row["variant"] not in ("all","words")
-    if batch in ("RY","RZ","GC","ET","ST","UE","UL","UR","UV"):
+    if batch in ("RY","RZ","GC","ET","ST","UE","UL","UR","UV","UT"):
         return True
     if batch in ("VX","VY","RK","RH","RL"):
         return True

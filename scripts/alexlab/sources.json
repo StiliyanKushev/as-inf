@@ -4432,5 +4432,65 @@
     "level": "Depth ControlNet discussion",
     "finding": "One participant reports a poor Turbo experience with an early depth option. The thread contains no matched lighting test.",
     "test": "Keep the depth model version, full settings and source photo fixed when checking the impact of its strength."
+  },
+  {
+    "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00188/full",
+    "level": "Human experiment",
+    "finding": "Krämer and colleagues asked actors to pose alike for smartphone pictures taken by themselves or the experimenter. Across two conditions with 297 viewers, people recalled a mixture of selfies and other photos even for profiles made with just one photo type. The task was memory for a profile, with no generative models.",
+    "test": "Keep clothing and expression the same when testing camera instructions. Let reviewers say the photographer is unclear. Never infer accuracy of detecting AI from this experiment."
+  },
+  {
+    "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00971/full",
+    "level": "Human experiment",
+    "finding": "A controlled 3D study changed virtual camera elevation above or below the eye midpoint and varied left and right viewing angles. Ratings of some attributes varied even for the same face. The experiment used 3D heads rather than a naturally moving phone.",
+    "test": "Compare the shoulder and camera geometry independently of how similar the face looks. Track the direction of the gaze too."
+  },
+  {
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.4218/etrij.2021-0429",
+    "level": "Graphics research",
+    "finding": "A rotating selfie sequence allowed authors to synthesize portraits with rearranged camera, subject and background distances. They took comparison photos with corresponding optics and distance.",
+    "test": "An arm close to the camera, a near chin and a retreating background are separate visible clues. A single rendered portrait cannot tell us exact focal length or shooting distance."
+  },
+  {
+    "url": "https://www.reddit.com/r/KindroidAI/comments/1nc1hfa/selfies_that_look_like_actual_selfies/",
+    "level": "Prompt discussion",
+    "finding": "A participant reports an extended-arm viewpoint prompt worked in isolation, then weakened when other details were added. The system was Kindroid. The thread provides no matched Krea comparison.",
+    "test": "Try matching the action and clothing with a one-clause change in camera cue. Compare against a more explicit cue, both at fixed seeds."
+  },
+  {
+    "url": "https://www.reddit.com/r/isthisAI/comments/1x5ppkf/posted_2_weeks_apart_but_everything_in_the/",
+    "level": "Informal review",
+    "finding": "Commenters disagreed about matched shadows and flares in images posted weeks apart. The images could also have been captured minutes apart. No reliable provenance or label was supplied.",
+    "test": "Track repeated background content between poses as a series-level issue, without treating it as proof of synthesis."
+  },
+  {
+    "url": "https://note.com/short_neta_lab/n/n523596db2a47",
+    "level": "Practitioner prompts",
+    "finding": "A Japanese selfie guide pairs an arm-length, chest-up view with slight asymmetry and ordinary details. The mirror examples show a different camera. No measured success rate was reported.",
+    "test": "Avoid accidentally mixing a phone visible in a mirror with an ordinary front-camera view. Test a stated framing without prescribing blur."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1w5bz18/zimage_base_prompting_a_small_controlled/",
+    "level": "Practitioner comparison",
+    "finding": "A Z-Image Base user changed prompt components controlling framing, environment and placement. They noted background recomposition when the subject moved and repeated one check on a second seed.",
+    "test": "Compare fixed points on the street and frame boundaries even when the prompt only asks for a change in the photographer."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1p7w4l4/trying_some_amateur_photopraghy_with_zimage_and/",
+    "level": "Prompt examples",
+    "finding": "A Z-Image thread shares separate arm-held, below-chin and mirror setups with visual context behind the head. Some prompts add distortions. These are illustrated anecdotes and include several simultaneous changes.",
+    "test": "Keep the ceiling or signs fixed when comparing a low or raised camera. Check the nose and chin even if the ceiling appears."
+  },
+  {
+    "url": "https://note.com/ai_0049/n/na2fa7f2cb33b?hl=en",
+    "level": "Illustrated comparison",
+    "finding": "A Japanese HD versus original Krea 2 comparison praised more face texture while acknowledging that the HD frame showed a larger face and less of the environment.",
+    "test": "Compare crops at matched face scale and report changes in framing before attributing fine detail to the weights."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1pr41uz/how_to_get_actual_decent_results_using_controlnet/",
+    "level": "Practitioner comparison",
+    "finding": "A Z-Image user released control after a short span using separate advanced samplers. A hand and finger lost precision and the author preferred detail elsewhere. No Krea weights were tested.",
+    "test": "For Krea hold the Alex switch fixed at the end of step three. Release only the depth path after one or two steps, including controls for the extra sampler boundary."
   }
 ]
