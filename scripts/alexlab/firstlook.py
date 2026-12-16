@@ -231,6 +231,8 @@ CONTRASTS = (
     *((label,"post",b,"cautious",b,x) for b in ("LSG","LSH","LSJ")
       for x,label in (("rolloff","Do shadow details survive?"),
                       ("linear","Exposure around the eyes and mouth"))),
+    *(("Does the face stay the same?","post",b,"word"+v,b,"empty"+v)
+      for b in ("WZP","WZN") for v in ("10","15","20")),
     *((label,"post",b,x,b,y) for b in ("WZ","WZR","WZS","WZM") for x,y,label in (
         ("custom","no_noise","Does the added noise help?"),
         ("custom","half_noise","Less noise per step"),

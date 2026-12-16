@@ -184,6 +184,8 @@ TITLES={
     "LSH":"Dark details · earlier scenes and first repeats",
     "LSJ":"Dark details · additional repeats",
     "WZM":"Light finish · additional noise at 0.15",
+    "WZP":"Z finish · one word or no text",
+    "WZN":"Z finish · same wording on the second Alex edit",
     "FH":"Local light · first six pairs",
     "FR":"Local light · six more takes",
     "FW":"Local light · different wording and head turns",
@@ -357,6 +359,8 @@ def label(name,batch=None):
                 "shadows":"Local shadow or flash","feature":"One visible feature",
                 "both":"Feature and light","region":"Describe two regions",
                 "together":"Feature and two regions"}[name]
+    if batch in ("WZP","WZN"):
+        return ("Empty" if name.startswith("empty") else "Realism")+" · 0."+name[-2:]
     if batch in ("WZ","WZR","WZS","WZM"):
         return {"stock":"Standard sampler","custom":"Separate schedule · same settings",
                 "half_noise":"Half extra noise","no_noise":"No extra noise",
@@ -634,7 +638,7 @@ def assemble(root,batches,size=350):
             r["label"]="No extra adjustment"
         if r["batch"]=="JS" and r["variant"]=="phone":
             r["label"]="Phone lifts dark areas"
-        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ","WQ","WQE","WQS","WQM","WZM","LS","LSA","LSF","LSC","LSD","LSE","LSG","LSH","LSJ"):
+        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ","WQ","WQE","WQS","WQM","WZP","WZN","WZM","LS","LSA","LSF","LSC","LSD","LSE","LSG","LSH","LSJ"):
             r["original"]=r["outputs"]["scene"]
             r["default"]="post"
         elif r["batch"] in ("HK","HKA","HZA","HTA","HKB","HZB","HCB","HTB"):

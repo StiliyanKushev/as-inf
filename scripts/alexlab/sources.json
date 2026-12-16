@@ -5422,5 +5422,101 @@
     "level": "Workflow report",
     "finding": "A creator gets large variations from changing the first conditioning step in Z-Image Turbo while fixing the seed.",
     "test": "Use a separate seed experiment if changing the first step. A fixed seed by itself puts no bound on spatial changes."
+  },
+  {
+    "url": "https://bpspsychub.onlinelibrary.wiley.com/doi/10.1111/bjop.70063",
+    "level": "Psychology experiment",
+    "finding": "People with unusually strong recognition skills benefited more from unusually average faces as an artificiality cue. The authors used 200 white portrait stimuli from a StyleGAN2 and real photo study.",
+    "test": "Limit the claim to that task and population. Compare likeness and character separately from surface detail and background."
+  },
+  {
+    "url": "https://grail.cs.washington.edu/projects/candid_video_portraits/",
+    "level": "Portrait selection research",
+    "finding": "The authors study human ratings of frames of video and report better selection than choosing smiles or filtering blinks and blur.",
+    "test": "Keep mid-gesture and eyes-closed scenes among the checks. Smile intensity is a diagnostic only."
+  },
+  {
+    "url": "https://note.com/ai_atsushi/n/n1fcef66098fc",
+    "level": "Photographic practitioner",
+    "finding": "A Japanese author points out balanced light on both sides of the face, centred framing, overly neat shelves and unmotivated eye contact. They suggest naming an event just before the shutter.",
+    "test": "Try the moment the person turns at a voice versus specifying a facial expression. Keep a second view of the same location."
+  },
+  {
+    "url": "https://note.com/large_magpie2403/n/n8e3d298ef53b",
+    "level": "Creator comparison",
+    "finding": "A Gemini example varied distance, the two hand positions and gaze while keeping a subject reference. The hair part changed.",
+    "test": "Check both hand positions and the direction of attention in frames at similar scale. These conditions changed together."
+  },
+  {
+    "url": "https://note.com/airi_study_life/n/n117fb02def38",
+    "level": "Creator comparison",
+    "finding": "A creator compared six karaoke frames, evaluating the room, gaze between friends and responses to edits. Initial text matching was uncertain and goals changed during the test.",
+    "test": "Measure staging in the room and members of the group separately from facial likeness."
+  },
+  {
+    "url": "https://www.mic.com/articles/183390/plandid-instagram-pose-kylie-jenner-bella-hadid-how-to-do-it-right",
+    "level": "Social photography example",
+    "finding": "An account of staged candid pictures describes near-repeated moments, photographer timing and favourite poses.",
+    "test": "Compare short temporal variations of one location. Looking away alone is a weak measure."
+  },
+  {
+    "url": "https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2020.00012/full",
+    "level": "Phone photography study",
+    "finding": "The authors record the trajectories of the phone and the face, distinguishing change of height, distance and orientation while taking a selfie.",
+    "test": "Use shoulder visibility, headroom and the foreshortening of a nearby arm together to judge camera placement."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1qktz3i/why_cant_i_get_better_results_from_qwen_image/",
+    "level": "Community replication lead",
+    "finding": "One reader reports a Z-Image pass at .10 to .20 with no prompt preserved the subject after Qwen editing. A second reports some improvement and another asks about the identity risk.",
+    "test": "Test an empty prompt against the one-word Z prompt while keeping denoise and seed fixed on a different editor."
+  },
+  {
+    "url": "https://pixmint.ai/es/likeness-test",
+    "level": "Vendor test",
+    "finding": "A vendor documents 108 editing requests on 12 fictional portraits. It describes instances where a favourable face distance failed to penalise changes of hat, crop and pose.",
+    "test": "Count lost hats, sunglasses and expression separately. The models are closed and image sets small."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qa4ta7/cant_get_qwen_image_edit_to_properly_generate_a/",
+    "level": "Resolved community problem",
+    "finding": "An edit user had 2509 weights where 2511 was expected. A reply also suggests excluding other adapters from the comparison.",
+    "test": "Save model digests and compare a bare recipe to an adapter stack before changing settings."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qt5s4r/how_do_i_get_rid_of_the_plastic_look_from_qwen/",
+    "level": "Community lead",
+    "finding": "Contributors describe short edit prompts and texture changes after Qwen. One reports the lighting changed even with few words.",
+    "test": "Inspect shade when changing a finish. A texture improvement alone does not establish a realistic result."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1y8ft0h/looking_for_a_realism_second_pass_skin_lighting/",
+    "level": "Community lead",
+    "finding": "A couple-photo discussion includes low-denoise editing and adding a small noise pattern to the starting image. It offers no matched identity controls.",
+    "test": "Try a matched redraw with a single changed factor before adding grain, which may obscure texture loss."
+  },
+  {
+    "url": "https://arxiv.org/abs/2607.25078",
+    "level": "Preprint",
+    "finding": "Diff-ID reports lower raw face similarity than InstantID and a better combined score based on distributional realism and recognition.",
+    "test": "Record both outcomes separately. Small repeated edits are unsuitable for estimating FID."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1m782hb",
+    "level": "Practitioner recipe",
+    "finding": "A post suggests masked skin sampling followed by restoration of eyes, lips and brows from the earlier edit. Replies report a broken workflow link.",
+    "test": "Test the idea with a frozen mask before sampling versus protecting the same regions only after sampling. No published success rate assumed."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1lk5iwn",
+    "level": "Community trial",
+    "finding": "People describe different results from an SDXL skin adapter, texture transfer and a grain stage. One likens overdone skin to abrasive grit.",
+    "test": "Include close crops and check edges as well as deciding if an effect is visible at posting size."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1mlfw7o",
+    "level": "Community trial",
+    "finding": "An SDXL user changes crop and denoise between detail passes and cautions that the checkpoint affects the outcome.",
+    "test": "Compare native scale on fixed frames before trying tighter crops. SDXL scale settings may change Z-Image too much."
   }
 ]

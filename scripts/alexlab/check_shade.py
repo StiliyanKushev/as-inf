@@ -98,7 +98,7 @@ def audit(lab,batches):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("lab",type=Path)
-    p.add_argument("batches",nargs="+",choices=("WQ","WQE","WQS","WQM","WL","WG","WTH","WTN"))
+    p.add_argument("batches",nargs="+",choices=("WQ","WQE","WQS","WQM","WZP","WZN","WL","WG","WTH","WTN"))
     p.add_argument("--out",type=Path,required=True)
     opt=p.parse_args()
     rows=audit(opt.lab,opt.batches)

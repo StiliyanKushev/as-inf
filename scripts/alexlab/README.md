@@ -958,7 +958,11 @@ python3 scripts/alexlab/finish_cues.py --lab "$lab" --root "$lab/local" --batch 
 python3 scripts/alexlab/finish_cues.py --lab "$lab" --root "$lab/local" --batch WQS --base-url "$url" --dry-run
 python3 scripts/alexlab/expression_mix.py --lab "$lab" --root "$lab/local" --batch WQM --base-url "$url" --dry-run
 python3 scripts/alexlab/finish_identity.py --lab "$lab" --root "$lab/local" --batch WZM --base-url "$url" --dry-run
+python3 scripts/alexlab/z_words.py --lab "$lab" --root "$lab/local" --batch WZP --base-url "$url" --dry-run
+python3 scripts/alexlab/z_words.py --lab "$lab" --root "$lab/local" --batch WZN --base-url "$url" --dry-run
 ~~~
+
+WZP and WZN follow up on a [report about the empty Z prompt after Qwen editing](https://www.reddit.com/r/comfyui/comments/1qktz3i/why_cant_i_get_better_results_from_qwen_image/). These trials use the same three Klein outputs as WL and WG, respectively. Compare empty text with the single word “realism” at .10, .15 and .20. Both use the text encoder. Check the word controls at .15 and .20 against the earlier mild and low finishes and compare every result to its own earlier edit. The seed of the Alex edit changes between groups. The Z seed stays fixed.
 
 WQM is a separate test on the sunset scene. The [regular dual guide](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy_extras/nodes_custom_sampler.py#L849-L902) combines two Klein predictions at each of four steps. The first uses the sentence calling out teeth, the second has the same edit instruction without that sentence. Set the second guidance scale to one. The combined prediction is the second plus the selected fraction of the difference from second to first. Compare zero and one with WQE plain and feature before interpreting intermediate edits. The preview displays the common wording. The saved graph and result parameters have both complete instructions. The four alternatives after the five mixtures each use a single instruction.
 
