@@ -12,6 +12,21 @@ from runner import stage_graph
 
 
 class Crowd(unittest.TestCase):
+    def test_phrase_is_the_only_difference(self):
+        from crowd_eyewear import versions
+        captions=dict(close="She has a beige bag and sunglasses, looking down.",
+                      visitors="She has a beige handbag and a watch, looking down.")
+        results=versions(captions)
+        self.assertEqual(len(results),4)
+        self.assertEqual(results["bag_on"],captions["close"])
+        self.assertEqual(results["watch_off"],captions["visitors"])
+        for key in ("bag","watch"):
+            added=results[key+"_on"]
+            self.assertEqual(added.count(" and sunglasses"),1)
+            self.assertEqual(added.replace(" and sunglasses",""),results[key+"_off"])
+        with self.assertRaises(ValueError):
+            versions(dict(captions,visitors=captions["close"]))
+
     def test_isolated_finish_is_the_same_graph(self):
         base=graph(comparer=False)
         for s in SCENES:

@@ -962,6 +962,14 @@ Remove `--dry-run` for twelve Alex edits. The graph has no connection to the ref
 python3 scripts/alexlab/check_crowd_finish.py --lab "$lab" --root "$lab/local" --batch MHR --out "$lab/heads-MHR.csv"
 ~~~
 
+The [eyewear follow-up](crowd_eyewear.py) uses the exact two automatic plaza captions from MHR. It crosses the two original renders with both captions, with and without the words “and sunglasses”, at two identity seeds. It stops if the expected endings have changed. This avoids silently making a different comparison on a new installation.
+
+~~~sh
+python3 scripts/alexlab/crowd_eyewear.py --lab "$lab" --root "$lab/local" --batch MGL --base-url "$url" --dry-run
+~~~
+
+Remove `--dry-run` for one 16-case replay. Use the same mask and resize check with `--batch MGL` and a fresh CSV name. Verify the two automatic-caption controls against MHR before interpreting changes. The seed in the case name here is the Klein seed. Krea and Z stay at 27012026.
+
 #### Can a short break in the middle work better?
 
 [Troeshestova et al.](https://arxiv.org/abs/2610.01681) interrupted image editing with a text-only interval and then brought the image back. The [authors' example](https://github.com/pbnc5r6/conditioning-switching/blob/main/examples/switching_9b.ipynb) uses Klein Base with 50 steps and guidance 4. Our [Krea variant](return_photo.py) has eight Euler steps, simple scheduling and CFG 1. It also removes General Edit and both types of photo conditioning together during the interval. This tests the idea with a different stack.

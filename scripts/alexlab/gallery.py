@@ -129,6 +129,7 @@ TITLES={
     "MHX":"Crowd · Alex Light on a second set",
     "MHN":"Crowd · Alex Light on a third set",
     "MHS":"Crowd · Alex Light after two steps",
+    "MGL":"Plaza · same words with and without sunglasses",
     "MI":"Change one detail · return to the photo",
     "MI2":"Change one detail · second seed",
     "MI3":"Change one detail · third seed",
@@ -329,6 +330,11 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch=="MGL":
+        frame,caption,cue=name.split("_")
+        return " · ".join([{"close":"Five steps","visitors":"New visitors"}[frame],
+                          {"bag":"Bag caption","watch":"Watch caption"}[caption],
+                          {"off":"Unspecified","on":"Name sunglasses"}[cue]])
     if batch in ("MI","MI2","MI3","MU","MU2","MU3"):
         return {"instruction":"Photo with request throughout",
                 "caption":"Photo with description throughout",
@@ -523,7 +529,7 @@ def has_source(row):
     if batch in ("RY","RZ","GC","ET","ST","UE","UL","UR","UV","UT"):
         return True
     if batch in ("VX","VY","RK","RH","RL","WA","WB","MR","MS","MX","MN",
-                 "MHR","MHX","MHN","MHS","MI","MI2","MI3","MU","MU2","MU3"):
+                 "MHR","MHX","MHN","MHS","MGL","MI","MI2","MI3","MU","MU2","MU3"):
         return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"

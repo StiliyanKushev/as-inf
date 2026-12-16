@@ -12,7 +12,8 @@ import numpy as np
 
 from check_release import regions
 from check_take import check_pixels
-from crowd_finish import PLAN, jobs
+from crowd_finish import PLAN, jobs as crowd
+from crowd_eyewear import BATCH, jobs as eyewear
 from measure import read, stages
 from runner import stage_graph
 
@@ -38,8 +39,9 @@ def audit(lab,root,batch):
     records=defaultdict(dict)
     for path,meta in stages(lab,batch):
         records[meta["case"]][meta["stage"]]=path
+    jobs,count=(eyewear,16) if batch==BATCH else (crowd,12)
     plan=list(jobs(lab,root,batch))
-    if len(plan)!=12 or set(records)!={r[0] for r in plan}:
+    if len(plan)!=count or set(records)!={r[0] for r in plan}:
         raise ValueError("Check trial inventory")
     for case,g,expected,params,extra in plan:
         folder=lab/batch/case
@@ -50,7 +52,7 @@ def audit(lab,root,batch):
                 actual!=json.loads((folder/"prompt.json").read_text())):
             raise ValueError("Check source, workflow and stages")
         prompt,=record["text"]["321"]
-        if not prompt.strip() or (params["variant"].endswith("_short") and
+        if not prompt.strip() or (g["232"]["class_type"]=="PrimitiveStringMultiline" and
                 prompt!=g["232"]["inputs"]["value"]):
             raise ValueError("Wrong identity prompt")
         images={k:read(p) for k,p in records[case].items()}
@@ -64,7 +66,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root",type=Path,required=True)
     p.add_argument("--lab",type=Path,required=True)
-    p.add_argument("--batch",required=True,choices=PLAN)
+    p.add_argument("--batch",required=True,choices=(*PLAN,BATCH))
     p.add_argument("--out",type=Path,required=True)
     args=p.parse_args()
     cv.setNumThreads(2)
