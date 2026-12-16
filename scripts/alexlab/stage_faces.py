@@ -20,6 +20,9 @@ import numpy as np
 from measure import Portrait, ROOT, comparable_faces, read, stages
 
 VIEWS = ("scene","identity","texture","off","final","post")
+BATCHES = ("WP", "WJ", "WG", "WL", "WZ", "WZR", "WZS",
+           "WTH", "WTO", "WTN", "WTI", "WTR", "WQ", "WQE", "WQS", "WQM",
+           "WZP", "WZN", "WZM", "MHR", "MHX", "MHN", "MHS", "MGL")
 
 
 def on_grid(box, original, target):
@@ -69,7 +72,7 @@ def audit(p, batch, case, files):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lab",type=Path)
-    parser.add_argument("batches",nargs="+",choices=("WP","WJ","WG","WL","WZ","WZR","WZS","WTH","WTO","WTN","WTI","WTR","WQ","WQE","WQS","WQM","WZP","WZN","WZM"))
+    parser.add_argument("batches",nargs="+",choices=BATCHES)
     parser.add_argument("--reserve",type=Path,required=True)
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()

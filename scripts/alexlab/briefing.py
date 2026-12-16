@@ -46,6 +46,48 @@ def catalogue():
                 photo("Change visitors","MR",scene,SEEDS[0],"visitors"),
                 photo("Change surroundings","MR",scene,SEEDS[0],"margin")])
          for scene,name in PLACES],focus="50% 30%")
+    yield chapter("survival","Alex in a crowd","What stays after adding Alex?",
+        "Compare the people on either side of Alex. These are finished posts with the same "
+        "identity instructions, seed and Light setting. Only the first render changes. "
+        "In the last column, a few areas follow the reference for three steps instead of five.",
+        "Check the pose and the bystanders separately. At the bar the group in white and red "
+        "has moved. Upstairs the visitor in red disappears. Watch the bend in the handrail "
+        "and the straight roof edge on the beach. The boxes were drawn by hand.",
+        [(name,[ref(scene),photo("Five steps","MHR",scene,SEEDS[0],"close_short","post"),
+                photo("Change visitors","MHR",scene,SEEDS[0],"visitors_short","post")])
+         for scene,name in PLACES],focus="50% 32%")
+    yield chapter("neighbour","Hair mask","Whose hair did the edit change?",
+        "In the first row the mask reaches into the hair of the woman in black. White marks "
+        "where the Alex edit can change the photo. The second row tests a check on the same files.",
+        "Switch between the two masks. One connection to the left disappears. In the region "
+        "marked for visitors the checked version preserves every pixel of the first render. "
+        "Both versions use the same Alex edit and the same final edge width.",
+        [(tag,[photo(label,"HB","beach",SEEDS[0],v,stage) for label,v,stage in row])
+         for tag,row in (
+            ("Original",[("First render","close_short_original","scene"),
+                         ("Original mask","close_short_original","mask"),
+                         ("After Light","close_short_original","final")]),
+            ("Checked",[("First render","close_short_guard","scene"),
+                        ("Checked mask","close_short_guard","mask"),
+                        ("After Light","close_short_guard","final")]),
+            ("Compare masks",[("Original mask","close_short_original","mask"),
+                              ("Checked mask","close_short_guard","mask")]),
+            ("Compare results",[("Original","close_short_original","final"),
+                                ("Checked","close_short_guard","final")]))],focus="42% 34%")
+    yield chapter("sunglasses","Missing glasses","Could two words change Alex?",
+        "Each row uses the same first render and identity seed. The middle photo uses a "
+        "clothing description. At right, the only addition is “and sunglasses”. Choose any of "
+        "the eight comparisons. Bag and Watch identify the descriptions that the camera reader wrote.",
+        "All eight named edits kept sunglasses. Two of eight also kept them without the cue. "
+        "At the second seed, the watch caption worked without help in both frames. Shape and "
+        "colour still change. Both first renders come from one plaza photo.",
+        [(f"{i} · {name} · {word}",[
+             photo("First render","MGL","plaza",seed,base+"_off","scene"),
+             photo("No mention","MGL","plaza",seed,base+"_off","post"),
+             photo("And sunglasses","MGL","plaza",seed,base+"_on","post")])
+         for i,seed in enumerate(SEEDS[:2],1)
+         for v,name in (("close","Five steps"),("visitors","New visitors"))
+         for word in ("Bag","Watch") for base in [v+"_"+word.lower()]],focus="32% 16%")
     yield chapter("fresh","New places","What changed on three other photographs?",
         "Each row starts with a different reference and the same seed. The new frame used the "
         "photograph for four of eight steps, then its description alone. The sunset request was blank. "

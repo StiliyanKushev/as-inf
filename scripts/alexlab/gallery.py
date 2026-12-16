@@ -130,6 +130,13 @@ TITLES={
     "MHN":"Crowd · Alex Light on a third set",
     "MHS":"Crowd · Alex Light after two steps",
     "MGL":"Plaza · same words with and without sunglasses",
+    "HB":"Hair boundary · written cues",
+    "HBT":"Hair boundary · automatic cues",
+    "HBK":"Hair boundary · before Light",
+    "HBX":"Hair boundary · second camera seed",
+    "HBN":"Hair boundary · third camera seed",
+    "HBC":"Hair boundary · sunset, leaves and sofa",
+    "HBP":"Hair boundary · bus, bakery and plaza",
     "MI":"Change one detail · return to the photo",
     "MI2":"Change one detail · second seed",
     "MI3":"Change one detail · third seed",
@@ -330,6 +337,12 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch in ("HB","HBT","HBK","HBC","HBP","HBX","HBN"):
+        version,setting=name.rsplit("_",1)
+        place={"close":"Five steps","visitors":"New visitors",
+               "plain":"Light","lips":"Before Light"}[version.split("_")[0]]
+        method={"original":"Original mask","near":"Strict mask","guard":"Checked mask"}[setting]
+        return place+" · "+method
     if batch=="MGL":
         frame,caption,cue=name.split("_")
         return " · ".join([{"close":"Five steps","visitors":"New visitors"}[frame],
@@ -529,7 +542,8 @@ def has_source(row):
     if batch in ("RY","RZ","GC","ET","ST","UE","UL","UR","UV","UT"):
         return True
     if batch in ("VX","VY","RK","RH","RL","WA","WB","MR","MS","MX","MN",
-                 "MHR","MHX","MHN","MHS","MGL","MI","MI2","MI3","MU","MU2","MU3"):
+                 "MHR","MHX","MHN","MHS","MGL","MI","MI2","MI3","MU","MU2","MU3",
+                 "HB","HBT","HBK","HBC","HBX","HBN"):
         return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"

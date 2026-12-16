@@ -875,6 +875,21 @@ These are estimated head orientation changes. The first column replicated the TX
 
 The bakery illustrates a failure that the accessory check missed. The outfit caption said right and the head caption described an unspecified side. The face went from a roughly −26° turn to +23° with the longer text. The uncomposited edit already has the wrong direction. Keep **check eyewear** as the starting point for this graph. An optional geometry check should be tested on both positive and negative turns and on nearly frontal faces. The four first takes were known from earlier tests, with only one finishing seed per mode.
 
+### Can two extra words bring back the glasses?
+
+Yes, on these plaza renders. Both first frames showed sunglasses. The camera description mentioned them on the five-step frame and omitted them after changing the people on the bridge. The second Alex edit lost them. Fixing the whole instruction kept the glasses in both versions, but that still left several possible causes.
+
+[MGL](crowd_eyewear.py) crossed each first render with both automatic descriptions and both Klein seeds. In each pair the sole difference was the phrase **and sunglasses**. The first identity seed was 27012026. The second was 13042024. Both first renders came from the same reference, with the same Krea seed. Z stayed at 27012026. All 18 saved images from the two control runs, masks included, matched the originals pixel for pixel.
+
+| Description | Without the phrase, first seed | Without, second seed | With the phrase, both seeds |
+|---|---:|---:|---:|
+| Beige bag | 0/2 | 0/2 | 4/4 |
+| Handbag and watch | 0/2 | 2/2 | 4/4 |
+
+Both glasses parsers and visual inspection agreed at the end. Both parsers already showed this pattern straight after Klein. The request to keep the sunglasses rescued six of eight paired edits. The other two already had them. Frames turned pale at the first seed and dark at the second. **Presence is much easier to hold than frame style.** These eight pairs tell us about the two descriptions in this plaza. The number of independent locations is one.
+
+For a manual check, start with the visible clothing description and add a short phrase about the missing accessory. In Alex Light, typing into **Keep these details** replaces the automatic notes. If the scene already removed the glasses as requested, leave the phrase out.
+
 ### One direction cue on three generated scenes
 
 TG changed one sentence specifying the side of the picture her nose points toward. The negative prompt, first image, identity portrait, clothing sentence and edit seed were fixed within each pair. The two left-facing cases are TB bakery and plaza, the right-facing one is L bus. These heads were selected because the geometric test accepted their directions. All three are clothed scenes generated from scratch or from scene cues.
@@ -1040,6 +1055,23 @@ The smaller selection kept the foreground closest in these three trials. It also
 One important control failed to reproduce exactly. Splitting the same three-step-guided path again at step five without changing the model or the conditioning moved native pixels by an average of 1.61, 6.61 and 4.42 levels on the stairs, plaza and beach. The table therefore uses the extra boundary on all branches in the comparison. The displayed versions are examples, not evidence that the underlying mask guarantees new people, continuity or an unchanged subject.
 
 The [ComfyUI example](https://comfyanonymous.github.io/ComfyUI_examples/noisy_latent_composition/) gives a useful comparison. It joins partially rendered independent subjects and a background before a shared finish. [Bradbury and Zhong](https://openaccess.thecvf.com/content/CVPR2026/papers/Bradbury_Your_Latent_Mask_is_Wrong_Pixel-Equivalent_Latent_Compositing_for_Diffusion_CVPR_2026_paper.pdf) show why a mask in a compressed representation need not preserve its edges in the decoded picture. Their measured decoder was a Flux VAE. Here the Krea model uses a different VAE and three further sampling steps. We use both region measurements and visual checks.
+
+### What the Alex edit did to a neighbour
+
+MHR took the six generated MR scenes from the five-step and changed-visitor branches. Each went through Alex Light twice. One run used identical written instructions for both versions of each location. The other let the automatic description change. Both native composites and their posted versions passed the [pixel checks](check_crowd_finish.py) in all twelve cases. The new crowd on the beach was still there after both edits.
+
+**A perfect check outside the mask can miss a bad mask.** In the five-step beach frame, the hair of the woman in black joined the subject's hair. The original mask included part of this neighbour. After Light with fixed instructions, 13,087 native pixels in the marked visitor area differed from the first render. The overlap went back to the segmentation of the first frame. The raw Alex edit alone contributed no pixels there before expanding the edge. For the other five generated frames, both native composites matched every pixel in the visitor boxes with both wordings.
+
+The [MediaPipe categories](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) include hair, face and clothing. Different people can have the same category. [Sun et al.](https://openaccess.thecvf.com/content/CVPR2022/papers/Sun_Human_Instance_Matting_via_Mutual_Guidance_and_Multi-Instance_Refinement_CVPR_2022_paper.pdf) discuss this problem on fine overlapping boundaries. [MaGGIe](https://openaccess.thecvf.com/content/CVPR2024/papers/Huynh_MaGGIe_Masked_Guided_Gradual_Human_Instance_Matting_CVPR_2024_paper.pdf) estimates a separate matte per person. Our [small experiment](../../custom_nodes/as_inf_hair_boundary) reuses the existing classifier. It starts at the centre of the detected face, follows confidence above .60 and allows another .08 face widths around that component. It does this separately for the original and the edit before combining their masks.
+
+| Version | What it removes | Final images changed out of 30 |
+|---|---|---:|
+| Near | Everything outside that allowance | 29 |
+| Guard | Only large unsupported side regions near head height | 3 |
+
+All three Guard interventions were on **one underlying first render**. In the fixed description before Z, after Z, and with an automatic description after Z, the original edits changed 13,066, 13,087 and 13,089 pixels in the visitor boxes. Guard brought those counts to zero. The other 27 native images, masks and posts stayed pixel-identical. These are 30 input pairs with repeated scenes in five CPU batches. The 12 comparison pairs outside MHR cover the hat, red leaves, sofa, bakery, bus and plaza. The [checks](check_boundary.py) also reproduced all 30 originals. Counting an entire visitor rectangle also counts architecture and any subject hair in it. The numbers are a way to locate changes for inspection.
+
+This is a candidate for crowded scenes. A wide, confident connection to the wrong head can still get through. A real lock of hair extending sideways at head height may get cut. The original Alex Light workflow stays available as the control.
 
 ### How much moved, and did the pose actually change?
 

@@ -970,6 +970,18 @@ python3 scripts/alexlab/crowd_eyewear.py --lab "$lab" --root "$lab/local" --batc
 
 Remove `--dry-run` for one 16-case replay. Use the same mask and resize check with `--batch MGL` and a fresh CSV name. Verify the two automatic-caption controls against MHR before interpreting changes. The seed in the case name here is the Klein seed. Krea and Z stay at 27012026.
 
+#### Check what a hair mask includes
+
+The [hair test](hair_trial.py) uses a separate CPU installation with [as_inf_hair_boundary](../../custom_nodes/as_inf_hair_boundary) and as_inf_scene_lock. It needs the same verified detector and segmentation files as Alex Light. It loads existing generated renders and saved edits. The only change goes through the optional manual mask socket on Keep Scene. Leave the regular Light installation alone for the original behaviour.
+
+~~~sh
+python3 scripts/alexlab/hair_trial.py --lab "$lab" --root "$cpu" --batch HB --dry-run
+python3 scripts/alexlab/hair_trial.py --lab "$lab" --root "$cpu" --batch HB
+python3 scripts/alexlab/check_boundary.py --lab "$lab" --root "$cpu" --batch HB --out "$lab/boundary-HB.csv"
+~~~
+
+The CPU server listens on 127.0.0.1 port 18323. Use its base directory as `$cpu` and the parent of `$lab` as its output folder. HB tests the written instructions in MHR. HBK uses the same inputs before Z. HBT uses automatic descriptions. HBC checks the two seeds in WQ and HBP uses six TN frames. HBX and HBN require MHX and MHN. Each set has six originals with two alternatives apiece. The [checks](check_boundary.py) compare the originals to saved edits pixel by pixel, verify native protection and posting sizes, and stop if a mask grows. Inspect the mask as well as the final image. A bright strip covering someone else may still be connected to the subject.
+
 #### Can a short break in the middle work better?
 
 [Troeshestova et al.](https://arxiv.org/abs/2610.01681) interrupted image editing with a text-only interval and then brought the image back. The [authors' example](https://github.com/pbnc5r6/conditioning-switching/blob/main/examples/switching_9b.ipynb) uses Klein Base with 50 steps and guidance 4. Our [Krea variant](return_photo.py) has eight Euler steps, simple scheduling and CFG 1. It also removes General Edit and both types of photo conditioning together during the interval. This tests the idea with a different stack.

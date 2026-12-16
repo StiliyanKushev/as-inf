@@ -5650,5 +5650,53 @@
     "level": "Research paper",
     "finding": "COMPOSE distinguishes editing a dominant shadow's strength, position and shape from changing ambient illumination. Its full system estimates light and predicts shadow maps.",
     "test": "Inspect the direction and spread of light, plus the relative face to shoulder level. Brightness alone cannot restore the shape of the shadow of a hat."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2022/papers/Sun_Human_Instance_Matting_via_Mutual_Guidance_and_Multi-Instance_Refinement_CVPR_2022_paper.pdf#page=7",
+    "level": "CVPR 2022 paper",
+    "finding": "Sun and colleagues show how mixing the colours of individual people around fine boundaries causes ordinary foreground matting to fail. They learn relationships between people during refinement.",
+    "test": "Inspect whether a single connected hair region actually extends onto a neighbour. Measure any lost strands as well as overreach."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Zhang_ID-Patch_Robust_ID_Association_for_Group_Photo_Personalization_CVPR_2025_paper.pdf#page=1",
+    "level": "CVPR 2025 paper",
+    "finding": "ID-Patch uses approximate head locations to direct multiple identities. Their comparison includes changes to hairstyles and hand integrity when several people occupy the scene.",
+    "test": "For a single generated protagonist check both the intended hair and untouched neighbouring people. A correct face alone misses this failure."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2024/papers/Huynh_MaGGIe_Masked_Guided_Gradual_Human_Instance_Matting_CVPR_2024_paper.pdf#page=1",
+    "level": "CVPR 2024 paper",
+    "finding": "MaGGIe uses instance guidance to progressively estimate a separate soft boundary for each person. Its temporal machinery targets video.",
+    "test": "Separate touching people when deciding what the edit may cover. A binary strip heuristic only approximates that separation."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2021/papers/Wang_Repopulating_Street_Scenes_CVPR_2021_paper.pdf#page=1",
+    "level": "CVPR 2021 paper",
+    "finding": "Repopulating Street Scenes models ordering, placement and shadows when inserting two-dimensional cutouts into a street.",
+    "test": "When a crowd changes also inspect feet, occlusion, scene geometry and the shadows that should change with it."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1inozoh",
+    "level": "ComfyUI discussion",
+    "finding": "A contributor warns that VAE round trips alter regions outside an inpaint mask and suggests restoring the unedited image outside the target.",
+    "test": "Check final file pixels against the untouched generated scene as well as checking how far the mask reaches."
+  },
+  {
+    "url": "https://github.com/moorwu/ComfyUI-Impact-Pack-Person-Selector",
+    "level": "Project documentation",
+    "finding": "The person selector fork describes matching bodies with individual head detections before optionally using instance masks. This is a project claim.",
+    "test": "Check head association when a person turns away. The beach background heads do not all present frontal faces."
+  },
+  {
+    "url": "https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter",
+    "level": "Google task guide",
+    "finding": "The selfie model assigns semantic categories including hair, face and clothing. A shared category does not identify which person owns the hair.",
+    "test": "Report where the selected component extends into a neighbouring head. Verify the effect on generated images after the final union."
+  },
+  {
+    "url": "https://scikit-image.org/docs/stable/auto_examples/filters/plot_hysteresis.html",
+    "level": "Reference example",
+    "finding": "The hysteresis demonstration accepts weak pixels connected to stronger ones. Unrestricted connectivity can extend along any continuous weak path.",
+    "test": "Try a strong connected core with limited expansion. Compare it with pruning only unusually large unsupported side regions."
   }
 ]
