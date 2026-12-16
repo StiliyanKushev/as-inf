@@ -95,12 +95,17 @@ TITLES={
     "LD":"Alex and a written scene · vary the first step that uses the portrait",
     "LN":"Alex and a written scene · remove clothing from the portrait crop",
     "RI":"Alex and a written scene · Krea 2 ReID with isolated reference attention",
+    "LP":"Alex adapter · attention, text fusion and feed-forward layers",
+    "LQ":"Alex adapter · add the same written appearance on three scenes",
+    "LSS":"Alex adapter · vary strength",
+    "LUG":"Alex adapter · separate the three groups of layers",
     "ZA":"Z-Image Turbo · same three everyday actions as Krea",
     "ZX":"Z-Image Turbo · specify the contact and viewpoint",
     "ZP":"Z-Image Turbo · match the scene from a depth map",
     "VX":"One pass · a portrait and a scene at different resolutions",
     "VY":"One pass · the same portrait and scene with depth",
     "RK":"Reproducibility · run the original size sweep in order",
+    "RL":"Reproducibility · only the full photographs in order",
     "RS":"Sampler comparison · RES, LCM and Euler with the photo encoder",
     "VW":"Krea · image conditioning controls on fresh seeds",
     "VE":"Krea · how much of a photo comes through the vision encoder alone?",
@@ -224,7 +229,7 @@ def has_source(row):
     batch=row["batch"]
     if batch=="ZP":
         return row["variant"]!="text"
-    if batch in ("VX","VY","RK","RH"):
+    if batch in ("VX","VY","RK","RH","RL"):
         return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"

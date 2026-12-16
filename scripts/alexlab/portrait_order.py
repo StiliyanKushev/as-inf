@@ -10,9 +10,11 @@ import csv
 from pathlib import Path
 
 from measure import Portrait, ROOT, cv, pixels, read, stages
+from adapter_parts import SCHEDULE, SCENES as TEXT_SCENES
 from runner import sha
 
-BATCHES=("LT","LD","LN","VX","VY","RI")
+PARTS={"LP":"parts","LQ":"words","LSS":"weight","LUG":"groups"}
+BATCHES=("LT","LD","LN","VX","VY","RI",*PARTS)
 LABELS=("single","duplicate","overlay","grid","absent","uncertain","control")
 EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
           "LD":set("same2 text1 text2 text4 named2 no_photo".split()),
@@ -20,13 +22,18 @@ EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
           "RI":set("whole head compact weak fp8 solo".split()),
           "VX":set("photo whole close equal finer reverse".split())}
 EXPECTED["VY"]=EXPECTED["VX"]
+EXPECTED.update({batch:set(SCHEDULE[group]) for batch,group in PARTS.items()})
 SCENES=("stairs","plaza","beach")
+
+
+def scenes(batch):
+    return tuple(TEXT_SCENES) if batch in PARTS else SCENES
 
 
 def cases(batch):
     if batch not in BATCHES:
         raise ValueError(f"Unknown preset {batch}")
-    return {f"{s}-27012026-{v}" for s in SCENES for v in EXPECTED[batch]}
+    return {f"{s}-27012026-{v}" for s in scenes(batch) for v in EXPECTED[batch]}
 
 
 def labels(batch,source):

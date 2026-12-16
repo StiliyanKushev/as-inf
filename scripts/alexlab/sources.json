@@ -3172,5 +3172,137 @@
     "level": "Separate capability benchmark",
     "finding": "ImageBench V1 includes a 192-prompt Krea Turbo run with machine judgments. These labels are separate from the RealBench vote pool.",
     "test": "Use its prompts to locate reproducible failure cases. Keep capability checks and human realism ratings distinct."
+  },
+  {
+    "url": "https://note.com/grand_egret9211/n/n49ed6081203d",
+    "level": "Creator comparison, manually rated",
+    "finding": "Two rounds of 788 Qwen Image 2.1 renders in total span illustrated and photographed styles, six personas and seven poses. In a photographic subset a VNCCS mannequin edit reached the top two grades on 22/28 versus depth control on 10/28. Depth separately won on overhead reclining. Joint-angle and visual judgments diverged, including cases with no visible seat.",
+    "test": "Evaluate feet, support, hands and contact separately. The grades mix pose and appearance retention. These rates cannot be transferred to Krea or Z."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1pcxtba/the_secrets_of_realism_consistency_and_variety/",
+    "level": "Community recipe with prompts",
+    "finding": "The post varies explicit appearance, casual-camera phrases and framing to reduce similar polished faces in Z Turbo. It favours specifying a point-and-shoot camera. Examples combine several changes.",
+    "test": "Hold the invented person description fixed. Separate adding a camera term from changing the person or light."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1sv8uo3/comparing_realism_zimage_turbo_vs_ernie_turbo_vs/",
+    "level": "Community comparison with dissent",
+    "finding": "A no-adapter visual comparison calls Z too polished and flags Klein anatomy. Some readers favour the Klein camera look. Reusing the seed across architectures supplies a label for grouping only.",
+    "test": "Separate optical appearance from anatomy when judging the whole frame. Show paired results without model names."
+  },
+  {
+    "url": "https://note.com/truenorthai/n/nf3ac9d5d4385",
+    "level": "Practitioner reproduction",
+    "finding": "The article used an official Real-ESRGAN and Turbo 2K sequence with five steps, CFG 1, beta, DPM++ 2M SDE and 0.33 denoise, then adjusted denoise to 0.35. The author reports different outcomes with Base. The second model and settings vary.",
+    "test": "Separate reconstruction from extra pixels. Existing Z33 here is a same-size pass. A same-resolution vendor-graph control would isolate the extra stage."
+  },
+  {
+    "url": "https://note.com/kou_nak/n/n3845c94680b4",
+    "level": "Community qualitative test",
+    "finding": "Kou reports weak changes with CFG 0.7 and inconsistent changes from face descriptions on Z Turbo. The post does not establish how frequently this happens.",
+    "test": "Measure against unseen Alex portraits and also check collapse to a similar face in unrelated scenes without Alex."
+  },
+  {
+    "url": "https://note.com/veluna/n/nbb73d0e2374b",
+    "level": "Three example portraits",
+    "finding": "Veluna fixes a 0.7 identity LoRA, a 0.6 photo adapter and one face description across three scenes and distinct seeds. Krea Turbo uses 864 × 1536, 12 Euler steps, beta and CFG 1. No factorial test separates the effects.",
+    "test": "Cross a repeated face description with the same adapter enabled or disabled, keeping each scene fixed."
+  },
+  {
+    "url": "https://note.com/localai_jissoku/n/n443b295fac8d",
+    "level": "Community trial with self-ratings",
+    "finding": "The creator reports the intended person in ten daily scenes with a trained Krea LoRA and an instruction translator. A separate six-image test reprocessing Krea at denoise 0.35 reportedly improved one and worsened two. Criteria are author-specific.",
+    "test": "Keep the first take. Require comparable failures and visible gains before adding another pass."
+  },
+  {
+    "url": "https://www.reddit.com/r/ZImageAI/comments/1wh338l/krea_2_vs_zimage_turbo_how_consistent_can_you/",
+    "level": "Selected text-only examples",
+    "finding": "A user fixed a distinctive person description, switched scenes and specified photography separately. They found Krea more consistent than Z after more retries with Z. Three images per model are shown, with selection and service promotion.",
+    "test": "Test the same 3-part prompt without adapters first. Count every image including failed portraits."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1wr5sgj/quick_consistent_characters_with_zimage_and_qwen/",
+    "level": "Workflow outline",
+    "finding": "A creator wires an independent Z-Image scene to a Qwen edit graph and previews the scene before running the identity step. There is no controlled quality estimate.",
+    "test": "Retain the first version and re-use it when varying the later editor. Inspect subject scale and direction."
+  },
+  {
+    "url": "https://gist.github.com/alisson-anjos/de6da1e6d318e0567d978aed11e7b3ad",
+    "level": "Creator experiment with failure cases",
+    "finding": "A Qwen 2.1 author compares layer cuts on five pairs and three seeds. Removing MLP inputs improved the author’s skin and identity scores, yet some outputs lost the expression. The post cautions against selecting by those metrics alone.",
+    "test": "Keep unmodified, off, and module-specific controls in Krea. Check caught expressions, apparel and lighting despite any apparent numerical gain."
+  },
+  {
+    "url": "https://github.com/kohya-ss/musubi-tuner/blob/main/docs/krea2.md",
+    "level": "Trainer documentation",
+    "finding": "Musubi recommends training on Raw and checking Turbo. Its default 264 linear modules include text fusion and projections. It gives separate filters for attention-only tuning.",
+    "test": "Inventory the actual adapter before mapping groups. Testing a saved checkpoint subset is different from training with a filter."
+  },
+  {
+    "url": "https://github.com/huggingface/diffusers/blob/main/examples/dreambooth/README_krea2.md",
+    "level": "Trainer example",
+    "finding": "Diffusers documents training Krea Raw and validating on distilled Turbo. This is feasible by design. It does not validate our checkpoint or the stacked workflow.",
+    "test": "Compare the saved adapter against a no-adapter Turbo control with matching trigger, camera and seed."
+  },
+  {
+    "url": "https://github.com/ostris/ai-toolkit/blob/main/extensions_built_in/diffusion_models/krea2/krea2.py",
+    "level": "Implementation",
+    "finding": "The current AI Toolkit Krea2 loader excludes particular first, last, time, text and fusion projections from default LoRA targeting, while the single-stream transformer is the target.",
+    "test": "Inspect the actual matrices. Do not copy module counts or names blindly from Musubi or Diffusers."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uss2k3/fictional_character_lora_loses_realism_creates/",
+    "level": "Community report and suggestions",
+    "finding": "A fictional persona trained on synthetic references drifts at lower strength and appears smoother at high strength. Replies suggest varying camera and illumination in the dataset but provide no paired validation.",
+    "test": "Audit our synthetic training images. Compare a fixed speech or laugh cue across strengths without changing the model stack."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1wu1fd7/trained_a_character_lora_on_krea_2_raw_but_skin/",
+    "level": "Independent failure report",
+    "finding": "Another Krea Raw LoRA user reports accurate likeness but smooth plastic-looking skin. The thread has no controlled comparison or verified fix.",
+    "test": "Establish the same prompt without an adapter and isolate the changes. Check whole frames alongside cutouts."
+  },
+  {
+    "url": "https://nuniniyujin.github.io/FaceContrast/",
+    "level": "Author project page",
+    "finding": "The authors describe separating tonal separation across the face, darkness and brightness within the eye area and fine texture on the skin. They use paired judgments to measure component strength separately from preference.",
+    "test": "Record all three measurements and also keep the photo at actual size for the decision."
+  },
+  {
+    "url": "https://arxiv.org/html/2610.26517v1",
+    "level": "Author formulas and experiments",
+    "finding": "The paper uses multi-window normalized local lightness variation, a threshold split in the eyes and robust pooling of power-compressed log band energy over skin. A 585 × 820 face crop, controlled mannequin sessions and a real-portrait check provide context.",
+    "test": "Adapt the components locally with a different detector. Flag small boxes and glasses. Do not equate any magnitude with a likelihood of authenticity."
+  },
+  {
+    "url": "https://arxiv.org/abs/2405.08555",
+    "level": "Portrait quality study",
+    "finding": "In a portrait quality ablation, features from the full frame and from a face crop together worked better than using either alone on PIQ. This is a quality task rather than a test of photographic origin.",
+    "test": "Keep both unlabelled full-frame comparisons and native-scale facial checks."
+  },
+  {
+    "url": "https://arxiv.org/abs/2307.10854",
+    "level": "Identity encoder study",
+    "finding": "BlendFace finds hairstyle and head-shape biases in existing recognition representations. It studies specific training and evaluation settings. It supplies no calibrated threshold for the encoder used here.",
+    "test": "Treat identity similarity as descriptive. Keep hair, face shape, expression and context visible when comparing across head angles."
+  },
+  {
+    "url": "https://arxiv.org/abs/2404.11159",
+    "level": "Challenge design",
+    "finding": "The final portrait quality test contains 96 held-out single-person scenes with seven images apiece, using smartphones and an edited DSLR reference. The target is relative quality across captures.",
+    "test": "Do not conflate overall quality ratings with the goal of matching an unedited phone snapshot."
+  },
+  {
+    "url": "https://arxiv.org/abs/2406.15848",
+    "level": "Skin rendering experiment",
+    "finding": "The authors isolated facial regions to study choices among 1,105 variants of 85 originals in controlled viewing. That isolation removes scene-colour context, which matters here.",
+    "test": "Compare faces with nearby skin and fabric under the same light as well as against an isolated head reference."
+  },
+  {
+    "url": "https://github.com/nuniniyujin/FaceContrast",
+    "level": "Author repository",
+    "finding": "The authors describe distinct measurements of overall contrast, eye-area contrast and skin detail. The reviewed README announced later release of code and dataset access.",
+    "test": "Record any formula implementation as an adaptation using local detectors and crops. Avoid claiming reproduction of the published calibration."
   }
 ]

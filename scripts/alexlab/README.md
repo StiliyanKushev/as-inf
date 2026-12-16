@@ -439,6 +439,42 @@ Review the one-pass trials at full frame before measuring identity. A copied por
 python3 scripts/alexlab/portrait_order.py "$lab" LT "$lab/labels-LT.csv" --reserve "$reserve" --out "$lab/portrait-LT.csv"
 ~~~
 
+### Can the existing Alex adapter work in isolation?
+
+The [saved Krea adapter](../../training/KREA2_SELECTED_CHECKPOINT.md) was trained on Raw with rank and alpha 32. [Diffusers](https://github.com/huggingface/diffusers/blob/main/examples/dreambooth/README_krea2.md) and [Musubi](https://github.com/kohya-ss/musubi-tuner/blob/main/docs/krea2.md) both describe training on Raw and validating on Turbo. That pairing alone cannot explain a soft result. A [creator's study](https://gist.github.com/alisson-anjos/de6da1e6d318e0567d978aed11e7b3ad) suggests comparing subsets of an already trained LoRA. It also reports losing expressions with an attention-only variant on Qwen. These are exploratory tests on a different architecture.
+
+Use the isolated server with `--cache-none` and an additional **temporary** LoRA search path. Include the repository LoRA directory in the same server's search paths. Download the original Alex file via Git LFS. The script checks its SHA-256, module layout, tensor pairs and offsets. The first command makes four compact subsets in the temporary path. A second preparation verifies the same files without replacing them. Each subset contains unchanged pairs of matrices from the original, with new offsets and minimal metadata. There is no training or change to the original file.
+
+```sh
+parts=(--lab "$lab" --loras "$lab/scratch/models/loras" --batch LP --suite parts --base-url "$url")
+python3 scripts/alexlab/adapter_parts.py "${parts[@]}" --prepare
+python3 scripts/alexlab/adapter_parts.py "${parts[@]}" --dry-run
+```
+
+| Batch | Suite | Compare on a kitchen laugh, a turn in a shop and a full-length stair shot |
+|---|---|---|
+| LP | parts | Off, all 256 pairs, drop text fusion (224), drop gate and up matrices in each MLP (192), all attention (160) and main stack attention only (140). |
+| LQ | words | Off, full and all attention with and without the same appearance clause, following [Veluna's fixed description example](https://note.com/veluna/n/nbb73d0e2374b). |
+| LSS | weight | Off, full at .35, .65 and 1, all attention at .65 and 1. |
+| LUG | groups | Off, full, text fusion only, main MLP only, main attention only and all main layers. Prepare first to make the two extra subsets. |
+
+These are separate sets of 18. Remove `--dry-run` to queue a set. Use one fixed prompt per scene in LP, including the training phrase and trigger even with the adapter off. The comparison uses 1088 × 1360 Turbo FP8, Euler, simple, eight steps, CFG 1, the Wan 2.1 decoder, seed 27012026 and weight .65 unless varied. No image, scene conditioning, other adapter or post-processing enters these scenes. Elements of the main Krea stack can process both text and image tokens. The label “main” distinguishes those 28 blocks from the four text fusion blocks.
+
+Inspect mouth shape, head direction, clothing, environment, face scale and local detail before consulting held-out cosine similarities. A single pose per scene cannot measure consistency across random seeds. See `portrait_order.py` for the whole-frame checks. The unconditioned outputs here are synthetic, use the same character trigger and provide a comparison for unintended resemblance.
+
+### Separate tonal range, visible skin detail and eye contrast
+
+The [FaceContrast paper](https://arxiv.org/html/2610.26517v1) measures three properties independently. The [author repository](https://github.com/nuniniyujin/FaceContrast) announced later code release at the time of this test. The local calculation follows the paper's equations, using YuNet and two [yakhyo parsers](https://github.com/yakhyo/face-parsing) in place of its detection and masking pipeline. Use it on the training set or generated shots. It does not recognise people or rate the likelihood that an image is real.
+
+```sh
+python3 scripts/alexlab/face_contrast.py "$lab" training --out "$lab/contrast-training.csv"
+python3 scripts/alexlab/face_contrast.py "$lab" LP --out "$lab/contrast-LP.csv"
+```
+
+Install the diagnostic weights as for the eyewear study. This script checks the hashes of all 30 original image and caption pairs for the training report. The generated-image check uses completed manifests. Select saved stages with `--stages scene identity final` as appropriate. The script refuses an existing output filename. The standard view measures local lightness variation at five scales and skin texture after resizing to 585 × 820. The native view measures texture on the inner skin area at the original pixel scale. A different face size can change the measurements in opposite directions. The original size and its fraction of the frame travel with every row. Do not compare scenes or scales as if the subjects were framed the same.
+
+The eye result is omitted for frames with eyewear detected by either parser, a small crop or insufficient visible eye area. The two masks are estimates. Check for tiny faces, glasses, head angle, shadows and duplicated people by eye. A high texture value may also come from noise, sharpening, hair or a shadow crossing the cheek.
+
 ### Isolated reference attention
 
 RI follows [the Krea 2 ReID graph](https://huggingface.co/yijunwang2/krea2-reid/blob/da2d32b1aaaa62fdba496e3d1bec856cc94238c3/workflow/krea2_reid_comfyui.json) with [Ostris's corresponding nodes](https://github.com/ostris/ComfyUI-Krea2-Ostris-Edit). This is an independent adapter with its own training setup. The node package used for the test has Git blobs `b5c680b7104580c7bee30ab01d6dab21ec7dd242` for nodes.py and `39a8c6bf593f484470ded4f9172655157d6845db` for __init__.py. The script accepts the original downloaded workflow for comparison without executing the downloaded file.

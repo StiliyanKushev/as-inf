@@ -85,6 +85,12 @@ With the crop present throughout, the staircase still shows two women, both now 
 
 Alex resemblance moved in both directions. The added single-subject words no longer improved all three two-step comparisons. The two-step crop kept the intended framing better than using the crop throughout. These are three written scenes with one seed, without a scene photo. Review `Portrait-arrival.jpg` before using this as a reference-photo recipe.
 
+### What was in the Alex training data?
+
+The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.
+
+The [face contrast check](README.md#separate-tonal-range-visible-skin-detail-and-eye-contrast) illustrates a trap. On full-body shots, median fine skin contrast on the standard grid was .030 against .054 on the close-ups. The inner native-resolution reading reversed the order at .099 against .063. Both parsers gave similar results. Each native pixel covers more facial area in distant shots, which makes these measurements sensitive to features, shadow edges and scale. Do not conclude that any particular amount of skin texture proves a more photographic render. This audit alone does not establish a training defect.
+
 ### A change in the caption can remove the glasses
 
 TB exercises the [New Take](new-take.json) browser export. There are four scenes, three from photographs and a bakery fallback without a photograph or typed request. Each has a first render alone, a local Klein edit and the same edit followed by Z. All 12 ran in the capped process. The three first renders per scene matched pixel for pixel. So did the Klein stage in both finishes. The eight saved composites left 93.5% to 98.2% of the scene outside the edit, with zero changed pixels there. The native canvas is 1088 × 1360. All posting copies are 1080 × 1350.
@@ -436,6 +442,20 @@ The 768 cases show green, blue and sunglasses respectively. With no photo in the
 RH compares the same request at the largest vision input for each of the three locations. Each time the isolated server ran four jobs with node caching disabled. The first loads depth from a local PNG, the second estimates it live, the third uses the browser-exported graph up to the first image, and the fourth repeats the first. Within each location, all four return identical hashes at all seven points checked. These are the crop, depth map, resized map, VAE control tensor, positive conditioning tensor, sampled latent and decoded frame. All 12 jobs reported no nodes reused. All 12 images match the corresponding DQ request-alone first frame pixel for pixel.
 
 The older DR sweep agrees on the stairs. On the beach its full-input render differs by 7.05 on average over 8-bit RGB values. On the plaza the difference is 39.53. The DR sweep changed image sizes and reused some nodes while moving between scenes. This comparison alone cannot isolate the cause. The replay shows no need to change the cropper, the map file or the text input to make those paths agree. The [ComfyUI issue about 0.44](https://github.com/Comfy-Org/ComfyUI/issues/17523) concerns a different release. Both tests here used 0.43.
+
+#### Does the job order matter?
+
+RK starts fresh with node reuse enabled, then repeats the 18 DR jobs in order with the same seven probes. All 18 output frames match DR pixel for pixel. On the full photos, every probe up to and including positive conditioning agrees with RH. Only the sampled latent and decoded frame differ, on plaza and beach. The reused nodes on these two jobs were the model, text encoder, VAE, empty canvas, negative encoding and control adapter loader.
+
+RL starts fresh and repeats just the three full photos in the same order. Average absolute 8-bit RGB differences follow.
+
+| Full photo | RK vs RH | RL vs RH | RL vs RK |
+|---|---:|---:|---:|
+| Stairs first | 0 | 0 | 0 |
+| Plaza second | 39.53 | 39.53 | 0 |
+| Beach third | 7.05 | 6.41 | 4.54 |
+
+The smaller images and text-only entries were unnecessary to reproduce the plaza change. On the beach, removing them changed the result again. This does not isolate a stale value, quantization or a specific memory transfer. For controlled comparisons use `--cache-none`, save the graph and input hashes, then check an unchanged job. For interactive use, a fixed seed alone may be insufficient to recreate another session. See `Replay-plaza.jpg` in the local results.
 
 ### Repeating the split in other places
 
