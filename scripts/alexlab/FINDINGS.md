@@ -242,6 +242,26 @@ The three whole-image controls reproduced OE's smaller opening **pixel for pixel
 
 With the small boxes the main dress turned red at the beach and blue on the stairs. Both pose trackers found the new colour across all four sampled garment areas in both scenes. The beach hem stayed near the original length and the bright stairwell stayed bright. Both dresses changed shape at the shoulders. The beach image acquired a light bag, a background skirt changed colour and the stairs gained a red shape behind the discs. The wider beach condition produced a dark bag and changed more of the crowd. Inspection of the plaza is decisive. All six kept the sunglasses, including all three regional variants. We can make a large change to the eye area simply by moving the head. This did not remove the accessory. A colour request and an object removal need separate success criteria.
 
+#### Six other compositions
+
+XA gave [six previously generated inputs](README.md#six-more-compositions) the same blank request at a fresh seed, 900127. Each had one scene-only control and two takes introducing Alex after three or two of the eight steps. All 18 submitted graphs, native frames and posting copies matched the expected graph layout, image dimensions and resampling. The source pictures themselves contain defects. Inspect these in the gallery before interpreting an edit.
+
+| What moved | Earlier synthetic input | Scene only | Alex after 3 | Alex after 2 |
+|---|---:|---:|---:|---:|
+| Kitchen smile coefficient | .69 | .87 | .80 | .41 |
+| Kitchen jaw opening | .07 | .08 | .02 | .00 |
+| Kitchen eyelid closure | .39 | .42 | .14 | .10 |
+| Bakery horizontal turn | −33° | −37° | −39° | −6° |
+| Grocery horizontal turn | −42° | −45° | −47° | −47° |
+| Shoulder selfie horizontal turn | 46° | 33° | 31° | 32° |
+| Low selfie tilt | −13° | 2° | 2° | 1° |
+
+These are relative measurements from the [face landmark model](motion.py). A smile, visible teeth and squeezed eyes are separate details. The scene-only kitchen frame retained the laugh and the three-step frame retained a smile. The two-step version closed the mouth. The bakery subject at the door turned toward the camera after two steps despite nearly identical arm and leg positions. On all nine kitchen, bakery door and grocery renders, both body estimators put median landmark displacement under 2.1% of image width. Look closely at the fingers around the bag and fruit. Nearby wrists do not guarantee a plausible grip.
+
+The low-angle selfie was already level before adding Alex. All three over-the-shoulder outputs still turn but show more shelves and invented lettering on the menu. Both pose estimators abstained on the two selfies. The bus scene kept a foreground pair near the bus door and is unsuitable for a single-person face or body measurement. The suspected identity landing on the wrong person still needs visual review.
+
+Comparing the synthetic Alex portraits only, all five measurable scenes had higher median similarity to the six other Alex portraits after the two-step opening than after three. The biggest change was the bakery (.276 to .394). The head turned toward the camera by 33° at the same time. A more front-facing result can score better while missing a requested pose. We exclude the bus pair and the scene-only controls.
+
 ### What was in the Alex training data?
 
 The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.

@@ -3766,5 +3766,113 @@
     "level": "ISP dataset paper",
     "finding": "The authors distinguish live view and a still image composed from multiple frames. Both streams are acquired through the same sensor to avoid cross-camera alignment problems.",
     "test": "Treat a scene photograph and a later frame as different content. Use matched seeds and the same output scale before making claims about exposure differences."
+  },
+  {
+    "url": "https://note.com/truenorthai/n/n7d7a5e2ced8c",
+    "level": "Independent comparison",
+    "finding": "Kept the realism adapter fixed to compare three decoders. Small skin and contrast differences on the example. Enhancing an already long caption added stray lettering.",
+    "test": "Test dark and bright scenes separately. Check sign text and appearance at posting size."
+  },
+  {
+    "url": "https://note.com/yasashii_maou/n/naf58ef9a48fb?hl=en",
+    "level": "Independent examples",
+    "finding": "Displays six on/off Krea realism V2 pairs across indoor, evening, street and close portraits. The writer describes the effect as modest even though the model card promises clear changes.",
+    "test": "Split changes in eye contact, contrast and fine texture and inspect the same seeds."
+  },
+  {
+    "url": "https://note.com/abechin_t/n/n5c5efada5755",
+    "level": "User report with two interventions",
+    "finding": "The author reports closer wardrobe adherence with projector scale and a realism adapter together. No result picture shown for the final test. Excess scaling reportedly caused larger changes.",
+    "test": "Test the projector on its own and check changes outside the garment."
+  },
+  {
+    "url": "https://note.com/jitann/n/n054c43529b21",
+    "level": "Independent scene set",
+    "finding": "One fixed seed across twenty Krea Turbo prompts. Requested Japanese lettering worked in prominent designs while incidental signs became pseudo-text. No test of editing.",
+    "test": "Keep incidental menus in the selfie and shop audit. Check resolution separately."
+  },
+  {
+    "url": "https://proxima.art/en/ai-image-editor/krea-2-image-edit",
+    "level": "Vendor examples with stated first attempts",
+    "finding": "Two-image coat edit changed exposure of the coat and apparently replaced lower clothing too. Service recipe unspecified.",
+    "test": "Record invented bags, trousers and sleeves as separate edit failures."
+  },
+  {
+    "url": "https://www.runcomfy.com/comfyui-workflows/krea-2-famegrid-spice-comfyui-turbo-lora-portraits?action=run-workflow",
+    "level": "Workflow publisher description",
+    "finding": "The recipe markets a polished fashion and editorial look. It uses a specific mixture with the FameGrid style adapter.",
+    "test": "Check the style components separately against ordinary settings before including this in a phone preset."
+  },
+  {
+    "url": "https://note.com/aijikkilog/n/n5eb59741f933",
+    "level": "Independent report with partial paywall",
+    "finding": "Turbo and text encoder both FP8. The free account cautions that strong skin and realism adapters can alter apparent age. The actual choice of settings is behind a paywall.",
+    "test": "Check apparent age and eye area separately. No claimed winner from the excerpt."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v10uub/krea2_expressions_with_muscle_prompting/",
+    "level": "Community examples",
+    "finding": "Krea expression gallery includes explicit upper and lower facial movements and a sample mixing ordinary and muscle wording. No matched baseline or identity reference.",
+    "test": "Compare brief emotion words with concrete eyelid, teeth and eyebrow directions. Fix camera and light."
+  },
+  {
+    "url": "https://huggingface.co/RudySen/Krea2-realism-V2",
+    "level": "Author recipe",
+    "finding": "Version two aims to reduce fixed stares and increase natural variation. Recommends several sentences with a range of strengths. Data selection also changed.",
+    "test": "Compare at 1 and 1.5 with an explicit request for uneven expressions. Look for changes to wardrobe, identity, pose and background as well as skin."
+  },
+  {
+    "url": "https://huggingface.co/Beinsezii/Krea-2-Turbo-Projector-Scale-LoRA-Diffusers",
+    "level": "Author card and verified weights",
+    "finding": "Rank one on a 12-to-1 projector. Local file inspection found the A entries equal the pinned Turbo values and B = 100. Combined input includes the picture and the words.",
+    "test": "Compare early, later and both on the same seed. Check placements outside the edit."
+  },
+  {
+    "url": "https://huggingface.co/Beinsezii/Krea-2-Raw-Projector-Scale-LoRA-Diffusers",
+    "level": "Author card and verified weights",
+    "finding": "This model uses the same filename as the Turbo file. Its vector matches our RAW projector, with small differences from Turbo.",
+    "test": "Use distinct local names and hashes and test the version for the actual backbone."
+  },
+  {
+    "url": "https://github.com/fblissjr/krea-explorations/blob/main/docs/projector_bypass_files.md",
+    "level": "Source analysis",
+    "finding": "The analysis distinguishes layer-selective deltas from entire vector changes. A different sign or changed layer subset can alter both direction and size.",
+    "test": "Read both rank-one tensors rather than extrapolating from storage size or filenames."
+  },
+  {
+    "url": "https://github.com/Patvessel/ComfyUI-krea2_projector_delta/blob/main/readme.md",
+    "level": "Node documentation",
+    "finding": "The author offers direct additive edits to the twelve projector weights with optional presets.",
+    "test": "Check equivalence against the actual vector and the base version before treating two implementations as the same."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v2460s/vanilla_krea_2_turbo_is_bad_at_expressions_but/",
+    "level": "Contrary community account",
+    "finding": "The writer reports multiple examples with a plain description of the expression and a changed Krea model. The comment thread also describes poor results from over-specific language. The model change confounds a direct prompt comparison.",
+    "test": "Compare natural expressions and visible cues on one unmodified model at the same seed. No conclusions about causes from this post."
+  },
+  {
+    "url": "https://note.com/fresh_macaw9581/n/n9e93c6689f72",
+    "level": "Community comparison",
+    "finding": "Eighteen combinations including Krea, Qwen and H3. A Krea face adapter appeared to stiffen smiles. Some redrawn images had brown spots or mottling. Comparisons also change art direction.",
+    "test": "Inspect whether extra face texture brings blotches or changes the smile. Keep exact source faces separate."
+  },
+  {
+    "url": "https://note.com/localai_jissoku/n/n443b295fac8d?hl=en",
+    "level": "Independent stylized repetition",
+    "finding": "The writer held descriptors and a seed fixed for five style changes and retained conspicuous colours. Hair, eyes and blazer are easy cues.",
+    "test": "Evaluate identity within new poses and lighting with the face apart from the hair and clothes."
+  },
+  {
+    "url": "https://github.com/Extraltodeus/ComfyUI-Krea2-attention-tweak/blob/main/nodes.py",
+    "level": "Node code",
+    "finding": "The node calls add_patches with zero delta weight and a model strength for the original projector. That argument is a multiplier.",
+    "test": "An overall factor of three should be compared to 0.02 on the matching rank-one file. This is not a request-only booster."
+  },
+  {
+    "url": "https://note.com/pharm_15chopa/n/n4708cb638f68?hl=en",
+    "level": "Illustration-only negative transfer control",
+    "finding": "Twenty edits of an owl included failures to preserve beak geometry when modifying expression. The author changes mask boundaries.",
+    "test": "This cannot validate face realism. It illustrates the importance of choosing what may move during a local expression change."
   }
 ]

@@ -12,10 +12,23 @@ from pathlib import Path
 from measure import Portrait, ROOT, cv, pixels, read, stages
 from adapter_parts import SCHEDULE, SCENES as TEXT_SCENES
 from bridge_trial import PARTS as BRIDGE, plan
+from one_trial import SKIN, SEED as DETAIL_SEED
+from recipes import camera_words
+from region_trial import OPTIONS
+from scene_detail import GROUPS
+from scene_pairs import SEEDS
+from stress_trial import CASES, CONTROLS, SEED as STRESS_SEED, WINDOWS
 from runner import sha
 
 PARTS={"LP":"parts","LQ":"words","LSS":"weight","LUG":"groups"}
-BATCHES=("LT","LD","LN","VX","VY","RI","RX","RY","RZ",*PARTS)
+STRESS={"XA":CONTROLS["blank"],"XB":CONTROLS["action"],"XC":tuple(WINDOWS)}
+DETAIL={"OH":GROUPS["hair"],"PG":GROUPS["project"],"OE":GROUPS["resolution"],
+        "OW":GROUPS["words"],"OF":GROUPS["grid"],"LM":OPTIONS["change"],
+        "LH":OPTIONS["face"],"LPK":OPTIONS["keep"]}
+STYLE={"SK":tuple(k for k,_,_ in SKIN)}
+STYLE["SKB"]=STYLE["SK"]
+POST=(*STRESS,*STYLE,"OS")
+BATCHES=("LT","LD","LN","VX","VY","RI","RX","RY","RZ",*PARTS,*DETAIL,*POST)
 LABELS=("single","duplicate","overlay","grid","absent","uncertain","control")
 EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
           "LD":set("same2 text1 text2 text4 named2 no_photo".split()),
@@ -26,10 +39,17 @@ EXPECTED["VY"]=EXPECTED["VX"]
 EXPECTED["RX"]=set(BRIDGE["written"])
 EXPECTED["RY"]=set(BRIDGE["auto"])
 EXPECTED.update({batch:set(SCHEDULE[group]) for batch,group in PARTS.items()})
+EXPECTED.update({**STRESS,**DETAIL,**STYLE})
 SCENES=("stairs","plaza","beach")
 
 
 def scenes(batch):
+    if batch in STRESS:
+        return tuple(CASES)
+    if batch in STYLE:
+        return ("selfie","counter","aisle")
+    if batch=="OS":
+        return ("bakery",)
     return tuple(TEXT_SCENES) if batch in PARTS else SCENES
 
 
@@ -38,7 +58,10 @@ def cases(batch):
         raise ValueError(f"Unknown preset {batch}")
     if batch=="RZ":
         return {f"{s}-{seed}-{v}" for s in scenes(batch) for seed,v in plan("pairs")}
-    return {f"{s}-27012026-{v}" for s in scenes(batch) for v in EXPECTED[batch]}
+    if batch=="OS":
+        return {f"bakery-{seed}-{v}" for seed in SEEDS for v,_ in camera_words("bakery")}
+    seed=STRESS_SEED if batch in STRESS else DETAIL_SEED if batch in DETAIL else SEEDS[0]
+    return {f"{s}-{seed}-{v}" for s in scenes(batch) for v in EXPECTED[batch]}
 
 
 def labels(batch,source):
@@ -48,20 +71,25 @@ def labels(batch,source):
     if set(marks)!=cases(batch) or len(marks)!=len(items):
         raise ValueError("Check missing or repeated observations")
     for case,label in marks.items():
-        control=case.split("-",2)[-1] in ("no_photo","photo","repeat")
+        control=case.split("-",2)[-1] in ("no_photo","photo","repeat","scene")
         if label not in LABELS or control!=(label=="control"):
             raise ValueError(f"Check appearance in {case}")
+        if batch in STRESS and case.startswith("boarding-") and label=="single":
+            raise ValueError("Bus scene contains two comparable foreground people")
     return marks
 
 
 def analyse(lab,batch,marks,reserve):
     cv.setNumThreads(2)
     portrait=Portrait(lab/"tools",ROOT/"assets/persona_refs",reserve)
-    data=list(stages(lab,batch))
-    if (len(data)!=len(marks) or any(row["stage"]!="scene" for _,row in data)
-            or set(r["case"] for _,r in data)!=marks.keys()):
+    all_files=list(stages(lab,batch))
+    expected={"scene","post"} if batch in POST else {"scene"}
+    if (len(all_files)!=len(expected)*len(marks) or
+            {(r["case"],r["stage"]) for _,r in all_files}!={(k,s) for k in marks for s in expected}):
         raise ValueError("Mismatched test inventory")
-    for path,meta in data:
+    for path,meta in all_files:
+        if meta["stage"]!="scene":
+            continue
         status=marks[meta["case"]]
         frame=read(path)
         row=dict(**meta,appearance=status,sha256=sha(path),pixels_sha=pixels(frame)["pixels_sha"],

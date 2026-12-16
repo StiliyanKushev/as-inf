@@ -1,4 +1,28 @@
 {
+  "smallproject_raw": {
+    "repo": "Beinsezii/Krea-2-Raw-Projector-Scale-LoRA-Diffusers",
+    "revision": "16a5236ae6cc064b8c497128d22ca07d4e15c5c8",
+    "path": "pytorch_lora_weights.safetensors",
+    "bytes": 268,
+    "sha256": "d1462520938e83c7a05ec469089a3bee07229d5ca3ab309fcc6f570542a419e9",
+    "destination": "loras/smallproject_raw.safetensors"
+  },
+  "smallproject_turbo": {
+    "repo": "Beinsezii/Krea-2-Turbo-Projector-Scale-LoRA-Diffusers",
+    "revision": "b7384e837fbb901b0deb25068801fa3f9b486b50",
+    "path": "pytorch_lora_weights.safetensors",
+    "bytes": 268,
+    "sha256": "9c3eeb6ef85bf1b569183c4b0337d97152e8b1fa2e32da5a30095380d5de6e13",
+    "destination": "loras/smallproject_turbo.safetensors"
+  },
+  "rv2": {
+    "repo": "RudySen/Krea2-realism-V2",
+    "revision": "ad6f07e426303e7087d215362dbc057b0073dca3",
+    "path": "Krea2-realism-V2.safetensors",
+    "bytes": 1562410344,
+    "sha256": "fb0048ce3340adc2842ccfcc1a9a61a9773b6628b01ae5a2e139ca9c679e715d",
+    "destination": "loras/Krea2-realism-V2.safetensors"
+  },
   "realskin": {
     "repo": "SEEDRAAI/Krea-2-LoRA-RealSkin",
     "revision": "486de84aeabc321d1b49adcade3b1e82cd580586",

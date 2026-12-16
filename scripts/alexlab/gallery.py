@@ -99,6 +99,7 @@ TITLES={
     "OU":"One Take · the control panel with and without a request",
     "OE":"One Take · when does the scene resist a change?",
     "OH":"One Take · blank controls and a description of Alex",
+    "PG":"One Take · adjust the vision and text projector",
     "OF":"One Take · first scene at different resolutions",
     "OW":"One Take · specifying the intended change",
     "LM":"During sampling · choose where to start the change",
@@ -219,6 +220,9 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch=="PG":
+        return {"full":"Normal gain","open2":"Opening ×2","open6":"Opening ×6",
+                "end6":"Later ×6","both6":"All steps ×6","both11":"All steps ×11"}[name]
     if batch=="XC":
         return {"continuous":"Alex for steps 4–8","early":"Alex for steps 4–5",
                 "last":"Alex for steps 7–8"}[name]
@@ -283,7 +287,7 @@ def label(name,batch=None):
 def has_source(row):
     """Only show a common scene if that photograph actually informed this case."""
     batch=row["batch"]
-    if batch in ("OU","OH","OE","OW","OF","LM","LH","LPK"):
+    if batch in ("OU","OH","OE","OW","OF","LM","LH","LPK","PG"):
         return row["scene"] in ("plaza","stairs","beach")
     if batch=="ZP":
         return row["variant"]!="text"

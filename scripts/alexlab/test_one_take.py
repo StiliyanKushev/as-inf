@@ -162,6 +162,28 @@ class OneTake(unittest.TestCase):
         with self.assertRaises(ValueError):
             change(g,"stairs","words","early")
 
+    def test_vision_projector_branches(self):
+        from scene_detail import GAIN,change
+        from gallery import label
+        from recipes import asset
+        self.assertEqual(len({label(key,"PG") for key in GAIN}),6)
+        g=one_take.graph(image=SCENES["beach"])
+        baseline=change(g,"beach","resolution","full")
+        for key,pair in GAIN.items():
+            trial=change(g,"beach","project",key)
+            if any(pair):
+                adapter=trial.pop("749")
+                self.assertEqual(adapter["class_type"],"LoraLoaderModelOnly")
+                self.assertEqual(adapter["inputs"],dict(model=["10",0],
+                    lora_name=asset("smallproject_turbo"),strength_model=max(pair)))
+            for idx,strength in zip(("18","42"),pair):
+                self.assertEqual(trial[idx]["inputs"]["model"],["749" if strength else "10",0])
+                trial[idx]["inputs"]["model"]=["10",0]
+            self.assertEqual(trial,baseline)
+        self.assertEqual(GAIN["open6"],(.05,0.))
+        self.assertEqual(GAIN["end6"],(0.,.05))
+        self.assertEqual(GAIN["both6"],(.05,.05))
+
     def test_selfie_recipe(self):
         from recipes import camera_words
         words=dict(camera_words("bakery"))

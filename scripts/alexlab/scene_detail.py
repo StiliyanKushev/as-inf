@@ -13,18 +13,27 @@ from pathlib import Path
 from edit_target import REQUEST
 from experiment import SCENES
 from one_trial import SEED,checked_export
-from recipes import node
+from recipes import asset,lora,node
 from runner import Session,check_name,sha
 
 # At 240 and 256 the upstream preprocessor sends the same number of
 # tokens, but the resampling operations and pixels differ. At the other
 # sizes both dimensions are already multiples of the merged patch size.
 CAPS={"grid160":160,"grid240":240,"early":256,"grid320":320,"grid480":480,"grid640":640}
+GAIN={
+    "full":(0.,0.),
+    "open2":(.01,0.),
+    "open6":(.05,0.),
+    "end6":(0.,.05),
+    "both6":(.05,.05),
+    "both11":(.10,.10),
+}
 GROUPS={
     "resolution":("full","early","late","small","tiny","first_only"),
     "hair":("full","early","late","small","word","word_small"),
     "words":("full","target","alone","subject","subject_small","target_small"),
     "grid":tuple(CAPS),
+    "project":tuple(GAIN),
 }
 TARGET={
     "beach":"The foreground woman wears one solid deep red dress from the neckline to the hem, with matching red sleeves.",
@@ -42,6 +51,19 @@ def change(g,scene,suite,label):
     g=deepcopy(g)
     g["5"]["inputs"]["value"]=SEED
     g["2"]["inputs"]["request"]="" if suite=="hair" else REQUEST[scene]
+    if suite=="project":
+        if (g["18"]["inputs"]["model"]!=["10",0] or
+                g["42"]["inputs"]["model"]!=["10",0]):
+            raise ValueError("Check depth and portrait sources")
+        # A patch belongs before each selected adapter. An unpatched
+        # branch retains its original model link, with no second loader.
+        pair=GAIN[label]
+        if any(pair):
+            amp=lora(g,749,["10",0],asset("smallproject_turbo"),max(pair))
+            for strength,k in zip(pair,("18","42")):
+                if strength:
+                    g[k]["inputs"]["model"]=amp
+        return g
     if suite=="grid":
         g["30"]["inputs"]["grounding_px"]=CAPS[label]
     elif label in ("early","small","tiny","first_only","word_small","subject_small","target_small"):
@@ -89,6 +111,8 @@ def jobs(lab,root,suite):
                       first_max=trial["30"]["inputs"]["grounding_px"],
                       last_resize=trial.get("107",{}).get("inputs",{}).get("height",0),
                       second_scene="image2" in trial["34"]["inputs"])
+            if suite=="project":
+                args["projector_weights"]=list(GAIN[label])
             yield name,trial,{"scene":["60",0]},args
 
 
