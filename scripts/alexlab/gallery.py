@@ -125,6 +125,10 @@ TITLES={
     "MS":"Crowd · two and five steps",
     "MX":"Crowd · different seed and short instruction",
     "MN":"Crowd · prior duplicate subject seed",
+    "MHR":"Crowd · Alex Light on the first three frames",
+    "MHX":"Crowd · Alex Light on a second set",
+    "MHN":"Crowd · Alex Light on a third set",
+    "MHS":"Crowd · Alex Light after two steps",
     "SK":"Alex · skin detail and framing under Euler",
     "SKB":"Alex · skin detail and framing under ancestral Euler",
     "OU":"One Take · the control panel with and without a request",
@@ -266,6 +270,7 @@ STAGES.update(depth="Estimated depth",scaled="Crop for depth")
 STAGES.update(off="Local edit without Z")
 STAGES.update(skin="Skin detail before reinsertion")
 STAGES.update(outline="Fixed head mask")
+STAGES.update(portrait="Native edit without Z")
 LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "plain":"Scene only","phone":"Phone","objects":"Phone + depth cues",
         "visible_state":"Describe the contact","viewpoint":"Contact and viewpoint",
@@ -318,6 +323,10 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch in ("MHR","MHX","MHN","MHS"):
+        version,words=name.split("_")
+        return ({"close":"Five steps","visitors":"Change visitors"}[version]+
+                " · "+{"short":"fixed words","auto":"automatic description"}[words])
     if batch in ("MR","MS","MX","MN"):
         return {"free":"Short guidance","split":"Short with extra step boundary",
                 "close":"Five steps throughout","subject":"Five steps on main subject",
@@ -500,7 +509,8 @@ def has_source(row):
         return row["variant"] not in ("all","words")
     if batch in ("RY","RZ","GC","ET","ST","UE","UL","UR","UV","UT"):
         return True
-    if batch in ("VX","VY","RK","RH","RL","WA","WB","MR","MS","MX","MN"):
+    if batch in ("VX","VY","RK","RH","RL","WA","WB","MR","MS","MX","MN",
+                 "MHR","MHX","MHN","MHS"):
         return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"

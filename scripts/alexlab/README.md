@@ -948,6 +948,20 @@ python3 scripts/alexlab/check_release.py --lab "$lab" --root "$lab/local" --batc
 
 The [audit](check_release.py) measures changes from the three full-frame controls inside the same fixed areas on each version. The regions are coarse and include some architecture. A strip along their edges stays out of that comparison. Edge readings compare grey differences across each proposed join with parallel offsets eight and sixteen pixels away. Architecture can fall on a boundary. Check the images before interpreting an edge. Positions were chosen manually for these three frames. They will miss an actor standing somewhere else.
 
+#### Do the different crowds survive Alex Light?
+
+Select one six-frame set before editing and confirm the foreground person is unambiguous. The second pass reads the exact stored PNGs for `close` and `visitors` at each of the three locations. MHR reads MR, MHX reads MX, MHN reads MN, and MHS reads MS. In each pair the first test uses identical written instructions for Klein. The second uses the normal Alex Light automatic description. Both the Klein seed and the Z seed stay at 27012026. The manifest seed identifies the original Krea frame.
+
+~~~sh
+python3 scripts/alexlab/crowd_finish.py --lab "$lab" --root "$lab/local" --batch MHR --base-url "$url" --dry-run
+~~~
+
+Remove `--dry-run` for twelve Alex edits. The graph has no connection to the reference photo or the original scene sampler. The checks verify both native composites against their own masks and both posts against independent Lanczos copies. The visitor boxes include architecture and empty space. A changed pixel inside them can be a strand of the subject's hair. Review the masks before drawing conclusions.
+
+~~~sh
+python3 scripts/alexlab/check_crowd_finish.py --lab "$lab" --root "$lab/local" --batch MHR --out "$lab/heads-MHR.csv"
+~~~
+
 ### The mouth, the light and the edit
 
 WQ, WQE and WQS reuse the three generated WJ scenes and both WP identity seeds. Each has one unmodified prompt per combination. The Z finish remains at .15. WQ compares a general instruction with a description of a specific shadow. WQE names a visible feature, either alone or with that shadow. WQS names two areas and their relative brightness. Use WZM for the existing sampler comparison at Light's .15 setting.
