@@ -25,7 +25,8 @@ def check(path, record):
 
 def fetch(root, record, *, verify_only=False):
     target = root / record["destination"]
-    tool = record["destination"] == "alexlab/selfie_multiclass_256x256.onnx"
+    tool = record["destination"] in ("alexlab/selfie_multiclass_256x256.onnx",
+                                     "alexlab/dpt/config.json","alexlab/dpt/preprocessor_config.json")
     if not target.resolve().is_relative_to(root.resolve()) or (target.suffix != ".safetensors" and not tool):
         raise ValueError("Invalid destination")
     if target.exists() or verify_only:

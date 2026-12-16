@@ -2200,5 +2200,113 @@
     "level": "Community pose test",
     "finding": "The author used a pose skeleton and a separate character image with Klein. One result was attractive but did not follow the supplied pose well.",
     "test": "Compare success at keeping head angle with success at keeping the character. Treat a whole-body pose test as a different task."
+  },
+  {
+    "url": "https://note.com/ai_lab_navi/n/ncab4e8066dd9",
+    "level": "Japanese comparison by a local user",
+    "finding": "The author generated three seeds per prompt, two framings and nine checkpoints. The two Z Turbo variants obeyed close framing more reliably in this example. The report includes a model that failed to run outside the comparison.",
+    "test": "Measure subject position and size against the source crop. Keep the wide and close views distinct and record missing images."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1vwhgpp/photoshoot_node_describe_a_person_once_then_vary/",
+    "level": "Author of a prompt series node",
+    "finding": "A reproducible photoshoot node cycles through fields for framing and pose. Its author describes contradictions between subject distance and crop.",
+    "test": "Separate lens viewpoint, framing and pose fields when testing prompts. A repeated field set alone cannot demonstrate face consistency."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1v4ogx9/krea_2_identity_edit_v12_simple_help_question/",
+    "level": "Mixed results with Krea Identity v1.2",
+    "finding": "A user testing around a megapixel preferred boost 4 and regular attention and reported occasional limb or likeness failures. Another describes dependence on the source image.",
+    "test": "Compare native attention and boost at a fixed size. Separate photo difficulty from seed effects."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1xfe5lj/i_hacked_krea_2_edit_to_work_with_pose_studio/",
+    "level": "Creator demo and training failure in comments",
+    "finding": "A Krea 2 Pose Studio workflow relies on edit conditioning and sometimes needs multiple attempts. Another participant describes abandoning an unstable training run.",
+    "test": "Record pose and prop contact in first attempts. Test a dedicated pose adapter on the identical skeleton."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1w6bsgu/krea_2_how_do_you_get_a_full_body_straighton_shot/",
+    "level": "Krea Turbo framing complaint",
+    "finding": "In an eight-step 832 × 1216 trial, wording about feet and floor produced more visible legs but changed the apparent camera height.",
+    "test": "Check visible shoes, headroom and the horizon together. Use a frame-edge constraint rather than adding a second visible person holding a camera."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wlt9t9/qwen_image_21_edit_tips/",
+    "level": "Qwen 2.1 contributor workflow",
+    "finding": "The examples direct pose, lighting or a surface to come from a second image using explicit image indices. A comment describes a six-step guided run.",
+    "test": "Try separate instructions for reference role. Check the original model and its conditioning implementation before using the example settings."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wokni7/qwen_image_21_is_an_editing_beast/",
+    "level": "Qwen 2.1 example and warning",
+    "finding": "One contributor reports a displacement of a few pixels in a high-resolution edited image.",
+    "test": "Before blending a local identity edit, check displacement near the face against the rest of the frame. Preserving outside pixels alone cannot establish clean edges."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1v4a0w9/krea_2_depth_lora_first_impressions_how_to_get/",
+    "level": "Community trial, cross-posted",
+    "finding": "The same report on two forums describes good framing with Krea depth and inconsistent hand and limb positions. It recommends specifying the contact and testing higher strength.",
+    "test": "Compare depth at 0.6, 1 and 1.15 on one fixed prompt, then hold strength fixed and change details about hand contact."
+  },
+  {
+    "url": "https://huggingface.co/Patil/Krea-2-depth-controlnet",
+    "level": "Krea-2 depth model card",
+    "finding": "Patil expands the input projection, reports training on Raw and use on Turbo, and gives depth correlation results. A different person could produce a very high depth correlation.",
+    "test": "Check near-versus-far order, body angle, clothing, camera perspective, colour and number of bystanders. The requested retake must still be a new photograph."
+  },
+  {
+    "url": "https://note.com/kongo_jun/n/nb6f047a529c9",
+    "level": "Independent Japanese ComfyUI test",
+    "finding": "The author tried a BF16 Krea 2 model with a depth workflow on a 4090, observed shared memory use and warned the adapter affects style.",
+    "test": "Measure style shifts such as saturation and clipped shadows. Try FP8 and a small depth estimator under the local memory cap."
+  },
+  {
+    "url": "https://github.com/facok/comfyui-krea2-controlnet/blob/main/nodes.py",
+    "level": "ComfyUI implementation",
+    "finding": "The node encodes the control with the supplied VAE then transforms its latent to the Krea model space. An extra input projection brings the control signal into generation.",
+    "test": "Use matched image dimensions and verify near depth is white. This path can run without supplying the original colours or faces to the generator."
+  },
+  {
+    "url": "https://github.com/Tanmaypatil123/Krea-2-controlnet/blob/main/pipeline.py",
+    "level": "Depth adapter training author's inference code",
+    "finding": "The reference code runs Depth Anything V2 Large, upsamples inverse depth using bilinear interpolation and normalises each result.",
+    "test": "Use V2 Small for a lower-cost test. Compare the output against the photograph by eye before drawing conclusions about the adapter."
+  },
+  {
+    "url": "https://github.com/perfectgf/lora-dataset-studio/blob/v2/README.md",
+    "level": "Creator workflow",
+    "finding": "The program distinguishes generating variation and preserving identity, with separate face similarity and duplicate checks.",
+    "test": "Check whether the first pass has genuinely changed and whether the persona persists. Do not select solely on recomputed face similarity."
+  },
+  {
+    "url": "https://arxiv.org/abs/2609.35708",
+    "level": "Preprint, tables 2 and 20 and appendix A",
+    "finding": "A four-step Klein editor improves identity after a reference-attention correction but increases landmark error. Delaying the correction reduces much of the geometric error at a smaller identity gain. The reported architecture has 25 layers.",
+    "test": "Test fixed logit bias in the later half of the 32-block 9B model. Include both unmodified and zero-logit controls, without assuming the adaptive method transfers unchanged."
+  },
+  {
+    "url": "https://github.com/jonstreeter/ComfyUI-Flux2Klein-Enhancer/blob/main/README.md",
+    "level": "Implementation inventory",
+    "finding": "This extension documents feature-transfer schedules, optional masks and separate key and value scaling for individual reference groups.",
+    "test": "Separate the scale and timing of portrait influence. Ordinary K/V multipliers affect vectors differently from adding a flat logit offset."
+  },
+  {
+    "url": "https://github.com/DainamoLabs/ComfyUI-FluxKleinRefMods/blob/main/README.md",
+    "level": "Developer implementation",
+    "finding": "The strength setting changes a low-frequency latent blend and does not directly multiply attention mass.",
+    "test": "Record exactly what the dial does before comparing effects on fine detail. Do not equate different kinds of strength."
+  },
+  {
+    "url": "https://github.com/Nekodificador/ComfyUI-NKD-Klein-Tools/blob/master/docs/inputs.md",
+    "level": "Developer interface",
+    "finding": "The reference region node indexes references in connection order and supports sigma-dependent scheduling.",
+    "test": "Identify the portrait as the second reference, set a timing boundary between the first two schedule values and verify reference ordering."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wpt3lp/qwen_image_21_new_bsf_lora_head_swap_test_results/",
+    "level": "Community BFS V1 sample",
+    "finding": "The contributor used 20 steps with res_multistep and beta at strength one on Qwen 2.1 and described Euler/simple as softer. This is a different schedule from the current author template.",
+    "test": "Use the documented eight-step combination first. Separate the scheduler and accelerator adapter from the head adapter when interpreting an alternate run."
   }
 ]

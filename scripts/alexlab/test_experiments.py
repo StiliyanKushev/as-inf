@@ -719,7 +719,34 @@ class Trials(unittest.TestCase):
             self.assertGreater(spec["bytes"],0)
             path = Path(spec["destination"])
             self.assertFalse(path.is_absolute() or ".." in path.parts)
-            self.assertEqual(path.suffix,".onnx" if spec is TABLE["selfie"] else ".safetensors")
+            special={"alexlab/selfie_multiclass_256x256.onnx":".onnx",
+                     "alexlab/dpt/config.json":".json","alexlab/dpt/preprocessor_config.json":".json"}
+            self.assertEqual(path.suffix,special.get(spec["destination"],".safetensors"))
+
+    def test_depth_conditioning(self):
+        from depth_trial import make,MODES
+        path=Path("distance.png")
+        for scene in ("beach","plaza","stairs"):
+            prompts={}
+            for label,weight in MODES.items():
+                g=make(scene,27012026,label,path)
+                self.assertEqual(g["15"]["inputs"],dict(width=1024,height=1280,batch_size=1))
+                self.assertEqual(g["36"]["inputs"]["seed"],27012026)
+                self.assertEqual(g["36"]["inputs"]["model"],["19" if weight else "10",0])
+                self.assertEqual([x["inputs"]["image"] for x in g.values() if
+                                  x["class_type"]=="LoadImage"],[path.name] if weight else [])
+                if weight:
+                    self.assertFalse(g["17"]["inputs"]["invert"])
+                    self.assertEqual(g["18"]["inputs"]["strength"],weight)
+                    self.assertEqual(g["19"]["inputs"]["control_latent"],["17",0])
+                prompts[label]=g["30"]["inputs"]["text"]
+            self.assertEqual(len(set(prompts.values())),3)
+            for k in ("words","light","strong"):
+                self.assertEqual(prompts[k],prompts["normal"])
+            self.assertTrue(prompts["contact"].startswith(prompts["normal"]))
+            self.assertTrue(prompts["colours"].startswith(prompts["contact"]))
+        with self.assertRaises(ValueError):
+            make("stairs",1,"unknown",path)
 
     def test_serial(self):
         with tempfile.TemporaryDirectory() as d:

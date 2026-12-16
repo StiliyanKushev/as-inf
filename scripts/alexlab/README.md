@@ -251,6 +251,20 @@ The original two seeds were selected after viewing the J3 output, so the discove
 python3 scripts/alexlab/experiment.py --output "$lab/.." --batch JV --base-url "$url" --cooldown 30 --seconds 4800 --suite doubling --scenes plaza --width 1024 --only second moment --seeds 3209955648 3099079138 1205347777 3610019098 3064144954 1322644719 2269085594 3476224866 4041663555 --dry-run
 ```
 
+### Use distances instead of the original photograph
+
+DP tests a suggestion from [a Krea user](https://www.reddit.com/r/comfyui/comments/1v4a0w9/krea_2_depth_lora_first_impressions_how_to_get/) who describes simple poses following a depth map more reliably than hands in action. [An independent ComfyUI example](https://note.com/kongo_jun/n/nb6f047a529c9) reports a style change. Expect position and framing to follow the reference more closely than when using text alone. Inspect lost sunglasses, the hand on the railing, pose, apparel, camera pitch, bystanders and colour separately.
+
+Use the [facok ComfyUI node](https://github.com/facok/comfyui-krea2-controlnet/tree/79ebfd3bd80d2180b334dd7ce57f3c9ddaa0848f) at the linked revision. The isolated local run uses only its two Python files and a stock Krea Turbo FP8 path. The [adapter author](https://huggingface.co/Patil/Krea-2-depth-controlnet) uses Depth Anything V2 Large. This test substitutes [Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf) on CPU, a bilinear upsample, a per-frame normalisation and an 8-bit PNG. The inputs come from the cropped A sources. Check the near objects are bright before running the trial.
+
+~~~sh
+python3 scripts/alexlab/assets.py --models "$models" depth_krea dav2 dav2_cfg dav2_pp
+CUDA_VISIBLE_DEVICES="" HF_HUB_OFFLINE=1 python scripts/alexlab/prepare_depth.py --models "$models" --root "$lab/local" --lab "$lab"
+python3 scripts/alexlab/depth_trial.py --lab "$lab" --root "$lab/local" --batch DP --base-url "$url" --dry-run
+~~~
+
+Remove the dry-run flag to render. Use one fixed seed across all six variants per scene, eight Euler steps, simple, CFG 1, 1024 × 1280. First compare words alone with three adapter strengths at .6, 1 and 1.15. Then keep strength 1 and add a sentence about hand or foot placement, then a sentence about light and colour. The node varies the block weights. The expanded control projection stays attached across all nonzero strengths. This measures a control package. It does not isolate a linear percentage of resemblance. There is no RGB reference, Alex, style adapter or other edit in the sampler.
+
 ### Krea 2 Omni on generated scenes
 
 These are separate experiments. Use the independent study environment. The base is the J2 beach and plaza at five and the staircase at four, each with scene seed 27012026. This lets you inspect the first generated frame before comparing the identity edits. Use the three 1024 px synthetic portraits from `assets/persona_refs` in the input directory under their original names.
@@ -330,6 +344,18 @@ TN adds an observation of the mouth opening, how much of the upper teeth should 
 python scripts/alexlab/turn_trial.py --root "$root" --lab "$lab" --base-url "$url" --batch TN --suite expression --dry-run
 ~~~
 
+#### Time the reference signal
+
+[RefGAP, table 20](https://arxiv.org/abs/2609.35708) reports a tradeoff on a four-step Klein editor. Applying the authors’ correction after the first step recovers some pose accuracy at a cost in identity similarity. Their appendix describes 25 layers. The local 9B checkpoint has eight double and 24 single blocks. These trials test a simpler, fixed attention bias in the last 16 blocks. They do not reproduce the paper's online estimation, masks or calibration.
+
+OA holds the TG nose instruction, two references and Euler schedule constant. Score all the variants on the three fixed scenes. Inspect object boundaries near hair and neck, gaze, mouth opening, reflections, lens presence and exposure. Compare angle and expression error, then the score on held-out Alex portraits. Check the original and the zero bias controls separately because attention can use different implementations with and without a mask. Larger similarity gains alone are insufficient.
+
+~~~sh
+python scripts/alexlab/turn_trial.py --root "$root" --lab "$lab" --base-url "$url" --batch OA --suite odds --seeds 27012026 --dry-run
+~~~
+
+The [hook](../../custom_nodes/as_inf_scene_lock/odds.py) adds the logarithm of the selected ratio to the second reference's key logits for all queries in the test blocks. It does not scale K or V directly. An odds ratio of two means twice the pre-normalisation weight for that group given the same queries and keys. It does not double overall reference influence. Four nonzero conditions apply it on all four steps, the first only or the last three, or weaken it on the first step only. A 1 × 1 × 1 × key-count mask broadcasts over heads and queries. Use standard ComfyUI PyTorch attention and the two-reference Klein 9B path without a reference cache. Restart after adding the new study node.
+
 ### Action in an ordinary picture
 
 The action test AW pairs a description of objects with one describing the same person using them. Three places and three shared seeds give nine pairs. The two prompt versions in each pair use the same local Turbo model, plain Euler sampling and no edit or style adapters. The idea comes from a [five-frame comparison with rejected photos](https://note.com/veluna/n/n300fea72a4a9) and a [Krea example involving an incorrectly used object](https://note.com/redbickey/n/nb750eeebaac3). This uses original scenes and a different model configuration.
@@ -391,6 +417,25 @@ The script fits planes to block averages first. It checks all three channels, ex
 python scripts/alexlab/phone_files.py "$phones" --check-iso
 python scripts/alexlab/residuals.py "$lab" --phones "$phones" --check-iso --out "$lab/iso.csv"
 python scripts/alexlab/residuals.py "$lab" --phones "$phones" --check-iso --flat 1.5 --out "$lab/iso150.csv"
+~~~
+
+#### Fine texture at delivery size
+
+LU uses the three saved TH posting PNGs from `check`, one 1080 × 1350 photograph per location. Install the current [local preservation nodes](setup_lock.py) in the test instance and restart it. All grades are optional. The new texture node starts off. A trial at the intended display scale compares the clean copy, independent brightness variation, weak correlation across neighbours, a dim-area version at two strengths, and an intentionally stronger independent treatment. This takes inspiration from a [Japanese JPEG and noise experiment](https://note.com/g_f_guild/n/nfcc17684e934) but changes one channel family at a time and uses different input images.
+
+~~~sh
+python3 scripts/alexlab/texture_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch LU --dry-run
+# Remove --dry-run to apply all eighteen treatments, then measure.
+python scripts/alexlab/texture_check.py "$lab" --out "$lab/texture-LU.csv"
+~~~
+
+Source pixels, noise seed and flat tile locations are fixed within each scene. Compare untreated and treated images at delivery size before and after the same quality 90 and 82 encodes. The audit requires an exact clean copy and at most one level of rounding difference between the three channel increments before JPEG. Inspect plain walls, midtone skin, white clothes, thin hair, railing edges and distant people at 100%. A change in the flat-region measurement does not establish a perceptual gain.
+
+The additional LW run tests rounding the increment to whole levels before the PNG saver truncates fractional values. The reference node is off by default. When turned on it uses rounded steps unless overridden. LU explicitly selects fractional increments.
+
+~~~sh
+python3 scripts/alexlab/texture_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch LW --whole-steps --dry-run
+python scripts/alexlab/texture_check.py "$lab" --batch LW --out "$lab/texture-LW.csv"
 ~~~
 
 ### Flash and sampling

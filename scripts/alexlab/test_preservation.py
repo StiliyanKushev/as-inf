@@ -174,6 +174,105 @@ class Preservation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 apply(x,**bad)
 
+    def test_texture_field(self):
+        from custom_nodes.as_inf_scene_lock.texture import apply,field
+        x=np.zeros((480,400,3),np.float32)
+        x[:240]=[.2,.19,.15]
+        x[240:]=[.88,.76,.9]
+        a=field(x.shape[:2],1,True)
+        b=field(x.shape[:2],1,False)
+        self.assertAlmostEqual(a.std(),1.,delta=.01)
+        self.assertAlmostEqual(b.std(),1.,delta=.01)
+        self.assertAlmostEqual((a[:,1:]*a[:,:-1]).mean(),.2/1.04,delta=.01)
+        self.assertAlmostEqual((b[:,1:]*b[:,:-1]).mean(),0.,delta=.01)
+        self.assertIs(apply(x,"off",3.,1),x)
+        self.assertIs(apply(x,"shadow",0.,1),x)
+        d=apply(x,"shadow",1.25,1)-x
+        self.assertGreater(d[:240].std(),d[240:].std()*2)
+        self.assertLess(abs(d.mean()),.0001)
+        np.testing.assert_allclose(d[:,:,0],d[:,:,1],atol=1.e-7)
+        np.testing.assert_array_equal(d,apply(x,"shadow",1.25,1)-x)
+        x[:,:,2]=1.
+        np.testing.assert_array_equal(x,apply(x,"shadow",3.,1))
+        for mode,amount,seed in [("bad",2,3),("shadow",9,2),("shadow",1,-1)]:
+            with self.assertRaises(ValueError):
+                apply(x,mode,amount,seed)
+
+    def test_texture_roundoff(self):
+        from custom_nodes.as_inf_scene_lock.texture import apply
+        x=np.random.default_rng(42).integers(0,256,(340,315,3),dtype=np.uint8)
+        def diff(whole,amount):
+            image=apply(x.astype(np.float32)/255.,"shadow",amount,5,whole_steps=whole)
+            self.assertTrue(np.all((image>=0)&(image<=1)))
+            return (image*255.).astype(np.uint8).astype(np.int16)-x
+        self.assertLess(float(diff(False,.1).mean()),-.4)
+        np.testing.assert_array_equal(diff(True,.01),0)
+        for strength in (.1,1.25,4.5):
+            d=diff(True,strength)
+            self.assertLess(abs(float(d.mean())),.03)
+            self.assertEqual(int(np.ptp(d,axis=2).max()),0)
+
+    def test_klein_timing(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("ComfyUI needs torch")
+        from custom_nodes.as_inf_scene_lock.odds import split_at,KeyBias,KleinOdds
+        from turn_trial import ODDS,patch_odds
+        from pose_trial import finish
+        cutoff=split_at(torch.tensor([1.,.8,.5,.3,0.]))
+        self.assertAlmostEqual(cutoff,.9)
+        with self.assertRaises(ValueError):
+            split_at(torch.tensor([1.,.2,0.]))
+        with self.assertRaises(ValueError):
+            split_at(torch.tensor([1.,.4,.8,.2,0.]))
+        z=torch.zeros((1,2,18,4))
+        opts=dict(reference_image_num_tokens=[7,3],total_blocks=24,block_type="single",
+                  block_index=8,sigmas=torch.tensor([1.]))
+        for label,(window,multiplier) in ODDS.items():
+            g,_=finish(Path("scene.png"),"front","Use the portrait",1)
+            patch_odds(g,label)
+            if window=="off":
+                self.assertEqual(g["34"]["inputs"]["model"],["10",0])
+                self.assertEqual(KleinOdds().apply(1,None,"off",2.),(1,))
+                continue
+            self.assertEqual(g["153"]["inputs"]["window"],window)
+            self.assertEqual(g["34"]["inputs"]["model"],["153",0])
+            patch=KeyBias(window,multiplier,cutoff)
+            for step in (1.,.8,.5,.3):
+                opts["sigmas"]=torch.tensor([step])
+                mask=patch(z,z,z,opts)["attn_mask"]
+                self.assertEqual(mask.shape,(1,1,1,18))
+                self.assertEqual(mask[...,:15].abs().sum(),0.)
+                expected=multiplier if window in ("every","first" if step==1. else "later") else 1.
+                weights=mask.softmax(dim=-1).flatten()
+                self.assertAlmostEqual(float(weights[-1]/weights[0]),expected,places=5)
+        self.assertEqual(patch(z,z,z,{**opts,"block_index":7}),{})
+        self.assertEqual(patch(z,z,z,{"block_type":"double"}),{})
+        with self.assertRaises(ValueError):
+            patch(z,z,z,{**opts,"reference_image_num_tokens":[2]})
+        with self.assertRaises(ValueError):
+            patch(z,z,z,opts,attn_mask=z)
+
+    def test_texture_node(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("ComfyUI needs torch")
+        from custom_nodes.as_inf_scene_lock import LumaTexture
+        from texture_trial import graph,MODES
+        node=LumaTexture()
+        frame=torch.full((2,61,24,3),.2)
+        self.assertIs(node.apply(frame,"off",.1,1)[0],frame)
+        a=node.apply(frame,"white",1.,2**53-1)[0]
+        self.assertEqual(a.shape,frame.shape)
+        self.assertFalse(torch.equal(a[0],a[1]))
+        for v,(mode,amount) in MODES.items():
+            g,out=graph(Path("input.png"),v)
+            self.assertEqual(out,{"final":["11",0]})
+            self.assertEqual(g["11"]["inputs"]["mode"],mode)
+            self.assertEqual(g["11"]["inputs"]["amount"],amount)
+
     def test_shadow_node_batch(self):
         try:
             import torch

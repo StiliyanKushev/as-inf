@@ -2,6 +2,8 @@
 from pathlib import Path
 
 from .brief import FinishPrompt, SubjectPrompt, TakePrompt, TakeSettings
+from .texture import LumaTexture
+from .odds import KleinOdds
 
 
 class SubjectView:
@@ -177,11 +179,15 @@ class ShadowExposure:
 
 
 NODE_CLASS_MAPPINGS={"ASInfTakeSettings":TakeSettings,"ASInfTakePrompt":TakePrompt,
+                     "ASInfLumaTexture":LumaTexture,
+                     "ASInfKleinOdds":KleinOdds,
                      "ASInfSubjectPrompt":SubjectPrompt,"ASInfSubjectView":SubjectView,
                      "ASInfFinishPrompt":FinishPrompt,
                      "ASInfKeepScene":KeepScene,"ASInfStoredPixels":StoredPixels,
                      "ASInfEdgeControl":EdgeControl,"ASInfShadowExposure":ShadowExposure}
 NODE_DISPLAY_NAME_MAPPINGS={"ASInfTakeSettings":"AlexLab · Scene settings",
+                            "ASInfLumaTexture":"AlexLab · Dim room texture study",
+                            "ASInfKleinOdds":"AlexLab · Klein portrait timing study",
                             "ASInfSubjectPrompt":"AlexLab · Read generated scene",
                             "ASInfSubjectView":"AlexLab · Head view for caption",
                             "ASInfTakePrompt":"AlexLab · Scene request",

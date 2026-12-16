@@ -236,6 +236,12 @@ The two JN replays of the five-step image matched their respective J3 pictures p
 
 The change from “second” to “moment” shifted the number of near-position tile matches from 6 to 7 on the failing seed and 17 to 16 on the comparison seed. Full alignment produced 84 and 95. This small study points toward a wording interaction with the seed. The two seeds were selected after viewing the problem. A separate list of nine test seeds is recorded in commit 815b8f1.
 
+#### Independent wording check
+
+JV held the two wordings, the plaza, the first five reference steps and the schedule fixed across nine new seeds. I checked the 18 frames in pairs, including crops at the raised hand. Both wordings gave one foreground woman in **all nine**. The face counter also saw one main face each. Both kept sunglasses. Hair, railings, bag position, rings, distant people and tile edges vary. Small heads on the bridge sometimes merge with their surroundings, and fingers hide one another. A visible fingertip count alone would be misleading.
+
+Near-position tile counts had medians 16 and 18, respectively. All nine pixel pairs differed, with mean absolute channel differences of 6.26–10.37 levels out of 255. The most common source displacement was near zero in all 18 cases. The earlier discovery was useful for rescuing one seed. This follow-up gives **no measured difference in the duplicate rate**. Neither wording can promise to avoid it. The subject, view and location remain common to these trials.
+
 ### Checking the automatic scene text
 
 The [description audit](describe.py) runs the saved 4B Krea text encoder through the local ComfyUI 0.43 TextGenerate node. This reuses the loaded model as in [KreaReason](https://github.com/shootthesound/ComfyUI-KreaReason). It is a lab alternative to the earlier larger captioner. We inspected its text before any rendering.
@@ -318,6 +324,38 @@ The original three inputs are screenshots with no ICC tag. Decoded channel avera
 | Krea Texture Fix VD, stairs | 3 | .463 | .402 | .247 |
 
 Relaxing the smoothness threshold from .95 to 1.5 gives .421 and 1.236 for the low and high ISO phone groups. Krea gives .537 and .483 for outdoor and stairs on the same nine latent samples. The pattern persists under that change. These measurements mix real detail, rounding, resizing, noise and artifacts. They cannot isolate sensor noise or predict user preference. The amount of short-scale variation was already higher on Krea daylight pictures than on the lowest-ISO phone files. That weighs against adding grain everywhere. The high-ISO group warrants a separate dim-room test. The phase-locked pattern above and the total variation here are two distinct effects.
+
+#### Checking the ISO split on new photos
+
+The [next sixteen phone files](check_iso.json) came from different credits. We fixed their metadata, the two ISO groups and the measurement before inspecting their pixels. The selected display size was 1080 × 1350. The comparison uses the median over photos, giving every eligible photograph one vote. Two files, low-01 and high-06, lacked ten eligible patches under either cutoff. The last column gives the range of median differences, high minus low, after dropping any one remaining photo in each group.
+
+| Smoothness cutoff and view | ISO ≤ 50, seven photos | ISO ≥ 400, seven photos | Difference after omissions |
+|---|---:|---:|---:|
+| .95, first resize | .572 | 1.673 | +.687 to +1.257 |
+| .95, JPEG 90 | .327 | 1.012 | +.472 to +.844 |
+| 1.5, first resize | .723 | 1.756 | +.614 to +1.213 |
+| 1.5, JPEG 90 | .403 | 1.126 | +.451 to +.872 |
+
+This repeats the direction of the initial brightness result. There is substantial overlap. Even two iPhone 14 photos both recorded at ISO 50 range from .236 to 1.520. Krea daylight now falls **below** this sample's first-resize median and above its recompressed median. A fixed daylight noise target based on the first group would therefore be a poor rule. One-pixel colour variation went from .147 and .252 in the two groups to .119 and .113 after JPEG 90. Adding coloured flecks would need a separate reason.
+
+An exploratory check restricted to shadows in the .95 run gave .798 from four low ISO images and 2.004 from seven high ISO images. Only two high ISO photos qualified for the midtone or highlight checks. All sixteen files report flash off, with exposures of .157–7.874 ms in the low group and 20–200 ms in the high group. This cannot separate scene brightness, phone processing, exposure and ISO. It does not supply a calibration for direct flash or a target for skin.
+
+#### Tiny variations at posting size
+
+LU holds each TH posting PNG fixed. The 18 outputs cover three scenes at just one seed, with five active treatments and a control apiece. All clean controls were pixel-exact. The numbers below are one-pixel luma variation in the same smooth patches for each scene. The [small independent experiment](https://note.com/g_f_guild/n/nfcc17684e934) motivating the wider setting used another generator, different channels and a different compression treatment. This study tests a much narrower question.
+
+| Scene | Untreated | Independent 1.25 | Neighbouring noise, reduced in light areas, 1.25 | Independent 4.5 |
+|---|---:|---:|---:|---:|
+| Stairs | .460 | 1.370 | 1.251 | 4.509 |
+| Stairs after JPEG 90 | .398 | .729 | .793 | 4.256 |
+| Plaza | .480 | 1.363 | .864 | 4.513 |
+| Plaza after JPEG 90 | .390 | .730 | .543 | 4.293 |
+| Bakery | .512 | 1.384 | 1.132 | 4.465 |
+| Bakery after JPEG 90 | .406 | .728 | .689 | 4.197 |
+
+On the staircase, the weaker light-dependent setting moved the one-, two- and four-pixel measures to 1.25, 1.40 and 1.45. They are close to the high ISO medians in the first phone sample. The later set had more variation. The 4.5 setting visibly stippled the wall and cheek here, and remained high even after the quality 82 encode (2.755). In the plaza the dark-only reduction still moved the overall measurement above both daylight medians. Keep the node off as a starting point. Direct flash, dim light and daylight should be judged separately.
+
+The PNG export revealed another effect. The saver in [ComfyUI 0.43](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/nodes.py#L1708) truncates fractional code values. The unrounded light-dependent treatment reduced the mean on the three reloaded files by .46–.50 levels. That small bias can become disproportionately important when testing almost-zero amounts.
 
 ### Colour controls on the final edit
 

@@ -70,7 +70,12 @@ TITLES={
     "AX":"Krea · visible contact and viewpoint",
     "TG":"Alex · same edit with and without a direction",
     "TN":"Alex · lips, expression and portrait choice",
+    "OA":"Alex · when to change attention to the portrait",
+    "OB":"Alex · timing on new seeds",
     "NV":"Turbo · staircase lighting and the Night Flash adapter",
+    "LU":"Fine texture · a test at posting size",
+    "LW":"Fine texture · rounded brightness at posting size",
+    "DP":"Depth · remake the scene from distances and words",
     "AV":"Turbo · sunny daylight with different samplers",
     "JZ":"Alex · compare less texture on a new take",
     "S":"Preserve the scene · first mask test",
@@ -111,6 +116,8 @@ LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "a8":"Euler ancestral · simple · 8","ab8":"Euler ancestral · beta · 8",
         "ab14":"Euler ancestral · beta · 14","tag":"Beta 8 · trigger alone",
         "night08":"Beta 8 · Night Flash 0.8",
+        "clean":"No added variation","white":"Independent · 1.25","neighbours":"Correlated · 1.25",
+        "dim":"Dim room · 1.25","dim_two":"Dim room · 2","white_heavy":"Independent · 4.5",
         "cfg":"Depth cues · CFG 1.2","negative":"CFG 1.2 + negative",
         "negative_at_one":"CFG 1 + negative","named_with":"Friend in both clauses",
         "named_without":"Friend in scene only","unnamed_with":"Friend in opening only",
@@ -159,11 +166,13 @@ def label(name):
 def has_source(row):
     """Only show a common scene if that photograph actually informed this case."""
     batch=row["batch"]
-    if batch in ("TG","TN"):
+    if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch in ("TA","TB","TZ","TD","TM","TX","TP","TH"):
+    if batch=="DP":
+        return row["variant"]!="words"
+    if batch in ("TA","TB","TZ","TD","TM","TX","TP","TH","LU","LW"):
         return row["scene"]!="bakery"
     if batch in ("JM","OM","OR","OG","OD","CG","JV","JS","JF","VD","SL","SC","SR","SX","SB","SQ"):
         return True

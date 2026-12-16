@@ -15,6 +15,22 @@ from finish import FIXED,ORIGINAL
 from runner import Session,check_name,sha
 from stage_inputs import reuse
 from pose_trial import finish,PORTRAITS
+from recipes import node
+
+ODDS={
+    "native":("off",1.),"zero":("every",1.),"all2":("every",2.),
+    "early2":("first",2.),"late2":("later",2.),"early_half":("first",.5),
+}
+
+
+def patch_odds(g,key):
+    window,ratio=ODDS[key]
+    if g["34"]["inputs"]["model"]!=["10",0] or g["32"]["inputs"]["steps"]!=4:
+        raise ValueError("Check Klein routing")
+    if window!="off":
+        g["153"]=node("ASInfKleinOdds",model=["10",0],sigmas=["32",0],
+                      window=window,ratio=ratio)
+        g["34"]["inputs"]["model"]=["153",0]
 
 SCENES={
     "bakery":("TB","alex","She wears a teal sweater, jeans, white sneakers and clear "
@@ -56,10 +72,12 @@ def variants(scene,side,suite):
     if suite=="expression":
         stated=aimed+" "+MOUTH[scene]
         return (("lips","front",stated),("lips_smile","smile",stated))
+    if suite=="odds":
+        return tuple((key,"front",aimed) for key in ODDS)
     raise ValueError("Check trial name")
 
 
-def plan(lab,root,seeds,scenes,suite="turn"):
+def plan(lab,root,seeds,scenes,suite="turn",only=None):
     for scene in scenes:
         batch,variant,_=SCENES[scene]
         img=reuse(root,batch,scene,FIXED,variant,lab=lab)
@@ -68,12 +86,18 @@ def plan(lab,root,seeds,scenes,suite="turn"):
             raise ValueError("Unexpected coarse direction for "+scene)
         for seed in seeds:
             for label,portrait,prompt in variants(scene,side,suite):
+                if only and label not in only:
+                    continue
                 g,stages=finish(img,portrait,prompt,seed)
+                if suite=="odds":
+                    patch_odds(g,label)
                 who=root/"input"/("persona_"+PORTRAITS[portrait]+".png")
                 assert g["105"]["inputs"]["image"]==who.name
                 params=dict(seed=seed,variant=label,suite=suite,scene=scene,portrait=portrait,
                             origin=f"{batch}/{scene}-{FIXED}-{variant}",side=side,angles=observation,
                             images={p.name:sha(p) for p in (img,who)})
+                if suite=="odds":
+                    params.update(window=ODDS[label][0],ratio=ODDS[label][1])
                 yield f"{scene}-{seed}-{label}",g,stages,params
 
 
@@ -83,14 +107,17 @@ def main():
     p.add_argument("--root",type=Path,required=True)
     p.add_argument("--base-url",default="http://127.0.0.1:18319")
     p.add_argument("--batch",required=True)
-    p.add_argument("--suite",choices=["turn","expression"],default="turn")
+    p.add_argument("--suite",choices=["turn","expression","odds"],default="turn")
+    p.add_argument("--only",nargs="+",choices=tuple(ODDS),help="Only for the odds study")
     p.add_argument("--scenes",choices=list(SCENES),nargs="+",default=list(SCENES))
     p.add_argument("--seeds",type=int,nargs="+",choices=SEEDS,default=SEEDS)
     p.add_argument("--cooldown",type=int,default=35)
     p.add_argument("--dry-run",action="store_true")
     args=p.parse_args()
     lab=args.lab.resolve()
-    cases=list(plan(lab,args.root,args.seeds,args.scenes,args.suite))
+    if args.only and args.suite!="odds":
+        p.error("--only is for the odds study")
+    cases=list(plan(lab,args.root,args.seeds,args.scenes,args.suite,args.only))
     if (check_name(args.batch) in ("TB","L") or (args.suite=="expression" and args.batch=="TG")
             or len(set(c[0] for c in cases))!=len(cases)
             or not 1<=len(cases)<=18):

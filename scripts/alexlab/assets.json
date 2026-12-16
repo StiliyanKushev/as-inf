@@ -1,4 +1,36 @@
 {
+  "depth_krea": {
+    "repo": "Patil/Krea-2-depth-controlnet",
+    "revision": "21889413aa7282a6e78bd510247cceccad034b24",
+    "path": "depth-control-lora.safetensors",
+    "bytes": 861995928,
+    "sha256": "fb80547ed79b47c1e3fea7bb9d36297e3917b2115fab6700ca1501350f9f483c",
+    "destination": "loras/depth-control-lora.safetensors"
+  },
+  "dav2": {
+    "repo": "depth-anything/Depth-Anything-V2-Small-hf",
+    "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+    "path": "model.safetensors",
+    "bytes": 99173660,
+    "sha256": "3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70",
+    "destination": "alexlab/dpt/model.safetensors"
+  },
+  "dav2_cfg": {
+    "repo": "depth-anything/Depth-Anything-V2-Small-hf",
+    "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+    "path": "config.json",
+    "bytes": 950,
+    "sha256": "c56698d3643dde1f83ea2212759e6b31a22b8f827246a36dd007ee8a22b3ff75",
+    "destination": "alexlab/dpt/config.json"
+  },
+  "dav2_pp": {
+    "repo": "depth-anything/Depth-Anything-V2-Small-hf",
+    "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+    "path": "preprocessor_config.json",
+    "bytes": 775,
+    "sha256": "d41175c0d889477ca8fc67191e540faef14baf6275157b3fdecf78469e6bbf84",
+    "destination": "alexlab/dpt/preprocessor_config.json"
+  },
   "night": {
     "repo": "SEEDRAAI/Krea-2-LoRA-NightFlash",
     "revision": "faf258afd505f92678a0a23e2cc8441b1e1e0216",
