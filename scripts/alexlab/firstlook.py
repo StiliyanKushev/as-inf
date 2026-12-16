@@ -9,6 +9,18 @@ import tempfile
 # and stage. Batches that aren't available produce no pairs. No image
 # metrics, outcome ratings or selections by seed enter the assignment.
 CONTRASTS = (
+    *((label,"scene",a,v,b,w) for label,a,v,b,w in (
+          ("Light and depth","UE","colour","UE","scene"),
+          ("Depth strength","UE","half","UE","scene"),
+          ("Lighting and identity","UE","break3","UE","alex"),
+          ("Direction of the light","UE","alex","UE","direction"),
+          ("When to describe the direction","UL","first","UL","last"),
+          ("When to describe the tile","UL","early_tone","UL","late_tone"),
+          ("Ground detail","UE","alex","UL","joint"),
+          ("Lighter identity weight","UR","alex","UR","weak"),
+          ("Stronger identity weight","UR","alex","UR","strong"),
+          ("Smile reference","UV","alex","UV","smile"),
+          ("Portrait view","UV","alex","UV","angle"))),
     *((label+" · first step","scene",b,a,b,v)
       for label,b in (("Turn","TV"),("Below","TW"))
       for a,v in (("zero","quarter"),("quarter","half"))),

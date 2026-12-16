@@ -296,6 +296,27 @@ python3 scripts/alexlab/phone_files.py "$lab/library/comparisons" --shadows --ve
 
 For the [separate photographic examples](camera_shadows.json), omit `--verify-only` on first use to fetch public originals. The file records authors, licence links, hashes and source pages. Search results include a mix of subjects, cameras and lighting. Some do not contain a measurable shadow or come from artificial lighting. Only use visually checked portions for the direct-sun comparison. Keep original files and EXIF local. None are prompts or input to the image model.
 
+#### Isolate the source of a dark ground shadow
+
+The [daylight tests](daylight_trial.py) start from all four fresh One Take browser exports and the same portrait directory. The supplied scene sets the camera view. UE uses the plaza and all three existing seeds. Compare the picture with depth off, at 0.5 and at 1.0, then the same depth-1.0 run split after step three. At that split replace the final five steps with the portrait path, first unchanged and then with a direction cue on both sides. A difference between the two depth-1.0 runs measures the effect of introducing another sampler boundary. Compare the split with its Alex counterpart to measure the bundled change of model, prompts and references.
+
+UL describes the shadow in the opening, in the last five steps, or in both. Compare the direction instruction with a description of lit and shaded tile. Use UE as the blank and direction controls. In each picture first check for the two shoes, their contact with the ground, the side the shadows fall on and whether this matches nearby people and objects. Compare tone only where the same surface spans the boundary.
+
+UR and UV repeat the three scenes at seeds 13042024 and 31102025. UR holds the photos fixed and changes just the ReID adapter multiplier. UV holds it at 1 and changes the supplied portrait. These portraits differ in expression, background, clothing and light. The experiment cannot isolate the effect of head turn itself. Each batch repeats the six standard RZ three-step poses and should reproduce them exactly on the same machine. A comparison with RZ is also available for two UE cases. Each run writes an independent directory. Avoid starting another job on this server while one is running.
+
+~~~sh
+python3 scripts/alexlab/daylight_trial.py "${one[@]}" --batch UE --dry-run
+python3 scripts/alexlab/daylight_trial.py "${one[@]}" --batch UL --dry-run
+python3 scripts/alexlab/daylight_trial.py "${one[@]}" --batch UR --dry-run
+python3 scripts/alexlab/daylight_trial.py "${one[@]}" --batch UV --dry-run
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch UE --suite plaza_ground --compare RZ --out "$lab/one-UE.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch UL --suite plaza_wording --out "$lab/one-UL.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch UR --suite plaza_weight --compare RZ --out "$lab/one-UR.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch UV --suite plaza_expression --compare RZ --out "$lab/one-UV.csv"
+~~~
+
+Remove `--dry-run` from a trial command to render it. For UE, mark scene, colour, half and break3 as controls. Review other results before including a face comparison. A portrait similarity score is only a comparison to the other synthetic candidates.
+
 #### Compare a generated face with its same-seed control
 
 [Camera change](camera_change.py) covers only those two synthetic bakery requests. Run `face_view.py` with `--out "$lab/view-BATCH.csv"` for each input batch. Inspect each frame before recording `labels-BATCH.csv` in the [manual portrait check](portrait_order.py) format. Use `control` for OP text, OQ plain, OI patch and OI bare. OT instead needs only the independent control check below. Never substitute someone else's photo.

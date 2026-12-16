@@ -18,6 +18,7 @@ from recipes import camera_words
 from region_trial import OPTIONS
 from scene_detail import GROUPS
 from scene_pairs import SEEDS
+from daylight_trial import BATCH as DAY, SINGLE, PLAIN, MODES as SUN, cases as day_cases
 from street_trial import BATCHES as STREET, SETTINGS, SEEDS as STREET_SEEDS, variants as street_variants
 from stress_trial import CASES, CONTROLS, SEED as STRESS_SEED, WINDOWS, REPEAT_SCENES, REPEAT_SEEDS
 from runner import sha
@@ -34,7 +35,7 @@ SHUTTER={b:tuple(shot+"_"+key for shot in SHOTS for key,_ in PERSPECTIVE[suite])
                          ("OY","fraction"),("OJ","bracket"))}
 SHUTTER.update({b:tuple(shot+"_"+key for shot in SHOTS for key in CHANNELS[suite])
                 for b,suite in (("OC","paths"),("OI","paths_other"))})
-POST=(*STRESS,*STYLE,"OS","MA",*SHUTTER,*STREET)
+POST=(*STRESS,*STYLE,"OS","MA",*SHUTTER,*STREET,*DAY)
 BATCHES=("LT","LD","LN","VX","VY","RI","RX","RY","RZ",*PARTS,*DETAIL,*POST)
 LABELS=("single","duplicate","overlay","grid","absent","uncertain","control")
 EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
@@ -49,10 +50,13 @@ EXPECTED.update({batch:set(SCHEDULE[group]) for batch,group in PARTS.items()})
 EXPECTED.update({**STRESS,**DETAIL,**STYLE,**SHUTTER})
 EXPECTED["MA"]=MOMENT_STYLES
 EXPECTED.update({batch:street_variants(trial) for batch,trial in STREET.items()})
+EXPECTED.update({batch:SUN[trial] for batch,trial in DAY.items()})
 SCENES=("stairs","plaza","beach")
 
 
 def scenes(batch):
+    if batch in DAY and DAY[batch] in SINGLE:
+        return ("plaza",)
     if batch in STREET:
         return SETTINGS[STREET[batch]]
     if batch=="MA":
@@ -71,6 +75,8 @@ def scenes(batch):
 def cases(batch):
     if batch not in BATCHES:
         raise ValueError(f"Unknown preset {batch}")
+    if batch in DAY:
+        return {f"{s}-{seed}-{v}" for s,seed,v in day_cases(DAY[batch])}
     if batch=="RZ":
         return {f"{s}-{seed}-{v}" for s in scenes(batch) for seed,v in plan("pairs")}
     if batch=="MA":
@@ -95,6 +101,8 @@ def labels(batch,source):
         raise ValueError("Check missing or repeated observations")
     for case,label in marks.items():
         control=case.split("-",2)[-1] in ("no_photo","photo","repeat","scene")
+        if batch in DAY:
+            control=case.split("-",2)[-1] in PLAIN
         if batch=="OP" and case.endswith("_text"):
             control=True
         if batch=="OQ" and case.endswith("_plain"):

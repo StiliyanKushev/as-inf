@@ -105,6 +105,10 @@ TITLES={
     "TV":"Shoulder views · tram platform and crossing",
     "TW":"Low views · garage and record store",
     "TS":"Daylight · ground shadows in direct sun",
+    "UE":"Plaza · what changes the light on the ground?",
+    "UL":"Plaza · when to describe a shadow",
+    "UR":"One Take · portrait adapter weight",
+    "UV":"One Take · front, smiling and turned portraits",
     "BKN":"Focus behind the subject · selfies",
     "BKW":"Focus behind the subject · wider views",
     "BKD":"Hair and background texture · light falloff",
@@ -241,6 +245,15 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch in ("UE","UL","UR","UV"):
+        return {"colour":"Photo, depth off","half":"Photo, depth 0.5",
+                "scene":"Photo, depth 1.0","break3":"Same, split at step 3",
+                "alex":"One Take · Alex at step 4","direction":"With shadow direction",
+                "first":"Direction · first three","last":"Direction · last five",
+                "early_tone":"Tile colour · first three","late_tone":"Tile colour · last five",
+                "joint":"Direction and colour · both","joint_tone":"Tile colour · both",
+                "weak":"Portrait weight 0.5","strong":"Portrait weight 1.5",
+                "smile":"Front, smiling","angle":"Three-quarter portrait"}[name]
     if batch in ("TV","TW"):
         return {"zero":"First step 0%","quarter":"First step 25%","half":"First step 50%"}[name]
     if batch=="TS":
@@ -336,7 +349,7 @@ def has_source(row):
         return row["variant"]!="text"
     if batch=="RX":
         return row["variant"] not in ("all","words")
-    if batch in ("RY","RZ","GC","ET","ST"):
+    if batch in ("RY","RZ","GC","ET","ST","UE","UL","UR","UV"):
         return True
     if batch in ("VX","VY","RK","RH","RL"):
         return True

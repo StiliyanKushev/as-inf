@@ -13,6 +13,7 @@ from moments import SUITES as MOMENTS,jobs as moment_jobs
 from one_trial import plan,selfies,skin,PERSPECTIVE,perspectives,CHANNELS,channels
 from stress_trial import jobs as stress_jobs
 from street_trial import SETTINGS, jobs as street_jobs
+from daylight_trial import MODES as DAYLIGHT, jobs as daylight_jobs
 from prepare_depth import verify
 from runner import check_name,stage_graph
 
@@ -26,7 +27,9 @@ def pixels(path):
 
 def audit(lab,root,batch,suite,compare=None):
     batch=check_name(batch)
-    if suite.removeprefix("moment_") in MOMENTS:
+    if suite.removeprefix("plaza_") in DAYLIGHT:
+        rows=list(daylight_jobs(root,lab,suite.removeprefix("plaza_")))
+    elif suite.removeprefix("moment_") in MOMENTS:
         rows=list(moment_jobs(root,suite.removeprefix("moment_")))
     elif suite.removeprefix("street_") in SETTINGS:
         rows=list(street_jobs(root,suite.removeprefix("street_")))
@@ -74,7 +77,9 @@ def audit(lab,root,batch,suite,compare=None):
                     raise ValueError(f"{name} {key} mismatch")
                 row[key+"_ok"]=True
         target=None
-        if suite=="replay" and args["source_scene"]!="generic" and args["variant"]=="blank":
+        if suite.startswith("plaza_") and args["variant"]=="alex" and args["seed"] in (13042024,31102025):
+            target=f'{args["scene"]}-{args["seed"]}-both3'
+        elif suite=="replay" and args["source_scene"]!="generic" and args["variant"]=="blank":
             target=f'{args["scene"]}-{args["seed"]}-both3'
         elif suite=="stress_action" and args["variant"]=="both3":
             target=name
@@ -106,6 +111,7 @@ def main():
                                          "stress_action","stress_window","stress_repeat",
                                          "skin","skin_beta",*PERSPECTIVE,*CHANNELS,
                                          *("street_"+s for s in SETTINGS),
+                                         *("plaza_"+s for s in DAYLIGHT),
                                          *("moment_"+s for s in MOMENTS)],default="replay")
     parser.add_argument("--compare")
     parser.add_argument("--out",type=Path,required=True)
