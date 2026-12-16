@@ -118,6 +118,24 @@ python3 scripts/alexlab/check_light_pixels.py --core "$COMFY" --lab "$lab" --rep
 
 Repeat the last two commands with each remaining name, changing the CSV path. The browser test for the sofa without `--run` also forces a new preview URL and switches photos, checking crop retention and reset. The pixel test requires identical comparison inputs and records the differences between rerenders separately.
 
+## Compare a phone label with things visible in a photograph
+
+[MotuArt's 48 pictures](https://motuart.com/guides/ai-photo-realism) inspired this question. Their reviewer was an AI. One prompt included both everyday objects and off-centre framing. We separate them, use a different model and leave the realism decision to the reviewer.
+
+The [ordinary photo test](ordinary_photo.py) uses the same generation path as the quarter setting in the street trial. Only the request changes at each seed. The test uses the Alex portrait, eight Euler steps, simple scheduling and a 1088 × 1360 canvas. Her portrait contributes 25% of the first step and guides the other seven steps. There is no scene photograph or subsequent face redraw. The post is a 1080 × 1350 copy.
+
+Run each batch separately on the guarded server after setting the lab directory. PB and PC change only the seed. PD fills in the three two-cue combinations at the first two seeds. PA, PB and PC each include the plain scene, a phone label alone, lighting alone, signs of use alone, framing alone and all three visible cues together. The phone label appears only in its own condition.
+
+```sh
+python scripts/alexlab/ordinary_photo.py --root "$LAB/local" --lab "$LAB" --batch PA --dry-run
+```
+
+Remove `--dry-run` to execute. The gallery names the conditions. Before looking at each label, check the following.
+
+* In the hallway, look for the shoulder turn, lit hair edge and left cheek, the slipper on its side and the umbrella. In the laundry, check the washer door reflection, under-chin shadow, towel and sock. At the cafe, compare the light on the face with the light on the table and look for the tea string and napkin.
+* Record what is clearly pictured, obscured or ambiguous. Compare the location of the head and the lean of fixed vertical objects. Flag malformed hands, repeated people, text and objects that appear to float. Using the same seed cannot freeze the composition.
+* Decide separately whether the shot feels like an ordinary snapshot. A detectable cue or a change to the face score cannot settle that question.
+
 ## Open Alex Focus to compare an existing picture
 
 [Alex Focus](alex-focus.json) is a separate workflow. It keeps the input dimensions and compares the modified result with the original on a slider. It needs no diffusion model. In a separate ComfyUI checkout use its Python environment with OpenCV DNN, NumPy, PyTorch, Transformers and Pillow installed. This was tested with ComfyUI 0.43.0. Use the same revision of the scene lock package if combining it with One Take. The installer refuses to overwrite different versions.

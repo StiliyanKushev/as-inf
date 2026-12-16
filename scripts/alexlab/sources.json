@@ -5698,5 +5698,41 @@
     "level": "Reference example",
     "finding": "The hysteresis demonstration accepts weak pixels connected to stronger ones. Unrestricted connectivity can extend along any continuous weak path.",
     "test": "Try a strong connected core with limited expansion. Compare it with pruning only unusually large unsupported side regions."
+  },
+  {
+    "url": "https://motuart.com/guides/ai-photo-realism",
+    "level": "Vendor experiment · automated evaluator",
+    "finding": "The Chinese photo guide reports 48 outputs from GPT Image 2, four scenes with two draws per condition. A generic phone sentence alone did worse than the subject text. Concrete light and signs of use did better. The judge was an AI system. The signs-of-use variant also changed framing.",
+    "test": "Hold composition wording still for an objects-only comparison. Test a separate framing cue where possible. Record whether plausible everyday objects appear and whether the lighting stays physically coherent."
+  },
+  {
+    "url": "https://research.everypixel.com/anchor-ladder/",
+    "level": "Independent vendor test · small human panel",
+    "finding": "Thirteen people evaluated 48 matched scenes across four image sources. The photograph versus GPT vote on photographic plausibility was near even with a wide interval. Agreement was modest and task instructions may favour text-conditioned pictures.",
+    "test": "Ask about photographic appearance separately from adherence to instructions. Avoid counting repeated ratings as new photographs or inferring causation from a leaderboard."
+  },
+  {
+    "url": "https://www.nationalgeographic.com/photography/article/portrait-photography-tips",
+    "level": "Photography craft guide",
+    "finding": "National Geographic discusses the relation between the person, the camera distance and what their room or workplace tells us.",
+    "test": "Prefer a specific lived-in detail that fits the activity. Check whether it stays visible at the chosen framing."
+  },
+  {
+    "url": "https://www.reddit.com/r/Vivo/comments/1wrdx4n/does_my_shots_look_aigenerated/",
+    "level": "Photographer discussion",
+    "finding": "Commenters read a real phone example as overly idealised, with strong saturation and broad contrast alongside unusually smooth local texture. These comments are impressions.",
+    "test": "Do not use the combination of vivid colour and low texture as proof of synthetic origin. Inspect the specific surface and the intended camera."
+  },
+  {
+    "url": "https://note.com/nikohulu/n/n9dbb4dd1fcff",
+    "level": "Practitioner note · Midjourney",
+    "finding": "An author experimenting with ordinary iPhone-like pictures stresses moderate sharpness and background softness and proposes a device cue.",
+    "test": "Check a device-only cue against a specific exposure description on the same scenes. The model family differs."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Li_Bridging_the_Gap_Between_Ideal_and_Real-world_Evaluation_Benchmarking_AI-Generated_ICCV_2025_paper.pdf#page=2",
+    "level": "ICCV 2025 paper",
+    "finding": "Li and colleagues evaluate real-world generalization on shifted sources and quality levels. They also report a human study with 192 participants.",
+    "test": "Treat fixed-camera and fixed-seed comparisons as development work and report results separately on genuinely new locations."
   }
 ]

@@ -127,6 +127,10 @@ TITLES={
     "MX":"Crowd · different seed and short instruction",
     "MN":"Crowd · prior duplicate subject seed",
     "MC":"Staircase · when extra people appear",
+    "PA":"Everyday scenes · camera or a visible cue",
+    "PB":"Everyday scenes · second seed",
+    "PC":"Everyday scenes · third seed",
+    "PD":"Everyday scenes · lighting, objects and framing in pairs",
     "MHR":"Crowd · Alex Light on the first three frames",
     "MHX":"Crowd · Alex Light on a second set",
     "MHN":"Crowd · Alex Light on a third set",
@@ -335,10 +339,15 @@ LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
 SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
         "boarding","laugh","door","fruit","shoulder","up","selfie","counter","aisle",
         "diner","platform","steps","platformside","crossing","parking","recordstore",
-        "courtyard","marina","cafe","sunset","leaves","sofa"]
+        "courtyard","marina","cafe","sunset","leaves","sofa","hallway","laundry","booth"]
 
 
 def label(name,batch=None):
+    if batch in ("PA","PB","PC","PD"):
+        return {"bare":"Scene alone","mobile":"Smartphone","light":"Lighting",
+                "marks":"Used objects","tilt":"Framing","all":"Light, objects and framing",
+                "lit_marks":"Light and objects","lit_tilt":"Light and framing",
+                "marks_tilt":"Objects and framing"}[name]
     if batch=="MC":
         version,words=name.split("_")
         return ({"close":"Five steps","visitors":"Release earlier"}[version]+" · "+
