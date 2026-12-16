@@ -762,6 +762,7 @@ class Trials(unittest.TestCase):
             path = Path(spec["destination"])
             self.assertFalse(path.is_absolute() or ".." in path.parts)
             special={"alexlab/selfie_multiclass_256x256.onnx":".onnx",
+                     "alexlab/modnet.onnx":".onnx",
                      "alexlab/garment/config.json":".json","alexlab/garment/preprocessor_config.json":".json",
                      "alexlab/dpt/config.json":".json","alexlab/dpt/preprocessor_config.json":".json"}
             self.assertEqual(path.suffix,special.get(spec["destination"],".safetensors"))
