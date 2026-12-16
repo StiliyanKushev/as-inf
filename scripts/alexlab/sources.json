@@ -3616,5 +3616,59 @@
     "level": "Physical light measurements and perception",
     "finding": "Measurements with an omnidirectional light probe vary between urban sun, urban shade and indoor settings. The authors distinguish observed task difficulty from assumed lighting distributions.",
     "test": "Compare the actual light of each source, including cast shadows and the shaded side of the subject. Avoid assigning the same portrait contrast to every scene. Their diffuseness measure is not a two-pixel boundary width."
+  },
+  {
+    "url": "https://quantslant.com/realistic-ai-influencer-image-model-test/",
+    "level": "Independent comparison with examples",
+    "finding": "One author reports 125 outputs, five distinct adult character briefs and five backbones. A later extra paragraph on phone noise and skin reportedly did little. Klein 4B was the author's choice for a phone aesthetic but also introduced extra faces. Krea was absent.",
+    "test": "Try short situated descriptions with identical actions before adding texture clauses. Same seed across architectures does not imply paired geometry."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uiyz2u/krea_2_vs_zimage_turbo/",
+    "level": "Community comparison with settings",
+    "finding": "A 2 MP best of three comparison used Krea at 13 Euler steps with CFG 1, simple schedule and extra adapters, versus the Z defaults. The author preferred Z close skin detail while reporting hand failures on both.",
+    "test": "Report all seeds, use an adapter-free first pass on both and score physical contacts separately from texture."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wecah0/what_is_the_current_best_model_for_real_life/",
+    "level": "Community workflow discussion",
+    "finding": "Suggestions include Turbo for drafting then Raw with an acceleration adapter, a second Z pass, or four steps of ancestral Euler and simple for Klein. One participant calls out a salmon-like colour near the eyes in Klein.",
+    "test": "Separate the raw stack from the refiner choice. Measure skin tint separately from the whole scene at matched crop and light."
+  },
+  {
+    "url": "https://note.com/blue_rose_lab/n/n00f5378f3805?hl=en",
+    "level": "Independent ComfyUI comparison",
+    "finding": "Masae compared four open models on portrait and fashion scenes. Krea used FP8 Turbo Euler with prompt enhancement, Z used BF16 Turbo res_multistep. The author separated candid framing from attribute fidelity and warned about single examples.",
+    "test": "Repeat the Krea and Z pairing with a shared literal prompt, three seeds, no enhancement and explicit body, clothing and contact checks."
+  },
+  {
+    "url": "https://samefacekit.tech/blog/krea-2-turbo-comfyui-realistic-portraits/",
+    "level": "Commercial tutorial",
+    "finding": "A 3090 Ti tutorial gives eight steps and CFG 1, suggests visible pores and flyaway hair and includes shallow depth of field among its example cues. No same-seed comparison supports the word list.",
+    "test": "Leave focus unspecified or derive it from the supplied image. Do not solve texture by indiscriminately blurring the surroundings."
+  },
+  {
+    "url": "https://modeltrends.ai/ai-model-guides/aesthetic-amateur-photo-krea-v4-guide",
+    "level": "Third party recipe",
+    "finding": "Aesthetic Amateur Photo V4 is suggested at 0.8 with natural daylight and an optional second adapter at 0.5. The guide illustrates curated examples and supplies no ablation.",
+    "test": "Track version and do not conflate this adapter with Casual Snapshot v2 or the older Realistic Snapshot."
+  },
+  {
+    "url": "https://huggingface.co/SEEDRAAI/Krea-2-LoRA-RealSkin",
+    "level": "Author comparison",
+    "finding": "The RealSkin card gives same-seed comparisons and explains the choice of step 3000. Late checkpoints overdid facial marks and printed the trigger. Effects should depend on subject size.",
+    "test": "Test word alone, weights with and without the trigger, 0.75 versus 1.0, repeated for close and distant subjects. Inspect clothing for unintended print."
+  },
+  {
+    "url": "https://getparadoxai.com/blog/ai-influencer-comfyui",
+    "level": "Commercial workflow",
+    "finding": "ParadoxAI recommends separating the scene description from the identity, with a repeatable fictional subject and one changing cue per frame. Additional presets and training are proprietary.",
+    "test": "Hold place and outfit fixed across a short set and compare changes in contact, gaze and camera height."
+  },
+  {
+    "url": "https://www.seaart.ai/models/detail/c3fa03fd0dfc2dc40ac6126e53d27749",
+    "level": "Author recipe on a model listing",
+    "finding": "Artfat gives a fully specified option for a custom Turbo merge. Eight er_sde steps on simple feed five steps of dpmpp_2m_sde on sgm_uniform with renewed noise, both at CFG 1. A separate recipe uses RES4LYF then Euler.",
+    "test": "Recreate the portable schedule with stock Turbo and compare the unrefined intermediate. Hold seeds and camera cues still, track pose, lighting and body duplication. This does not reproduce the merge."
   }
 ]

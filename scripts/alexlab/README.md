@@ -674,6 +674,20 @@ python3 scripts/alexlab/assets.py --models "$models" snapshot05 casual2 mobile2
 python3 scripts/alexlab/experiment.py --base-url "$url" --output "$(dirname "$lab")" --batch CS --suite snapshots --scenes shop bakery kitchen --seeds 27012026 --width 1088 --limit 18 --seconds 4800 --cooldown 35 --dry-run
 ~~~
 
+### Is extra facial texture visible at phone size?
+
+SK and SKB start from the checked One Take export with no scene and the same Alex crop. [Seedra's RealSkin card](https://huggingface.co/SEEDRAAI/Krea-2-LoRA-RealSkin) gives a trigger, two strength suggestions and two failure modes. Check for overstated spots and letters on clothing at each distance. This is a separate adapter from Natural Photography. Use the same bakery, wardrobe and seed for each row, and count visible person duplicates. The three camera descriptions are different by design. Check the measured face size before attributing any change to distance. The control for the selfie row in SK should reproduce OS at the same seed and wording.
+
+The six conditions cross zero, .75 and 1 with the trigger absent or present. Only SKB uses ancestral Euler with Beta(.5,.7). Both suites use the existing 4∶5 canvas and the assigned Alex portrait. The author's previews use additional processing. These tests avoid that extra variation. Neither suite changes the saved control panel.
+
+~~~sh
+python3 scripts/alexlab/assets.py --models "$models" realskin
+for sample in SK:skin SKB:skin_beta
+do
+    python3 scripts/alexlab/one_trial.py --base-url "$url" --root "$lab/local" --lab "$lab" --batch "${sample%:*}" --suite "${sample#*:}" --cooldown 35 --dry-run
+done
+~~~
+
 ### RES samplers with one photograph
 
 RS compares the VE short instruction with Euler and LCM on simple, then res_multistep and res_2s on simple and bong_tangent. Use the same [RES4LYF version](https://github.com/ClownsharkBatwing/RES4LYF/tree/56e44755d866c87ff9cb4b6608c8e42155db6ecc). [AIFLUX](https://app.aiflux.dev/blog/krea-2-best-samplers) recommends one combination for quality and the other for speed. The local comparison crosses the two controls. The number of model evaluations can differ even at eight steps. Time includes temperature pauses and can include model loading.

@@ -8,7 +8,7 @@ from custom_nodes.as_inf_scene_lock import NODE_CLASS_MAPPINGS
 from custom_nodes.as_inf_scene_lock.brief import FALLBACK
 from experiment import SCENES
 import one_take
-from one_trial import checked_export
+from one_trial import SKIN,checked_export,skin_cases
 from recipes import VISION_BRIEF
 from runner import graph_from_ui
 
@@ -16,6 +16,33 @@ HERE=Path(__file__).parent
 
 
 class OneTake(unittest.TestCase):
+    def test_face_scale_and_trigger_controls(self):
+        src=one_take.graph()
+        baseline=json.dumps(src)
+        for choice in ("skin","skin_beta"):
+            trials=list(skin_cases(src,choice))
+            self.assertEqual(len(trials),18)
+            for frame in ("selfie","counter","aisle"):
+                rows=[row for row in trials if row[0]==frame]
+                self.assertEqual([(n,k,w) for _,n,g,k,w in rows],list(SKIN))
+                words=rows[0][2]["2"]["inputs"]["request"]
+                for _,label,g,weight,trigger in rows:
+                    self.assertTrue(g["4"]["inputs"]["value"])
+                    self.assertEqual(g["2"]["inputs"]["request"],("r3alsk1n, " if trigger else "")+words)
+                    self.assertEqual(g["42"]["inputs"]["strength_model"],1.)
+                    self.assertEqual(g["42"]["inputs"]["model"][0],"748" if weight else "10")
+                    if weight:
+                        self.assertEqual(g["748"]["inputs"]["strength_model"],weight)
+                    sampler=g["56"]
+                    self.assertEqual(sampler["inputs"]["model"],["43",0])
+                    if choice=="skin_beta":
+                        self.assertEqual(g["751"]["inputs"]["sampler_name"],"euler_ancestral")
+                        self.assertEqual(sampler["inputs"]["noise_seed"],["5",0])
+                        self.assertEqual(sampler["inputs"]["sigmas"],["750",0])
+                    else:
+                        self.assertEqual(sampler,src["56"])
+        self.assertEqual(json.dumps(src),baseline)
+
     def test_prompts(self):
         h=NODE_CLASS_MAPPINGS["ASInfHandoff"]()
         self.assertEqual(h.compose(True,"  \t"),(VISION_BRIEF,bridge_trial.JOINT))

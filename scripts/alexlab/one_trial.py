@@ -9,7 +9,7 @@ from pathlib import Path
 import one_take
 from edit_target import REQUEST
 from experiment import SCENES
-from recipes import camera_words
+from recipes import asset,beta57,camera_words,lora
 from runner import Session,check_name,sha
 from scene_pairs import SEEDS
 from take_trial import CROPS
@@ -89,13 +89,67 @@ def selfies(root,lab,use_alex):
             yield name,job,{"scene":["60",0],"post":["62",0]},args
 
 
+SKIN=(
+    ("bare",0.,False),("word",0.,True),
+    ("light",.75,False),("light_word",.75,True),
+    ("strong",1.,False),("strong_word",1.,True),
+)
+
+
+def skin_cases(graph,scheme):
+    """Same Alex and surroundings, three subject sizes and a trigger control.
+
+    The label is the intended framing. Measure the actual face box separately.
+    """
+    if scheme not in ("skin","skin_beta"):
+        raise ValueError(scheme)
+    if (graph["42"]["inputs"]["model"]!=["10",0] or
+        graph["56"]["inputs"]["model"]!=["43",0]):
+        raise ValueError("Check the ReID chain before testing a style adapter")
+    close=dict(camera_words("bakery"))["selfie_arm"]
+    tail=close[close.index("A 28-year-old woman"):]
+    for frame,description in (
+        ("selfie",close),
+        ("counter","A friend took this photo from across a little table. Waist up. "+tail),
+        ("aisle","Full length. Her friend across the room caught her mid-step, "
+                 "in blue jeans and black trainers. "+tail),
+    ):
+        for label,strength,trigger in SKIN:
+            job=deepcopy(graph)
+            job["4"]["inputs"]["value"]=True
+            job["2"]["inputs"]["request"]=("r3alsk1n, " if trigger else "")+description
+            if strength:
+                # Style patch precedes ReID, with both applied at model load.
+                style=lora(job,748,["10",0],asset("realskin"),strength)
+                job["42"]["inputs"]["model"]=style
+            if scheme=="skin_beta":
+                beta57(job,56,method="euler_ancestral")
+            yield frame,label,job,strength,trigger
+
+
+def skin(root,lab,suite):
+    exported=lab/"meta"/"export-one-generic.json"
+    graph=checked_export(json.loads(exported.read_text()),"generic")
+    portrait=root/"input"/graph["25"]["inputs"]["image"]
+    if not portrait.is_file() or portrait.is_symlink():
+        raise FileNotFoundError("Check local synthetic portrait")
+    graph["5"]["inputs"]["value"]=SEEDS[0]
+    for frame,label,g,weight,trigger in skin_cases(graph,suite):
+        parameters=dict(scene=frame,seed=SEEDS[0],variant=label,suite=suite,width=1088,
+                        portrait_sha256=sha(portrait),source_scene="generic",
+                        skin_weight=weight,trigger=trigger,export_sha256=sha(exported),
+                        request=g["2"]["inputs"]["request"])
+        yield f"{frame}-{SEEDS[0]}-{label}",g,{"scene":["60",0],"post":["62",0]},parameters
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",type=Path,required=True)
     parser.add_argument("--lab",type=Path,required=True)
     parser.add_argument("--base-url",default="http://127.0.0.1:18319")
     parser.add_argument("--batch",required=True)
-    parser.add_argument("--suite",choices=["replay","selfie","control"],default="replay")
+    parser.add_argument("--suite",choices=["replay","selfie","control","skin","skin_beta"],
+                        default="replay")
     parser.add_argument("--cooldown",type=int,default=35)
     parser.add_argument("--dry-run",action="store_true")
     args=parser.parse_args()
@@ -103,7 +157,10 @@ def main():
     if (lab/check_name(args.batch)).exists():
         parser.error("Use a fresh batch")
     limit=12 if args.suite=="replay" else 18
-    jobs=list(plan(args.root,lab) if limit==12 else selfies(args.root,lab,args.suite=="selfie"))
+    if args.suite in ("skin","skin_beta"):
+        jobs=list(skin(args.root,lab,args.suite))
+    else:
+        jobs=list(plan(args.root,lab) if limit==12 else selfies(args.root,lab,args.suite=="selfie"))
     if len(jobs)!=limit or len({j[0] for j in jobs})!=limit:
         raise ValueError("Check browser batch")
     if args.dry_run:

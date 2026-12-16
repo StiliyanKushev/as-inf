@@ -1,4 +1,12 @@
 {
+  "realskin": {
+    "repo": "SEEDRAAI/Krea-2-LoRA-RealSkin",
+    "revision": "486de84aeabc321d1b49adcade3b1e82cd580586",
+    "path": "seedra_skin_krea2.safetensors",
+    "bytes": 234681128,
+    "sha256": "7b92453fca4434397f69e53ff5ade42da43f8127fc503a9cf842b4bbd6ed9e4c",
+    "destination": "loras/seedra_skin_krea2.safetensors"
+  },
   "z_control": {
     "repo": "alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union-2.1",
     "revision": "5155fc56d17821007d6f62ac192c09e0f0e72016",
