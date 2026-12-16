@@ -1,11 +1,30 @@
 from pathlib import Path
 import unittest
 
-from bridge_trial import make, PARTS, SCENES
+from bridge_trial import make, PARTS, SCENES, plan
 from runner import stage_graph
 
 
 class Bridge(unittest.TestCase):
+    def test_pairs(self):
+        labels=plan("pairs")
+        self.assertEqual(len(set(labels)),6)
+        with self.assertRaises(ValueError):
+            plan("pairs",18)
+        for seed in (13042024,31102025):
+            cases=[]
+            for label in ("both2","both3","both4"):
+                self.assertIn((seed,label),labels)
+                g=make("stairs",label,Path("depth.png"),seed,"pairs")
+                if label!="both3":
+                    self.assertEqual(g,make("stairs",label,Path("depth.png"),seed,"auto"))
+                for node_id,field in (("721","end_at_step"),("36","start_at_step")):
+                    self.assertEqual(g[node_id]["inputs"]["noise_seed"],seed)
+                    self.assertEqual(g[node_id]["inputs"].pop(field),int(label[-1]))
+                cases.append(g)
+            self.assertEqual(cases[0],cases[1])
+            self.assertEqual(cases[0],cases[2])
+
     def projected(self,suite,name):
         g=make("stairs",name,Path("depth.png"),suite=suite)
         return stage_graph(g,"probe",{"scene":["37",0]})[0]

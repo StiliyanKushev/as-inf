@@ -128,6 +128,27 @@ Values are median joint displacement as a percentage of frame width with the Ful
 
 One seed, 1088 × 1360. The split control with Alex throughout differs from RI FP8 by 1.85, 1.74 and 1.49 code values per channel on average. These paths differ in sampler segmentation and the type of empty latent node. ComfyUI adjusts empty channels before sampling. The exact numerical cause remains unresolved. Use the split control within RX.
 
+#### Can it work without a written scene description?
+
+RY gives the encoder the same two photographs and short instructions at all three locations. First it sees the scene and a depth map guides the opening. At the handoff the depth guidance ends. The encoder now sees the portrait followed by the scene. The ReID adapter sees only the portrait as a reference latent. Both samplers continue the same image. See `RY-handoff.jpg` for the sources and generated scenes, `RY-plaza-head.jpg` for the change in angle and hair.
+
+| Scene steps out of eight | Beach pose | Plaza pose | Stairs pose | Outdoor sunglasses |
+|---|---:|---:|---:|---:|
+| 1 | 4.78 | 4.19 | 3.02 | 1 of 2 |
+| 2 | 3.62 | 4.52 | 1.98 | 2 of 2 |
+| 4 | 1.71 | 2.82 | 1.17 | 2 of 2 |
+| 6 | 2.50 | 2.33 | 1.46 | 2 of 2 |
+| Two, then omit the scene picture and change the instruction | 2.70 | 3.68 | 1.87 | 0 of 2 |
+| Scene throughout, no Alex | 3.25 | 2.59 | 1.62 | 2 of 2 |
+
+Median displacement of the Full body landmarks, percent of frame width. All 18 files have a single lead. This first check uses seed 27012026. In the two rows with glasses lost at the beach, both visual inspection and the two parsers agreed. The no-Alex control gets no identity score.
+
+* **Beach.** One opening step loses the sunglasses and the central bar. Two restores the glasses, hem and hand at the hip. At four, the palm, lamps, white skirt and stool return. At six it looks very close to the no-Alex control, including dark hair. A higher cosine in the held-out comparison for six than for two is a useful warning against choosing with this metric.
+* **Plaza.** Head turn changes from about −1° after two steps to −38° after four. The latter is close to the −40° control. The change coincides with the return of a very dark ponytail. In both, one hand goes in a pocket instead of remaining raised. The worst fitted landmark error at four is over 15% of frame width despite the good median.
+* **Stairs.** One step loses the discs. Two restores many, but gives the lead a much bigger smile and raises a shoe behind her. Four retains the decorative discs and the stair pose with lighter hair. Six brings back the brunette. Four reduces the largest fitted error from 13.69% at two to 2.33%. The bright upper window and the flash balance of the source still differ. Mean absolute block lightness error is at least 18 L* for every setting.
+
+This tests the timing of a bundled change that switches the model patch, prompt and visual inputs together. It cannot say which conditioning signal causes the dark hair to return.
+
 ### What was in the Alex training data?
 
 The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.

@@ -15,12 +15,24 @@ from prepare_depth import FIXED, SCENES, verify
 from recipes import ADJACENT, VISION_BRIEF, asset, node, split_euler
 from reid_trial import AREA, LINK, NODE_BLOB
 from runner import Session, check_name, sha, stage_graph
+from scene_pairs import SEEDS
 
 
 PARTS={
     "written":("all","words","map","photo_first","both","brief"),
     "auto":("plain","repeat","both1","both2","both4","both6"),
 }
+REPEATS=("both2","both3","both4")
+
+
+def plan(suite,seed=FIXED):
+    if suite=="pairs":
+        if seed!=FIXED:
+            raise ValueError("The pairs suite uses two preselected seeds")
+        return [(s,v) for s in SEEDS[1:] for v in REPEATS]
+    return [(seed,v) for v in PARTS[suite]]
+
+
 LATE=("An ordinary phone photo of the adult woman from Picture 1. "
       "Keep her expression, outfit, pose and surroundings from the scene.")
 JOINT=("Show the woman from Picture 1 in an ordinary phone photo. "
@@ -53,7 +65,7 @@ def apply_portrait(g, model, line, together):
 
 
 def make(scene,label,depth,seed=FIXED,suite="written"):
-    if label not in PARTS[suite]:
+    if label not in (REPEATS if suite=="pairs" else PARTS[suite]):
         raise ValueError(f"Unknown condition {label}")
     g=base(scene,seed,"brief100",depth,1088,suite="vision")
     g["11"]["inputs"]["clip_name"]=asset("krea_text_bf16")
@@ -90,7 +102,7 @@ def main():
     parser.add_argument("--lab",type=Path,required=True)
     parser.add_argument("--base-url",default="http://127.0.0.1:18319")
     parser.add_argument("--batch",required=True)
-    parser.add_argument("--suite",choices=PARTS,default="auto")
+    parser.add_argument("--suite",choices=(*PARTS,"pairs"),default="auto")
     parser.add_argument("--seed",type=int,default=FIXED)
     parser.add_argument("--cooldown",type=int,default=35)
     parser.add_argument("--dry-run",action="store_true")
@@ -107,12 +119,12 @@ def main():
         if not photo.is_file() or photo.is_symlink():
             parser.error("Check photograph")
         depth=verify(args.root,lab,scene)[1]
-        for label in PARTS[args.suite]:
-            g=make(scene,label,depth,args.seed,args.suite)
-            name=f"{scene}-{args.seed}-{label}"
+        for seed,label in plan(args.suite,args.seed):
+            g=make(scene,label,depth,seed,args.suite)
+            name=f"{scene}-{seed}-{label}"
             stages={"scene":["37",0]}
             api,_=stage_graph(g,name,stages)
-            params=dict(scene=scene,seed=args.seed,variant=label,suite=f"bridge_{args.suite}",
+            params=dict(scene=scene,seed=seed,variant=label,suite=f"bridge_{args.suite}",
                         width=1088,portrait_sha256=sha(portrait) if "25" in api else None,
                         photo_hash=sha(photo) if "1" in api else None,
                         depth_hash=sha(depth) if "16" in api else None,

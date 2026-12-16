@@ -508,10 +508,13 @@ Check for an extra subject, the portrait's shirt appearing under the dress, the 
 ~~~sh
 python3 scripts/alexlab/bridge_trial.py --lab "$lab" --root "$lab/local" --batch RX --base-url "$url" --suite written --dry-run
 python3 scripts/alexlab/bridge_trial.py --lab "$lab" --root "$lab/local" --batch RY --base-url "$url" --suite auto --dry-run
+python3 scripts/alexlab/bridge_trial.py --lab "$lab" --root "$lab/local" --batch RZ --base-url "$url" --suite pairs --dry-run
 ~~~
 
 * **RX** keeps the written description for the last six steps. **all** repeats the RI FP8 recipe split into two samplers. **words**, **map**, **photo_first** and **both** cross depth on/off with visual input on/off in the first two steps. The visual input here is the scene image as seen by Qwen. **brief** changes the opening instruction when both are on. All six finish with the same portrait, with no scene image in the last six steps.
 * **RY** requires no written scene from the user. It begins with the short scene instruction, a scene photo and depth. **repeat** keeps those settings throughout and is a control with no Alex. **plain** switches to Alex and a short generic instruction after two steps. **both1**, **both2**, **both4** and **both6** switch at the specified step and let Qwen see the scene and Alex together. The ReID patch receives only the Alex reference latent. The new two-picture wording and the second image change together when going from plain to both2.
+
+* **RZ** repeats the automatic two- and four-step settings and inserts three between them. The combination of two new seeds (13042024 and 31102025), three scenes and three handoff times gives 18 images. Only the two sampler boundaries vary within each matched trio.
 
 Check which scene features survive, who is the main subject, and whether a late change still changes the face. Mark the RY repeat row for each scene as `control` in the appearance screen. Inspect crops as well as thumbnails.
 

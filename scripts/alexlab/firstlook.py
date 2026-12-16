@@ -67,6 +67,8 @@ CONTRASTS = (
     ("Early pose control with the scene photo", "scene", "RX", "photo_first", "RX", "both"),
     ("Long caption or short instruction", "scene", "RX", "both", "RX", "brief"),
     ("Keep the scene in the later prompt", "scene", "RY", "plain", "RY", "both2"),
+    ("Two or three opening steps", "scene", "RZ", "both2", "RZ", "both3"),
+    ("Three or four opening steps", "scene", "RZ", "both3", "RZ", "both4"),
     ("Change guidance throughout", "scene", "GC", "one", "GC", "flat"),
     ("Guidance in the first or last four steps", "scene", "GC", "early", "GC", "late"),
     ("Keep the photo on the empty prompt", "scene", "GC", "early", "GC", "text"),

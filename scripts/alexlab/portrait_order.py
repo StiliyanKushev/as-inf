@@ -11,11 +11,11 @@ from pathlib import Path
 
 from measure import Portrait, ROOT, cv, pixels, read, stages
 from adapter_parts import SCHEDULE, SCENES as TEXT_SCENES
-from bridge_trial import PARTS as BRIDGE
+from bridge_trial import PARTS as BRIDGE, plan
 from runner import sha
 
 PARTS={"LP":"parts","LQ":"words","LSS":"weight","LUG":"groups"}
-BATCHES=("LT","LD","LN","VX","VY","RI","RX","RY",*PARTS)
+BATCHES=("LT","LD","LN","VX","VY","RI","RX","RY","RZ",*PARTS)
 LABELS=("single","duplicate","overlay","grid","absent","uncertain","control")
 EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
           "LD":set("same2 text1 text2 text4 named2 no_photo".split()),
@@ -36,6 +36,8 @@ def scenes(batch):
 def cases(batch):
     if batch not in BATCHES:
         raise ValueError(f"Unknown preset {batch}")
+    if batch=="RZ":
+        return {f"{s}-{seed}-{v}" for s in scenes(batch) for seed,v in plan("pairs")}
     return {f"{s}-27012026-{v}" for s in scenes(batch) for v in EXPECTED[batch]}
 
 
