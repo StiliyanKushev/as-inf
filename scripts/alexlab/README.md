@@ -962,6 +962,29 @@ Remove `--dry-run` for twelve Alex edits. The graph has no connection to the ref
 python3 scripts/alexlab/check_crowd_finish.py --lab "$lab" --root "$lab/local" --batch MHR --out "$lab/heads-MHR.csv"
 ~~~
 
+#### Can a short break in the middle work better?
+
+[Troeshestova et al.](https://arxiv.org/abs/2610.01681) interrupted image editing with a text-only interval and then brought the image back. The [authors' example](https://github.com/pbnc5r6/conditioning-switching/blob/main/examples/switching_9b.ipynb) uses Klein Base with 50 steps and guidance 4. Our [Krea variant](return_photo.py) has eight Euler steps, simple scheduling and CFG 1. It also removes General Edit and both types of photo conditioning together during the interval. This tests the idea with a different stack.
+
+The six conditions below share sampler boundaries after steps 2, 3 and 5, even if the conditioning stays constant. Only step 1 adds initial noise. **Request** uses photo plus instruction. **Photo** uses photo plus a description of the intended result. **Words** uses that exact description alone, with the original Turbo weights. The intervals in the table start at 1.
+
+| Variant | 1–2 | 3 | 4–5 | 6–8 |
+|---|---|---|---|---|
+| instruction | Request | Request | Request | Request |
+| caption | Photo | Photo | Photo | Photo |
+| stop | Photo | Photo | Photo | Words |
+| return | Photo | Words | Photo | Photo |
+| switch | Request | Words | Request | Request |
+| long | Photo | Words | Words | Photo |
+
+MI tests a blue dress, a bare face without sunglasses and a red dress. MU asks for another moment in each location. A 2 or 3 suffix selects the second or third scene seed. Check garment colour on both sleeves, both eyes, screenshot arrows, visitor arrangement, hand contact, rail continuity and any duplicate person. On the second task the reference clothing and accessories should stay. A single time step in Krea omits different amounts of noise depending on its position. Compare stop and long as two placements of three steps, not as equal physical perturbations.
+
+~~~sh
+python3 scripts/alexlab/return_photo.py --lab "$lab" --root "$lab/local" --batch MI --base-url "$url" --dry-run
+~~~
+
+Remove `--dry-run` for one 18-case batch. Use a fresh name from the trial list for a different seed or task. Each saved prompt describes the complete schedule.
+
 ### The mouth, the light and the edit
 
 WQ, WQE and WQS reuse the three generated WJ scenes and both WP identity seeds. Each has one unmodified prompt per combination. The Z finish remains at .15. WQ compares a general instruction with a description of a specific shadow. WQE names a visible feature, either alone or with that shadow. WQS names two areas and their relative brightness. Use WZM for the existing sampler comparison at Light's .15 setting.

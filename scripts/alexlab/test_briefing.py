@@ -23,12 +23,16 @@ class FieldNotes(unittest.TestCase):
         items = fixtures()
         chapters = collect([{"batch": "archive"}, *reversed(items)])
         self.assertEqual([x["key"] for x in chapters],
-                         ["near", "visitors","fresh","drift","finish","skin","adapter","repeat","room","hint","gesture","features","smile","light","brim","take", "camera", "moment", "street", "indoors", "focus", "hair",
+                         ["near", "visitors","fresh","drift","finish","blank","skin","adapter","repeat","room","hint","gesture","features","smile","light","brim","take", "camera", "moment", "street", "indoors", "focus", "hair",
                           "depth", "edits", "expression", "decoder", "daylight", "shadow", "ground", "shoes"])
-        self.assertEqual([len(x["groups"]) for x in chapters], [3, 3, 3, 6, 3, 3, 3, 3, 3, 6, 6, 9, 6, 3, 6, 3, 6, 6, 6, 6, 12, 6, 3, 3, 9, 9, 6, 1, 2, 9])
+        self.assertEqual([len(x["groups"]) for x in chapters], [3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 6, 6, 9, 6, 3, 6, 3, 6, 6, 6, 6, 12, 6, 3, 3, 9, 9, 6, 1, 2, 9])
         self.assertEqual([r["stage"] for r in chapters[0]["groups"][1]["items"]],
                          ["source", "scene", "post"])
         named={p["key"]:p for p in chapters}
+        for g in named["blank"]["groups"]:
+            self.assertEqual({p["batch"] for p in g["items"]},{"WZP"})
+            self.assertEqual([(p["variant"],p["stage"]) for p in g["items"]],
+                             [("word15","off"),("word15","post"),("empty15","post"),("empty10","post")])
         for g in named["visitors"]["groups"]:
             self.assertEqual(len({(p["scene"],p["seed"]) for p in g["items"]}),1)
             self.assertEqual([(p["batch"],p["variant"],p["stage"]) for p in g["items"]],

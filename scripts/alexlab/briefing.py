@@ -79,6 +79,17 @@ def catalogue():
         [(name,[photo(title,"WL",s,SEEDS[0],v,st) for title,v,st in (
             ("Portrait before Z","mild","off"),("Light · 0.15","mild","post"),
             ("Earlier · 0.33","old","post"))]) for s,name,_ in changes])
+    yield chapter("blank","Empty prompt","Does deleting the last word help?",
+        "Each row uses the same Alex edit and noise. The first photo skips Z. Next, Z sees "
+        "the word “realism” at 0.15. Then it sees no words at 0.15 or 0.10. Compare the eyelids, "
+        "catchlights and cheeks before looking at individual pores.",
+        "Removing the word helped the fixed likeness score in four of nine pairs across three "
+        "strengths. Lowering the strength from 0.15 to 0.10 helped in five of six pairs. "
+        "The sunset example barely moved. The score cannot say whether the skin looks natural.",
+        [(name,[photo(title,"WZP",s,SEEDS[0],v,t) for v,t,title in (
+            ("word15","off","Without Z"),("word15","post","Realism · 0.15"),
+            ("empty15","post","Empty · 0.15"),("empty10","post","Empty · 0.10"))])
+         for s,name,_ in changes],focus="50% 33%")
     yield chapter("skin","Fine detail","What can we change without redrawing the face?",
         "Each row uses the same Alex edit and a fixed outline. The two middle pictures "
         "take just fine skin detail, then fine and medium detail from the Light render. "

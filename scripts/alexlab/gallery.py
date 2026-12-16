@@ -129,6 +129,12 @@ TITLES={
     "MHX":"Crowd · Alex Light on a second set",
     "MHN":"Crowd · Alex Light on a third set",
     "MHS":"Crowd · Alex Light after two steps",
+    "MI":"Change one detail · return to the photo",
+    "MI2":"Change one detail · second seed",
+    "MI3":"Change one detail · third seed",
+    "MU":"New moment · return to the photo",
+    "MU2":"New moment · second seed",
+    "MU3":"New moment · third seed",
     "SK":"Alex · skin detail and framing under Euler",
     "SKB":"Alex · skin detail and framing under ancestral Euler",
     "OU":"One Take · the control panel with and without a request",
@@ -323,6 +329,13 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch in ("MI","MI2","MI3","MU","MU2","MU3"):
+        return {"instruction":"Photo with request throughout",
+                "caption":"Photo with description throughout",
+                "stop":"Photo for first five only",
+                "return":"Description · skip photo step 3",
+                "switch":"Request · text alone on step 3",
+                "long":"Description · skip photo steps 3–5"}[name]
     if batch in ("MHR","MHX","MHN","MHS"):
         version,words=name.split("_")
         return ({"close":"Five steps","visitors":"Change visitors"}[version]+
@@ -510,7 +523,7 @@ def has_source(row):
     if batch in ("RY","RZ","GC","ET","ST","UE","UL","UR","UV","UT"):
         return True
     if batch in ("VX","VY","RK","RH","RL","WA","WB","MR","MS","MX","MN",
-                 "MHR","MHX","MHN","MHS"):
+                 "MHR","MHX","MHN","MHS","MI","MI2","MI3","MU","MU2","MU3"):
         return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"

@@ -5596,5 +5596,59 @@
     "level": "Worked prompt collection",
     "finding": "Eight Qwen 2.1 tasks include a change of illumination and a left-right hand exchange. The requested outcomes offer several separately testable physical constraints.",
     "test": "Record eyes and shadow direction after an identity edit, and inspect fingers in relation to a prop. Distinguish the requested outcomes from verified ones."
+  },
+  {
+    "url": "https://arxiv.org/abs/2610.01681",
+    "level": "Research preprint with ablations",
+    "finding": "Troeshestova et al. compare 50-step base Klein 4B and 9B and BAGEL. They report benefits from asking for a captioned result without image conditioning for a limited middle span. Their perceptual preservation judge used GPT and was not calibrated against human observers.",
+    "test": "Compare a brief return to the image with a one-way release. In Krea the adapter changes too. Do not copy their step counts or assume the quality conclusion transfers."
+  },
+  {
+    "url": "https://github.com/pbnc5r6/conditioning-switching/blob/main/switching/schedule.py",
+    "level": "Authors’ implementation",
+    "finding": "The reference schedule changes image availability and prompt roles separately. The interval includes the starting index and excludes the ending index.",
+    "test": "Test instruction on both sides, a target description inside and an additional condition with the identical description throughout."
+  },
+  {
+    "url": "https://github.com/pbnc5r6/conditioning-switching/blob/main/examples/switching_9b.ipynb",
+    "level": "Authors’ worked comparison",
+    "finding": "The base 9B notebook uses 50 steps and guidance 4 with an example contrasting [10,20) and [10,50). Those intervals differ from the principal [10,16) comparison in the paper.",
+    "test": "Report the exact window. An eight-step Turbo run with CFG 1 cannot be treated as a direct replication."
+  },
+  {
+    "url": "https://comfyanonymous.github.io/ComfyUI_examples/noisy_latent_composition/",
+    "level": "ComfyUI example",
+    "finding": "The noisy composition example places several partly sampled figures on a common background and finishes the picture jointly. That demonstration changes sizes and uses feathering.",
+    "test": "Compare a single binary merge on a shared grid with both parent scenes. Inspect hands and rails at joins."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Bradbury_Your_Latent_Mask_is_Wrong_Pixel-Equivalent_Latent_Compositing_for_Diffusion_CVPR_2026_paper.pdf",
+    "level": "CVPR 2026 paper",
+    "finding": "Bradbury and Zhong document leakage across a latent mask in a Flux VAE. Their learned operation is applied to clean predictions. They explicitly call for validation with other autoencoders.",
+    "test": "A binary latent selection in MR need not preserve exact pixels in a Krea render. Measure both interiors in the decoded outputs and inspect seams before an identity update."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/issues/11441",
+    "level": "Source discussion",
+    "finding": "A report about external noise insertion distinguishes the internal scaling used on a continued sampler state from an arbitrary independently noised input.",
+    "test": "Do not inject new noise at a handoff. Test with the same intermediate calls on both conditions instead of assuming exact reversibility."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/issues/7041",
+    "level": "Issue with counterexample",
+    "finding": "A chained sampler report attributes burn-in to seed reuse for an ancestral solver. The issue closed as stale.",
+    "test": "Our Euler split does not request fresh noise at each step. The discussion does not explain the measured differences."
+  },
+  {
+    "url": "https://note.com/yuri_ai_douga/n/nd0f1f233b174",
+    "level": "Practitioner failure across models",
+    "finding": "The author tried a change to evening lighting on Klein 4B and two Qwen 2511 schedules. Restoring the original face left it in the old light. Allowing the edit to include it changed hair and eye colour.",
+    "test": "Treat the shade, hair colour and identity as separate checks. An exact pixel lock over an old face is unsuitable for a changed light source."
+  },
+  {
+    "url": "https://arxiv.org/abs/2408.13922",
+    "level": "Research paper",
+    "finding": "COMPOSE distinguishes editing a dominant shadow's strength, position and shape from changing ambient illumination. Its full system estimates light and predicts shadow maps.",
+    "test": "Inspect the direction and spread of light, plus the relative face to shoulder level. Brightness alone cannot restore the shape of the shadow of a hat."
   }
 ]

@@ -111,6 +111,14 @@ The denoise slider selects a **tail of a discrete schedule**. For 5 at .33, this
 
 Replay caveat. The 3 scenes, 3 Klein inputs and 3 no-Z posts matched WP pixel for pixel. The .33 replay from a file instead of the in-graph tensor had small differences from WP. Mean absolute differences in the three 8-bit posts were .035 to .056 levels per channel. All comparisons above are internal to WL.
 
+### Is an empty texture prompt better?
+
+A [Qwen user](https://www.reddit.com/r/comfyui/comments/1qktz3i/why_cant_i_get_better_results_from_qwen_image/) suggested a low-strength Z finish with an empty prompt. [WZP](z_words.py) tests that advice on the same three Klein portraits. At each strength the only change was removing the word `realism`. The 36 replay controls shared with WL matched pixel for pixel, including post size and the raw texture result.
+
+Among nine same-strength comparisons, the median absolute change in the held-out portrait score was .0025 with fixed landmarks and .0042 after detecting landmarks again. Removing the word improved four fixed comparisons and five redetected comparisons. At .15, the fixed changes were +.0015 on red leaves, −.0044 at sunset and −.0013 on the sofa. There is no consistent direction.
+
+The amount of redraw mattered more. Going from .15 to .10 improved five of six fixed scores and all six redetected scores, by a median .0385 and .0192 respectively. The exception was sunset with the word, down .0003. Even at .10 all six fixed scores remained below the unprocessed edit. Three underlying pictures cannot tell us whether the weaker treatment retains the photographic effect the reviewer liked.
+
 ### Which part of the face moved the score?
 
 A [ComfyUI discussion](https://www.reddit.com/r/comfyui/comments/1m782hb/your_favorite_postgeneration_steps_for_realistic/) suggests restoring the earlier eyes, lips and brows after changing the skin. I tested a narrower question using pairs of **finished posts**. Which differences between the Alex and Z versions mattered to the likeness check? For each pair I retained the earlier eyes and their immediate surroundings, the mouth, the central features together, or areas both parses labelled skin away from these features. I also made the inverse of each region, for instance changing the eyes alone. These tests use no extra diffusion.
@@ -1030,6 +1038,8 @@ MR used three photos, one seed and six branches per photo. The [checks](check_re
 The smaller selection kept the foreground closest in these three trials. It also removed the upstairs visitor but bent the handrail. Both versions that changed most of the surroundings put an extra woman directly above the subject's head. On the plaza bridge the crowd moved and a tiny face at the railing still looks questionable. Inspect small people, long straight lines and the space inside the elbow at full size.
 
 One important control failed to reproduce exactly. Splitting the same three-step-guided path again at step five without changing the model or the conditioning moved native pixels by an average of 1.61, 6.61 and 4.42 levels on the stairs, plaza and beach. The table therefore uses the extra boundary on all branches in the comparison. The displayed versions are examples, not evidence that the underlying mask guarantees new people, continuity or an unchanged subject.
+
+The [ComfyUI example](https://comfyanonymous.github.io/ComfyUI_examples/noisy_latent_composition/) gives a useful comparison. It joins partially rendered independent subjects and a background before a shared finish. [Bradbury and Zhong](https://openaccess.thecvf.com/content/CVPR2026/papers/Bradbury_Your_Latent_Mask_is_Wrong_Pixel-Equivalent_Latent_Compositing_for_Diffusion_CVPR_2026_paper.pdf) show why a mask in a compressed representation need not preserve its edges in the decoded picture. Their measured decoder was a Flux VAE. Here the Krea model uses a different VAE and three further sampling steps. We use both region measurements and visual checks.
 
 ### How much moved, and did the pose actually change?
 
