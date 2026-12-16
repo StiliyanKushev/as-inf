@@ -4096,5 +4096,83 @@
     "level": "Eye tracking · small stimulus set",
     "finding": "The study compares 12 generated and 12 photographic pictures from six categories, then revisits the images to ask why a judgment was made.",
     "test": "Ask for the immediate reaction before naming equipment or opening the crop. Category and the small number of face examples limit transfer."
+  },
+  {
+    "url": "https://note.com/open_rue2443/n/nd8d659e4cb11",
+    "level": "Training diary",
+    "finding": "A Krea 2 Raw rank-16 character retrain on 27 carefully selected photos looked older with the original wording, even across earlier checkpoints. Removing several maturity cues helped in this account.",
+    "test": "Compare a fixed Alex activation word with and without persona descriptions. The writer changed several cues at once."
+  },
+  {
+    "url": "https://note.com/michanel/n/n5dadec0ed330",
+    "level": "Training diary",
+    "finding": "Two Krea 2 illustrated face adapters carried over costume silhouette and rendering style. The second set of illustrations changed both variables.",
+    "test": "Track clothing and composition even for an adapter intended only for the face. The example uses illustrations."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1wavjr9/krea2_advice_on_face_consistency/",
+    "level": "Failure report",
+    "finding": "A Krea 2 OneTrainer user saw face detail wash out at full length and further drift with an upscale and resampling. A commenter suggested a separate crop at 0.35–0.45 denoise.",
+    "test": "Record actual face size and keep the original. The crop suggestion has no paired confirmation."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uq1hz0/krea_2_identity_edit_lora/",
+    "level": "Community recipe",
+    "finding": "An Identity Edit user follows a Krea edit with a 12-step Klein pass at 0.25 denoise and another head edit. The thread also spells out the two image inputs to the community adapter.",
+    "test": "First compare with just the low-denoise Klein pass. Multiple resamplings can alter the pose or cast."
+  },
+  {
+    "url": "https://github.com/sjh9714/krea2-wildcards/blob/main/workflows/reference-shoot/index.html",
+    "level": "Workflow disclosure",
+    "finding": "The author separates prompt instructions and reviewed hosted Diffusers outputs from a local import check for four ComfyUI graphs with missing weights.",
+    "test": "Distinguish a validated graph from an actual local inference. Compare the exact portrait and source order before transferring settings."
+  },
+  {
+    "url": "https://note.com/truenorthai/n/n13f4cbfbb708?hl=en",
+    "level": "Composition stress test",
+    "finding": "With a near-fixed Krea Turbo character-sheet request, this practitioner found six megapixels stable for square layouts but a collapse near 2.6 for landscape 3∶2.",
+    "test": "The threshold was specific to a multi-view sheet. Use an aspect-matched test on single shots before claiming a practical size limit."
+  },
+  {
+    "url": "https://civitaiarchive.com/models/2853869?modelVersionId=3223062",
+    "level": "Creator response",
+    "finding": "The Snapchat Face Helper description recommends a deliberate motion-blur cue and the author flags face changes when expressions change.",
+    "test": "Exclude blur requests from the clear daylight control and judge expression separately from texture."
+  },
+  {
+    "url": "https://civarchive.com/models/2761113?modelVersionId=3139172",
+    "level": "Creator recipe mirror",
+    "finding": "Identity Edit recommends describing visible clothing and where light lands, a 768 vision cap and reference boost 2. The removal recipe instead suggests Raw at 20 steps with CFG 3.",
+    "test": "Test the removal path on a synthetic scene at the same camera pose. Check the original terms before using an adapter outside personal evaluation."
+  },
+  {
+    "url": "https://github.com/raspie10032/ComfyUI_RS_MultiCharacter_Sampler/blob/main/docs/regional-lora.md",
+    "level": "Developer evaluation",
+    "finding": "The maintainer reports a masked visual review over 100 Krea 2 settings. In both tested routes the chosen game character resembled their target in 49 of 50 named prompts and zero of 50 without the name.",
+    "test": "Compare alexsparks present and absent while holding the trained weights and caption fixed. A famous character name may work on its own."
+  },
+  {
+    "url": "https://github.com/raspie10032/ComfyUI_RS_MultiCharacter_Sampler/blob/main/docs/krea-moss-validation.md",
+    "level": "Implementation checks",
+    "finding": "The Krea Turbo test covers five full renders including a swapped caption. The specific validation excludes editing with an image reference and combining with ControlNet.",
+    "test": "Establish what changes in the plain character adapter before testing a masked regional branch with depth."
+  },
+  {
+    "url": "https://arxiv.org/abs/2606.16866",
+    "level": "Attention ablation preprint",
+    "finding": "CustomShift's DreamBooth test reports DINO .671 for a separate shift branch and .559 for competing tokens. Several reference-prompt changes moved this metric very little.",
+    "test": "Compare omitting the Alex preamble with changing the actual reference route. The published architecture and data differ from our test."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Hu_DynamicID_Zero-Shot_Multi-ID_Image_Personalization_with_Flexible_Facial_Editability_ICCV_2025_paper.pdf",
+    "level": "Identity ablation",
+    "finding": "In DynamicID Table 3, removing the motion component increases face similarity from .664 to .712 while expression drops from .431 to .161 and pose from .867 to .253.",
+    "test": "Review similar faces for rigid copying. This SD1.5 study motivates separate checks for expression and head direction."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Gao_Teleportraits_Training-Free_People_Insertion_into_Any_Scene_ICCV_2025_paper.pdf",
+    "level": "Training-free compositing paper",
+    "finding": "Teleportraits uses mask-guided attention throughout with later latent mixing, on SDXL and a 50-step DDIM schedule.",
+    "test": "Preserving one generated setting while changing its lead subject differs from making a second take. Treat the blend window as an experiment."
   }
 ]

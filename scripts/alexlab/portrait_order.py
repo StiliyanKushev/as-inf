@@ -29,7 +29,7 @@ DETAIL={"OH":GROUPS["hair"],"PG":GROUPS["project"],"OE":GROUPS["resolution"],
 STYLE={"SK":tuple(k for k,_,_ in SKIN)}
 STYLE["SKB"]=STYLE["SK"]
 SHUTTER={b:tuple(shot+"_"+key for shot in SHOTS for key,_ in PERSPECTIVE[suite])
-         for b,suite in (("OX","split"),("OP","timing"))}
+         for b,suite in (("OX","split"),("OP","timing"),("OQ","first"),("OY","fraction"))}
 SHUTTER.update({b:tuple(shot+"_"+key for shot in SHOTS for key in CHANNELS[suite])
                 for b,suite in (("OC","paths"),("OI","paths_other"))})
 POST=(*STRESS,*STYLE,"OS","MA",*SHUTTER)
@@ -89,6 +89,8 @@ def labels(batch,source):
     for case,label in marks.items():
         control=case.split("-",2)[-1] in ("no_photo","photo","repeat","scene")
         if batch=="OP" and case.endswith("_text"):
+            control=True
+        if batch=="OQ" and case.endswith("_plain"):
             control=True
         if batch=="OI" and case.endswith(("_bare","_patch")):
             control=True

@@ -243,11 +243,24 @@ python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OI
 
 Use the direct version against standard for the prefix. Compare direct with latent for the contribution of the vision input including its Picture marker. Adding the VAE portrait also activates the cached reference attention path. Without it, the edit patch calls the model's original forward function. The last two controls have no Alex image and are excluded from likeness measurements. The two middle OI conditions are diagnostic. Only the standard route follows the [author's two-input convention](https://huggingface.co/yijunwang2/krea2-reid/discussions/1) with the identity instruction used in One Take. The author's ComfyUI backbone is INT8 ConvRot. The experiments here use FP8-scaled Turbo throughout.
 
+#### Can part of the first step keep both the face and the pose?
+
+OQ and OY use the two bakery requests without a scene photo. They compute the first Euler step twice from identical noise, once with the portrait, once using just the scene description. A constant weight over the entire latent combines these predictions. The remaining seven steps use Alex. This costs an extra model evaluation. There is one final decode and no feather edge. The fraction concerns the very first prediction. It does **not** specify a percentage match to a person.
+
+~~~sh
+python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OQ --suite first --dry-run
+python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OY --suite fraction --dry-run
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OQ --suite first --compare OT --out "$lab/one-OQ.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OY --suite fraction --compare OP --out "$lab/one-OY.csv"
+~~~
+
+OQ has one step of plain text followed by seven more with plain text as the no-portrait control. Its other runs test 50% and 100% portrait in step one. OY adds 0%, 25% and 75%. Compare zero to OP one, which skips the uniform-weight calculation. Both zero and one should give identical pixels. Compare full to OS separately because that comparison also removes a sampling boundary. Inspect head turn, shoulder position, framing, stray phones, a duplicate subject and the strength of the perspective. Keep the low view separate from the shoulder turn.
+
 #### Compare a generated face with its same-seed control
 
-[Camera change](camera_change.py) covers only those two synthetic bakery requests. Run `face_view.py` with `--out "$lab/view-BATCH.csv"` for each input batch. Inspect each frame before recording `labels-BATCH.csv` in the [manual portrait check](portrait_order.py) format. Use `control` for OP text, OI patch and OI bare. OT instead needs only the independent control check below. Never substitute someone else's photo.
+[Camera change](camera_change.py) covers only those two synthetic bakery requests. Run `face_view.py` with `--out "$lab/view-BATCH.csv"` for each input batch. Inspect each frame before recording `labels-BATCH.csv` in the [manual portrait check](portrait_order.py) format. Use `control` for OP text, OQ plain, OI patch and OI bare. OT instead needs only the independent control check below. Never substitute someone else's photo.
 
-In `camera-controls.csv` use the four columns `batch,case,sha256,single`. For each of the six OT ceiling and shoulder controls, the six OP text controls and the twelve OI controls, check for one clear subject and supply the hash of the verified scene PNG and `yes`. Only the groups required for the selected test are necessary. If a control fails review, omit that test. Use the same six disjoint synthetic validation images as for the other Alex comparisons.
+In `camera-controls.csv` use the four columns `batch,case,sha256,single`. For each of the six OT ceiling and shoulder controls, the six OP text controls, six OQ plain controls and the twelve OI controls, check for one clear subject and supply the hash of the verified scene PNG and `yes`. Only the groups required for the selected test are necessary. If a control fails review, omit that test. Use the same six disjoint synthetic validation images as for the other Alex comparisons.
 
 ~~~sh
 python3 scripts/alexlab/camera_change.py "$lab" OS --root "$lab/local" --reserve "$reserve" --controls "$lab/camera-controls.csv" --out "$lab/camera-OS.csv"

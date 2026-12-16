@@ -19,6 +19,7 @@ class Ordering(unittest.TestCase):
                 for case in sorted(p.cases(batch)):
                     control=case.split("-",2)[-1] in ("photo","no_photo","repeat","scene",
                                                       "ceiling_text","twist_text","ceiling_bare",
+                                                      "ceiling_plain","twist_plain",
                                                       "twist_bare","ceiling_patch","twist_patch")
                     rows.append(case+(",control" if control else ",uncertain"))
                 src.write_text("\n".join(rows))
@@ -29,9 +30,9 @@ class Ordering(unittest.TestCase):
                     src.write_text("\n".join(bad))
                     with self.assertRaises(ValueError):
                         p.labels(batch,src)
-                if batch in ("LD","VX","VY","RY","XA","OP","OI"):
+                if batch in ("LD","VX","VY","RY","XA","OP","OI","OQ"):
                     self.assertEqual(sum(r.endswith(",control") for r in rows),
-                                     {"OI":12,"OP":6,"XA":6}.get(batch,3))
+                                     {"OI":12,"OP":6,"XA":6,"OQ":6}.get(batch,3))
                     src.write_text("\n".join(rows).replace(",control",",single"))
                     with self.assertRaises(ValueError):
                         p.labels(batch,src)

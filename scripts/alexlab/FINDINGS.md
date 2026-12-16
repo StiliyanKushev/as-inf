@@ -319,6 +319,25 @@ With the same BF16 encoder and ceiling wording, the median fitted tilt across th
 
 Across all six descriptions the [phone comparison](person_light.py) also shows much less variety. The middle half of usable face widths spans 382–509 pixels with Alex off (16 measured) and 389–428 with Alex on (18 measured). These are different faces, subject sizes and poses in one bakery. This test cannot assign the change to a skin texture filter or establish that matching a width distribution makes a believable photograph.
 
+#### How early does the portrait change the viewpoint?
+
+In the bakery test, withholding the portrait for **just the first step** let the subject turn her back in all three shoulder shots. Giving Krea two text-only steps restored the stronger view from under her chin in all three low-angle shots. The camera, pose and likeness moved together. After a longer delay the woman often resembled the one generated from text alone, even though Alex was the only picture supplied.
+
+The two sheets `CT-ceiling.jpg` and `CT-twist.jpg` show all 36 renders, with fixed seeds down the page. OX and OP use the same eight-step Euler schedule throughout. During an initial text-only phase, both the Alex edit adapter and portrait instruction are absent. When the portrait arrives the adapter and short instruction arrive with it. These are medians over three seeds **per shot**.
+
+| Steps before Alex | Low view, estimated tilt | Low view, Alex score | Low view, resemblance to text-only woman | Shoulder, absolute turn | Shoulder, Alex score | Shoulder, resemblance to text-only woman |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | +4° | .374 | .552 | 19° | .307 | .404 |
+| 1 | −9° | .281 | .605 | 36° | .293 | .530 |
+| 2 | −16° | .243 | .848 | 43° | .299 | .835 |
+| 3 | −17° | .289 | .892 | 44° | .320 | .918 |
+| 4 | −17° | .280 | .926 | 44° | .310 | .916 |
+| Text only | −17° | .214 | 1 | 43° | .253 | 1 |
+
+The [comparison](camera_change.py) uses six separate fictional Alex portraits for the Alex score, and the same prompt and seed without Alex for the other score. Each is a cosine similarity. These numbers are sensitive to viewing angle. They cannot establish who a person would recognise or whether the image looks like a real photo. For example, after three steps the shoulder shot has the highest median Alex score **and** looks very much like the text-only woman by this measure. The one-step shoulder shot at seed 27012026 adds a phone in her hands. Check unrequested objects and gaze separately.
+
+Both controls split after step two. Repeating the same inputs on either side of that boundary changed image values slightly compared with uninterrupted sampling. Mean absolute differences ranged from 0.58 to 1.90 levels per channel on 0–255 without the portrait and 1.24 to 2.48 with the portrait. The contact sheets show similar body orientation on these controls. The one-, three- and four-step tests also move the split location.
+
 ### How much expression can the editor read automatically?
 
 QA asked Krea's own BF16 Qwen encoder ten questions about each of 18 generated examples. [Reference labels](cue_trial.py) were recorded before any answers. Each query saw the same picture independently, without a text history. Three of the four eyes-squeezed examples are variants of a single kitchen view. Results describe these cases only.

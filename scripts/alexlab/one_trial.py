@@ -9,7 +9,7 @@ from pathlib import Path
 import one_take
 from edit_target import REQUEST
 from experiment import SCENES
-from recipes import asset,beta57,camera_words,lora,split_euler
+from recipes import asset,beta57,camera_words,lora,node,split_euler
 from runner import Session,check_name,sha
 from scene_pairs import SEEDS
 from take_trial import CROPS
@@ -92,7 +92,10 @@ def selfies(root,lab,use_alex):
 PERSPECTIVE={
     "split":(("repeat",2),("two",2),("four",4)),
     "timing":(("text",2),("one",1),("three",3)),
+    "first":(("plain",1),("full",1),("half",1)),
+    "fraction":(("zero",1),("quarter",1),("most",1)),
 }
+MIX={"zero":0.,"quarter":.25,"half":.5,"most":.75,"full":1.}
 SHOTS=("ceiling","twist")
 # Compare the two separately controllable portrait inputs with an unchanged
 # adapter and the user's exact words, plus the two ordinary control panel paths.
@@ -171,18 +174,44 @@ def portrait_after(graph,steps,route="delay"):
     return g
 
 
+def first_step(graph,weight):
+    """Two proposals from identical starting noise. Use a single spatially
+    uniform weight for step one and ordinary portrait sampling for steps 2–8.
+    No scene photo, image paste, blur, second noise draw on the tail or decode
+    before the end. Include both endpoints to check numerical agreement.
+    """
+    if type(weight) not in (int,float) or not 0<=weight<=1:
+        raise ValueError("Check first step fraction")
+    g=portrait_after(graph,1,"delay")
+    if (g["3"]["inputs"]["size"]!="1088 × 1360" or
+        g["15"]["inputs"]["width"]!=["3",1] or g["15"]["inputs"]["height"]!=["3",2]):
+        raise ValueError("Use the study canvas")
+    g["111"]=portrait_after(graph,1,"repeat")["110"]
+    g["112"]=node("SolidMask",value=float(weight),width=136,height=170)
+    g["113"]=node("LatentCompositeMasked",destination=["110",0],source=["111",0],
+                  x=0,y=0,resize_source=False,mask=["112",0])
+    g["56"]["inputs"]["latent_image"]=["113",0]
+    return g
+
+
 def perspectives(root,lab,suite):
     for _,g,outputs,base in selfies(root,lab,True):
         shot=base["variant"].removeprefix("selfie_")
         if shot not in SHOTS:
             continue
         for label,n in PERSPECTIVE[suite]:
-            route=label if label in ("text","repeat") else "delay"
+            route=("mix" if label in MIX else "text" if label in ("text","plain")
+                   else "repeat" if label=="repeat" else "delay")
             v=shot+"_"+label
             args=dict(base,suite="perspective_"+suite,variant=v,route=route,opening=n)
             if route=="text":
                 args["portrait_sha256"]=None
-            yield f'bakery-{base["seed"]}-{v}',portrait_after(g,n,route),outputs,args
+            if route=="mix":
+                args["portrait_fraction"]=MIX[label]
+                trial=first_step(g,MIX[label])
+            else:
+                trial=portrait_after(g,n,route)
+            yield f'bakery-{base["seed"]}-{v}',trial,outputs,args
 
 
 SKIN=(

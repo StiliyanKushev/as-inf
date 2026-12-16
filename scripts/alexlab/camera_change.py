@@ -18,7 +18,7 @@ from portrait_order import labels
 from runner import sha, stage_graph
 from scene_pairs import SEEDS
 
-TIMES={"OX":"split","OP":"timing"}
+TIMES={"OX":"split","OP":"timing","OQ":"first","OY":"fraction"}
 INPUTS={"OC":"paths","OI":"paths_other"}
 VARIANTS={"OS":"selfie","OT":"control",**TIMES,**INPUTS}
 
@@ -85,6 +85,8 @@ def changes(anchor,trial,reserve):
 def reference(batch,seed,shot):
     if shot not in SHOTS or seed not in SEEDS or batch not in VARIANTS:
         raise ValueError("Invalid reference")
+    if batch in ("OQ","OY"):
+        return "OQ",f"bakery-{seed}-{shot}_plain"
     return (("OP",f"bakery-{seed}-{shot}_text") if batch in TIMES
             else ("OT",f"bakery-{seed}-selfie_{shot}"))
 
@@ -92,19 +94,19 @@ def reference(batch,seed,shot):
 def run(lab,root,reserve,batches,controls):
     if not batches or len(batches)!=len(set(batches)) or "OT" in batches:
         raise ValueError("Choose distinct test batches")
-    targets=list(dict.fromkeys([*batches, *("OP" if b in TIMES else "OT" for b in batches)]))
+    targets=list(dict.fromkeys([*batches, *(reference(b,SEEDS[0],SHOTS[0])[0] for b in batches)]))
     rows={b:verified(lab,root,b) for b in targets}
     with controls.open(newline="") as src:
         checks=list(csv.DictReader(src))
     accepted={(r["batch"],r["case"]):r["sha256"] for r in checks if r["single"]=="yes"}
-    need={(b,name):row[-1] for b in ("OT","OP","OI") if b in rows
+    need={(b,name):row[-1] for b in ("OT","OP","OI","OQ") if b in rows
           for name,row in rows[b].items() if row[-2]=="control"}
     if not need or not need.items()<=accepted.items() or len(checks)!=len(accepted):
         raise ValueError("Inspect single leads and record control hashes before scoring")
     model=Portrait(lab/"tools",ROOT/"assets/persona_refs",reserve)
     for batch in batches:
         for name,(file,p,shot,view,mark,digest) in rows[batch].items():
-            if batch=="OP" and mark=="control":
+            if batch in ("OP","OQ") and mark=="control":
                 continue
             anchor,base=reference(batch,p["seed"],shot)
             before,original,_,baseline,_,base_digest=rows[anchor][base]

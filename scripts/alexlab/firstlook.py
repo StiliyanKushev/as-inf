@@ -12,6 +12,10 @@ CONTRASTS = (
     *((label+" · "+shot,"scene",a,shot+"_"+v,b,shot+"_"+other)
       for shot in ("ceiling","twist") for label,a,v,b,other in (
           ("Omit the identity instruction","OC","standard","OC","direct"),
+          ("All or half of the first portrait step","OQ","full","OQ","half"),
+          ("No portrait or half of the first step","OQ","plain","OQ","half"),
+          ("Quarter or three quarters","OY","quarter","OY","most"),
+          ("Start with text or a quarter portrait","OY","zero","OY","quarter"),
           ("Omit the portrait from the prompt","OC","direct","OC","latent"),
           ("Omit the VAE representation","OC","direct","OI","vision"),
           ("Adapter without portrait","OI","bare","OI","patch"),

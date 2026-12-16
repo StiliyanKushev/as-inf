@@ -95,6 +95,40 @@ class OneTake(unittest.TestCase):
         with self.assertRaises(ValueError):
             portrait_after(one_take.graph(image="scene.png"),3)
 
+    def test_first_step_mixing(self):
+        from one_trial import first_step, MIX, PERSPECTIVE, SHOTS, portrait_after
+        from portrait_order import cases
+        from runner import prune
+        from gallery import label
+        original=one_take.graph(request="Chin turned above the shoulder.")
+        initial=json.dumps(original,sort_keys=True)
+        for batch,suite in (("OQ","first"),("OY","fraction")):
+            self.assertEqual(len(cases(batch)),18)
+            self.assertEqual(len({label(shot+"_"+v,batch)
+                                  for shot in SHOTS for v,n in PERSPECTIVE[suite]}),6)
+        self.assertEqual(set(MIX.values()),{0,.25,.5,.75,1})
+        for weight in MIX.values():
+            trial=first_step(original,weight)
+            g=prune(trial,["56"])
+            self.assertEqual(g["110"],portrait_after(original,1)["110"])
+            self.assertEqual(g["111"],portrait_after(original,1,"repeat")["110"])
+            self.assertEqual(g["112"]["inputs"],dict(width=136,height=170,value=weight))
+            self.assertEqual(g["113"]["inputs"],dict(destination=["110",0],source=["111",0],
+                x=0,y=0,resize_source=False,mask=["112",0]))
+            self.assertEqual(g["56"]["inputs"]["latent_image"],["113",0])
+            self.assertEqual(g["56"]["inputs"]["add_noise"],"disable")
+            self.assertEqual(g["56"]["inputs"]["start_at_step"],1)
+            for idx in ("110","111"):
+                self.assertEqual(g[idx]["inputs"]["noise_seed"],["5",0])
+                self.assertEqual(g[idx]["inputs"]["latent_image"],["15",0])
+                self.assertEqual(g[idx]["inputs"]["end_at_step"],1)
+            self.assertFalse(any(x["class_type"]=="VAEDecode" for x in g.values()))
+        self.assertEqual(initial,json.dumps(original,sort_keys=True))
+        for w in (True,-.25,1.1,float("nan"),"1"):
+            self.assertRaises(ValueError,first_step,original,w)
+        self.assertRaises(ValueError,first_step,one_take.graph(image="scene.png"),.5)
+        self.assertRaises(ValueError,first_step,one_take.graph(width=1024),.5)
+
     def test_picture_source(self):
         from gallery import has_source,label,TITLES
         from region_trial import OPTIONS

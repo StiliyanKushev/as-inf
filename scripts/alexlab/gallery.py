@@ -99,6 +99,8 @@ TITLES={
     "OP":"Selfie perspective · text control, portrait after one or three steps",
     "OC":"Portrait inputs · original, exact request, VAE only",
     "OI":"Portrait inputs · vision only, adapter only, plain Turbo",
+    "OQ":"First step · text control, full portrait and equal mixture",
+    "OY":"First step · zero, quarter and three quarters portrait",
     "MK":"Expressions · Krea with the 4B BF16 encoder",
     "MZ":"Expressions · Z-Image Turbo",
     "MA":"Expressions · Krea with Alex",
@@ -232,12 +234,14 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 def label(name,batch=None):
     if batch in ("MA","MK","MZ"):
         return {"visible":"Visible mouth and eye details","named":"Name the action"}[name]
-    if batch in ("OX","OP","OC","OI"):
+    if batch in ("OX","OP","OC","OI","OQ","OY"):
         place,action=name.split("_")
         return ({"ceiling":"View from below","twist":"Over the shoulder"}[place]+" · "+
                 {"repeat":"Alex throughout","two":"After 2","four":"After 4","text":"No Alex",
                  "one":"After 1","three":"After 3","standard":"Alex as usual",
                  "direct":"Both inputs, plain words","latent":"VAE only",
+                 "plain":"No portrait","zero":"First step 0%","quarter":"First step 25%",
+                 "half":"First step 50%","most":"First step 75%","full":"First step 100%",
                  "vision":"Vision only","patch":"Adapter only","bare":"Plain Turbo"}[action])
     if batch=="PG":
         return {"full":"Normal gain","open2":"Opening ×2","open6":"Opening ×6",
