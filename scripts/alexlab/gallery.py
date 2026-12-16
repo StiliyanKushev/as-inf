@@ -90,6 +90,11 @@ TITLES={
     "DI":"Depth workflow · finished pictures before and after the identity pass",
     "DQ":"Depth workflow · request changes to the first scene",
     "CS":"Candid snapshots · three adapters and a trigger control",
+    "SF":"A bakery selfie · asking for the angle or specifying what we can see",
+    "LT":"Alex and a written scene · which reference connections change the image?",
+    "VX":"One pass · a portrait and a scene at different resolutions",
+    "VY":"One pass · the same portrait and scene with depth",
+    "RK":"Reproducibility · run the original size sweep in order",
     "RS":"Sampler comparison · RES, LCM and Euler with the photo encoder",
     "VW":"Krea · image conditioning controls on fresh seeds",
     "VE":"Krea · how much of a photo comes through the vision encoder alone?",
@@ -191,6 +196,8 @@ def label(name):
 def has_source(row):
     """Only show a common scene if that photograph actually informed this case."""
     batch=row["batch"]
+    if batch in ("VX","VY","RK","RH"):
+        return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"
     if batch=="JC":

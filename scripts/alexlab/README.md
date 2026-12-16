@@ -403,6 +403,20 @@ RH compares a saved depth map, on-the-fly depth calculation, the browser graph c
 python3 scripts/alexlab/replay_trial.py --lab "$lab" --root "$lab/local" --batch RH --base-url "$url" --dry-run
 ~~~
 
+RK tests the order of the DR jobs. Start on a fresh isolated server with ordinary caching. It checks all 18 original graphs, photos, depth maps and saved results before starting. The five photo settings also record the same tensor hashes as RH. The text-only job must keep the original unused photo branch pruned. The report compares the largest photo setting to the uncached RH disk inputs. The alternate sequence renders only the original size followed by text only. The photos sequence renders just the original size. Use a fresh batch name and server for each. Add `--cold` if comparing one of these orders on a fresh `--cache-none` server.
+
+~~~sh
+python3 scripts/alexlab/order_trial.py --lab "$lab" --root "$lab/local" --batch RK --base-url "$url" --dry-run
+~~~
+
+### Check the matched seeds
+
+The [paired measurements](scene_pairs.py) join VE, VW, DV and DW by scene, seed and treatment. Keep rows for missing detections and save the two pose estimators separately. A difference is the second value minus the first, and needs both readings. Eyewear requires agreement between two parsers. The table reports the number of matches with the expected state over the number scorable. Zero is a valid wrist error and a missing wrist has no error measurement. Compare blank to blank100 and short to brief100 for the direct depth contrasts. The aligned edit and the added hand instructions are different conditions.
+
+~~~sh
+python3 scripts/alexlab/scene_pairs.py "$lab" --blocks "$lab/blocks-seeds-8.csv" --out "$lab/paired-seeds"
+~~~
+
 ### Does adding a reference latent affect the native model?
 
 LT checks the claim in [the Earngenix tutorial](https://www.earngenix.com/tutorials/krea-2-character-consistency-comfyui) using one neutral synthetic Alex portrait and a written scene. A [community discussion](https://www.reddit.com/r/StableDiffusion/comments/1ulnjxs/character_consistency_on_krea2_1st_approach_no/) also questions the role of this input. The [native Krea model](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/ldm/krea2/model.py) checks for an active reference method. The vision side still operates in its absence.
@@ -738,6 +752,22 @@ python3 scripts/alexlab/moss.py --lab "$lab" --batch M --scenes beach stairs pla
 The first four I variants cross flash and window clauses. Keep the two alternative prompts separate from that factorial comparison. The lighting diagnostic uses fixed elliptical samples of the first stair render and reports median CIELAB lightness and chroma coordinates. Check that the samples still fall on cheek, forehead, shoulder, hand and wall in every comparison. Hair, pose changes and an open hand can invalidate these measurements.
 
 The MOSS run is independent of Klein. It uses ComfyUI 0.43 stock nodes and the same two PNG inputs. The edit request and the photograph order must agree. The default 896 × 1120 canvas is an exploratory test. The official and community schedules differ in several controls, including CFG and negative text. See [the edit template](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_moss_image_edit.json) and [the community workflow](https://github.com/PedroMarinhoDev/ComfyUI-Moss-Image-Edit-Native/blob/main/example_workflows/moss_image_edit_multi_reference.json). The testing server must know the model directories before running either path.
+
+### Selfie framing in one location
+
+SF adapts [the Photoshoot wording study](https://github.com/phareworks/ComfyUI-Photoshoot/blob/main/docs/GUIDE.md) to a dressed adult at a bakery, three seeds and a 4∶5 frame. It keeps framing first, followed by the camera, person and room, without a style adapter. The original used other seeds, prompts, dimensions and a different scene. Inspect each frame for a separate visible phone, a foreground arm that actually exits the frame, a low view showing the underside of the chin, the observer's view of the ceiling and a shoulder in front of the turned head. A centred face alone cannot decide perspective. The text-only images test camera control before any identity edit.
+
+~~~sh
+python3 scripts/alexlab/experiment.py --output "$lab/.." --batch SF --base-url "$url" --limit 18 --seconds 4800 --cooldown 35 --suite selfie --scenes bakery --seeds 27012026 13042024 31102025 --width 1088 --dry-run
+~~~
+
+### Verify the checkpoint comparison
+
+The [CSV audit](check_formats.py) reads three files from [Merserk's Krea 2 Turbo dataset](https://huggingface.co/datasets/Merserk/Krea-2-Turbo-Checkpoint-Format-Benchmark/tree/bfc7935ca4e35f2bf278e286a882f1c1aa038edc/metrics). Data by Merserk, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The audit verifies the pinned files, joins their published measurements and computes new paired direction counts, differences and subgroup medians. Download the original image_core.csv, image_advanced.csv and trajectory.csv into one folder, keeping the raw file bytes. No benchmark pictures or scripts are needed.
+
+~~~sh
+python3 scripts/alexlab/check_formats.py "$metrics" --out "$lab/formats-audit.csv"
+~~~
 
 ## Research register
 

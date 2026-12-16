@@ -2950,5 +2950,77 @@
     "level": "Official PyTorch 2.14 reproducibility guidance",
     "finding": "The library documents limits on identical results between releases, devices and platforms and the tradeoffs of deterministic algorithms.",
     "test": "Require fresh uncached controls before drawing conclusions about small shifts. Test one variable at a time."
+  },
+  {
+    "url": "https://huggingface.co/datasets/Merserk/Krea-2-Turbo-Checkpoint-Format-Benchmark/blob/main/TECHNICAL_REPORT.md",
+    "level": "Third-party tables audited at revision bfc7935",
+    "finding": "Recomputing the author's 30 matched seeds and prompts gives a median LPIPS Alex of .0937 for FP8 Scaled versus BF16 and .0419 for INT8 ConvRot. Saturation rose in exactly 15 of 30 FP8 comparisons. Only one portrait prompt appears twice.",
+    "test": "Keep format constant for the editing studies. Treat BF16 proximity and a phone-like image as different outcomes. Check deltas for a given prompt."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/pull/16941",
+    "level": "ComfyUI implementation change",
+    "finding": "The patch changes the dtype used to select the FP8 linear path with dynamic memory and a BF16 source selected as fast FP8. This condition differs from loading a pre-scaled file with default dtype.",
+    "test": "Record checkpoint, compute selection and core revision before assigning a discrepancy to cache, especially after updating."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/issues/15452",
+    "level": "Developer issue with a later retest",
+    "finding": "A warm-load black frame was investigated on the ROCm stack. The reporter could no longer reproduce it with updated ROCm libraries.",
+    "test": "Do not import that explanation to NVIDIA CUDA or to non-black frames."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/issues/17523",
+    "level": "User regression report",
+    "finding": "A Krea Turbo user saw rendering differences on upgrading from ComfyUI 0.43 to 0.44. The thread suggests checking the actual FP8 compute path.",
+    "test": "Keep the 0.43 experiment isolated. An upgrade-specific explanation cannot by itself explain drift within one server."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1hkdpzs/same_seed_same_settings_same_image_until_i_clear/",
+    "level": "Community cache complaint",
+    "finding": "A user saw different images after a cache clear, and suspected adapter loading, without identifying a single reproducible cause.",
+    "test": "Fingerprint intermediate inputs and latents and compare a new session to one that has run a size sweep."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ut2rvc/krea2_bf16_vs_fp8_vs_int8_vs_gguf_vs_mxfp8_vs/",
+    "level": "Independent 120-image comparison",
+    "finding": "The contributor describes 20 sets of six images at 1024 square with Euler, simple, eight steps, CFG 1, BF16 text encoder and Wan 2.1 VAE. Readers highlighted different failure cases in a hand and a gas station.",
+    "test": "Inspect subject and clutter separately. Do not rank formats from a single crop or claim aesthetic improvement from a fidelity number."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ukjhag/krea2_int8_convrot_vs_fp8_scaled_in_comfyui_270/",
+    "level": "User speed comparison on an older native loader",
+    "finding": "This comparison used a native 0.27 loader, with the writer primarily reporting generation speed. The writer also asks for further quality checks.",
+    "test": "Separate speed results by GPU generation and software version before applying them to current ComfyUI."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ui2g74/testing_krea2_turbo_quantizations_gguf_q8_vs/",
+    "level": "Community VAE and quantization comparison",
+    "finding": "An author comparing GGUF and INT8 at high resolution found little visible difference in colour and composition with Qwen vs Wan decoders.",
+    "test": "A difference in flat-patch structure can coexist with similar colour and layout. Inspect close-up texture and primary composition separately."
+  },
+  {
+    "url": "https://note.com/ai_0049/n/na2fa7f2cb33b",
+    "level": "Japanese paired user review",
+    "finding": "In 11 examples a reviewer reported denser detail, tighter framing and occasional shifts in apparent age or skin colour with the HD version despite shared seeds.",
+    "test": "Check how much of the frame the body occupies before giving any credit to a decoder for a more detailed face. Distinguish checkpoint changes from switching VAEs."
+  },
+  {
+    "url": "https://github.com/phareworks/ComfyUI-Photoshoot/blob/main/docs/GUIDE.md",
+    "level": "Community developer's successful and rejected trials",
+    "finding": "The author compared selfie descriptions with short labels on three fixed seeds. Describing a low-held phone could produce a second device. Language about body rotation helped over-the-shoulder framing.",
+    "test": "Use a six-way matched text comparison in the bakery at 4∶5. Count visible devices, wrong perspectives and arm errors separately."
+  },
+  {
+    "url": "https://github.com/phareworks/ComfyUI-Photoshoot/blob/main/docs/measurements.md",
+    "level": "Same developer's measurement notes",
+    "finding": "The developer reports that a head and shoulder reference can allow wider shots, that changed instructions move the surroundings at fixed seed, and that asymmetric poses and backgrounds can change the central framing.",
+    "test": "Pair anchored and unanchored shots. Keep prompt changes explicit. Separate the pose from the layout when evaluating the effect on centring."
+  },
+  {
+    "url": "https://github.com/sztlink/lab/blob/main/README.md",
+    "level": "Independent paired quantization study",
+    "finding": "The notebook compares 12 prompts × 8 seeds on a 4090, reporting .066 LPIPS for INT8 ConvRot and .120 for FP8 at eight steps relative to BF16. Dropping steps increased the measured divergence.",
+    "test": "The ordering agrees with the separate Merserk evaluation. The absolute values cannot be pooled without the same prompts, backbone and aggregation. Neither experiment measures phone realism."
   }
 ]

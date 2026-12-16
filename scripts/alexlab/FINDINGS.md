@@ -380,6 +380,12 @@ The 768 cases show green, blue and sunglasses respectively. With no photo in the
 
 **Measurement correction.** On the DC stairs at 256 the parser estimated only 2.2% blue in the lower region even though the dress looks blue. Its clothing box reaches the lower legs. A [second check](clothing_points.py) takes four small samples from the line joining the shoulders and hips, including a point 17% below the hips. Blue exceeded both other channels by 70 levels there using Full and by 71 using Heavy. Both methods agree the DR stairs at 768 have a black skirt, with a margin of just 3. At 128 on the DR stairs both see a blue skirt, with margins of 101 and 100. In the 512 beach DR case the red sleeve lifted the upper clothing percentage to 41.5%, yet neither body-centred sample exceeded 7 anywhere. This diagnostic intentionally misses sleeves. The body detectors both failed on DR beach 128. Treat those readings as missing.
 
+#### Can a cached run be compared to the browser?
+
+RH compares the same request at the largest vision input for each of the three locations. Each time the isolated server ran four jobs with node caching disabled. The first loads depth from a local PNG, the second estimates it live, the third uses the browser-exported graph up to the first image, and the fourth repeats the first. Within each location, all four return identical hashes at all seven points checked. These are the crop, depth map, resized map, VAE control tensor, positive conditioning tensor, sampled latent and decoded frame. All 12 jobs reported no nodes reused. All 12 images match the corresponding DQ request-alone first frame pixel for pixel.
+
+The older DR sweep agrees on the stairs. On the beach its full-input render differs by 7.05 on average over 8-bit RGB values. On the plaza the difference is 39.53. The DR sweep changed image sizes and reused some nodes while moving between scenes. This comparison alone cannot isolate the cause. The replay shows no need to change the cropper, the map file or the text input to make those paths agree. The [ComfyUI issue about 0.44](https://github.com/Comfy-Org/ComfyUI/issues/17523) concerns a different release. Both tests here used 0.43.
+
 ### Repeating the split in other places
 
 J2 holds the 1024 × 1280 canvas and seed 27012026 fixed. Values count direct matches among up to 96 side patches at 640 pixels wide. This diagnostic can miss a person whose clothing, face or position has changed. A high count can include repeated architecture. The steps count how long the reference stays active, out of eight. They do not express a similarity percentage.
@@ -619,6 +625,18 @@ The [darktable manual](https://docs.darktable.org/usermanual/5.6/en/module-refer
 The original edge treatment discounted the orange tile as a change of material. Normalizing the colour differences for brightness (SR) helped, but changed 17.7% of the sampled white trouser fold. SB uses the same relative colour test, restricts it by surrounding brightness and uses a 1.5 pixel radius. That edge pass alone changed 2.71% of plaza pixels, none in the selected shirt or trouser patches. The exposure and edge treatment combined changed 0.09% of the trouser patch. Other edges can still be affected. A protection mask can exclude individual regions.
 
 The parameters were adjusted while looking at this particular edge. These numbers measure the fit to one example. All shared columns on the same boundary are correlated. [Research on shadow perception](https://people.csail.mit.edu/gdp/papers/shadows.pdf) connects transition width to light geometry and surface distance. A convincing photograph needs a range of widths. [Cast and attached shadows](https://github.com/cvlab-stonybrook/ShadowDetectionAttached) are distinct phenomena. Neither experimental control understands geometry. Leave them off by default, especially in dim indoor shots.
+
+## Does precision explain the colour problem?
+
+I checked the underlying tables in [Merserk's eight-format comparison](https://huggingface.co/datasets/Merserk/Krea-2-Turbo-Checkpoint-Format-Benchmark/blob/main/TECHNICAL_REPORT.md). The [reanalysis](check_formats.py) verifies the files and pairs 240 published image measurements with 3,360 intermediate measurements. These are an external author's outputs. There are 15 prompts, two seeds each, common BF16 text encoder, Qwen VAE, 1024 square, eight steps, Euler, simple and CFG 1. This includes only two pictures per format in the portrait category. The experiments here use different framing and include photo conditioning.
+
+| Relative to BF16 | Median LPIPS Alex | Median mean ΔE2000 | Higher saturation | More chroma noise in flat areas | Higher high-frequency power |
+|---|---:|---:|---:|---:|---:|
+| FP8 Scaled | .0937 | 2.59 | 15/30 | 17/30 | 10/30 |
+| INT8 ConvRot | .0419 | 1.23 | 15/30 | 14/30 | 16/30 |
+| GGUF Q8 | .0426 | 1.86 | 13/30 | 14/30 | 16/30 |
+
+The median saturation shift for FP8 is +0.0000204 in the published units. It is positive for both portrait seeds. This provides little evidence of a general loss of saturation from FP8 alone. LPIPS measures how far a generated picture strays from another generated picture. In a [separate 4090 comparison](https://github.com/sztlink/lab/blob/main/README.md), INT8 also tracked BF16 more closely than FP8. [Readers comparing 20 sets](https://www.reddit.com/r/StableDiffusion/comments/1ut2rvc/krea2_bf16_vs_fp8_vs_int8_vs_gguf_vs_mxfp8_vs/) raised different concerns when they looked at fingers and fuel pumps. Inspect the requested pose, colour and surroundings on the same scene before judging formats.
 
 ## Where the choices came from
 

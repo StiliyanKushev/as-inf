@@ -186,7 +186,7 @@ class Trials(unittest.TestCase):
         for suite, make in {**SUITES, "ablate": ablations, "transfer": transfer,
                             "wearing": wearing, "composition": composition}.items():
             for scene in PHRASES:
-                if suite in ("action","contact","unposed","diversity","snapshots"):
+                if suite in ("action","contact","unposed","diversity","snapshots","selfie"):
                     continue
                 if suite in ("observer","reference_words") and scene != "beach":
                     continue
@@ -798,6 +798,23 @@ class Trials(unittest.TestCase):
                     self.assertEqual("15" in g,name!="off")
                     self.assertEqual(g["11"]["inputs"]["clip_name"].endswith("fp4mixed.safetensors"),
                                      name=="r64_te4")
+
+    def test_camera_constraints(self):
+        trials={}
+        for label,g,stages,extra in SUITES["selfie"](self.base,None,"bakery",42):
+            api,_=stage_graph(g,"Trial",stages,extra)
+            trials[label]=api
+            self.assertEqual(api["36"]["inputs"]["seed"],["5",0])
+            self.assertEqual(api["5"]["inputs"]["value"],42)
+            self.assertFalse(any(n["class_type"]=="LoadImage" for n in api.values()))
+        self.assertEqual(len(trials),6)
+        first=trials["selfie_plain"]
+        for label,api in trials.items():
+            if label!="selfie_plain":
+                self.assertEqual([k for k in first if first[k]!=api[k]],["30"])
+            self.assertEqual("phone" in api["30"]["inputs"]["text"],label=="selfie_low")
+        self.assertEqual(len({g["30"]["inputs"]["text"].split("28-year")[-1]
+                              for g in trials.values()}),1)
 
     def test_action_adapters(self):
         from recipes import MOMENTS,asset

@@ -699,6 +699,33 @@ MOMENTS={
 }
 
 
+def selfie(template,old,scene,seed):
+    """Translate a camera concept to evidence visible in the frame.
+
+    Fixed bakery, source-free, one adult. Compare paired low, eye-level and
+    turning variants at the same seed. No orientation keywords in the suffix.
+    """
+    if scene!="bakery":
+        raise ValueError(scene)
+    person=("A 28-year-old woman with dark blonde hair, in a teal sweater. "
+            "She looks towards the lens with a small smile.")
+    place=("Inside a neighbourhood bakery. A blackboard and racks of loaves, "
+           "the glass door in one corner. Daylight from the street.")
+    for label,shot in (
+        ("selfie_plain","An eye-level selfie."),
+        ("selfie_arm","An eye-level selfie. Her forearm gets wider towards the lens "
+                      "and runs out through the bottom left corner."),
+        ("selfie_low","A low-angle selfie. She holds her phone below her chin and points it up."),
+        ("selfie_ceiling","A low-angle selfie. Her jaw is nearest, the underside of her "
+                          "chin is visible and the ceiling lights are behind her head."),
+        ("selfie_turn","An over-the-shoulder selfie."),
+        ("selfie_twist","An over-the-shoulder selfie. Her back faces us with one shoulder "
+                        "in the foreground. Her head turns back towards the lens."),
+    ):
+        prompt=f"Head and shoulders. {shot} {person} {place}"
+        yield scene_only(label, txt(template,scene,seed,prompt=prompt))
+
+
 def unposed(template,old,scene,seed):
     """Paired on/off tests. Shift 6 as flow is one reading of the model card."""
     head,_,moving,tail=MOMENTS[scene]
@@ -966,7 +993,7 @@ def raw(template, old, scene, seed):
 
 
 SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit, "action": action,
-          "contact": contact,
+          "contact": contact, "selfie":selfie,
           "unposed":unposed,"diversity":diversity,
           "snapshots":snapshots,"res_samplers":res_samplers,
           "ancestral": ancestral,
