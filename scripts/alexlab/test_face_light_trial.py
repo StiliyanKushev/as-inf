@@ -56,3 +56,18 @@ class StageControl(unittest.TestCase):
         self.assertEqual(matches(rows),[])
         rows[-1]=row("direction")
         self.assertEqual(len(matches(rows)),2)
+
+    def test_skip_flags_also_cover_the_shadow_trials(self):
+        from gallery import skipped_adjustment
+        from firstlook import matches
+        def row(v,msg):
+            return dict(id=v,scene="bus",seed=0,batch="LSG",variant=v,
+                        outputs=dict(post=v),digests=dict(post=v),
+                        unchanged=skipped_adjustment("lighting",{"15":[msg]}))
+        names=("cautious","rolloff","linear")
+        self.assertEqual(matches([row(v,"Unchanged. Weak evidence") for v in names]),[])
+        self.assertEqual(len(matches([row(v,v+", width 98") for v in names])),2)
+        self.assertFalse(skipped_adjustment("lighting",{"15":["Off"]}))
+        self.assertTrue(skipped_adjustment("face_light_new",{"15":["Unchanged. Turned"]}))
+        self.assertTrue(skipped_adjustment("contrast_detail",{"16":["Unchanged. Turned"]}))
+        self.assertFalse(skipped_adjustment("other",{"15":["Unchanged."]}))

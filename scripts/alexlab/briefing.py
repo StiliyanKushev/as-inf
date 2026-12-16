@@ -124,6 +124,18 @@ def catalogue():
          for (s,name,_),labels in zip(changes,(("Original","Keep her gentle smile","Lip corners lift"),
             ("Red on the hair","Remove red","Also remove flash"),("Original","Soft light","Shadow on lids")),
             strict=True) for seed in SEEDS[:2]])
+    yield chapter("gesture","Subtlety","Does the edit go too far?",
+        "The first picture is the generated scene before the face edit. All three edits "
+        "use the same neutral portrait. At sunset we asked for a narrow line of teeth. "
+        "Under the cap we named the direction of the nose. On the sofa we asked for closed eyes.",
+        "Both smiles open too far. With the new phrase the gap between the lips grows to "
+        "22% of mouth width, compared with about 13% in the first render. The cap shot "
+        "turns further than the first render with or without the direction. On the sofa "
+        "the eyes were already shut. Adding relative lighting details leaves the hat shade weak.",
+        [(f"{name} · {seed}",[photo(label,b,s,seed,v,stage) for label,b,v,stage in (
+            ("First render","WQE","plain","scene"),("Alex Light","WQE","plain","post"),
+            ("One feature","WQE","feature","post"),("Feature and light","WQS","together","post"))])
+         for s,name,_ in changes for seed in SEEDS[:2]])
     yield chapter("light","Skin light","Can we borrow the scene’s light?",
         "The left image is the regenerated scene that supplies the light. The middle and right "
         "show the finished edit before and after a local adjustment. Correction uses only the "

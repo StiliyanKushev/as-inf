@@ -938,8 +938,11 @@ WQ, WQE and WQS reuse the three generated WJ scenes and both WP identity seeds. 
 python3 scripts/alexlab/finish_cues.py --lab "$lab" --root "$lab/local" --batch WQ --base-url "$url" --dry-run
 python3 scripts/alexlab/finish_cues.py --lab "$lab" --root "$lab/local" --batch WQE --base-url "$url" --dry-run
 python3 scripts/alexlab/finish_cues.py --lab "$lab" --root "$lab/local" --batch WQS --base-url "$url" --dry-run
+python3 scripts/alexlab/expression_mix.py --lab "$lab" --root "$lab/local" --batch WQM --base-url "$url" --dry-run
 python3 scripts/alexlab/finish_identity.py --lab "$lab" --root "$lab/local" --batch WZM --base-url "$url" --dry-run
 ~~~
+
+WQM is a separate test on the sunset scene. The [regular dual guide](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy_extras/nodes_custom_sampler.py#L849-L902) combines two Klein predictions at each of four steps. The first uses the sentence calling out teeth, the second has the same edit instruction without that sentence. Set the second guidance scale to one. The combined prediction is the second plus the selected fraction of the difference from second to first. Compare zero and one with WQE plain and feature before interpreting intermediate edits. The preview displays the common wording. The saved graph and result parameters have both complete instructions. The four alternatives after the five mixtures each use a single instruction.
 
 The [lightness check](check_shade.py) needs the two face parsers in the private lab. It checks every generated starting frame against the original three BGR pixel digests before reporting results. For another shot, inspect the frame and choose new patch centres, radii and checksums. Legitimate regenerations that look similar can fail this strict test. Run only on completed batches.
 

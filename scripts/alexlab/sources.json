@@ -5296,5 +5296,53 @@
     "level": "Exploratory human test",
     "finding": "The authors describe 233 sessions from 165 users on a deliberately difficult set of 120 curated images, with 20 shown one at a time. Similar content across real and synthetic sets could give away the pairing.",
     "test": "Never show two versions of the same photo in a first-impression block. Separate later comparisons and report unique viewers separately from total answers."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ujceh3/ok_klein_give_them_the_faintest_most_subtle/",
+    "level": "Community comparison",
+    "finding": "Klein users posted different attempts at restrained smiles. Reviewers disagreed about the strength and whether one looked like a smirk. One suggestion was the same gentle-smile clause already in our paired edits.",
+    "test": "Compare aperture, cheek lift and apparent mood independently, using exactly the same camera and light."
+  },
+  {
+    "url": "https://note.com/mantajpars/n/n6719c8c35aca",
+    "level": "Practitioner example",
+    "finding": "A Japanese creator illustrates a closed mouth, relaxation at the eyes and a small change in the cheeks to soften an exaggerated grin. No held-out seeds are supplied.",
+    "test": "Use as a wording lead only. Our target leaves some teeth visible."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/DualCFGGuider/en.md",
+    "level": "ComfyUI reference",
+    "finding": "DualCFGGuider accepts two positive conditions plus the negative. The sampler code determines the weighting and whether it can omit a call.",
+    "test": "Test regular mode and check each endpoint against a standard guide on the same latent."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/issues/8740",
+    "level": "Historical bug report",
+    "finding": "A user saw a roughly threefold compute cost even with the negative conditioning scale at one. Current behavior can depend on the mode, optimization and revision.",
+    "test": "Check the effective calls in our pinned source and compare runtime with the single branch."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1reala7/flux2klein_img2img_and_prompt_strength_in_comfyui/",
+    "level": "Community disagreement",
+    "finding": "Klein users proposed separating conditioning by time and weighting, while one recommended a single clear instruction. The thread gives no paired measurements.",
+    "test": "Test brief alternate phrasings alongside a change to the denoiser."
+  },
+  {
+    "url": "https://arxiv.org/abs/2501.02260",
+    "level": "Methods paper",
+    "finding": "MagicFace uses relative facial action-unit changes within a person. The authors report that even specifying no change can move the input, partly because estimated intensities contain errors.",
+    "test": "Check no-change controls at every resolution if using automatic expression labels."
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.25728",
+    "level": "Methods and ablation",
+    "finding": "PixelSmile trains separate Qwen-Image-Edit-2511 adapters and varies text features to vary the expression. Its ablations show that simply interpolating untrained features is weaker and that identity can drift under strong expressions.",
+    "test": "An intensity setting needs calibration against actual lip shape and likeness on our system. Results cannot be transferred directly to Klein."
+  },
+  {
+    "url": "https://arxiv.org/abs/2602.03826",
+    "level": "Methods paper",
+    "finding": "AdaOr learns an instruction encoding a zero edit and changes the guidance origin to vary editing strength. The paper describes end-of-sampling instability for one alternative and an uneven response with a simple linear schedule.",
+    "test": "In a smaller engineering test, put the existing identity edit at the lower end. Verify both endpoints, the intermediate response and unrelated changes. This omits the learned instruction and adaptive origin."
   }
 ]

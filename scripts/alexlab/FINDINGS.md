@@ -177,6 +177,23 @@ Each method's row is the median across the three room versions, using the short 
 * In the red leaves, removing just the instruction about red light on the hair reduced the strongly red hair cast on both seeds. The striking **cheek** result was seed-specific. Median skin a* on the post fell from 24.5 to 17.2 on seed 27012026. On 13042024 it went from 18.3 to 18.5. A second version also omitted the warm flash sentence. This didn't fix identity.
 * On the sofa, a general instruction about room light changed skin L* by at most one unit on either seed. Mentioning hair across a cheek and shadow on the eyelids reduced it by 2.2 and 2.7 units. This also moved highlights and made a new nose shadow. Hair and eyelid instructions were changed together.
 
+### Is a short expression instruction too strong?
+
+The [Klein smile discussion](https://www.reddit.com/r/StableDiffusion/comments/1ujceh3/ok_klein_give_them_the_faintest_most_subtle/) includes a useful disagreement over a small smile versus a smirk. A [Japanese example](https://note.com/mantajpars/n/n6719c8c35aca) describes the eyes and cheeks in addition to the lips. Our sunset example needs a little of the teeth to show. The eyelids and gaze need to stay the same too.
+
+WQE and WQS each replay the six plain controls in WQ. All 12 replays matched at every saved stage, including the 1080 × 1350 post. Each scene uses only one frozen Krea render. The two seeds affect the Klein edit. The neutral Alex portrait and .15 finish stay fixed. Compare [the exact instructions](finish_cues.py).
+
+| What the check measures | First render | Light | Add feature | Add feature and relative lighting |
+|---|---:|---:|---:|---:|
+| Sunset lip gap as a fraction of mouth width | .129 | .011, .021 | .219, .224 | .208, .241 |
+| Sunset face minus shoulder lightness, L* | −14.1 | −1.6, −1.4 | −0.3, −1.7 | −3.6, −3.1 |
+| Turn under the black cap in degrees, estimated | −14.4 | −25.0, −28.1 | −27.0, −27.8 | −26.1, −25.0 |
+| Closed eyelids on the sofa, estimated blink | .634 | .498, .645 | .644, .667 | .655, .733 |
+
+Naming a thin strip of teeth brings them back in both edits, but most of the opening is white and the mouth opens much farther. When only lighting is mentioned, the mouth stays closed. Comparing the eyes and cheeks with the brighter shoulder restores some shade under the brim. The gap is still about ten lightness points too small. Under the cap the direction was already correct. Naming the direction fails to correct the excess turn. On the sofa the eyes already look shut in both controls.
+
+These are approximate landmark measurements on changed faces. They help locate a visible change, and do not measure photographic quality. The [PixelSmile study](https://arxiv.org/abs/2603.25728) trained Qwen adapters to control intensity and found weaker results with interpolation alone. [Adaptive-Origin Guidance](https://arxiv.org/abs/2602.03826) learns an instruction for zero change. Our two branches both perform the Alex edit, so the mixture experiment has a different starting point.
+
 ### A better way of finding small changes in a smile
 
 The sunset example has visible teeth. Its jaw coefficient was only .0016. The distance between the inner lips was about 13% of mouth width. A lip opening is different from exposing teeth, and exposed teeth are different from a smile. [Mileva and Burton](https://eprints.whiterose.ac.uk/id/eprint/132466/1/Smiles_in_face_matching_Mileva_Burton_2018.pdf) found that open smiles helped people compare unfamiliar faces. Their experiment did not test synthetic faces.

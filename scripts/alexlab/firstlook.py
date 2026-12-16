@@ -211,6 +211,11 @@ CONTRASTS = (
         ("WQ","image","Lighting from image one"),("WQ","shadows","Name a specific shadow"),
         ("WQE","feature","Specify one pose detail"),("WQE","both","Specify pose detail and light"),
         ("WQS","region","Compare two parts of the scene"),("WQS","together","Expression and light"))),
+    *((label,"post","WQM",x,"WQM",y) for x,y,label in (
+        ("zero","half","Is this a more natural smile?"),
+        ("half","all","How wide should the smile be?"),
+        ("half","barely","A glimpse of the front teeth"),
+        ("half","parted","A hint of a smile"))),
     *((label,"post",b,x,c,y) for b,x,c,y,label in (
         ("LS","off","LS","shared","Does the face fit the light?"),
         ("LS","old","LS","shared","Shade around the eyes and mouth"),

@@ -169,6 +169,7 @@ TITLES={
     "WQ":"Face lighting · generic and specific directions",
     "WQE":"Light finish · expression or pose cues",
     "WQS":"Light finish · face compared with body",
+    "WQM":"Sunset smile · two instructions or a different phrase",
     "LS":"Broad light · compare two corrections with Light",
     "LSA":"Broad light · change the guide pixels",
     "LSF":"Broad light · full correction",
@@ -338,6 +339,11 @@ def label(name,batch=None):
                 "rolloff":"Protect dark areas","linear":"Scale linear light",
                 "grid":"Same coordinates","aligned":"Aligned face pixels",
                 "shared":"Only comparable skin as guide"}[name]
+    if batch=="WQM":
+        return {"zero":"Gentle smile only","quarter":"One quarter of the cue",
+                "half":"Half the cue","high":"Three quarters of the cue","all":"Full cue",
+                "barely":"A glimpse of front teeth","sliver":"Almost closed lips",
+                "relaxed":"Relaxed eyes and cheeks","parted":"Lips slightly parted"}[name]
     if batch in ("WQ","WQE","WQS"):
         return {"plain":"Earlier instruction","image":"Lighting from first image",
                 "shadows":"Local shadow or flash","feature":"One visible feature",
@@ -533,6 +539,14 @@ def read_metrics(root):
     return metrics
 
 
+def skipped_adjustment(suite,text):
+    # Metadata also varies when an adjustment declined to change any pixels.
+    # The explicit Off variant is a valid control and must stay in the deck.
+    nodes=(("15","face_light_"),("16","contrast_"),("15","lighting"))
+    return any(msg.startswith("Unchanged.") for name,group in nodes
+               if suite.startswith(group) for msg in text.get(name,[]))
+
+
 def assemble(root,batches,size=350):
     cache=root/"review"/"thumbs"
     cache.mkdir(parents=True,exist_ok=True)
@@ -571,9 +585,7 @@ def assemble(root,batches,size=350):
                 data.append(dict(batch=batch,scene=params["scene"],seed=str(params["seed"]),
                                  variant=params["variant"],label=label(params["variant"],batch),outputs=outputs,
                                  source_digest=params.get("photo_sha256"),
-                                 unchanged=any(msg.startswith("Unchanged.") for name,group in
-                                     (("15","face_light_"),("16","contrast_")) if str(params["suite"]).startswith(group)
-                                     for msg in obj.get("text",{}).get(name,[])),
+                                 unchanged=skipped_adjustment(str(params["suite"]),obj.get("text",{})),
                                  graph=graph_path.relative_to(root).as_posix(),
                                  digests={k:v["sha256"] for k,v in obj["files"].items()},
                                  seconds=round(obj["seconds"],1),suite=params["suite"]))
