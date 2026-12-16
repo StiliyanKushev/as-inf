@@ -170,6 +170,37 @@ class Spatial(unittest.TestCase):
         self.assertEqual(comparable_faces(boxes[::-1]),2)
         self.assertEqual(comparable_faces(boxes[1:]),1)
 
+    def test_photo_people(self):
+        from pathlib import Path
+        from phone_files import records,target
+        from person_light import stratum,post,surroundings
+        people=records(people=True)
+        self.assertEqual(len(people),27)
+        for field in ("id","sha","author","page"):
+            self.assertEqual(len({r[field] for r in people}),27)
+        for r in people:
+            self.assertEqual(target(Path("x"),r).stem,r["id"])
+            self.assertIn(r["license"],("CC0","CC BY-SA 4.0","CC BY 4.0"))
+            self.assertIn(r["mm"],range(19,37))
+            self.assertGreaterEqual(min(r["px"]),1640)
+        with self.assertRaises(ValueError):
+            records(True,people=True)
+        self.assertEqual([stratum(w) for w in [99,100,180,300,500]],
+                         ["small","100-179","180-299","300-499","500+"])
+        frame=np.full((1350,1080,3),255,np.uint8)
+        self.assertTrue(np.array_equal(post(frame),frame))
+        with self.assertRaises(ValueError):
+            post(frame[:1300])
+        mask=np.zeros(frame.shape[:2],bool)
+        self.assertNotIn("bg_L50",surroundings(frame,mask))
+        frame[:,400:680]=0
+        mask[:,:400]=True
+        mask[:,680:]=True
+        result=surroundings(frame,mask)
+        self.assertAlmostEqual(result["bg_L50"],100,places=1)
+        self.assertEqual(result["bg_all_width"],"")
+        self.assertEqual(result["bg_all_count"],0)
+
     def test_iso_group(self):
         from phone_files import records,target
         from pathlib import Path

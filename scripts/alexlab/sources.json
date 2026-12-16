@@ -3322,5 +3322,29 @@
     "level": "Community suggestion without output",
     "finding": "A contributor suggests two sequential renders, one for structure and one for appearance. Their claim of a strict two-image limit conflicts with the published Ostris node inputs.",
     "test": "Check the actual plugin. Test one continuous trajectory as a separate intervention from a decoded second pass."
+  },
+  {
+    "url": "https://www.dxomark.com/smartphone-portraits-skin-tone-rendering/",
+    "level": "Phone manufacturer comparison with a consumer panel",
+    "finding": "In an outdoor scene with relatively straightforward light, camera phones still produced different overall brightness, face exposure and colour. Satisfaction varied by scene. The brightest or most saturated version did not always lead.",
+    "test": "Measure face and scene changes separately under comparable light, then ask for human preferences. The panel was rating satisfaction, a different question from whether a picture seems real."
+  },
+  {
+    "url": "https://corp.dxomark.com/data-base-piq23/",
+    "level": "Phone portrait quality collection",
+    "finding": "The material is arranged by photographed scene across many devices. The linked paper already appears in the register.",
+    "test": "Use the same scenes for alternatives. Keep the public licensed camera files separate from the paper's research-only set."
+  },
+  {
+    "url": "https://www.dxomark.com/dxomark-selfie-how-we-test-smartphone-front-camera-still-image-quality/",
+    "level": "DXOMARK front camera protocol",
+    "finding": "The protocol tests focus and exposure at several subject distances and checks lateral lighting with a large contrast range.",
+    "test": "Separate front and rear phone cameras, report face width and keep lighting differences visible. Front portraits alone are a poor benchmark for full-body travel photos."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1t9gv4z/why_is_realistic_skin_such_an_issue_for_models/",
+    "level": "User disagreement about skin rendering",
+    "finding": "One user saw excessive noise in Z Image Turbo, another wanted to add more. Other comments propose omitting realism terms or changing samplers.",
+    "test": "Judge the camera framing and skin contrast independently. Use matched samples when testing changes to those words or steps."
   }
 ]

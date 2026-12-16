@@ -107,6 +107,27 @@ These are median SFace cosines against the six other synthetic Alex pictures. Lo
 
 Review `RI-plaza.jpg`, `RI-beach-head.jpg`, `RI-stairs.jpg` and `RI-stairs-boots.jpg`. One seed and a scene description leave the original photo's geometry untested. This is a reason to run the scene and portrait together.
 
+#### Give the photographed scene two steps, then bring in Alex
+
+RX keeps the written description for steps 3–8. Alex enters at step 3 except in the first control. Both the scene photograph in the Qwen prompt and the depth adapter are removed at the handoff. The scene and subject are produced on one canvas. Inspect the first four columns in `RX-stage.jpg` and all six settings in `RX-beach.jpg`, `RX-plaza.jpg` and `RX-stairs.jpg`.
+
+| First two steps | Beach | Plaza | Stairs |
+|---|---:|---:|---:|
+| Alex and description throughout | 14.07 | 9.78 | 13.37 |
+| Description only | 15.83 | 6.17 | 14.54 |
+| Description and depth | 2.64 | 4.31 | 7.57 |
+| Description and photo | 10.12 | 8.49 | 10.94 |
+| Description, photo and depth | 2.45 | 1.93 | 4.23 |
+| Short opening instruction, photo and depth | 6.11 | 2.51 | 3.03 |
+
+Values are median joint displacement as a percentage of frame width with the Full estimator. For photo versus photo and depth, Heavy gives 9.7 → 1.7, 8.6 → 2.6 and 10.6 → 3.6. All six of those paired estimator readings improve in these three frames. The last row still uses a long, scene-specific text at the end.
+
+* **Look at the hands.** With description, photo and depth, two estimators place the plaza wrists around 7–10% of the frame width away from their targets. The short opening version crosses an arm and puts one wrist about a quarter of the width away. The median for that picture still looks good.
+* **Look at the room.** The short opening puts the stairs on the right, but adds a much bigger smile. Description and depth alone can put a standing woman at the bar without restoring the same camera height, roof or light. At the plaza, the ceramic railing returns even from words alone. Adding the photo puts the surrounding building back.
+* **Look at the subject.** The single main woman and eyewear state are right across all 18 renders. The Alex comparison for description, photo and depth gives .251, .347 and .272. For words alone in the first steps it gives .228, .297 and .332. The staircase change is adverse. The face is small and the other two shots obscure the eyes, so do not select a default from the differences.
+
+One seed, 1088 × 1360. The split control with Alex throughout differs from RI FP8 by 1.85, 1.74 and 1.49 code values per channel on average. These paths differ in sampler segmentation and the type of empty latent node. ComfyUI adjusts empty channels before sampling. The exact numerical cause remains unresolved. Use the split control within RX.
+
 ### What was in the Alex training data?
 
 The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.
@@ -579,6 +600,22 @@ The standard 4∶5 node on local ComfyUI 0.43 called its image loader, which ret
 The new optional **ASInfOptionalReferenceCropSRGB4x5** loader matched the independent [Pillow ICC](https://pillow.readthedocs.io/en/stable/reference/ImageCms.html) conversion followed by cropping on every tagged source. It uses the first SDR frame of tagged MPO photos. Nine files exposed another frame. An initial version skipped those files and failed a test. Untagged PNG, transparency, EXIF rotation, and the empty selector were checked separately. No production workflow was switched.
 
 The original three inputs are screenshots with no ICC tag. Decoded channel averages were within 0.03 code values of those loaded and rescaled for the old workflow. The comparison used the same centre crop. Per-pixel mean absolute difference was 0.43 to 1.23 levels after the round trip. A colour profile fix cannot explain the later desaturation in those trials. The 21 public photos do not establish how the original social app displayed, compressed or captured a particular scene.
+
+### The phone photos with a person in the frame
+
+The [27 additional captures](camera_people.json) come from 27 credits. At 1080 × 1350 one detected face was cut off and one was 56 pixels wide. This left 15 front camera and 10 rear camera portraits, including one front camera flash. Face widths overlapped most often at 300–499 pixels. The following medians use only that group.
+
+| Statistic in this width range | Front camera, 9 | Rear camera, 6 |
+|---|---:|---:|
+| Face width in pixels | 388 | 407.5 |
+| Face shading contrast | .182 | .144 |
+| Inner skin fine contrast at delivery scale | .088 | .068 |
+| Face minus background median L* | +27.1 | −11.4 |
+| Background edge width at 960 pixels | 2.40 (5 eligible) | 7.05 (3 eligible) |
+
+These are different people, rooms, phones, photographer choices and exposures. The first parser is SegFormer. The second returns similar median shading (.183 and .144) and fine contrast (.093 and .068). The front camera group includes faces both darker and brighter than the surroundings. Exposure is especially variable. The middle half of the nine differences spans roughly −9 to +39 L*. Background width requires isolated transitions and excludes seven of fifteen pictures. Omitted values need not mean a sharp or a soft background.
+
+Do not use these as target exposure or blur settings. A tightly framed selfie, a professional headshot and a full-length travel photograph occupy different parts of these measurements. In particular, none of the six plaza shots from the single-portrait RI trial belong to this width group. Use [the measurement procedure](README.md#compare-face-lighting-to-everyday-phone-portraits) and compare camera use as well as subject size.
 
 ### Smooth patches indoors and outdoors
 

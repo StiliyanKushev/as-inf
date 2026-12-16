@@ -846,6 +846,23 @@ The first four I variants cross flash and window clauses. Keep the two alternati
 
 The MOSS run is independent of Klein. It uses ComfyUI 0.43 stock nodes and the same two PNG inputs. The edit request and the photograph order must agree. The default 896 × 1120 canvas is an exploratory test. The official and community schedules differ in several controls, including CFG and negative text. See [the edit template](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_moss_image_edit.json) and [the community workflow](https://github.com/PedroMarinhoDev/ComfyUI-Moss-Image-Edit-Native/blob/main/example_workflows/moss_image_edit_multi_reference.json). The testing server must know the model directories before running either path.
 
+### Compare face lighting to everyday phone portraits
+
+[The camera list](camera_people.json) credits 27 publicly licensed Wikimedia Commons photographs. The files are for measurement only. They are kept outside the generation inputs, editing, reference selection, likeness comparisons and training. Each record includes its source page, camera model, credit, licence, byte count and checksum. Use the script to fetch the originals or add `--verify-only` if they already exist.
+
+~~~sh
+python3 scripts/alexlab/phone_files.py "$lab/library/comparisons" --people
+CUDA_VISIBLE_DEVICES='' HF_HUB_OFFLINE=1 python3 scripts/alexlab/person_light.py "$lab" phone --out "$lab/person-phone.csv"
+~~~
+
+This needs the same checked face parsers and detector as [the contrast test](face_contrast.py) and the [clothing parser](garment.py). Use a batch name in place of `phone` for generated pictures at least 1080 pixels wide. The comparison uses the central 4∶5 crop, tagged source to sRGB conversion, and the same area reduction to 1080 × 1350. It uses the first SDR frame. The camera classification comes from the lens model field in each JPEG.
+
+I picked adult portrait and event file descriptions before viewing pictures, one credit each. The filters include phone generation X or newer, numeric software versions, 19–36 mm equivalent lens, ISO and flash records, at least 1640 pixels on the shorter side and a JPEG under 10.5 MB. Illustrations, historical reproductions, multiple lead subjects and obvious editing software were avoided using metadata. EXIF alone cannot establish that a photo was never edited. These sources favour posed portraits and their camera mode is unknown.
+
+Report the number of comparable faces and their width distribution. At least 100 pixels in each dimension and both head parser checks are required. The background excludes a 14-pixel margin around the foreground classes found by the clothing parser. An area covering less than 8% of the frame is left unmeasured. Edge width uses the same side samples as [edge_width.py](edge_width.py), with at least 40 samples spanning four 32-pixel cells in each frame. A missing width can mean a plain wall, smooth blur or simply a close crop. Shadows, photographs of crowds and clothing behind the lead can also confuse the mask.
+
+See [DXOMARK's front camera protocol](https://www.dxomark.com/dxomark-selfie-how-we-test-smartphone-front-camera-still-image-quality/) for the importance of subject distance. Their [consumer panel](https://www.dxomark.com/smartphone-portraits-skin-tone-rendering/) also separates preference from simply increasing brightness.
+
 ### Selfie framing in one location
 
 SF adapts [the Photoshoot wording study](https://github.com/phareworks/ComfyUI-Photoshoot/blob/main/docs/GUIDE.md) to a dressed adult at a bakery, three seeds and a 4∶5 frame. It keeps framing first, followed by the camera, person and room, without a style adapter. The original used other seeds, prompts, dimensions and a different scene. Inspect each frame for a separate visible phone, a foreground arm that actually exits the frame, a low view showing the underside of the chin, the observer's view of the ceiling and a shoulder in front of the turned head. A centred face alone cannot decide perspective. The text-only images test camera control before any identity edit.
