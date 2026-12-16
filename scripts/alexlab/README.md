@@ -146,6 +146,14 @@ python3 scripts/alexlab/region_trial.py "${one[@]}" --batch LH --suite face --dr
 
 The [PersonaHOI paper](https://openaccess.thecvf.com/content/CVPR2025/papers/Hu_PersonaHOI_Effortlessly_Improving_Face_Personalization_in_Human-Object_Interaction_Generation_CVPR_2025_paper.pdf) motivates separating identity and action during generation. [DiffEdit](https://arxiv.org/abs/2210.11427) uses differences between two conditioned predictions to find a region. Our masks are fixed before the test. This is a separate experiment on Krea. Inspect the mask boundary, clothing length, other people and original lighting before calling an edit local.
 
+After running OH, compare each edit to a higher-detail blank control and, where possible, to the blank run with the same two resolution settings.
+
+~~~sh
+python3 scripts/alexlab/interference.py "$lab" OE --out "$lab/interference-OE.csv"
+~~~
+
+Add OW, OF, LM or LPK after OE if available. Rows marked `matched` have the corresponding OH resolution in both phases. They are paired outcomes for the request field, including changes to the automatic wording. The regional blends have no direct matched-resolution control. Distant regions can include hair or other parts of the subject. Hue tests use narrow HSV ranges that also respond to objects, shadows and signs. Inspect the complete frames.
+
 ### Six more compositions
 
 [Stress trial](stress_trial.py) holds out a new seed, 900127. Its reference photos are explicitly synthetic, from the earlier L, AW and SF problems. Each is the fixed scene file before any Alex finish. They challenge a different part of the workflow. The awkward hand position and other imperfections in a source image must be distinguished from errors introduced by the new graph.

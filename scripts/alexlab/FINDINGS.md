@@ -203,6 +203,24 @@ At the 256 px opening, the beach upper and lower garment patches both exceeded 9
 
 OH adds the important blank-request controls at the same seed. The long hem already appeared at the smaller opening size before asking for red. An orange dress on a bystander becomes red in the requested scene. On the stairs, asking for blue also replaces a bright decorative wall with a dark red one. This request changes the entire instruction from preservation to editing, so these are net effects of using the request field. [ColorCtrl](https://arxiv.org/abs/2508.09131) includes similar target selection failures on other models. The practical check is to compare changed and unchanged renders at the **same settings**, then inspect the person, the crowd, the clothing boundaries and the lighting separately. One seed cannot establish how often any outcome occurs.
 
+#### How much of the scene changed with a short request?
+
+All three OH higher-detail blank controls reproduced OU exactly. I compared the 12 OE and OH frames with matched input resolution, sampling layout and seed. [The calculation](interference.py) averages each RGB channel within 32 × 40 px spatial cells before comparing the two outputs. Only whole cells outside a five-percentage-point expansion of the intended target count as distant. Units are mean absolute channel differences on a 0–255 scale. This screen includes shifted shadows, expression, pose and clothing outside a fixed window. It does not identify individual bystanders.
+
+| Scene | Full detail | Smaller later only | Smaller opening only | Both smaller |
+|---|---:|---:|---:|---:|
+| Beach | 10.48 | 11.03 | 28.96 | 29.05 |
+| Stairs | 16.25 | 16.37 | 20.00 | 19.45 |
+| Plaza | 8.58 | 9.19 | 40.04 | 39.72 |
+
+On the plaza, a short request to reveal the eyes and look down changed the clothing, head direction, people and buildings far more at smaller opening sizes. **All six versions retained the glasses.** A bigger output change is weak evidence of a successful edit.
+
+#### Did naming the hair colour help?
+
+OH also compared two versions of the entire final instruction. One calls for light blonde hair and attributes the facial features to the portrait, while the other simply names the woman in that picture. The opening did not change. At the higher resolution the two hair parsers measure increases of about 5–6 lightness units on the beach, 6 on the stairs and 6 on the plaza. Across both input sizes, hair brightened in all six paired frames in both masks. The most obvious outdoor change is in the highlights. Plaza hair can still look dark. The change to the late instruction included wording about the camera and person. Only a narrower comparison could attribute it solely to a hair adjective.
+
+Hair-to-skin contrast also illustrates a measurement trap. On the stairs the lower-detail opening changes estimated **skin** lightness from about 47 to 68 while the hair drops only from 29 to 27. Much of the apparent relative darkening in that case is an exposure change. With smaller openings the plaza head becomes nearly frontal and the hand moves to a pocket. The beach motion tracker had too few crops for three lower-detail openings, even though the glasses parsers worked. These are exploratory observations at seed 13042024.
+
 ### What was in the Alex training data?
 
 The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.
