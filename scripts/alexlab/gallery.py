@@ -121,6 +121,10 @@ TITLES={
     "MK":"Expressions · Krea with the 4B BF16 encoder",
     "MZ":"Expressions · Z-Image Turbo",
     "MA":"Expressions · Krea with Alex",
+    "MR":"Crowd · three and five steps",
+    "MS":"Crowd · two and five steps",
+    "MX":"Crowd · different seed and short instruction",
+    "MN":"Crowd · prior duplicate subject seed",
     "SK":"Alex · skin detail and framing under Euler",
     "SKB":"Alex · skin detail and framing under ancestral Euler",
     "OU":"One Take · the control panel with and without a request",
@@ -306,6 +310,10 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch in ("MR","MS","MX","MN"):
+        return {"free":"Short guidance","split":"Short with extra step boundary",
+                "close":"Five steps throughout","subject":"Five steps on main subject",
+                "margin":"Subject with extra space","visitors":"Release the visitors earlier"}[name]
     if batch in ("WDX","WDZ"):
         from room_detail import VERSIONS
         low,mid,high=VERSIONS[batch]
@@ -476,7 +484,7 @@ def has_source(row):
         return row["variant"] not in ("all","words")
     if batch in ("RY","RZ","GC","ET","ST","UE","UL","UR","UV","UT"):
         return True
-    if batch in ("VX","VY","RK","RH","RL","WA","WB"):
+    if batch in ("VX","VY","RK","RH","RL","WA","WB","MR","MS","MX","MN"):
         return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"
@@ -626,7 +634,7 @@ def assemble(root,batches,size=350):
             r["label"]="No extra adjustment"
         if r["batch"]=="JS" and r["variant"]=="phone":
             r["label"]="Phone lifts dark areas"
-        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ","WQ","WQE","WQS","WZM","LS","LSA","LSF","LSC","LSD","LSE","LSG","LSH","LSJ"):
+        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ","WQ","WQE","WQS","WQM","WZM","LS","LSA","LSF","LSC","LSD","LSE","LSG","LSH","LSJ"):
             r["original"]=r["outputs"]["scene"]
             r["default"]="post"
         elif r["batch"] in ("HK","HKA","HZA","HTA","HKB","HZB","HCB","HTB"):

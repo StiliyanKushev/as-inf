@@ -930,6 +930,24 @@ python3 scripts/alexlab/finish_adapter.py --lab "$lab" --root "$lab/local" --bat
 
 The gallery also builds `likeness.html` when a relevant pair is available. It includes a controlled set of four synthetic Alex portraits under `review-persona` with verified file digests. Both photos show the same pixel window from the stored posts. The choices live in browser storage and can be exported as JSON. Choose likeness separately from the photographic impression in `first-look.html`. Toggling settings reveals the batch, variant, stage and seed. Pair keys include frame hashes, order and portrait setup. The viewer itself sends no requests outside the local files.
 
+### Hold the pose and give distant people room to move
+
+The [regional scene experiment](scene_release.py) starts from the same three approved, clothed scene references used by WA. The first run uses the precise WA wording, including the phrase about a second photograph. MX and MN use the shorter ending on two other seeds. MR, MX and MN release the reference after three steps on the short branch. MS releases it after two.
+
+At step five there are two proposals on the same latent grid. One used the photo on all five steps. The other switched to the written description earlier. A binary selection chooses the proposal at each position. The final three steps see the selected result and only the text. The short branch is also tested with and without the extra sampler boundary. Compare with the split version when asking what the mask changed. There is a single decode, followed by the usual posting copy.
+
+~~~sh
+python3 scripts/alexlab/scene_release.py --lab "$lab" --root "$lab/local" --batch MR --base-url "$url" --dry-run
+~~~
+
+Use the isolated study instance with caching disabled. Remove `--dry-run` to submit the 18 cases. Then verify the outputs, workflow and dimensions.
+
+~~~sh
+python3 scripts/alexlab/check_release.py --lab "$lab" --root "$lab/local" --batch MR --out "$lab/release-MR.csv"
+~~~
+
+The [audit](check_release.py) measures changes from the three full-frame controls inside the same fixed areas on each version. The regions are coarse and include some architecture. A strip along their edges stays out of that comparison. Edge readings compare grey differences across each proposed join with parallel offsets eight and sixteen pixels away. Architecture can fall on a boundary. Check the images before interpreting an edge. Positions were chosen manually for these three frames. They will miss an actor standing somewhere else.
+
 ### The mouth, the light and the edit
 
 WQ, WQE and WQS reuse the three generated WJ scenes and both WP identity seeds. Each has one unmodified prompt per combination. The Z finish remains at .15. WQ compares a general instruction with a description of a specific shadow. WQE names a visible feature, either alone or with that shadow. WQS names two areas and their relative brightness. Use WZM for the existing sampler comparison at Light's .15 setting.

@@ -216,6 +216,10 @@ CONTRASTS = (
         ("half","all","How wide should the smile be?"),
         ("half","barely","A glimpse of the front teeth"),
         ("half","parted","A hint of a smile"))),
+    *((label,"post",b,x,b,y) for b in ("MR","MS","MX","MN") for x,y,label in (
+        ("close","visitors","Do the visitors look natural?"),
+        ("subject","margin","Does the foreground fit?"),
+        ("split","subject","Is the pose convincing?"))),
     *((label,"post",b,x,c,y) for b,x,c,y,label in (
         ("LS","off","LS","shared","Does the face fit the light?"),
         ("LS","old","LS","shared","Shade around the eyes and mouth"),

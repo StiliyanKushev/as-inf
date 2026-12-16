@@ -5344,5 +5344,83 @@
     "level": "Methods paper",
     "finding": "AdaOr learns an instruction encoding a zero edit and changes the guidance origin to vary editing strength. The paper describes end-of-sampling instability for one alternative and an uneven response with a simple linear schedule.",
     "test": "In a smaller engineering test, put the existing identity edit at the lower end. Verify both endpoints, the intermediate response and unrelated changes. This omits the learned instruction and adaptive origin."
+  },
+  {
+    "url": "https://note.com/ren_miss/n/n470d70f2ed66",
+    "level": "Creator demonstrations",
+    "finding": "A Japanese creator shares several photo studies using activity in progress, one or two nearby objects and the distance a friend would stand. A café example combines a half-turned page with awareness of the camera.",
+    "test": "Avoid a universal away-from-camera instruction. Test the state of the activity and whether the person noticed the camera separately."
+  },
+  {
+    "url": "https://note.com/hawaiimeeen/n/nf0177f8b14df",
+    "level": "Creator comparison",
+    "finding": "A creator shows three distances for the same fictional woman and café. The arm entering at the lower edge and direction of gaze distinguish a selfie from a photo taken across the table. The images also change props and action.",
+    "test": "Isolate the camera holder while keeping the scene description and start noise the same."
+  },
+  {
+    "url": "https://www.reddit.com/r/photography/comments/1sw400o/computational_photography_pressure_when_phone/",
+    "level": "Photographer discussion",
+    "finding": "Event photographers compare the intense colour and shadow lift people expect on a phone with conventional camera exposures. Several respondents preferred the processed images in difficult light.",
+    "test": "Include real processed phone originals when asking about ordinary light. Do not equate every dark shadow with authenticity."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1p7p720/how_are_you_guys_getting_the_phone_photo_look_in/",
+    "level": "Practitioner discussion",
+    "finding": "A creator found their previous named-phone and year prompt did little in Z-Image Turbo. Suggestions included a different phone and rewriting the description, with little comparative evidence.",
+    "test": "Use a plain action baseline across models and report device-specific words separately."
+  },
+  {
+    "url": "https://www.stern.nyu.edu/sites/default/files/assets/documents/BergerandBarasch2018SPPS.pdf#page=1",
+    "level": "Social psychology studies",
+    "finding": "Berger and Barasch relate favorable reactions to candid photos to perceived genuineness. Awareness of being photographed matters. Distance and an activity were possible cues, with important judgment errors.",
+    "test": "The outcome was social preference. It cannot validate image realism, anatomical fidelity or identity. Ask about each separately."
+  },
+  {
+    "url": "https://manovich.net/content/04-projects/183-instagram-and-contemporary-image/instagram_book_manovich_2017.pdf#page=52",
+    "level": "Descriptive study",
+    "finding": "Manovich treats casual, professional and designed Instagram imagery as overlapping photographic conventions. The kinds of things photographed and how they are framed both matter. The corpus predates the current phone generation.",
+    "test": "Compare plausible social situations and viewing distance as well as light and colour. Avoid treating one look as a site-wide target."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/WACV2026/papers/Collins_Understanding_Generative_AI_Capabilities_in_Everyday_Image_Editing_Tasks_WACV_2026_paper.pdf#page=7",
+    "level": "Peer-reviewed benchmark",
+    "finding": "Collins et al. compare responses to real public editing requests. Human preference often favors a human edit while a model judge can favor its own family, including when identity changes.",
+    "test": "Confirm critical decisions with matched image pairs and the intended viewer. A portrait score or generated critique alone cannot choose the workflow."
+  },
+  {
+    "url": "https://arxiv.org/abs/2111.14818",
+    "level": "Methods paper",
+    "finding": "Blended Diffusion joins a locally edited proposal to a noisy version of a source through multiple steps. The blend operates inside the sampling process.",
+    "test": "Test whether separate early trajectories for the subject and setting can still meet naturally in the remaining steps."
+  },
+  {
+    "url": "https://arxiv.org/abs/2305.18729",
+    "level": "Methods paper",
+    "finding": "RIVAL combines real-image inversion with cross-image attention and stepwise normalization to retain connections to an input while allowing variations.",
+    "test": "Check systematic changes to light and pose in addition to the count of matches with the original. This is a different pipeline from a Krea reference edit."
+  },
+  {
+    "url": "https://cris.huji.ac.il/en/publications/blended-latent-diffusion-2/",
+    "level": "Methods paper",
+    "finding": "Blended Latent Diffusion moves regional editing into latent space. The authors also address the difference between reconstructing an image and preserving untouched pixels.",
+    "test": "Measure leakage in the generated image outside the selected area. Our proposed variant merges once and has no subsequent pixel lock."
+  },
+  {
+    "url": "https://note.com/yanja_note/n/nd5edd247c1df",
+    "level": "Creator comparison",
+    "finding": "A two-person demonstration distinguishes region assignment from pose. The creator reports that changing the people by a large amount in a later stage can also disturb the planned pose.",
+    "test": "Check hands touching objects, head direction, feet and crowd positions across splits. Do not assume localization from the mask alone."
+  },
+  {
+    "url": "https://note.com/nobrain/n/nd0d4c8f8fbd0",
+    "level": "Practitioner trials",
+    "finding": "An author reports 15 Klein edits including a successful move to a tropical background, explicitly limited to single attempts. A complete replacement is different from a close new take.",
+    "test": "Keep the type of venue, light and camera position in our target. Recheck each location on multiple seeds."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1pbh009/zimage_turbo_variations_workflow_1_step_with/",
+    "level": "Workflow report",
+    "finding": "A creator gets large variations from changing the first conditioning step in Z-Image Turbo while fixing the seed.",
+    "test": "Use a separate seed experiment if changing the first step. A fixed seed by itself puts no bound on spatial changes."
   }
 ]
