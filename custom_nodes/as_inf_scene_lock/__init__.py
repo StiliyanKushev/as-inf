@@ -9,6 +9,7 @@ from .texture import LumaTexture
 from .odds import KleinOdds
 from .focus import Focus
 from .detail import Detail
+from .face_light import FaceLight
 
 
 class SubjectView:
@@ -186,6 +187,7 @@ class ShadowExposure:
 NODE_CLASS_MAPPINGS={"ASInfTakeSettings":TakeSettings,"ASInfTakePrompt":TakePrompt,
                      "ASInfFocus":Focus,
                      "ASInfFocusDetail":Detail,
+                     "ASInfFaceLight":FaceLight,
                      "ASInfHandoff":Handoff,
                      "ASInfColourNoise":ColourNoise,
                      "ASInfDepthSmall":DepthSmall,"ASInfDepthSettings":DepthSettings,
@@ -199,6 +201,7 @@ NODE_CLASS_MAPPINGS={"ASInfTakeSettings":TakeSettings,"ASInfTakePrompt":TakeProm
 NODE_DISPLAY_NAME_MAPPINGS={"ASInfTakeSettings":"AlexLab · Scene settings",
                             "ASInfFocus":"AlexLab · Focus behind the subject",
                             "ASInfFocusDetail":"AlexLab · Keep fine detail",
+                            "ASInfFaceLight":"AlexLab · Face light and tint",
                             "ASInfHandoff":"AlexLab · One take",
                             "ASInfColourNoise":"AlexLab · Broad colour in initial noise",
                             "ASInfDepthSmall":"AlexLab · Estimate scene depth",

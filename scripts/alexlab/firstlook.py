@@ -189,6 +189,20 @@ CONTRASTS = (
     *((f"Move other visitors · {v}","scene","WC",v+"_moment","WC",v+"_crowd")
       for v in ("friend","camera")),
     *((f"Alex wording · {v}","post","WP","original","WP",v) for v in ("one","two")),
+    *((label,"post",b,x,b,y) for b in ("WI","WN") for x,y,label in (
+        ("front","angle","Which portrait angle works here?"),
+        ("front","smile","Does a smile travel between portraits?"),
+        ("repeat","close","Does tighter framing help?"),
+        ("repeat","second","Does the other angle add anything?"),
+        ("front","second","One portrait or two?"))),
+    *((label,"post",b,x,b,y) for b in ("WL","WG") for x,y,label in (
+        ("codec","mild","Do the lightest extra steps help?"),
+        ("low","medium","Small change in strength"),
+        ("medium","long","Five steps or nine?"),
+        ("medium","old","What happens to the eyes and chin?"))),
+    *((label,"post",b,x,b,"direction") for b in ("FH","FR","FW")
+      for x,label in (("off","Does the face fit the light?"),("even","Direction of the light"))),
+    ("Brightness versus tint","post","FX","exposure","FX","colour"),
     *((f"Portrait alone or both images after step {n}", "post",b,f"alex{n}",b,f"pair{n}")
       for b in ("WA","WB") for n in (4,5)),
     *((f"Four or five aligned steps · {v}", "post",b,v+"4",b,v+"5")
@@ -221,6 +235,10 @@ def matches(rows, contrasts=CONTRASTS):
         for (scene, seed), bucket in groups.items():
             left, right = bucket.get((b0, v0)), bucket.get((b1, v1))
             if not all(r and stage in r["outputs"] for r in (left, right)):
+                continue
+            # ComfyUI encodes the graph in PNG headers. A guarded light
+            # adjustment can return identical pixels with different hashes.
+            if b0==b1 and (left.get("unchanged") or right.get("unchanged")):
                 continue
             frames = [
                 dict(id=r["id"], batch=r["batch"], variant=r["variant"],

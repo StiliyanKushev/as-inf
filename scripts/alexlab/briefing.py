@@ -46,6 +46,42 @@ def catalogue():
                 for title,stage in (("Inspiration","source"),("New frame","scene"),("With Alex","post"))])
          for scene,name,v in (("sunset","Beach at sunset","auto4"),("sofa","At home","written4"),
                               ("leaves","Flash and red leaves","written4"))])
+    changes=(("sunset","Beach at sunset","one"),("leaves","Flash and red leaves","one"),
+             ("sofa","At home","two"))
+    yield chapter("drift","Identity","When does the face change?",
+        "Left is the new Krea frame. In the middle, Klein introduced Alex. At right, Z-Image "
+        "reworked the same edit at 0.33. Both finishes protect the rest of the picture. "
+        "Try detail view and look at the eyelids, bridge of the nose, lips and freckles.",
+        "All 27 distinct edits on 12 generated frames scored lower against six other Alex "
+        "portraits after Z. The loss is already present before compositing. These three scenes "
+        "share first frames across seeds. The middle column also has identity misses.",
+        [(name+" · "+str(seed),[photo(label,"WP",s,seed,v,stage) for stage,label in
+            (("scene","Before Alex"),("off","Alex without Z"),("post","With Z"))])
+         for s,name,v in changes for seed in SEEDS[:2]])
+    yield chapter("hint","Edit words","Which details survive a short instruction?",
+        "Same Klein seed within each row. Same initial photograph and no Z pass. At sunset "
+        "compare naming the smile with describing the lip corners. In the flash scene first "
+        "remove red light on the hair, then remove the flash instruction too.",
+        "A hint of the smile comes back on both seeds. Removing red light changes hair in "
+        "both pictures and substantially reduces cheek redness in one. On the sofa "
+        "a concrete shadow over the eyelids has more effect than a general light instruction. "
+        "None of those fixes by itself makes the face feel like Alex.",
+        [(name+" · "+str(seed),[photo(label,"WP",s,seed,v,"off") for v,label in
+            zip(("original","one","two"),labels,strict=True)])
+         for (s,name,_),labels in zip(changes,(("Original","Keep her gentle smile","Lip corners lift"),
+            ("Red on the hair","Remove red","Also remove flash"),("Original","Soft light","Shadow on lids")),
+            strict=True) for seed in SEEDS[:2]])
+    yield chapter("light","Skin light","Can we borrow the scene’s light?",
+        "The left image is the regenerated scene that supplies the light. The middle and right "
+        "show the finished edit before and after a local adjustment. Correction uses only the "
+        "light and tint of skin patches that can be matched across these two faces.",
+        "The change in light from forehead to chin moved closer to the guide in 13 of 15 "
+        "adjusted pairs. Three other pairs skipped the correction because the head moved. "
+        "Check the edges of the eyelids and lips. Full strength can leave a dark outline.",
+        [(name,[photo("Light guide","FW",s,SEEDS[0],"direction","source"),
+                photo("Before","FW",s,SEEDS[0],"off","post"),
+                photo("With adjustment","FW",s,SEEDS[0],"direction","post")])
+         for s,name,_ in changes])
     yield chapter("take","One Take","Can one render keep the original gesture?",
         "Three of eight steps use the photograph and its depth map. The remaining five bring in Alex. "
         "The request was blank. Look for differences in the people, background and camera position.",

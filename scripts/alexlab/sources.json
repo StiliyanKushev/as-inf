@@ -4654,5 +4654,113 @@
     "level": "Workflow and test notes",
     "finding": "The repository separates pose and expression prompts from a small vision model that reads examples. It saves the selected references and the prompt for each result.",
     "test": "Save the actual text at both stages. Test if a generated description contradicts the first picture it saw."
+  },
+  {
+    "url": "https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/ipr2.70374",
+    "level": "Nine-method benchmark",
+    "finding": "Classical and learned methods were compared by image metrics, measured skin colour and human ratings. Metrics correlated weakly with preference. Very different brightness distributions proved harder to transfer.",
+    "test": "Use numerical differences as diagnostics. Inspect the skin against the neck, hairline and nearby surfaces before interpreting them."
+  },
+  {
+    "url": "https://library.imaging.org/admin/apis/public/api/ist/website/downloadArticle/cic/33/1/5#page=1",
+    "level": "Human preference experiment",
+    "finding": "The final mixed-light comparison involved 17 participants and 120 pairwise trials each. The processed photographs were preferred roughly three times out of four. The treatment included both preference adjustments and local adaptation.",
+    "test": "Study separate parts of the face under mixed light. Preference under controlled conditions is distinct from identifying a real photo."
+  },
+  {
+    "url": "https://www.reddit.com/r/GIMP/comments/l0b2ji/skin_tone_matching/",
+    "level": "Retoucher advice",
+    "finding": "A GIMP discussion suggests treating highlights and shadows differently, changing colour in a low-frequency layer and adjusting the strength by eye.",
+    "test": "Use broad spatial trends and compare against a single face-wide colour shift."
+  },
+  {
+    "url": "https://www.reddit.com/r/AskPhotography/comments/1mho2it/how_can_i_get_the_green_and_redness_out_of_the/",
+    "level": "Photography discussion",
+    "finding": "Replies suggest isolating skin or the affected hue. Others pick out remaining casts on the back of an arm, shoulder and leg after the face improves.",
+    "test": "Include a fixed patch of the body and a nearby surface in every close-up used to check colour."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1tmae9m/klein_destroys_the_face_on_repeated_img_gen/",
+    "level": "Klein workflow report",
+    "finding": "The author describes cumulative quality loss while changing clothes and footwear in succession. Replies suggest returning to the same initial frame on each retry.",
+    "test": "Reload the same generated PNG for each trial, retaining its digest. Avoid repeatedly editing the most recent result."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v2q28m/i_built_ultimate_face_fix_modelaware_multiface/",
+    "level": "Author and user feedback",
+    "finding": "Ultimate Face Fix combines cropping, masks, boundary colour matching and multiband blending. A user reports adopting it after a brief test without matched comparisons.",
+    "test": "Compare against the existing context correction, and isolate any added adjustment to interior skin."
+  },
+  {
+    "url": "https://github.com/Merserk/ComfyUI-Ultimate-Face-Fix/blob/main/ultimate_face_fix/core/compositing.py",
+    "level": "Implementation inspection",
+    "finding": "Local colour correction samples an edge ring and maps Lab means and scales with gain limited to 0.75–1.25. It can fall back to the full repair area on small rings.",
+    "test": "Measure the inner face separately from the boundary. The ring may cover hair, sky or a hat."
+  },
+  {
+    "url": "https://github.com/lym000000/ComfyUI-AnyColorCorrection",
+    "level": "Plugin documentation",
+    "finding": "The node pairs two masked regions with a choice of statistical, histogram or Lab transfer methods. Documentation alone provides no controlled performance comparison.",
+    "test": "Use separate clean skin masks on the generated scene and edit. Avoid a full-frame palette shift."
+  },
+  {
+    "url": "https://github.com/EricRollei/Eric_Color_Correction_ComfyUI/blob/main/nodes/mediapipe_skin_mask.py",
+    "level": "Implementation",
+    "finding": "A MediaPipe-based approach seeks to remove lips, eyes, brows and hair from areas used for adjustments.",
+    "test": "Verify that opaque glasses and red lips do not get recoloured in a face-only correction."
+  },
+  {
+    "url": "https://note.com/roomliveman_k/n/n4c5c3380d9fa",
+    "level": "Single creator comparison",
+    "finding": "After a Qwen 2.1 edit, this creator found that Z-Image at 0.38 changed the face and left cheek spots. They chose 0.25 at nine steps and CFG 1, reporting similar results for a front portrait alone and a three-view setup on many close shots.",
+    "test": "Test 0.25 at five and nine steps on identical Klein frames. Record cheek and identity changes in addition to perceived texture."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1v0ci54/character_creation_deep_dive_w_krea2_zimage_turbo/",
+    "level": "ComfyUI workflow author",
+    "finding": "Responding to a user concerned about retouched skin, the tutorial author recommends Z-Image Turbo at 0.2–0.3 after Klein or Qwen. No identity score, matched untouched group or blind review is provided.",
+    "test": "Check softer settings alongside zero additional diffusion. A realism gain can coexist with a different face."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1r27m1y/face_fix_post_klein9b/",
+    "level": "Practitioner suggestion",
+    "finding": "A user facing style-transfer drift got two suggestions. Pair a head shot with a close crop of the same face or do a separate local edit. The comment describes adjustable denoise for inpainting.",
+    "test": "Repeat the portrait latent as a control for using a closer second crop or an independent angle. Keep the scene fixed."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vsec5t/i_got_tired_of_blurry_face_swap_so_i_built_an/",
+    "level": "Workflow author",
+    "finding": "An eight-step masked Klein workflow conditions on a target and a separate identity photo. The creator describes this as a remedy for low-resolution head replacements.",
+    "test": "Compare it with full-frame editing followed by protecting the surrounding scene. Keep masking and step-count changes separate."
+  },
+  {
+    "url": "https://huggingface.co/Felox/restore_skin/blob/main/README.md",
+    "level": "Creator’s restoration model",
+    "finding": "Felox describes learning only the high-pass skin layer after repeated VAE losses. Examples include a zoomed-in crop and a wider face. The adapter targets FLUX 3 Klein.",
+    "test": "Test detail separately on our existing model. Do not copy prompts or assume the FLUX 3 adapter works on FLUX 2."
+  },
+  {
+    "url": "https://github.com/Nekodificador/ComfyUI-NKD-Basic-Tools/blob/master/docs/frequency-separate-combine.md",
+    "level": "ComfyUI tool documentation",
+    "finding": "The author recommends splitting colour and detail to recover original texture after a lighting edit. That assumes enough correspondence between the two frames.",
+    "test": "Test how much alignment changed between Klein and Z. If the nose or eyes moved, taking the entire high-frequency residual can create ghost edges."
+  },
+  {
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24601028/",
+    "level": "Human recognition study",
+    "finding": "At limited face resolution, people recognised high-pass stimuli above eight cycles per face nearly as accurately as low-pass stimuli below that mark. Retaining detail can carry substantial recognition information.",
+    "test": "Treat high-frequency editing as a possible source of likeness drift. Include unmodified and resized controls and check people’s judgement."
+  },
+  {
+    "url": "https://github.com/normbarrette-arch/ComfyUI-QwenEditPlusSlots/blob/main/README.md",
+    "level": "ComfyUI tool author",
+    "finding": "The Skin Realism section describes band-limited texture, midtone weighting and lower power where texture is already present, alongside separate shine, grain and colour controls.",
+    "test": "Test attenuation where there is already strong texture. Measure errors by face size and check for visible edges."
+  },
+  {
+    "url": "https://github.com/biosynthart/comfyui-HiDream-O1-Detailer",
+    "level": "Implementation proposal",
+    "finding": "A HiDream O1 detail workflow uses edge conditioning with a separate Z-Image model to keep geometry. The author singles out silhouette, face contours and hands.",
+    "test": "Evaluate whether an unconstrained texture-only change in our own sequence displaces edges before adding a new model."
   }
 ]

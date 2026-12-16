@@ -23,12 +23,18 @@ class FieldNotes(unittest.TestCase):
         items = fixtures()
         chapters = collect([{"batch": "archive"}, *reversed(items)])
         self.assertEqual([x["key"] for x in chapters],
-                         ["near", "fresh", "take", "camera", "moment", "street", "indoors", "focus", "hair",
+                         ["near", "fresh","drift","hint","light","take", "camera", "moment", "street", "indoors", "focus", "hair",
                           "depth", "edits", "expression", "decoder", "daylight", "shadow", "ground", "shoes"])
-        self.assertEqual([len(x["groups"]) for x in chapters], [3, 3, 3, 6, 6, 6, 6, 12, 6, 3, 3, 9, 9, 6, 1, 2, 9])
+        self.assertEqual([len(x["groups"]) for x in chapters], [3, 3, 6, 6, 3, 3, 6, 6, 6, 6, 12, 6, 3, 3, 9, 9, 6, 1, 2, 9])
         self.assertEqual([r["stage"] for r in chapters[0]["groups"][1]["items"]],
                          ["source", "scene", "post"])
         named={p["key"]:p for p in chapters}
+        for g in named["drift"]["groups"]:
+            self.assertEqual([p["stage"] for p in g["items"]],["scene","off","post"])
+            self.assertEqual(len({(p["scene"],p["variant"],p["seed"]) for p in g["items"]}),1)
+        for g in named["hint"]["groups"]:
+            self.assertEqual({p["stage"] for p in g["items"]},{"off"})
+            self.assertEqual([p["variant"] for p in g["items"]],["original","one","two"])
         for g in named["fresh"]["groups"]:
             self.assertEqual([p["stage"] for p in g["items"]],["source","scene","post"])
             self.assertEqual(len({(p["scene"],p["variant"],p["seed"]) for p in g["items"]}),1)
@@ -64,7 +70,7 @@ class FieldNotes(unittest.TestCase):
         items = fixtures()
         next(row for row in items if row["batch"] == "VD")["outputs"].pop("hd")
         chapters = collect(items)
-        self.assertEqual(len(chapters), 16)
+        self.assertEqual(len(chapters), 19)
         self.assertNotIn("decoder", [x["key"] for x in chapters])
         with self.assertRaises(ValueError):
             collect([*items, items[0]])

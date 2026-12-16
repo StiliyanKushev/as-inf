@@ -868,6 +868,36 @@ python3 scripts/alexlab/solo_trial.py --lab "$lab" --root "$lab/local" --batch W
 python3 scripts/alexlab/finish_words.py --lab "$lab" --root "$lab/local" --batch WP --base-url "$url" --dry-run
 ```
 
+### Where does the face drift?
+
+Use the unaltered Krea frames from WJ and their WP edits. Keep the saved PNGs, status records, hashes and manifest paths. The appearance check compares only synthetic generated subjects with six held-out synthetic candidates. These stay local and outside training and reference inputs. See [the findings](FINDINGS.md#where-did-the-likeness-go) for the limits of this diagnostic.
+
+~~~sh
+python3 scripts/alexlab/stage_faces.py "$lab" WP WJ --reserve "$reserve" --out "$lab/stage-faces-wp.csv"
+python3 scripts/alexlab/finish_identity.py --lab "$lab" --root "$lab/local" --batch WI --base-url "$url" --dry-run
+python3 scripts/alexlab/finish_identity.py --lab "$lab" --root "$lab/local" --batch WL --base-url "$url" --dry-run
+~~~
+
+* WI and WN keep the new scene and the wording chosen for it. They change the portrait at Klein seed 27012026 or 13042024. Supply the verified images from [persona_refs](../../assets/persona_refs) to the input directory under their original names. Compare the three single views together, then compare the three double views together. Only the two-image conditions mention both portraits. Use the duplicate portrait to control for the extra tokens. These runs stop at Klein.
+* WL and WG load the exact WP Klein images for the first or second seed. They compare a codec round trip, five steps at .15, .20, .25 or .33 and nine at .25. The Z seed stays at 27012026. Verify the .33 replay against the old WP result. The off file in every case bypasses even the extra codec. Compare that with post at the same posting resolution. Use the same stage check above with WL and WG and a new CSV path.
+* Each batch is 18 cases. Remove `--dry-run` only when ready to submit that batch to the single local ComfyUI server with caching disabled. Keep GPU headroom and the cooldown. The expected saving path under the server output directory is `$lab`.
+
+### Can exposure be corrected without redrawing the face?
+
+[Face Light](../../custom_nodes/as_inf_scene_lock/face_light.py) compares a generated scene to the completed edit of that same picture. It expects two 8-bit-equivalent images, one per input, the same size, with a single lead face. Feed the newly generated Krea frame to scene, the edit to edited. The second and third outputs expose the support mask and a status message including reasons for skipping frames. No identity-matching model is used here. Inspect the skin near the glasses, lips and hairline before choosing an amount.
+
+Install the research copy of `as_inf_scene_lock` on a CPU-only ComfyUI test instance. The optional node uses the existing verified YuNet file and [resnet18_v2.onnx](https://github.com/yakhyo/face-parsing/releases/tag/weights) in `models/alexlab`. Both files are verified by SHA-256. The independent audit reads the same YuNet file in `$lab/tools` plus `segformer_b0.onnx` in `$lab/scratch/masks`. See [eyewear.py](eyewear.py) for the pinned files. Review the [upstream repository and training data terms](https://github.com/yakhyo/face-parsing) before reuse. Keep the tested ONNX files in the local study.
+
+~~~sh
+python3 scripts/alexlab/face_light_trial.py --lab "$lab" --root "$cpu" --base-url "$cpu_url" --suite new --batch FH --dry-run
+python3 scripts/alexlab/face_light_trial.py --lab "$lab" --root "$cpu" --base-url "$cpu_url" --suite repeat --batch FR --dry-run
+python3 scripts/alexlab/face_light_trial.py --lab "$lab" --root "$cpu" --base-url "$cpu_url" --suite words --batch FW --dry-run
+python3 scripts/alexlab/face_light_trial.py --lab "$lab" --root "$cpu" --base-url "$cpu_url" --suite new --axes --batch FX --dry-run
+python3 scripts/alexlab/check_face_light.py "$lab" FH FR FW FX --out "$lab/light-audit.csv"
+~~~
+
+Point `$cpu` to that instance's base directory and `$cpu_url` to its loopback URL. Each suite reads the exact earlier inputs listed in [face_light_trial.py](face_light_trial.py). The dry run stages and checks inputs only. Run the audit after the four completed suites. Contact sheets and blind review use the same local gallery command. The gallery preserves skipped frames for inspection and omits the corresponding no-op comparisons from blind review.
+
 ### Can a portrait take over after aligned scene steps?
 
 [The aligned portrait trial](aligned_portrait.py) joins the original aligned General Edit V2 opening to the [ReID](https://huggingface.co/yijunwang2/krea2-reid) portrait in one eight-step render. Keep the 1024 × 1280 resolution and FP8 encoder for the J2 control. Compare the plain text tail, portrait plus text and the same portrait plus the scene in the vision encoder. Only the portrait enters the reference latent in the last two. The same image VAE decodes once at the end. The control file is a small enlargement to 1080 × 1350.

@@ -153,6 +153,14 @@ TITLES={
     "WJ":"Three new photographs · written versus automatic",
     "WC":"Empty beach · does mentioning a friend create another person?",
     "WP":"Same new frame · expression and light in the Alex instruction",
+    "FH":"Local light · first six pairs",
+    "FR":"Local light · six more takes",
+    "FW":"Local light · different wording and head turns",
+    "FX":"Local light · brightness or colour separately",
+    "WI":"No Z finish · change the Alex portraits",
+    "WN":"No Z finish · same portraits on another edit seed",
+    "WL":"Z finish · compare five strengths and a codec round trip",
+    "WG":"Z finish · repeat on other Klein images",
     "WK":"Same scenes · a sentence about moving visitors",
     "WA":"Aligned opening · portrait or plain text after four or five steps",
     "WB":"Short instruction · portrait after the aligned opening",
@@ -264,6 +272,16 @@ def label(name,batch=None):
                                   "crowd":"also move other visitors"}[suffix]
     if batch=="WP":
         return {"original":"Replay","one":"First change","two":"Second change"}[name]
+    if batch in ("WI","WN"):
+        return {"front":"Neutral front","angle":"Three-quarter alone","smile":"Front smile",
+                "repeat":"Two copies of the front","close":"Front and tighter crop",
+                "second":"Front and three-quarter"}[name]
+    if batch in ("WL","WG"):
+        return {"codec":"One VAE round trip","mild":"5 steps · 0.15","low":"5 steps · 0.20",
+                "medium":"5 steps · 0.25","long":"9 steps · 0.25","old":"5 steps · 0.33"}[name]
+    if batch in ("FH","FR","FW","FX"):
+        return {"off":"Unchanged","even":"Even adjustment","direction":"Match light direction",
+                "exposure":"Brightness only","colour":"Tint only","high":"Both at full strength"}[name]
     if batch in ("WH","WJ","WK"):
         kind={"written":"Written","auto":"Automatic","crowd":"With crowd sentence"}[name[:-1]]
         return kind+" · "+name[-1]+" scene steps"
@@ -482,6 +500,8 @@ def assemble(root,batches,size=350):
                 data.append(dict(batch=batch,scene=params["scene"],seed=str(params["seed"]),
                                  variant=params["variant"],label=label(params["variant"],batch),outputs=outputs,
                                  source_digest=params.get("photo_sha256"),
+                                 unchanged=bool(str(params["suite"]).startswith("face_light_") and
+                                     any(msg.startswith("Unchanged.") for msg in obj.get("text",{}).get("15",[]))),
                                  graph=graph_path.relative_to(root).as_posix(),
                                  digests={k:v["sha256"] for k,v in obj["files"].items()},
                                  seconds=round(obj["seconds"],1),suite=params["suite"]))
@@ -522,7 +542,10 @@ def assemble(root,batches,size=350):
             r["label"]="No extra adjustment"
         if r["batch"]=="JS" and r["variant"]=="phone":
             r["label"]="Phone lifts dark areas"
-        if r["batch"]=="WP":
+        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG"):
+            r["original"]=r["outputs"]["scene"]
+            r["default"]="post"
+        elif r["batch"]=="WP":
             r["original"]=r["outputs"]["scene"]
             if r["variant"]!="original":
                 r["label"]={"sunset":["Keep smile","Describe cheeks and lips"],

@@ -13,8 +13,58 @@ For a first render you already like, use the separate approach below.
 1. Inspect the first render before adding identity. Reject seams, stray phones, duplicated people and broken clothes here. A finish pass can preserve all of them.
 2. Start from a saved 4∶5 render and a head-and-hair crop of the neutral Alex portrait. Try the [two-input editor](klein-finish.json). The exact replay instructions add a scene-specific description. The general workflow has a shorter editable instruction.
 3. For sunglasses, describe the frames and head direction. Leave out eye colour for covered eyes. For bare eyes, omit eyewear words. In one of the staircase edits, even a conditional mention of glasses added a clear pair.
-4. Save the original edit. Compare an optional five-step Z-Image Turbo pass at the same size against it. Check the face at full size and view the whole picture at phone size. A brighter forehead or a changed nose matters more than a better aggregate detail score.
+4. For likeness, **keep the Klein edit without Z** as a separate output. The .33 finish changes the mouth, eyes and skin on these new scenes. Some of the earlier texture comparisons still favoured that version. See [the stage check](#where-did-the-likeness-go).
 5. The native Klein render is 1088 × 1360. The posting file is a small downsample. This branch is for evaluating experiments. The 017 workflow stays separate.
+
+## Where did the likeness go?
+
+The reviewer judged **none of the three new scenes** to look like Alex, even after improvements to the expression and lighting. That changes how we choose a baseline. Previously we had kept a five-step Z-Image Turbo pass at 0.33 because the resulting photos were often preferred. That preference did not establish the face was still Alex.
+
+The [stage check](stage_faces.py) follows WJ and WP through the entire process. Each comparison starts with one newly generated Krea frame. Klein edits it using a 640-pixel front crop of Alex. It goes through two branches. One puts Klein's edited head back into the new picture immediately. The other first runs Z-Image Turbo at the same 1088 × 1360 with the instruction `realism`, DPM++ 2M SDE, beta, five steps, CFG 1, denoise .33. The branches use the same head compositor, local colour settings and final size.
+
+Three WP controls replayed WJ exactly. Removing those leaves **27 different Klein frames on just 12 Krea takes from three source photographs**. Each score is the median SFace cosine against six other synthetic Alex pictures kept out of model training and reference inputs. This table gives the median of those case scores. Each row gives equal weight to all 27 edits. Many share their first frame.
+
+| What the check sees | Find the face each time | Keep the Klein landmarks fixed |
+|---|---:|---:|
+| Before Alex, generated scene | .121 | .135 |
+| Klein directly | .532 | .532 |
+| Z directly after Klein | .375 | .365 |
+| Posted with Klein alone | .533 | .537 |
+| Posted with Klein plus Z | .358 | .356 |
+
+* **Every paired comparison fell after adding Z.** Median paired drop at posting size was .144 with fresh alignment and .149 when the five landmarks stayed fixed. The same direction held when comparing with the actual conditioning portrait. Those numbers have no percentage interpretation. They cannot establish that the middle photo looks like Alex.
+* The difference is already present in the two raw decodes. It also survives the same posting transform on each branch. The texture pass is enough to account for a substantial change in this measurement. Fixed landmarks on the initial Krea picture can be misleading if the head has moved.
+* The earlier JA, J5 and TH comparisons offer another check. Their input Klein pixels match exactly within each pair. The reserve score fell on 13 of 14 posts. The exception was TH at the bakery (.251 to .268). The neutral front score fell in all 14. Even our more popular pictures had drift.
+* For scale, the six supplied portraits score .60–.74 against the reserve. Similarities among the six reserve pictures themselves have a median of .70. They are close headshots with different resolution and illumination from the posts. This comparison has no calibrated pass line. The selected character itself varies between angles.
+
+A [Klein workflow creator](https://www.reddit.com/r/comfyui/comments/1v0ci54/character_creation_deep_dive_w_krea2_zimage_turbo/) recommends .2–.3 for skin and fabric. A [Qwen 2.1 practitioner](https://note.com/roomliveman_k/n/n4c5c3380d9fa) reported cheek spots and a shifting face at .38, choosing nine steps at .25. Both reports suggested testing the amount of re-rendering. [A separate Klein discussion](https://www.reddit.com/r/comfyui/comments/1r27m1y/face_fix_post_klein9b/) recommended a portrait plus a close crop. The [follow-ups](finish_identity.py) separate these interventions. In the two-portrait test the repeated front portrait controls for adding both a reference and plural wording.
+
+## Can an expression or lighting instruction rescue an edit?
+
+[WP](finish_words.py) reused the three WJ frames shown to the reviewer. Its first seed replicated all three controls pixel for pixel at all six recorded stages. The other seed changes Klein noise alone. Z always gets the first seed. This tests repeatability of a face edit on **the same generated take**.
+
+* Under the hat, naming the gentle smile brings back some of it in both Klein outputs. Describing rising cheeks and lip corners alone produced nearly neutral mouths. Smile estimates on the new Krea frame were .437. Before Z they were .003 and .001 on the original descriptions, .167 and .328 with the short addition and below .001 with the longer one. The smile is still weak. The eyes and chin differ from the portrait.
+* In the red leaves, removing just the instruction about red light on the hair reduced the strongly red hair cast on both seeds. The striking **cheek** result was seed-specific. Median skin a* on the post fell from 24.5 to 17.2 on seed 27012026. On 13042024 it went from 18.3 to 18.5. A second version also omitted the warm flash sentence. This didn't fix identity.
+* On the sofa, a general instruction about room light changed skin L* by at most one unit on either seed. Mentioning hair across a cheek and shadow on the eyelids reduced it by 2.2 and 2.7 units. This also moved highlights and made a new nose shadow. Hair and eyelid instructions were changed together.
+
+## Can a local light adjustment keep the rest of the picture?
+
+[FH, FR and FW](face_light_trial.py) used 18 pairs. One input is a generated Krea scene and the other is its finished Alex edit. The original photograph stays out of this comparison. [The experimental control](../../custom_nodes/as_inf_scene_lock/face_light.py) compares overlapping skin after aligning five points on the lead face. Even mode uses a single robust adjustment. Directional mode fits a limited slope in addition. Exposure and chroma are independent. Off is the safe default.
+
+The [audit](check_face_light.py) checked all 72 recorded runs, including FX's six repeats with separate brightness, tint and full strength. All 18 off results match the original at native and posting size. Three pairs failed the head position or direction check, in the plaza, the red leaves and the bakery. Those passes were unchanged. The table covers the other 15 pairs at .6 exposure and .6 tint.
+
+| Median absolute gap to the generated scene | Before | Even | Directional |
+|---|---:|---:|---:|
+| Skin L* | 2.48 | 1.46 | 1.14 |
+| Skin a* | 1.36 | .89 | .94 |
+| Skin b* | 1.88 | .88 | .89 |
+| Left and right lightness difference | 2.34 | 2.24 | 1.49 |
+| Top and bottom lightness difference | 2.58 | 2.57 | .81 |
+| Skin lightness spread from percentile 10 to 90 | 2.04 | 2.01 | 1.71 |
+
+The directional change improved vertical contrast in 13 of 15, with two misses. On the first sunset frame L* went from 40.1 to 34.6 toward a guide of 29.8. The full adjustment got to 30.9 but left a suspect boundary near the mouth. The largest adjacent-pixel step in the applied luma adjustment reached 9.2 code values at full strength.
+
+Every native pixel outside the saved support remained the same. A separate SegFormer parser disagreed with the editing parser on some boundaries. It marked 22 changed pixels as eyes, 100 as lips, 145 as glasses and 543 as hair across the 15 directional edits. Its training labels overlap those used by the editing parser. Neither is ground truth. Matching this measurement cannot redraw an occlusion, a hat shadow or an expression. See also the [skin transfer evaluation](https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/ipr2.70374) on disagreements between metrics and preference.
 
 ## Evidence by trial
 
