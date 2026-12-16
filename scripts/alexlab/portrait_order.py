@@ -13,6 +13,7 @@ from measure import Portrait, ROOT, cv, pixels, read, stages
 from adapter_parts import SCHEDULE, SCENES as TEXT_SCENES
 from bridge_trial import PARTS as BRIDGE, plan
 from one_trial import SKIN, SEED as DETAIL_SEED, SHOTS, PERSPECTIVE
+from moments import SCENES as MOMENTS,STYLES as MOMENT_STYLES
 from recipes import camera_words
 from region_trial import OPTIONS
 from scene_detail import GROUPS
@@ -29,7 +30,7 @@ STYLE={"SK":tuple(k for k,_,_ in SKIN)}
 STYLE["SKB"]=STYLE["SK"]
 SHUTTER={b:tuple(shot+"_"+key for shot in SHOTS for key,_ in PERSPECTIVE[suite])
          for b,suite in (("OX","split"),("OP","timing"))}
-POST=(*STRESS,*STYLE,"OS",*SHUTTER)
+POST=(*STRESS,*STYLE,"OS","MA",*SHUTTER)
 BATCHES=("LT","LD","LN","VX","VY","RI","RX","RY","RZ",*PARTS,*DETAIL,*POST)
 LABELS=("single","duplicate","overlay","grid","absent","uncertain","control")
 EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
@@ -42,10 +43,13 @@ EXPECTED["RX"]=set(BRIDGE["written"])
 EXPECTED["RY"]=set(BRIDGE["auto"])
 EXPECTED.update({batch:set(SCHEDULE[group]) for batch,group in PARTS.items()})
 EXPECTED.update({**STRESS,**DETAIL,**STYLE,**SHUTTER})
+EXPECTED["MA"]=MOMENT_STYLES
 SCENES=("stairs","plaza","beach")
 
 
 def scenes(batch):
+    if batch=="MA":
+        return tuple(MOMENTS)
     if batch=="XD":
         return REPEAT_SCENES
     if batch in STRESS:
@@ -62,6 +66,8 @@ def cases(batch):
         raise ValueError(f"Unknown preset {batch}")
     if batch=="RZ":
         return {f"{s}-{seed}-{v}" for s in scenes(batch) for seed,v in plan("pairs")}
+    if batch=="MA":
+        return {f"{s}-{seed}-{v}" for s in MOMENTS for seed in SEEDS for v in MOMENT_STYLES}
     if batch in SHUTTER:
         return {f"bakery-{seed}-{v}" for seed in SEEDS for v in SHUTTER[batch]}
     if batch=="OS":

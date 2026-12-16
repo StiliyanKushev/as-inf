@@ -9,6 +9,10 @@ import tempfile
 # and stage. Batches that aren't available produce no pairs. No image
 # metrics, outcome ratings or selections by seed enter the assignment.
 CONTRASTS = (
+    *((label+" · expression wording","scene",b,"named",b,"visible")
+      for label,b in (("Krea","MK"),("Z-Image","MZ"),("Krea with Alex","MA"))),
+    ("Same expression and wording on Krea or Z", "scene", "MK", "visible", "MZ", "visible"),
+    ("Portrait conditioning and expression", "scene", "MK", "visible", "MA", "visible"),
     ("Short instruction, add depth", "scene", "VE", "short", "DV", "brief100"),
     ("Empty instruction, add depth", "scene", "VE", "blank", "DV", "blank100"),
     ("Depth and photograph, describe contact", "scene", "DV", "brief100", "DV", "touch100"),

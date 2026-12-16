@@ -3930,7 +3930,7 @@
     "test": "Review the viewpoint cue in a close selfie separately from vignetting and curvature."
   },
   {
-    "url": "https://github.com/cornpip/mediapipe_face_mesh/blob/main/doc/GEOMETRY_MEASUREMENTS.md",
+    "url": "https://github.com/cornpip/mediapipe_face_mesh/blob/master/doc/GEOMETRY_MEASUREMENTS.md",
     "level": "Independent landmark implementation",
     "finding": "Lists point indices for projected cheek width, eye corners and nose width. The ratios still depend on the expression and viewpoint.",
     "test": "Measure normalized image coordinates in several square crops, mark ambiguous or partly visible faces and report turn."

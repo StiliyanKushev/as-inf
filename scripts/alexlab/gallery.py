@@ -96,6 +96,9 @@ TITLES={
     "OT":"Bakery selfies · same control panel with Alex off",
     "OX":"Selfie perspective · portrait throughout, after two or four steps",
     "OP":"Selfie perspective · text control, portrait after one or three steps",
+    "MK":"Expressions · Krea with the 4B BF16 encoder",
+    "MZ":"Expressions · Z-Image Turbo",
+    "MA":"Expressions · Krea with Alex",
     "SK":"Alex · skin detail and framing under Euler",
     "SKB":"Alex · skin detail and framing under ancestral Euler",
     "OU":"One Take · the control panel with and without a request",
@@ -219,10 +222,13 @@ LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "window":"Window only","available":"Ambient light","brief":"Short instruction",
         "trained":"Trained LoRA","id_smile":"Smile portrait","clean_stack":"General Edit only"}
 SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
-        "boarding","laugh","door","fruit","shoulder","up","selfie","counter","aisle"]
+        "boarding","laugh","door","fruit","shoulder","up","selfie","counter","aisle",
+        "diner","platform","steps"]
 
 
 def label(name,batch=None):
+    if batch in ("MA","MK","MZ"):
+        return {"visible":"Visible mouth and eye details","named":"Name the action"}[name]
     if batch in ("OX","OP"):
         place,action=name.split("_")
         return ({"ceiling":"View from below","twist":"Over the shoulder"}[place]+" · "+

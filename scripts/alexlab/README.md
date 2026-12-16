@@ -221,6 +221,21 @@ python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OP
 
 Use the original six prompts for both OS and OT, and remove the three preview flags to execute the new batches after verification. OX compares all eight portrait steps against starting after two or four text steps. OP compares a text-only control against starting after one or three. Each control includes the step-two split with one noise draw. Compare the same split at the same seed first. Inspect the neck and shoulders, a visible second phone, the crop, ceiling location, upper body twist and background writing. A projected nose point measures apparent geometry. It cannot certify the capture position. See a [Krea user's low-angle tests](https://note.com/veluna/n/nfe0d08c5d929) and [reports of identity and angle conflicts](https://www.reddit.com/r/StableDiffusion/comments/1tdi287/which_model_is_best_for_image_editing_maintaining/).
 
+### Expression generalization
+
+The [source-free set](moments.py) uses three new everyday settings, each with a short action description and a version spelling out visible features. All six repeat seeds 27012026, 13042024 and 31102025. All are fictional adults. The camera, clothing and light words stay fixed within a pair. This is separate from the 180-question audit. In the diner look for the open jaw, teeth, cheek lift and squeezed eyelids. On the platform look for a small round opening while speaking. On the steps check the smile and sunglasses together. In all three review mouth shape, eye asymmetry, duplicated teeth and any distant people. Label the actual rendered state before evaluating a caption. A requested state is never a reference label.
+
+~~~sh
+python3 scripts/alexlab/moments.py "${one[@]}" --batch MK --suite krea --dry-run
+python3 scripts/alexlab/moments.py "${one[@]}" --batch MZ --suite z --dry-run
+python3 scripts/alexlab/moments.py "${one[@]}" --batch MA --suite alex --dry-run
+python3 scripts/alexlab/check_one.py "${one[@]}" --batch MK --suite moment_krea --out "$lab/one-MK.csv"
+~~~
+
+After checking paths remove the preview flags one batch at a time. The other audit names are `moment_z` and `moment_alex`. Krea uses the BF16 encoder and eight Euler steps. MA invokes the One Take route that sees the Alex portrait and a short prefix. MZ runs Z-Image Turbo with eight RES multistep steps and shift 3. This compares **recipes**. Seeds in different model families do not imply equal sampling noise or the same person. All three save 1088 × 1360 native RGB and 1080 × 1350 post PNGs.
+
+Compare [Every Smile is Unique](https://arxiv.org/abs/1802.01873), the [expression test on four models](https://www.reddit.com/r/StableDiffusion/comments/1ug5d91/flux2_zimage_krea2_ideogram4_face_expressions/) and [a creator's limited smile edits](https://note.com/ai_portrait_lab/n/nb45ff4b9fc78). A smile, a laugh and a word in progress can share some cues. Inspect each feature and each setting separately.
+
 ## Open New Take
 
 The [separate research graph](new-take.json) has a 4∶5 photo crop, a request box, two seeds, a first-take preview, two optional finishing steps and an image comparison. It is an experiment on ComfyUI 0.43.0. It has no dependency on Ollama. The earlier saved workflow is unchanged.

@@ -9,6 +9,7 @@ from PIL import Image
 
 from check_take import check_pixels
 from measure import stages
+from moments import SUITES as MOMENTS,jobs as moment_jobs
 from one_trial import plan,selfies,skin,PERSPECTIVE,perspectives
 from stress_trial import jobs as stress_jobs
 from prepare_depth import verify
@@ -24,7 +25,9 @@ def pixels(path):
 
 def audit(lab,root,batch,suite,compare=None):
     batch=check_name(batch)
-    if suite in ("stress_blank","stress_action","stress_window","stress_repeat"):
+    if suite.removeprefix("moment_") in MOMENTS:
+        rows=list(moment_jobs(root,suite.removeprefix("moment_")))
+    elif suite in ("stress_blank","stress_action","stress_window","stress_repeat"):
         rows=list(stress_jobs(root,suite.removeprefix("stress_")))
     elif suite in PERSPECTIVE:
         rows=list(perspectives(root,lab,suite))
@@ -90,7 +93,8 @@ def main():
     parser.add_argument("--batch",required=True)
     parser.add_argument("--suite",choices=["replay","selfie","control","stress_blank",
                                          "stress_action","stress_window","stress_repeat",
-                                         "skin","skin_beta",*PERSPECTIVE],default="replay")
+                                         "skin","skin_beta",*PERSPECTIVE,
+                                         *("moment_"+s for s in MOMENTS)],default="replay")
     parser.add_argument("--compare")
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
