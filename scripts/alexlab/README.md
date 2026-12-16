@@ -170,9 +170,20 @@ Add OW, OF, LM or LPK after OE if available. Rows marked `matched` have the corr
 ~~~sh
 python3 scripts/alexlab/stress_trial.py "${one[@]}" --batch XA --suite blank --stage --dry-run
 python3 scripts/alexlab/stress_trial.py "${one[@]}" --batch XB --suite action --dry-run
+python3 scripts/alexlab/stress_trial.py "${one[@]}" --batch XC --suite window --dry-run
 ~~~
 
 `--stage` copies six checked PNG files into the study input directory, even with `--dry-run`. Use `--use-replays` to allow a local reproduction that still matches its own manifest. XA compares scene only, three steps before Alex and two steps before Alex. XB repeats the three-step opening, adds a target instruction in the last five steps only, then uses it in both phases. The wording combines the desired gesture and setting. These images can expose mistakes. They cannot validate generalisation to previously unseen phone photographs.
+
+XC tests two equal-duration opportunities for the portrait, steps 4–5 and 7–8. Other steps use the unmodified depth and scene path. The control splits the original 4–8 portrait segment into two calls with the same model. It must reproduce XA before interpreting a change. The three jobs use the same noise seed and never start a second noise draw. [IdGlow, section 4.4](https://arxiv.org/abs/2603.00607) compares time windows for a **training loss** on another task. This test changes the inputs at inference. The difference matters. Under [the simple schedule](https://github.com/Comfy-Org/ComfyUI/blob/v0.43.0/comfy/samplers.py) with [Krea 2's shift](https://github.com/Comfy-Org/ComfyUI/blob/v0.43.0/comfy/supported_models.py), the eight approximate noise levels start at 1.000, .957, .905, .840, .760, .655, .513 and .311. Two steps near the end cover a much larger change in noise level.
+
+~~~sh
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch XA --suite stress_blank --out "$lab/one-XA.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch XB --suite stress_action --compare XA --out "$lab/one-XB.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch XC --suite stress_window --compare XA --out "$lab/one-XC.csv"
+~~~
+
+For these synthetic tests the landmark reports keep smile, jaw, blink and squint coefficients separate. Averages across the two sides can conceal a wink. Crops of the same image are a robustness check. Look at the eyes and mouth in the actual frame before interpreting a coefficient.
 
 ## Open New Take
 

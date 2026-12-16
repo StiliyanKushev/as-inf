@@ -52,6 +52,14 @@ def frames(bgr,head):
         yield np.ascontiguousarray(bgr[dy:dy+a,dx:dx+a,::-1])
 
 
+def expression(params):
+    """Keep opening, smile and lid closure distinct. No inference about mood."""
+    def mean(name):
+        return (params[name+"Left"]+params[name+"Right"])/2
+    return (mean("mouthSmile"),params["jawOpen"],params["mouthPucker"],
+            mean("eyeBlink"),mean("eyeSquint"))
+
+
 def opens(model,mp,patch):
     im=mp.Image(image_format=mp.ImageFormat.SRGB,data=patch)
     detection=model.detect(im)
@@ -59,8 +67,7 @@ def opens(model,mp,patch):
         return
     params={e.category_name:e.score for e in detection.face_blendshapes[0]}
     euler,rot=angle(detection.facial_transformation_matrixes[0])
-    smile=(params["mouthSmileLeft"]+params["mouthSmileRight"])*.5
-    return np.array([*euler,smile,params["jawOpen"],params["mouthPucker"]]),rot
+    return np.array([*euler,*expression(params)]),rot
 
 
 def describe(image,locator,model,mp):
@@ -76,10 +83,13 @@ def describe(image,locator,model,mp):
     med=np.median(vals,axis=0)
     closest=np.argmin(np.sum((vals[:,:3]-med[:3])**2,axis=1))
     rotation=candidates[closest][1]
-    result.update(zip(("tilt","turn","roll","smile","jaw","pucker"),map(float,np.round(med,4))))
+    result.update(zip(("tilt","turn","roll","smile","jaw","pucker","blink","squint"),
+                      map(float,np.round(med,4))))
     result["angle_span"]=max(change(a[1],b[1]) for a in candidates for b in candidates)
     result["smile_span"]=round(float(np.ptp(vals[:,3])),4)
     result["jaw_span"]=round(float(np.ptp(vals[:,4])),4)
+    result["blink_span"]=round(float(np.ptp(vals[:,6])),4)
+    result["squint_span"]=round(float(np.ptp(vals[:,7])),4)
     result["status"]="ok"
     return result,rotation
 
@@ -112,7 +122,7 @@ def run(lab,batches,path,models,wanted=WHITELIST):
                     row=dict(**item,**stats)
                     if source is not None and r is not None and source[2] is not None:
                         row["angle_change"]=change(source[2],r)
-                        for name in ("smile","jaw","pucker","tilt","turn","roll"):
+                        for name in ("smile","jaw","pucker","tilt","turn","roll","blink","squint"):
                             row[name+"_change"]=round(stats[name]-source[1][name],4)
                     yield row
 

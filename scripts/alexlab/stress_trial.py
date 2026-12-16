@@ -41,6 +41,10 @@ TASK={
 }
 CONTROLS={"blank":("scene","both3","both2"),"action":("both3","late","joint")}
 SEED=900127
+# All routes start with three scene steps. Each uses the portrait for up
+# to five steps. "early" and "last" are matched for step count and keep
+# the scene-only path active whenever the portrait isn't being used.
+WINDOWS={"continuous":(3,8),"early":(3,5),"last":(6,8)}
 
 
 def stage(lab,root,scene,strict=True):
@@ -80,10 +84,33 @@ def build(scene,label,seed=SEED):
     return g
 
 
+def window(scene,label,seed=SEED):
+    """Test the same number of portrait steps during a single render.
+
+    The opening of the last case is split at step three just as in the early
+    case. The control checks the effect of this extra split on the portrait
+    branch. The first call draws noise exactly once for each condition.
+    """
+    a,b=WINDOWS[label]
+    g=build(scene,"both3",seed)
+    j1,j2=deepcopy(g["721"]),deepcopy(g["36"])
+    split=6 if label=="last" else 5
+    middle=deepcopy(j1 if a>3 else j2)
+    middle["inputs"].update(start_at_step=["3",0],end_at_step=split,
+                            latent_image=["721",0],add_noise="disable",
+                            return_with_leftover_noise="enable")
+    g["108"]=middle
+    end=deepcopy(j1 if b<8 else j2)
+    end["inputs"].update(start_at_step=split,end_at_step=8,add_noise="disable",
+                         return_with_leftover_noise="disable",latent_image=["108",0])
+    g["36"]=end
+    return g
+
+
 def jobs(root,suite,seed=SEED):
     for scene in CASES:
-        for label in CONTROLS[suite]:
-            g=build(scene,label,seed)
+        for label in (WINDOWS if suite=="window" else CONTROLS[suite]):
+            g=(window if suite=="window" else build)(scene,label,seed)
             photo=root/"input"/g["1"]["inputs"]["image"]
             portrait=root/"input"/g["25"]["inputs"]["image"]
             if photo.is_symlink() or not photo.is_file():
@@ -94,6 +121,8 @@ def jobs(root,suite,seed=SEED):
                       reference_steps=g["3"]["inputs"]["reference_steps"],
                       portrait_sha256=sha(portrait) if label!="scene" else None,
                       action=TASK[scene] if label in ("late","joint") else "")
+            if suite=="window":
+                args["portrait_interval"]=list(WINDOWS[label])
             yield f"{scene}-{seed}-{label}",g,stages,args
 
 
@@ -103,7 +132,7 @@ def main():
     parser.add_argument("--lab",type=Path,required=True)
     parser.add_argument("--base-url",default="http://127.0.0.1:18319")
     parser.add_argument("--batch",required=True)
-    parser.add_argument("--suite",choices=CONTROLS,required=True)
+    parser.add_argument("--suite",choices=(*CONTROLS,"window"),required=True)
     parser.add_argument("--cooldown",type=int,default=35)
     parser.add_argument("--stage",action="store_true")
     parser.add_argument("--use-replays",action="store_true",help="Allow locally regenerated lab scene files")

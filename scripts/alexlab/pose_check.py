@@ -110,18 +110,39 @@ def compare(a,b):
 
 
 def inventory(lab,batches):
-    originals={r["scene"]:p for p,r in stages(lab,"A")
-               if r["variant"]=="control" and r["stage"]=="source"}
-    if set(originals)!={"beach","plaza","stairs"}:
-        raise ValueError("Check the original A controls")
+    originals={}
+    study=("XA","XB","XC")
+    if any(b not in study for b in batches):
+        originals={r["scene"]:p for p,r in stages(lab,"A")
+                   if r["variant"]=="control" and r["stage"]=="source"}
+        if set(originals)!={"beach","plaza","stairs"}:
+            raise ValueError("Check the original A controls")
+    generated={}
+    if any(b in study for b in batches):
+        from stress_trial import CASES
+        rev={entry:name for name,entry in CASES.items()}
+        for batch in sorted({b for b,_ in rev}):
+            for path,meta in stages(lab,batch):
+                scene=rev.get((batch,meta["case"]))
+                if scene and meta["stage"]=="scene":
+                    generated[scene]=path
+        if set(generated)!=set(CASES):
+            raise ValueError("Six synthetic inputs required")
     for batch in batches:
         check_name(batch)
+        views=generated if batch in study else originals
         for p,row in stages(lab,batch):
-            if row["stage"]!="scene" or row["scene"] not in originals:
+            if row["stage"]!="scene" or row["scene"] not in views:
                 continue
             if batch=="A" and row["variant"]!="control":
                 continue
-            yield row,originals[row["scene"]],p
+            ref=views[row["scene"]]
+            if batch in study:
+                import json
+                digest=json.loads((p.parent/"result.json").read_text())["params"]["photo_sha256"]
+                if sha(ref)!=digest:
+                    raise ValueError("Changed stress input")
+            yield row,ref,p
 
 
 def run(lab,batches,folder):

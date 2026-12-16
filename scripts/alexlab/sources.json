@@ -3718,5 +3718,53 @@
     "level": "Preregistered behavioural study",
     "finding": "817 US adults evaluated professional headshots with varied origin and labels. Perceived image quality and impressions of the person were separate outcomes. No casual phone snapshots were tested.",
     "test": "Ask about concrete visual faults before disclosing settings, then ask about subject continuity separately. Retain the synthetic provenance."
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.00607",
+    "level": "Research paper",
+    "finding": "IdGlow Table 3 compares training loss over a restricted interval with constant weighting on a different multi-person task. Which interval helps depends on the task.",
+    "test": "Test moving a two-step ReID intervention rather than just extending it. Expose actual Krea noise levels and retain a split-path numerical control."
+  },
+  {
+    "url": "https://arxiv.org/abs/2105.09180",
+    "level": "Dataset and task paper",
+    "finding": "PPR10K's portrait retouching benchmark keeps consistency within a shoot and priority for the human region as distinct objectives. The data are expert retouches.",
+    "test": "Measure local casts on face and background separately. A phone picture should not be graded as a professional edit."
+  },
+  {
+    "url": "https://github.com/alexgar4-afk/Vicii_Influencer_HyperRealism_1.0",
+    "level": "Published workflow",
+    "finding": "A phone-oriented workflow switches between generation with Kromoss and Qwen editing. It offers distinct modern and cheaper camera styles. The repository documentation illustrates the intended look.",
+    "test": "Inspect prompts, weights and exact resampling instead of installing its environment. Treat the two looks as separate hypotheses."
+  },
+  {
+    "url": "https://github.com/alexgar4-afk/Vicii_Influencer_HyperRealism_1.0/blob/main/Vicii_Influencer_Hyperrealism_1.0.json",
+    "level": "Published workflow graph",
+    "finding": "The saved graph uses 50 MOSS steps at CFG 3, 20 Qwen steps at CFG 3 and two independent uploads for Qwen. The phone preset switches prompt strings. The modern one asks for shallow depth and Portrait Mode. The second graph takes its initial latent from the image encoder by default.",
+    "test": "Do not import the whole phone preset when preserving a readable background matters. Check actual node links and latent input rather than treating the two samplers as serial."
+  },
+  {
+    "url": "https://developer.apple.com/videos/play/wwdc2024/10177/?time=1608",
+    "level": "Platform technical session",
+    "finding": "The HDR presentation distinguishes output headroom, tone mapping and compatible SDR bases. How a highlight displays depends on the screen and content.",
+    "test": "Compare ordinary sRGB SDR files on the same display. Treat a captured screenshot as a delivered version, not a reconstruction of the original exposure."
+  },
+  {
+    "url": "https://www.dpreview.com/articles/6780391159/all-apple-iphone-13-and-13-pro-camera-upgrades-explained/",
+    "level": "Photographic technical review",
+    "finding": "DPReview describes the aperture equivalence and shallow optical focus possible on the iPhone 13 Pro without a simulated portrait effect.",
+    "test": "Avoid making all backgrounds uniformly sharp. Compare objects at the same distance and check whether focus is coherent with the reference."
+  },
+  {
+    "url": "https://link.springer.com/article/10.1007/s41095-017-0085-5",
+    "level": "Research article",
+    "finding": "The method models local colour transforms based on corresponding parts of a static scene, with edge-aware propagation where patches do not match.",
+    "test": "When the setting is intentionally different, avoid transferring colours directly at the same coordinates. Test a robust summary per region and report unsupported matches."
+  },
+  {
+    "url": "https://arxiv.cnoctave.top/pdf/2611.19284#page=3",
+    "level": "ISP dataset paper",
+    "finding": "The authors distinguish live view and a still image composed from multiple frames. Both streams are acquired through the same sensor to avoid cross-camera alignment problems.",
+    "test": "Treat a scene photograph and a later frame as different content. Use matched seeds and the same output scale before making claims about exposure differences."
   }
 ]

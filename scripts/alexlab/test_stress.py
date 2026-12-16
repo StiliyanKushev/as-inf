@@ -7,6 +7,29 @@ from stress_trial import CASES,HASH,CONTROLS,TASK,build,stage
 
 
 class Stress(unittest.TestCase):
+    def test_window(self):
+        from stress_trial import WINDOWS,window
+        for scene in CASES:
+            for label,(start,end) in WINDOWS.items():
+                g=window(scene,label)
+                self.assertEqual(g["3"]["inputs"]["reference_steps"],3)
+                self.assertEqual(g["2"]["inputs"]["request"],"")
+                def step(v):
+                    return 3 if v==["3",0] else v
+                trace=[]
+                for i,(previous,key) in enumerate((("15","721"),("721","108"),("108","36"))):
+                    cfg=g[key]["inputs"]
+                    self.assertEqual(cfg["latent_image"],[previous,0])
+                    self.assertEqual(cfg["add_noise"],"disable" if i else "enable")
+                    self.assertEqual(cfg["noise_seed"],["5",0])
+                    self.assertEqual(cfg["return_with_leftover_noise"],"enable" if i<2 else "disable")
+                    self.assertEqual(step(cfg["start_at_step"]),len(trace))
+                    portrait=cfg["model"]==["43",0]
+                    self.assertEqual(cfg["model"],["43" if portrait else "19",0])
+                    self.assertEqual(cfg["positive"],["21" if portrait else "30",0])
+                    trace.extend([portrait]*(step(cfg["end_at_step"])-len(trace)))
+                self.assertEqual(trace,[start<=i<end for i in range(8)])
+
     def test_schedule(self):
         self.assertEqual(set(HASH),set(CASES))
         self.assertEqual(set(TASK),set(CASES))

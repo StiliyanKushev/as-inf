@@ -47,7 +47,10 @@ class Preservation(unittest.TestCase):
         self.assertEqual(full,local)
 
     def test_motion_proxy(self):
-        from motion import angle, change, frames
+        from motion import angle, change, frames, expression
+        params=dict(mouthSmileLeft=.2,mouthSmileRight=.6,jawOpen=.7,mouthPucker=.1,
+                    eyeBlinkLeft=1.,eyeBlinkRight=.9,eyeSquintLeft=.2,eyeSquintRight=.2)
+        np.testing.assert_allclose(expression(params),[.4,.7,.1,.95,.2])
         degrees=np.deg2rad(28.)
         s,c=np.sin(degrees),np.cos(degrees)
         a,b=angle(2*np.array([[c,0,s],[0,1,0],[-s,0,c]]))

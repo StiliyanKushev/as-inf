@@ -89,6 +89,8 @@ CONTRASTS = (
     ("A second composition at different timings", "scene", "XA", "both3", "XA", "both2"),
     ("Describe the action at the end", "scene", "XB", "both3", "XB", "late"),
     ("Describe the action at the start too", "scene", "XB", "late", "XB", "joint"),
+    ("End the portrait instruction before the final steps", "scene", "XC", "continuous", "XC", "early"),
+    ("Move the two portrait steps", "scene", "XC", "early", "XC", "last"),
     ("Hold the portrait back two steps", "scene", "LD", "same2", "LD", "text2"),
     ("Hold the portrait back four steps", "scene", "LD", "text2", "LD", "text4"),
     ("Name a single subject", "scene", "LD", "text2", "LD", "named2"),
