@@ -4060,5 +4060,41 @@
     "level": "Object viewpoint control · different task",
     "finding": "Kumari and colleagues report failures for large changes in focal length, off-centre compositions and multiple objects in Figure 10, including a return to a seen viewpoint.",
     "test": "Record camera angle, subject location and aspect of an off-centre composition separately. Do not equate centring with successful identity transfer."
+  },
+  {
+    "url": "https://arxiv.org/abs/2610.22553",
+    "level": "Comparative preprint · no Krea in this sample",
+    "finding": "A 27-generator audit includes FLUX.2 Klein 9B and uses occupation prompts with a frontal face. Higher average attractiveness ratings than several photo samples persisted without a beauty adjective. Its authors explicitly discuss differences in polish, selection and familiarity.",
+    "test": "A neutral adjective list can still yield idealised appearance. Distinguish whose face and how posed the frame feels from a judgment about attractiveness."
+  },
+  {
+    "url": "https://arxiv.org/abs/2103.01592",
+    "level": "Face verification study · different models",
+    "finding": "An audit of 47 attributes for FaceNet and ArcFace reports performance differences with eyeglasses and expressions. Neither system is the SFace implementation used for the lab diagnostics.",
+    "test": "Avoid ranking a smiling shoulder turn against a neutral bare face by cosine alone. Keep each render with the matching camera request and seed."
+  },
+  {
+    "url": "https://arxiv.org/abs/2403.16760",
+    "level": "Human judgment test · mixed media",
+    "finding": "Section 6.3 uses a self-paced scrolling design to approximate a social feed. The authors report weaker distinctions between media and call the role of the environment a hypothesis.",
+    "test": "A reviewer inspecting crops and a reviewer seeing a feed for a moment answer different questions. Separate both from the blinded preference between two synthetic versions."
+  },
+  {
+    "url": "https://pubmed.ncbi.nlm.nih.gov/41087818/",
+    "level": "Published abstract · faces only",
+    "finding": "The authors describe four experiments with DALL·E and ChatGPT images. Real reference photos or prior familiarity gave observers limited benefit in those face-image tasks.",
+    "test": "This targets face images rather than contextual photographs. Check the original full setting, person and accessories separately before treating it as comparable evidence."
+  },
+  {
+    "url": "https://pubmed.ncbi.nlm.nih.gov/42380456/",
+    "level": "Published abstract · GAN portraits",
+    "finding": "In an experiment with 30 observers and 440 faces the authors report both differences in evoked responses and limited discrimination. Familiarity and aesthetic ratings also differed.",
+    "test": "A statement that someone likes a portrait does not establish a correct camera or a real-photo judgment. Keep the two questions distinct."
+  },
+  {
+    "url": "https://www.mdpi.com/1995-8692/18/6/61",
+    "level": "Eye tracking · small stimulus set",
+    "finding": "The study compares 12 generated and 12 photographic pictures from six categories, then revisits the images to ask why a judgment was made.",
+    "test": "Ask for the immediate reaction before naming equipment or opening the crop. Category and the small number of face examples limit transfer."
   }
 ]
