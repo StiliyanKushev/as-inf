@@ -92,6 +92,7 @@ TITLES={
     "CS":"Candid snapshots · three adapters and a trigger control",
     "SF":"A bakery selfie · asking for the angle or specifying what we can see",
     "LT":"Alex and a written scene · which reference connections change the image?",
+    "LD":"Alex and a written scene · vary the first step that uses the portrait",
     "VX":"One pass · a portrait and a scene at different resolutions",
     "VY":"One pass · the same portrait and scene with depth",
     "RK":"Reproducibility · run the original size sweep in order",

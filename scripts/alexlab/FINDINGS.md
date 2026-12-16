@@ -34,6 +34,23 @@ R repeats the beach edit on three matched seeds at 1024 × 1280. A visible foreg
 
 The [Omni v1](https://huggingface.co/cebeuq/krea-2-omni-v1) comparison OM starts with the generated J2 take. There is no eye-colour instruction. The prompt explicitly asks to keep sunglasses on the beach. The single view, three views, cropped three views and three variations with the recommended photographic adapters all lost the glasses in one seed. Visual inspection and both parsers agree. The short Klein instructions in J5 kept them on that same first render. This implicates the edit stage on this seed. The two pipelines also have different wording and latent sizes, so this alone does not establish a general model advantage.
 
+### Is Krea using the portrait twice?
+
+LT checks the [Earngenix reference latent recommendation](https://www.earngenix.com/tutorials/krea-2-character-consistency-comfyui) for the native Turbo path. The positive encoder saw a neutral synthetic Alex portrait, a request to keep her identity, and a written replacement scene. It never received a second photo. The three scenes are the beach, plaza and stairs. Each ran six ways, once each, at seed 27012026. The [trial](latent_trial.py) used 1088 × 1360, FP8 Turbo, Qwen3-VL 4B FP8 and Wan 2.1, with no adapter or automatic prompt writer. The linked guide also shows a square canvas, a different instruction and a BF16 model option. These results cover the native model path in this build.
+
+| First pass | Observed shape of the result | Median seconds on the lab PC |
+|---|---|---:|
+| 8 steps, CFG 1, vision only | Two foreground women in all three | 32.3 |
+| Add ReferenceLatent | Identical pixels in all three pairs | 32.6 |
+| 12 steps, CFG 2.5, vision only | Two foreground women in all three | 95.9 |
+| Add ReferenceLatent | Identical pixels in all three pairs | 98.4 |
+| 8 steps with explicit index | Rectangular portrait laid over the new image in all three | 53.8 |
+| 8 steps with index and zero time | Visible grid or mosaic in all three | 54.0 |
+
+These are elapsed rendering times including thermal pauses. All 18 jobs ran without node reuse. The six ordinary on/off comparisons produced zero changed RGB samples. [ComfyUI's native implementation](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/ldm/krea2/model.py#L309-L334) has a condition on an active reference method. The default here is unset. Adding the extra connection alone is redundant on this setup. The two forced methods are positive controls for that code path. This observation does not generalise to the edit adapters.
+
+**Why I excluded these frames from identity scoring.** Each duplicate put a large woman in the white T-shirt of the input portrait beside the other woman wearing the requested scene outfit. The size-based face counter reported just one prominent face for every duplicate. The second face was too small relative to the copied portrait. A high face similarity would be misleading. The [manual check](portrait_order.py) instead records the visible failure on all 18 renders and leaves all identity scores blank.
+
 ### A change in the caption can remove the glasses
 
 TB exercises the [New Take](new-take.json) browser export. There are four scenes, three from photographs and a bakery fallback without a photograph or typed request. Each has a first render alone, a local Klein edit and the same edit followed by Z. All 12 ran in the capped process. The three first renders per scene matched pixel for pixel. So did the Klein stage in both finishes. The eight saved composites left 93.5% to 98.2% of the scene outside the edit, with zero changed pixels there. The native canvas is 1088 × 1360. All posting copies are 1080 × 1350.

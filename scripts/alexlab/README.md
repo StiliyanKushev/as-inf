@@ -425,6 +425,15 @@ All tests use TextEncodeQwenImageEditPlus with an image and no VAE input, an emp
 
 ~~~sh
 python3 scripts/alexlab/latent_trial.py --lab "$lab" --root "$lab/local" --batch LT --base-url "$url" --dry-run
+python3 scripts/alexlab/latent_trial.py --lab "$lab" --root "$lab/local" --batch LD --delay --base-url "$url" --dry-run
+~~~
+
+LD tests [a composition idea from rakshazi](https://github.com/rakshazi/krea2-prompting/blob/main/references/reference-images.md) on an adult portrait and one written scene. The author describes two references. This adaptation gives the scene alone one, two or four of the first eight steps and introduces the same face portrait on the next step. It uses two contiguous Euler segments instead of percentages, so both instructions cannot fire on the same boundary. The original seed and noise carry through. Headline comparisons use the same second instruction. `named2` changes the second instruction to identify the subject once by picture number, `same2` keeps the image throughout to check the split itself, and `no_photo` uses words throughout.
+
+Review the one-pass trials at full frame before measuring identity. A copied portrait in a corner can score highly even with another main subject in the scene. The [manual screen](portrait_order.py) needs one local CSV per batch with columns `case,appearance`. Enter one row per case with a mark of `single`, `duplicate`, `overlay`, `grid`, `absent`, `uncertain` or `control`. A single leading figure can have incidental background visitors. Use `control` for the text-only LD and scene-only VX/VY frames. Only a marked single with one large detected face is compared to the six other synthetic Alex pictures. Suppress scores for all others.
+
+~~~sh
+python3 scripts/alexlab/portrait_order.py "$lab" LT "$lab/labels-LT.csv" --reserve "$reserve" --out "$lab/portrait-LT.csv"
 ~~~
 
 ### Two photos in a single visual prompt

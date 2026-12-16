@@ -3022,5 +3022,29 @@
     "level": "Independent paired quantization study",
     "finding": "The notebook compares 12 prompts × 8 seeds on a 4090, reporting .066 LPIPS for INT8 ConvRot and .120 for FP8 at eight steps relative to BF16. Dropping steps increased the measured divergence.",
     "test": "The ordering agrees with the separate Merserk evaluation. The absolute values cannot be pooled without the same prompts, backbone and aggregation. Neither experiment measures phone realism."
+  },
+  {
+    "url": "https://civarchive.com/articles/36655/krea2-character-consistency-in-multi-shot-image-generation",
+    "level": "Long-form practitioner notes",
+    "finding": "The creator separates permanent appearance from scene details, describes the viewpoint with visible clues and warns that referring to a person behind the camera may insert an extra character.",
+    "test": "Compare explicit anatomy and scene geometry with a plain selfie label. Avoid including another viewer unless the request calls for that."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v3hofb/reference_image_for_face_consistency_in_krea_2/",
+    "level": "Mixed community experience",
+    "finding": "Participants disagree about whether general-purpose identity adapters match a separate character closely enough, particularly when pose and the scene differ.",
+    "test": "Measure a specific portrait against separate generated references and retain visual failure cases. Count costume leakage separately."
+  },
+  {
+    "url": "https://github.com/Asukahimi/krea2-pose-tool",
+    "level": "Pose-tool author's negative report",
+    "finding": "A developer describes two opposing arm poses producing visually similar outputs on their Ostris setup. Higher strength was accompanied by noise. They also report missed pose detection with occlusion.",
+    "test": "Use both visible joints and sample counts when testing pose. Do not equate this adapter with depth or reject pose conditioning in general."
+  },
+  {
+    "url": "https://github.com/rakshazi/krea2-prompting/blob/main/references/reference-images.md",
+    "level": "Community developer on composition and prompting",
+    "finding": "The author reports multi-character duplicates and suggests introducing vision after a prompt-only interval. Longer intervals weakened details in a single-reference example. Some duplicates survived the change.",
+    "test": "Test exact first-step counts with fixed Euler sigmas. Test one portrait separately, include a split-schedule control, count duplicated figures, and inspect identity only on single-subject outputs."
   }
 ]

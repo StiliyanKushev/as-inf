@@ -965,6 +965,37 @@ class Trials(unittest.TestCase):
                 else:
                     self.assertNotIn("image2",inputs)
 
+    def test_delay_portrait(self):
+        from latent_trial import delay,make,DELAYS
+        from recipes import ADJACENT
+        for scene in ("plaza","stairs","beach"):
+            vision=make(scene,42,"vision")
+            for label,n in DELAYS.items():
+                g=delay(scene,42,label)
+                api,_=stage_graph(g,"latent",{"scene":["37",0]})
+                self.assertNotIn("33",api)
+                if label=="no_photo":
+                    self.assertNotIn("1",api)
+                    self.assertNotIn("30",api)
+                    self.assertEqual(api["36"]["inputs"]["positive"],["41",0])
+                    continue
+                a,b=(api[k]["inputs"] for k in ("721","36"))
+                self.assertEqual(a["model"],b["model"])
+                self.assertEqual(a["noise_seed"],42)
+                self.assertEqual(a["end_at_step"],n)
+                self.assertEqual(b["start_at_step"],n)
+                self.assertEqual(b["add_noise"],"disable")
+                self.assertEqual(b["positive"],["30",0])
+                if label=="same2":
+                    self.assertEqual(a["positive"],b["positive"])
+                else:
+                    self.assertEqual(a["positive"],["41",0])
+                    self.assertEqual(api["41"]["inputs"]["text"],ADJACENT[scene])
+                if label!="named2":
+                    self.assertEqual(api["30"],vision["30"])
+                else:
+                    self.assertIn("Picture 1",api["30"]["inputs"]["prompt"])
+
     def test_reference_latent_paths(self):
         from latent_trial import make, VARIANTS, METHODS
         for variant in VARIANTS:

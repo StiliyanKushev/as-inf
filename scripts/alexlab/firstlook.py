@@ -50,6 +50,17 @@ CONTRASTS = (
     ("UNPOSED with ancestral sampler", "scene", "UP", "ancestral_off", "UP", "ancestral_on"),
     ("UNPOSED with flow shift", "scene", "UP", "flow6_off", "UP", "flow6_on"),
     ("Early diversity adapter", "scene", "SD", "off", "SD", "early"),
+    ("Add an arm leaving the frame", "scene", "SF", "selfie_plain", "SF", "selfie_arm"),
+    ("Hold the phone low or describe the ceiling", "scene", "SF", "selfie_low", "SF", "selfie_ceiling"),
+    ("Specify the shoulder turn", "scene", "SF", "selfie_turn", "SF", "selfie_twist"),
+    ("Hold the portrait back two steps", "scene", "LD", "same2", "LD", "text2"),
+    ("Hold the portrait back four steps", "scene", "LD", "text2", "LD", "text4"),
+    ("Name a single subject", "scene", "LD", "text2", "LD", "named2"),
+    ("Use a face crop", "scene", "VX", "whole", "VX", "close"),
+    ("Switch the two pictures", "scene", "VX", "close", "VX", "reverse"),
+    ("Add depth to two images", "scene", "VX", "close", "VY", "close"),
+    ("Add depth to both high detail images", "scene", "VX", "finer", "VY", "finer"),
+    ("Add depth at equal detail", "scene", "VX", "equal", "VY", "equal"),
 )
 
 
