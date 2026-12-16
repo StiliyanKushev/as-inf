@@ -4,7 +4,9 @@ These were exploratory tests on a fictional adult persona. Three original scenes
 
 ## Practical starting point
 
-For a reference and an empty request box, start with [Alex One Take](alex-one-take.json) and the [installation and replay guide](README.md#open-alex-one-take). Compare three opening steps against two with the same seed. The graph guides a single Krea render first with the scene, then with the portrait. The plaza test shows the value of inspecting the whole frame. Even when the head and shoulders seem close, a raised hand can move into a pocket.
+For a reference, use [New Take](new-take.json) as the current comparison. In the three shots the reviewer kept coming back to, we held the aligned scene for four of eight steps on the staircase and five on the plaza and beach. Those examples used written scene descriptions. We then applied the identity edit to the new frame and tested the light Z finish separately. Compare the first scene before enabling either finish. The background people can still resemble those in the original, especially on the beach.
+
+The [Alex One Take](alex-one-take.json) [install and replay](README.md#open-alex-one-take) is a working technical experiment. On the new plaza seed the reviewer rejected both the depth-only scene and the same scene with Alex, despite their close pose scores. Even the version without depth was unconvincing. We stopped using depth guidance for the next reference trials. A misplaced hand, a hard shadow and an implausible expression each matter more than a smaller average landmark error.
 
 For a first render you already like, use the separate approach below.
 
@@ -294,6 +296,14 @@ XD repeats the three rows above with seeds 900253 and 900437. Each condition kee
 
 Both timings increased the eyelid closure signal in all three pairs. In the middle row the mouth barely changed. Giving the instruction throughout brought the shoulder turn within three degrees of the input in all three frames. The similarity score to the six other Alex portraits then dropped in every pair, with a median change from .346 to .257. The best setting for copying the turn could make the likeness less recognisable, and the measurement itself is sensitive to pose. The source self-portraits lack sufficient body landmarks for either tracker. Keep them out of body-error statistics. This tests repeatability across different noise with the same three pictures. It gives no success rate on new scenes.
 
+### Can two vision inputs produce a single photograph?
+
+VX adapted [KonokoAz’s character and pose workflow](https://github.com/KonokoAz/ComfyUI-Krea2-Reference/blob/master/workflows/krea2_reference_character_pose.json). We gave the scene ownership of the clothes and the first portrait ownership of the face and hair. The original demonstration gives the character ownership of the clothes. The image is vertical here. We used the vision encoder alone, with its layout split set to zero.
+
+On one seed across three scenes, **0 of 15** dual-reference renders gave a usable single composition. Eight had a large overlay, three a duplicated subject, three a grid or split view, and one lost the scene. The face detector counted just one prominent face in 14 of those failures. It would have scored a pasted version of the portrait. All 15 were excluded from identity comparisons. The three scene-only controls produced one coherent scene apiece, although their poses and wardrobes could change.
+
+The [source documentation](https://github.com/KonokoAz/ComfyUI-Krea2-Reference/blob/master/README.md) specifically warns about collages and suggests giving text a head start. Its optional trained adapter is a separate claim. We could not verify the named file, and the [open thread about where to find it](https://github.com/KonokoAz/ComfyUI-Krea2-Reference/issues/1) points to other edit weights. This test says nothing about a verified copy of that adapter.
+
 ### How long should the portrait stay active?
 
 For XC the request stayed empty. Instead of the usual portrait over the **last five** steps, two versions supplied it only in steps 4–5 or 7–8. The scene image and depth guide filled the other steps. [IdGlow](https://arxiv.org/abs/2603.00607) motivated a timing check, with an important qualification. Their intervention changes training. This one changes which image the model sees during generation.
@@ -399,6 +409,12 @@ At 25%, all six pictures showed a back and a head turned toward the camera. The 
 The three seeds repeat across both settings. A clock becomes a sign at the stop and illegible markings remain around ticket machines. The 25% setting is a useful candidate for a look-back shot, with no universal transition at 50%. This first-step fraction applies to these **prompt-only** tests. It does not specify how closely a scene should resemble an uploaded photograph.
 
 The human reviewer picked two of the nine tram frames for their natural pose. The two were the first row at 0% and the second row at 50%. One shows the shoulder from behind and the other has an arm toward the camera. The reviewer felt they looked like a picture taken by somebody else or a selfie. Both won despite a single instruction for an over-the-shoulder selfie. This is feedback on plausibility, distinct from the tests of maintaining a written pose or resemblance to the other portraits. The viewer had seen the labels.
+
+#### Does it work for low angles in another location?
+
+TW repeated the same three first-step fractions and seeds at a record shop and a parking garage. All 18 frames had a single lead. At the record shop the three estimated pitch angles changed from −29.7°, −19.4°, −18.3° with zero first-step portrait contribution to −2.9°, −10.5°, −3.3° at half. The projected nose position moved down in the face in the same three pairs. A second landmark model agreed on the direction. At half, all three record-shop faces moved closer to the held-out portraits than at either lower setting.
+
+The garage gave a much smaller change. Each zero-to-half pair changed the estimated pitch by at most 1.5°, and the separate landmark check hardly moved. A portrait can affect an unusual view. The effect size depends on the scene. The angles describe head pose relative to the lens. We cannot recover the actual camera height from these measurements.
 
 #### Is everything too sharply focused?
 

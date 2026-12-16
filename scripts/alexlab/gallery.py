@@ -149,6 +149,11 @@ TITLES={
     "ZX":"Z-Image Turbo · specify the contact and viewpoint",
     "ZP":"Z-Image Turbo · match the scene from a depth map",
     "VX":"One pass · a portrait and a scene at different resolutions",
+    "WH":"Sunset pilot · before removing the crowd sentence",
+    "WJ":"Three new photographs · written versus automatic",
+    "WK":"Same scenes · a sentence about moving visitors",
+    "WA":"Aligned opening · portrait or plain text after four or five steps",
+    "WB":"Short instruction · portrait after the aligned opening",
     "VY":"One pass · the same portrait and scene with depth",
     "RK":"Reproducibility · run the original size sweep in order",
     "RL":"Reproducibility · only the full photographs in order",
@@ -189,6 +194,8 @@ def first_view(outputs):
     The full image with that crop woven back in is saved under final. Preserve
     the original comparison stage in groups that test ungraded full frames.
     """
+    if "off" in outputs and "post" in outputs:
+        return "post"
     if "mask" in outputs and "final" in outputs:
         return "final"
     return next((s for s in PRIORITY if s in outputs),next(iter(outputs)))
@@ -196,6 +203,7 @@ def first_view(outputs):
 
 STAGES.update(wan="Wan 2.1",hd="HD VAE",real="Real VAE",fix="Texture Fix")
 STAGES.update(depth="Estimated depth",scaled="Crop for depth")
+STAGES.update(off="Local edit without Z")
 LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "plain":"Scene only","phone":"Phone","objects":"Phone + depth cues",
         "visible_state":"Describe the contact","viewpoint":"Contact and viewpoint",
@@ -244,10 +252,16 @@ LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
 SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
         "boarding","laugh","door","fruit","shoulder","up","selfie","counter","aisle",
         "diner","platform","steps","platformside","crossing","parking","recordstore",
-        "courtyard","marina","cafe"]
+        "courtyard","marina","cafe","sunset","leaves","sofa"]
 
 
 def label(name,batch=None):
+    if batch in ("WH","WJ","WK"):
+        kind={"written":"Written","auto":"Automatic","crowd":"With crowd sentence"}[name[:-1]]
+        return kind+" · "+name[-1]+" scene steps"
+    if batch in ("WA","WB"):
+        tail={"text":"Text", "alex":"Portrait", "pair":"Portrait and scene"}[name[:-1]]
+        return tail+" after step "+name[-1]
     if batch in ("UE","UL","UR","UV","UT"):
         return {"colour":"Photo, depth off","half":"Photo, depth 0.5",
                 "scene":"Photo, depth 1.0","break3":"Same, split at step 3",
@@ -359,7 +373,7 @@ def has_source(row):
         return row["variant"] not in ("all","words")
     if batch in ("RY","RZ","GC","ET","ST","UE","UL","UR","UV","UT"):
         return True
-    if batch in ("VX","VY","RK","RH","RL"):
+    if batch in ("VX","VY","RK","RH","RL","WA","WB"):
         return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"
@@ -500,7 +514,7 @@ def assemble(root,batches,size=350):
             r["label"]="No extra adjustment"
         if r["batch"]=="JS" and r["variant"]=="phone":
             r["label"]="Phone lifts dark areas"
-        if r["batch"]=="JM":
+        if r["batch"] in ("JM","WH","WJ","WK"):
             r["original"]=r["outputs"]["source"]
         elif has_source(r) and r["scene"] in originals:
             r["original"]=originals[r["scene"]]

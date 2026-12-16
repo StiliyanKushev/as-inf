@@ -23,12 +23,15 @@ class FieldNotes(unittest.TestCase):
         items = fixtures()
         chapters = collect([{"batch": "archive"}, *reversed(items)])
         self.assertEqual([x["key"] for x in chapters],
-                         ["take", "camera", "moment", "street", "focus", "hair",
+                         ["near", "take", "camera", "moment", "street", "indoors", "focus", "hair",
                           "depth", "edits", "expression", "decoder", "daylight", "shadow", "ground", "shoes"])
-        self.assertEqual([len(x["groups"]) for x in chapters], [3, 6, 6, 6, 12, 6, 3, 3, 9, 9, 6, 1, 2, 9])
+        self.assertEqual([len(x["groups"]) for x in chapters], [3, 3, 6, 6, 6, 6, 12, 6, 3, 3, 9, 9, 6, 1, 2, 9])
         self.assertEqual([r["stage"] for r in chapters[0]["groups"][1]["items"]],
-                         ["source", "scene", "scene"])
+                         ["source", "scene", "post"])
         named={p["key"]:p for p in chapters}
+        self.assertEqual([r["stage"] for r in named["take"]["groups"][1]["items"]],
+                         ["source", "scene", "scene"])
+        self.assertEqual([g["items"][2]["batch"] for g in named["near"]["groups"]],["J5","SB","JA"])
         self.assertEqual([r["stage"] for r in named["ground"]["groups"][1]["items"]],
                          ["source","post","scene"])
         for g in named["shoes"]["groups"]:
@@ -43,11 +46,11 @@ class FieldNotes(unittest.TestCase):
                              ["scene_digest", "hd_digest", "fix_digest"])
         self.assertEqual(named["edits"]["groups"][2]["items"][2]["path"],
                          "LM/plaza/13042024/small/scene.png")
-        for key in ("moment","hair","focus","daylight"):
+        for key in ("moment","hair","focus","daylight","indoors","street"):
             for group in named[key]["groups"]:
                 self.assertEqual(len({(r["seed"],r["scene"]) for r in group["items"]}),1)
                 self.assertEqual({r["stage"] for r in group["items"]},
-                                 {"scene" if key=="moment" else "post"})
+                                 {"scene" if key in ("moment","indoors","street") else "post"})
         self.assertEqual(named["moment"]["groups"][0]["items"][1]["path"],
                          "OY/bakery/27012026/twist_quarter/scene.png")
         self.assertEqual(named["hair"]["groups"][0]["items"][2]["path"],
@@ -57,7 +60,7 @@ class FieldNotes(unittest.TestCase):
         items = fixtures()
         next(row for row in items if row["batch"] == "VD")["outputs"].pop("hd")
         chapters = collect(items)
-        self.assertEqual(len(chapters), 13)
+        self.assertEqual(len(chapters), 15)
         self.assertNotIn("decoder", [x["key"] for x in chapters])
         with self.assertRaises(ValueError):
             collect([*items, items[0]])

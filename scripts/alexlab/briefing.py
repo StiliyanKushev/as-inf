@@ -23,12 +23,24 @@ def chapter(key,section,title,body,evidence,rows,*,focus=None):
 
 
 def catalogue():
-    yield chapter("take","One Take","A second shot in the same setting",
+    yield chapter("near","References","How close is the new photo?",
+        "Left is your actual reference. In the middle, Krea used it for the first four steps "
+        "on the stairs and five elsewhere. At right, Klein and a light Z pass bring Alex into "
+        "that new frame. All three used written scene descriptions.",
+        "These were the three examples you preferred to the depth trials. Compare the smile on the "
+        "beach, the raised hand in the plaza and the light on the stairs. Several beach visitors "
+        "are still too close to the source. The plaza also has a local shadow adjustment.",
+        [(name,[ref(scene),photo("New frame","J2",scene,SEEDS[0],"text"+steps),
+                photo("With Alex",b,scene,SEEDS[0],v,"post")])
+         for scene,name,steps,b,v in (("beach","Beach","5","J5","step5_short_z33"),
+                                     ("plaza","Plaza","5","SB","guided_edge"),
+                                     ("stairs","Stairs","4","JA","step4_short_z33"))])
+    yield chapter("take","One Take","Can one render keep the original gesture?",
         "Three of eight steps use the photograph and its depth map. The remaining five bring in Alex. "
         "The request was blank. Look for differences in the people, background and camera position.",
         "The new composition keeps the tiled rail and glasses. In the plaza it misses the raised hand "
         "in every two-, three- and four-step test on both seeds. The beach also gains a flag. "
-        "These two outputs per scene illustrate the current workflow.",
+        "You rejected the plaza results. We set this path aside for reference photos.",
         [(name,[ref(scene),*[photo(f"Take {i+1}","RZ",scene,seed,"both3")
                              for i,seed in enumerate(SEEDS[1:])]]) for scene,name in PLACES])
     yield chapter("camera","Viewpoint","The camera moves when Alex enters",
@@ -62,6 +74,16 @@ def catalogue():
           for label,v in (("0%","zero"),("25%","quarter"),("50%","half"))])
          for scene,name in (("platformside","Tram"),("crossing","Street"))
          for i,seed in enumerate((706134,706201,706239))],focus="48% 58%")
+    yield chapter("indoors","Low angles","Does the first step affect a view from below?",
+        "A record shop and a parking garage replace the bakery. All three images in a row use "
+        "the same seed, words and portrait. Only Alex’s contribution to the first step changes.",
+        "At the record shop, all three 50% shots move closer to eye level. The garage gives a much "
+        "smaller change. Look under the chin and at the ceiling. Turning the head also changes "
+        "the apparent angle, so these pictures do not tell us how far the phone moved.",
+        [(name+" · "+str(i+1),[photo(label,"TW",scene,seed,v)
+          for label,v in (("0%","zero"),("25%","quarter"),("50%","half"))])
+         for scene,name in (("recordstore","Records"),("parking","Garage"))
+         for i,seed in enumerate((706134,706201,706239))],focus="50% 40%")
     yield chapter("focus","Focus","How sharp should the street be?",
         "Start with the bright road sign beyond the window. Zoom in and look at the eyelashes "
         "and the bakery rack. The filter estimates distance from the face and changes the same "

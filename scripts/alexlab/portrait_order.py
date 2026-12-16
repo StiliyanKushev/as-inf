@@ -10,6 +10,7 @@ import csv
 from pathlib import Path
 
 from measure import Portrait, ROOT, cv, pixels, read, stages
+from aligned_portrait import VARIANTS as ALIGNED
 from adapter_parts import SCHEDULE, SCENES as TEXT_SCENES
 from bridge_trial import PARTS as BRIDGE, plan
 from one_trial import SKIN, SEED as DETAIL_SEED, SHOTS, PERSPECTIVE, CHANNELS
@@ -35,7 +36,7 @@ SHUTTER={b:tuple(shot+"_"+key for shot in SHOTS for key,_ in PERSPECTIVE[suite])
                          ("OY","fraction"),("OJ","bracket"))}
 SHUTTER.update({b:tuple(shot+"_"+key for shot in SHOTS for key in CHANNELS[suite])
                 for b,suite in (("OC","paths"),("OI","paths_other"))})
-POST=(*STRESS,*STYLE,"OS","MA",*SHUTTER,*STREET,*DAY)
+POST=(*STRESS,*STYLE,"OS","MA",*SHUTTER,*STREET,*DAY,"WA","WB")
 BATCHES=("LT","LD","LN","VX","VY","RI","RX","RY","RZ",*PARTS,*DETAIL,*POST)
 LABELS=("single","duplicate","overlay","grid","absent","uncertain","control")
 EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
@@ -44,6 +45,7 @@ EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
           "RI":set("whole head compact weak fp8 solo".split()),
           "VX":set("photo whole close equal finer reverse".split())}
 EXPECTED["VY"]=EXPECTED["VX"]
+EXPECTED["WA"]=EXPECTED["WB"]=set(ALIGNED)
 EXPECTED["RX"]=set(BRIDGE["written"])
 EXPECTED["RY"]=set(BRIDGE["auto"])
 EXPECTED.update({batch:set(SCHEDULE[group]) for batch,group in PARTS.items()})
@@ -101,6 +103,8 @@ def labels(batch,source):
         raise ValueError("Check missing or repeated observations")
     for case,label in marks.items():
         control=case.split("-",2)[-1] in ("no_photo","photo","repeat","scene")
+        if batch in ("WA","WB"):
+            control=case.split("-",2)[-1].startswith("text")
         if batch in DAY:
             control=case.split("-",2)[-1] in PLAIN
         if batch=="OP" and case.endswith("_text"):

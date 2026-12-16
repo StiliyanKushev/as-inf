@@ -141,6 +141,7 @@ class Trials(unittest.TestCase):
         self.assertEqual(first_view({"scene","final","identity","grade"}),"identity")
         self.assertEqual(first_view({"scene","wan","hd"}),"scene")
         self.assertEqual(first_view({"post","final"}),"final")
+        self.assertEqual(first_view({"scene","identity","post","final","off"}),"post")
 
     def test_ancestral(self):
         for scene in PHRASES:

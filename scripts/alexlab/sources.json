@@ -4492,5 +4492,71 @@
     "level": "Practitioner comparison",
     "finding": "A Z-Image user released control after a short span using separate advanced samplers. A hand and finger lost precision and the author preferred detail elsewhere. No Krea weights were tested.",
     "test": "For Krea hold the Alex switch fixed at the end of step three. Release only the depth path after one or two steps, including controls for the extra sampler boundary."
+  },
+  {
+    "url": "https://github.com/KonokoAz/ComfyUI-Krea2-Reference/blob/master/__init__.py",
+    "level": "Reference encoder implementation",
+    "finding": "The encoder expands numbered prompt roles and appends a character or style clause for inputs that are connected but never explicitly mentioned. Its layout split delivers text alone at first. The optional LoRA is a separate loader.",
+    "test": "VX mentions both images. Check a 0.25 split and compare a manual sampler boundary. Separate the effect of the schedule from that of any adapter."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1xpnh9v/how_can_i_get_exact_pose_control_in_a_krea_2/",
+    "level": "Independent Krea pose problem and replies",
+    "finding": "A user with outfit and background slots reports an ignored pose. Replies distinguish a skeleton passed into an edit encoder from an adapter that injects depth. No working combined example was confirmed.",
+    "test": "Do not assume generic OpenPose nodes work or a depth adapter can interpret a skeleton. Keep a photo-only control."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vvk22p/why_is_it_so_hard_for_klein_to_follow/",
+    "level": "Conflicting reports from Klein users",
+    "finding": "The original example requests wardrobe edits across a character sheet. Replies suggest working on one image before creating the sheet. A Krea and Klein combination is mentioned without a reproducible split.",
+    "test": "Use one person at a time and inspect the first scene before the identity correction. Keep the unedited intermediate file."
+  },
+  {
+    "url": "https://github.com/xducer/comfyui-gg-krea2/blob/main/docs/compose.md",
+    "level": "Krea2 Compose maintainer guide",
+    "finding": "The scene is aligned and the portrait offset. A head mask can limit what the identity contributes. The author describes leakage of colours and clothing, weaker identity with a face-only mask and potential missing or repeated people.",
+    "test": "Try background suppression on the Alex portrait independently of extra reference slots. Distinguish the two edit LoRAs from a plain vision encoder."
+  },
+  {
+    "url": "https://yololab.net/archives/conradlocke-krea2-identity-edit-current-revision-2026",
+    "level": "Independent release walkthrough",
+    "finding": "The author separates reports from reproductions and flags a change in function between the identity and general edit weights. The account recommends keeping the total load of the two adapters modest.",
+    "test": "Use verified V2 names, grounding and placement. Do not treat 1.0 on both as the intended mix."
+  },
+  {
+    "url": "https://github.com/KonokoAz/ComfyUI-Krea2-Reference/issues/1",
+    "level": "Unresolved issue at the encoder repository",
+    "finding": "Users could not locate the named reference v1 adapter. One reply points to different identity and general edit files. That is not evidence that these weights implement the encoder author's training.",
+    "test": "Try the documented zero-shot split. Keep the experiment labelled without the specific v1 LoRA until a file is verified."
+  },
+  {
+    "url": "https://www.runcomfy.com/comfyui-workflows/model-files/krea2_reference_v1.safetensors",
+    "level": "Third party model directory",
+    "finding": "The card lists the filename and suggests the source repository, with no published content hash. It does not resolve the link problem in the issue.",
+    "test": "Never silently substitute another LoRA for this file. Validate downloads against the actual upstream source."
+  },
+  {
+    "url": "https://huggingface.co/conradlocke/krea2-identity-edit/discussions/37",
+    "level": "Direct user report and maintainer answer",
+    "finding": "A V1.2 user reduced grounding resolution and reference boost early, then made a separate pass for likeness to avoid extra subjects. The maintainer says the training did not aim to combine multiple views into one image.",
+    "test": "Test the levers independently on V2. The report concerns multiple views, a different condition from duplicating one subject on an empty beach."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vb2n3f/krea2_lora_creation_that_doesnt_bleed_so_badly/",
+    "level": "Independent Krea LoRA training discussion",
+    "finding": "The author saw a face or brand characteristic carry to other people or objects at different checkpoints. Training regularisation suggestions in the replies have no controlled comparison.",
+    "test": "Check incidental people, shirts and repeated motifs even when the main face is correct. Keep this failure separate from two images literally attached."
+  },
+  {
+    "url": "https://ai-shogun.com/comfyui-int8-krea2-identity-edit/",
+    "level": "Third-party Krea Identity walkthrough",
+    "finding": "The author recommends varying grounding resolution before increasing steps, explaining that a small input weakens local detail and composition constraints. Their precision and model stack differ.",
+    "test": "Measure how many people, objects and details remain when changing just the vision size with the same latent source. Check whether retention changes track the suggestion."
+  },
+  {
+    "url": "https://blog.sogni.ai/blogs/krea-2-identity-edit/",
+    "level": "Vendor tutorial",
+    "finding": "The example chains a wardrobe edit and pose change. Broad promises of holding the rest of the picture exactly are not backed by a per-pixel comparison.",
+    "test": "Save each intermediate. Evaluate head and non-head areas separately, including warm light across the face and the colour of the clothing."
   }
 ]

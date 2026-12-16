@@ -848,6 +848,28 @@ python3 scripts/alexlab/dual_view.py --lab "$lab" --root "$lab/local" --batch VX
 python3 scripts/alexlab/dual_view.py --lab "$lab" --root "$lab/local" --batch VY --depth --base-url "$url" --dry-run
 ~~~
 
+### Does the reference recipe work on three new photos?
+
+The [independent scenes](reference_holdout.py) use three other photographs from earlier project workflows. Use local files that you are allowed to edit. The private images do not go into the repository. Place a sunset beach, a seat beside red leaves and a seated indoor shot in the ComfyUI input folder under the names `alexlab_check_sunset.png`, `alexlab_check_leaves.png` and `alexlab_check_sofa.png`. Use a 4∶5 crop. For the unusually tall sofa reference, the rectangle occupies the top 83.2% before the centre crop. The source checksums go into each local record. Use the New Take installation on ComfyUI 0.43.
+
+~~~sh
+python3 scripts/alexlab/reference_holdout.py --lab "$lab" --root "$lab/local" --batch WJ --base-url "$url" --dry-run
+python3 scripts/alexlab/reference_holdout.py --lab "$lab" --root "$lab/local" --batch WK --base-url "$url" --modes written --visitors --dry-run
+~~~
+
+Compare four or five aligned steps out of eight, with either a handwritten description or no request and both automatic descriptions. WK adds a sentence asking other visitors to move to the handwritten trials. Check whether it creates extra people in an empty scene. The graph saves the exact source crop, new Krea frame, raw Klein and Z passes, local edit without Z, composite with Z and posting copy. Both composites use the generated scene as their base. There is no depth map or shadow adjustment. Fixing three switch links in these API runs avoids repeated model passes during lazy evaluation with caching disabled. The original switch-based WH pilot used the extra sentence and a single sunset trial.
+
+### Can a portrait take over after aligned scene steps?
+
+[The aligned portrait trial](aligned_portrait.py) joins the original aligned General Edit V2 opening to the [ReID](https://huggingface.co/yijunwang2/krea2-reid) portrait in one eight-step render. Keep the 1024 × 1280 resolution and FP8 encoder for the J2 control. Compare the plain text tail, portrait plus text and the same portrait plus the scene in the vision encoder. Only the portrait enters the reference latent in the last two. The same image VAE decodes once at the end. The control file is a small enlargement to 1080 × 1350.
+
+~~~sh
+python3 scripts/alexlab/aligned_portrait.py --lab "$lab" --root "$lab/local" --batch WA --base-url "$url" --suite written --dry-run
+python3 scripts/alexlab/aligned_portrait.py --lab "$lab" --root "$lab/local" --batch WB --base-url "$url" --suite short --dry-run
+~~~
+
+The written trials have the J2 scene descriptions. The short trials supply the same brief instruction to the three scenes in the opening. The Alex-only and Alex-plus-scene instructions then differ in how they identify the inputs, so use the written trials to isolate the extra scene image.
+
 ### Can coarse colour survive a new take?
 
 CN and CO adapt [Colorful-Noise](https://arxiv.org/abs/2605.00548) to Krea Turbo. [The released implementation](https://github.com/Nadavc220/colorful_noise/blob/main/utils.py) uses a radial percentile and SDXL. Here the VAE guide goes through Krea's own Wan latent normalization. The [noise node](../../custom_nodes/as_inf_scene_lock/colour_noise.py) selects whole rings of spatial frequencies from the true FFT bins, maintaining conjugate symmetry even on an even-size grid. It runs once at initialization, on CPU, across the 16 channels. The same 4∶5 photograph also stays in the vision encoder. CN keeps depth on all eight steps. CO leaves it off.

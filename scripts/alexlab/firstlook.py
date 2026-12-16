@@ -178,6 +178,16 @@ CONTRASTS = (
     ("Use a face crop", "scene", "VX", "whole", "VX", "close"),
     ("Switch the two pictures", "scene", "VX", "close", "VX", "reverse"),
     ("Add depth to two images", "scene", "VX", "close", "VY", "close"),
+    *((title+" · "+label, "post","WJ",a,"WJ",b) for title,label,a,b in (
+        ("Four or five scene steps","written","written4","written5"),
+        ("Four or five scene steps","automatic","auto4","auto5"),
+        ("Written or automatic","four steps","written4","auto4"),
+        ("Written or automatic","five steps","written5","auto5"))),
+    *(("Does the visitor sentence help?", "scene", "WJ",f"written{n}","WK",f"crowd{n}") for n in (4,5)),
+    *((f"Portrait alone or both images after step {n}", "post",b,f"alex{n}",b,f"pair{n}")
+      for b in ("WA","WB") for n in (4,5)),
+    *((f"Four or five aligned steps · {v}", "post",b,v+"4",b,v+"5")
+      for b in ("WA","WB") for v in ("alex","pair")),
     ("Add depth to both high detail images", "scene", "VX", "finer", "VY", "finer"),
     ("Add depth at equal detail", "scene", "VX", "equal", "VY", "equal"),
 )

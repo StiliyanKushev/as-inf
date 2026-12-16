@@ -23,6 +23,8 @@ class Ordering(unittest.TestCase):
                                                       "twist_bare","ceiling_patch","twist_patch")
                     if batch=="UE" and case.split("-",2)[-1] in ("colour","half","break3"):
                         control=True
+                    if batch in ("WA","WB") and case.endswith(("-text4","-text5")):
+                        control=True
                     rows.append(case+(",control" if control else ",uncertain"))
                 src.write_text("\n".join(rows))
                 self.assertEqual(len(p.labels(batch,src)),18)
@@ -32,7 +34,9 @@ class Ordering(unittest.TestCase):
                     src.write_text("\n".join(bad))
                     with self.assertRaises(ValueError):
                         p.labels(batch,src)
-                if batch in ("LD","VX","VY","RY","XA","OP","OI","OQ","UE"):
+                if batch in ("WA","WB"):
+                    self.assertEqual(sum(r.endswith(",control") for r in rows),6)
+                elif batch in ("LD","VX","VY","RY","XA","OP","OI","OQ","UE"):
                     self.assertEqual(sum(r.endswith(",control") for r in rows),
                                      {"OI":12,"OP":6,"XA":6,"OQ":6,"UE":12}.get(batch,3))
                     src.write_text("\n".join(rows).replace(",control",",single"))
