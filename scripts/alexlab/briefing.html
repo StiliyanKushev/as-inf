@@ -16,7 +16,16 @@ header b{font-size:13px;font-weight:840;letter-spacing:.16em}
 header .dot{height:11px;width:11px;border-radius:100%;background:var(--accent)}
 a{color:inherit;text-underline-offset:.2em;text-decoration-color:#8f998d}
 a:hover{text-decoration-color:var(--ink)}
-nav{gap:7px;padding:17px 0}
+nav{gap:7px;padding:10px 0 15px}
+.indexbar{display:flex;align-items:center;gap:8px;margin:14px var(--sp) 20px}
+.indexbar select,.indexbar a,.indexbar button{font:500 14px/1.35 system-ui;color:inherit;min-height:39px;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:7px 12px;text-decoration:none}
+.indexbar select{width:min(37rem,60%);text-overflow:ellipsis;cursor:pointer}
+.indexbar a{display:grid;place-items:center;min-width:40px}
+.indexbar button{cursor:pointer;margin-left:auto}
+.indexbar button[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+.indexbar button:hover,.indexbar a:hover,.indexbar select:hover{border-color:var(--deep)}
+nav[hidden]{display:none}
+select:focus-visible{outline:3px solid #c36d49;outline-offset:3px}
 nav button,.tools button,.steps a{padding:9px 13px;border:1px solid var(--line);border-radius:5px;color:inherit;background:var(--paper);font:500 14px/1.25 system-ui,sans-serif;cursor:pointer;min-height:38px;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:3px solid #c36d49;outline-offset:3px}
 nav button:hover,.tools button:hover,.steps a:hover{border-color:var(--deep)}
@@ -71,6 +80,9 @@ input[type=range]{width:100%;margin:12px 0 4px;accent-color:var(--deep);cursor:e
   .steps span{order:2;width:100%}
 }
 @media(max-width:630px){
+  .indexbar{gap:5px;margin:10px var(--sp) 13px}
+  .indexbar button{font-size:13px;padding:7px 9px}
+  .indexbar select{width:0;min-width:0;flex:1;padding-left:9px}
   header{font-size:13px;gap:10px;padding:14px 0}
   header div{gap:9px}
   .tools{margin-top:13px}
@@ -86,7 +98,13 @@ input[type=range]{width:100%;margin:12px 0 4px;accent-color:var(--deep);cursor:e
 <body>
 <header><div><span class="dot"></span><b>ALEX LAB</b> Field notes</div>
 <div><a href="index.html">All photographs</a><a href="first-look.html">Blind review</a><a id="library" href="library/index.html">Sources</a></div></header>
-<nav aria-label="Research questions"></nav>
+<div class="indexbar">
+<a id="earlier" aria-label="Previous question">←</a>
+<select id="chapters" aria-label="Jump to a question"></select>
+<a id="later" aria-label="Next question">→</a>
+<button id="browse" aria-controls="questions" aria-expanded="false">Topics</button>
+</div>
+<nav id="questions" aria-label="Research questions" hidden></nav>
 <main>
 <section class="intro">
 <div><span class="kicker" id="topic"></span><h1 id="question" aria-live="polite"></h1></div>
@@ -110,6 +128,21 @@ const el=(tag,txt,cls)=>{let o=document.createElement(tag);if(txt!==undefined)o.
 const q=id=>document.getElementById(id)
 let page,group,mode=0,pair=0;
 const nav=document.querySelector("nav"),stage=q("display")
+const contents=q("chapters"),browse=q("browse")
+contents.replaceChildren(...pages.map((s,i)=>new Option(String(i+1).padStart(2,"0")+"  ·  "+s.title,s.key)))
+function menu(open){
+ nav.hidden=!open;browse.setAttribute("aria-expanded",String(open))
+}
+browse.onclick=()=>menu(nav.hidden)
+function go(key){
+ menu(false)
+ if(nav.contains(document.activeElement))browse.focus()
+ location.hash=key+"-0"
+}
+contents.onchange=()=>go(contents.value)
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&!nav.hidden){menu(false);browse.focus()}
+})
 function control(name,active,handler,navitem=false){
  const e=el("button",name);e.type="button";
  if(navitem){if(active)e.setAttribute("aria-current","page")}else e.setAttribute("aria-pressed",String(active))
@@ -159,7 +192,8 @@ function render(){
  const p=pages[page],items=p.groups[group].items;
  q("topic").textContent=String(page+1).padStart(2,"0")+" / "+String(pages.length).padStart(2,"0")+"   ·   "+p.section
  q("lead").textContent=p.body;q("question").textContent=p.title;q("evidence").textContent=p.evidence
- replace(nav,pages.map((s,i)=>control(s.section,i===page,()=>{location.hash=s.key+"-0"},true)))
+ contents.value=p.key
+ replace(nav,pages.map((s,i)=>control(s.section,i===page,()=>go(s.key),true)))
  replace(q("sets"),p.groups.map((s,i)=>control(s.title,i===group,()=>{location.hash=p.key+"-"+i})))
  replace(q("modes"),["Side by side","Zoom","Slider"].map((s,i)=>control(s,i===mode,()=>{mode=i;render()})))
  q("which").hidden=mode!==2||items.length<=2
@@ -173,12 +207,13 @@ function render(){
  const delta=n=>pages[(page+n+pages.length)%pages.length]
  for(const [id,n] of [["prev",-1],["next",1]]){
    const s=delta(n),a=q(id);a.href="#"+s.key+"-0";a.textContent=(n<0?"← ":"")+s.section+(n>0?" →":"")
+   const step=q(n<0?"earlier":"later");step.href=a.href;step.title=s.title;step.setAttribute("aria-label",a.textContent)
  }
 }
 function select(){
  const bits=location.hash.slice(1).split("-"),i=pages.findIndex(p=>p.key===bits[0])
  const idx=Math.max(0,i),j=Number(bits[1]),turn=page!==idx;
- if(turn){mode=0;window.scrollTo(0,0)}
+ if(turn){mode=0;menu(false);window.scrollTo(0,0)}
  page=idx;group=Number.isInteger(j)&&j>=0&&j<pages[page].groups.length?j:0;pair=0;render()
 }
 if(!d.library)q("library").remove()
