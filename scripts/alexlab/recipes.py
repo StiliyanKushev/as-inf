@@ -699,7 +699,7 @@ MOMENTS={
 }
 
 
-def selfie(template,old,scene,seed):
+def camera_words(scene):
     """Translate a camera concept to evidence visible in the frame.
 
     Fixed bakery, source-free, one adult. Compare paired low, eye-level and
@@ -723,7 +723,12 @@ def selfie(template,old,scene,seed):
                         "in the foreground. Her head turns back towards the lens."),
     ):
         prompt=f"Head and shoulders. {shot} {person} {place}"
-        yield scene_only(label, txt(template,scene,seed,prompt=prompt))
+        yield label,prompt
+
+
+def selfie(template,old,scene,seed):
+    for label,prompt in camera_words(scene):
+        yield scene_only(label,txt(template,scene,seed,prompt=prompt))
 
 
 def unposed(template,old,scene,seed):

@@ -654,6 +654,23 @@ These are different people, rooms, phones, photographer choices and exposures. T
 
 Do not use these as target exposure or blur settings. A tightly framed selfie, a professional headshot and a full-length travel photograph occupy different parts of these measurements. In particular, none of the six plaza shots from the single-portrait RI trial belong to this width group. Use [the measurement procedure](README.md#compare-face-lighting-to-everyday-phone-portraits) and compare camera use as well as subject size.
 
+### When a selfie includes the wrong camera
+
+SF tested six descriptions of one bakery on three preselected seeds. A [community camera-angle comparison](https://www.reddit.com/r/StableDiffusion/comments/1pb02yu/camera_angles_comparison_zimage_turbo_vs_flux1/) and [Photoshoot examples](https://github.com/phareworks/ComfyUI-Photoshoot/blob/main/docs/GUIDE.md) motivated separating a named view from the evidence that would actually be visible. In a separate [reader discussion](https://www.reddit.com/r/RealOrAI/comments/1pack92/guess_is_this_a_real_photo/) people spotted a camera in the hand as well as an outstretched arm in an image meant to be a selfie. We explicitly looked for that kind of optical contradiction.
+
+| Request | Visible result across the three SF seeds | Extra cost |
+|---|---|---|
+| Eye-level selfie | Tight face and shoulders, no obvious forearm leaving the frame in 3/3 | Could pass for a picture taken by someone else |
+| Add forearm widening and exiting bottom left | Arm leads to the viewer in 3/3 | Two faces too close to the edge for our full measurement |
+| Low angle, phone held below chin | Phone body visible below chin in 3/3 | The camera position becomes ambiguous |
+| Low angle, underside of chin and ceiling lights | Upward view and ceiling without a phone in 3/3 | Smile changes |
+| Over the shoulder | Chest still facing the camera in 3/3 | Some head turn without a body turn |
+| Back visible, shoulder in foreground, head turned back | Visible back and shoulder in 3/3 | No obvious outstretched arm, weaker smile |
+
+Median estimated head pitch was −17° for both low-angle descriptions. Describing the visible surfaces preserved a similar pitch while removing the unwanted phone. Describing a body turn raised median absolute head turn from 24° to 46°. A shoulder turn still does not establish who held the camera. The board text is often nonsense. See `SF-27012026.jpg`, `SF-13042024.jpg` and `SF-31102025.jpg` for every frame. This uses plain Turbo with the FP8 text encoder.
+
+On the ten SF faces in the same 300–499 pixel width bin, SegFormer gives median overall local contrast .172, inner fine contrast .060 and a background edge width of 3.49. The fine value is below the .088 front phone median, close to the bottom quartile (.062). These numbers depend on lighting, age, makeup and phone processing. Matching them by adding grain or sharpened skin would need a separate comparison. They cannot establish photographic realism.
+
 ### Smooth patches indoors and outdoors
 
 [Residual measurements](residuals.py) retain at least ten qualifying patches per image on 18 of 21 iPhone files. Three had too little flat area. The ISO split was explored after viewing the results. All 21 phone files recorded no flash, even in the stairwells. The 1080-wide camera crop and the Krea frames were resized using the same operation. The camera images usually began larger, with varied software processing, and often had prior JPEG encoding. The categories are approximate.

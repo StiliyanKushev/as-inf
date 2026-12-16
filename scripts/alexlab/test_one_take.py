@@ -1,0 +1,125 @@
+"""Exercise One Take without importing ComfyUI or requiring a GPU."""
+import json
+from pathlib import Path
+import unittest
+
+import bridge_trial
+from custom_nodes.as_inf_scene_lock import NODE_CLASS_MAPPINGS
+from custom_nodes.as_inf_scene_lock.brief import FALLBACK
+from experiment import SCENES
+import one_take
+from one_trial import checked_export
+from recipes import VISION_BRIEF
+from runner import graph_from_ui
+
+HERE=Path(__file__).parent
+
+
+class OneTake(unittest.TestCase):
+    def test_prompts(self):
+        h=NODE_CLASS_MAPPINGS["ASInfHandoff"]()
+        self.assertEqual(h.compose(True,"  \t"),(VISION_BRIEF,bridge_trial.JOINT))
+        for t in h.compose(False," "):
+            self.assertIn(FALLBACK,t)
+        for t in h.compose(True,"Sleeves and dress are red."):
+            self.assertIn("Sleeves and dress are red.",t)
+            self.assertNotIn("the clothes",t)
+            self.assertNotIn("accessories",t)
+        for t in h.compose(False,"A crowded train."):
+            self.assertIn("A crowded train.",t)
+            self.assertNotIn("Picture 2",t)
+
+    def test_path(self):
+        g=one_take.graph()
+        def inp(k):
+            return g[str(k)]["inputs"]
+        def pick(active,alex):
+            n=inp(37)["samples"][0]
+            while g[n]["class_type"]=="ComfySwitchNode":
+                key=tuple(inp(n)["switch"])
+                yes={("1",2):active,("4",0):alex}[key]
+                n=inp(n)["on_true" if yes else "on_false"][0]
+            return n
+        self.assertEqual([pick(p,a) for p in (False,True) for a in (False,True)],
+                         ["53","56","50","36"])
+        self.assertTrue(all(inp(k)["seed"]==["5",0] for k in (50,53,56)))
+        self.assertEqual(inp(721)["noise_seed"],inp(36)["noise_seed"])
+        self.assertEqual(inp(721)["end_at_step"],inp(36)["start_at_step"])
+        self.assertEqual(inp(36)["latent_image"],["721",0])
+        self.assertEqual(inp(36)["add_noise"],"disable")
+        self.assertEqual(inp(721)["return_with_leftover_noise"],"enable")
+        self.assertEqual(inp(34)["image2"],["1",0])
+        self.assertNotIn("vae",inp(34))
+        self.assertEqual(inp(44)["pixels"],inp(34)["image1"])
+        self.assertEqual(inp(54)["image1"],inp(34)["image1"])
+        self.assertNotIn("image2",inp(54))
+        self.assertEqual(inp(54)["vae"],["12",0])
+        self.assertEqual(inp(66)["image_a"],inp(63)["images"])
+        self.assertEqual(inp(62)["image"],inp(61)["images"])
+        self.assertEqual((inp(62)["width"],inp(62)["height"]),(1080,1350))
+
+    def test_saved_copy(self):
+        spec=json.loads((HERE/"one_take_nodes.json").read_text())
+        for cmp in (False,True):
+            g=one_take.graph(comparer=cmp)
+            ui=one_take.workflow(g,spec)
+            if cmp:
+                saved=json.loads((HERE/"alex-one-take.json").read_text())
+                self.assertEqual(saved,ui)
+            self.assertEqual(graph_from_ui(ui),g)
+            self.assertEqual("66" in g,cmp)
+            for i,n in enumerate(ui["nodes"]):
+                x,y=n["pos"]
+                w,h=n["size"]
+                for other in ui["nodes"][i+1:]:
+                    a,b=other["pos"]
+                    c,d=other["size"]
+                    self.assertTrue(x+w<=a or a+c<=x or y+h+28<=b or b+d+28<=y)
+
+    def test_replay(self):
+        g=one_take.graph(image=SCENES["stairs"])
+        self.assertEqual(g,checked_export(g,"stairs"))
+        g["1"]["inputs"]["crop_x"]=0.3
+        with self.assertRaises(ValueError):
+            checked_export(g,"stairs")
+        g=one_take.graph()
+        g["30"]["inputs"]["prompt"]="unverified"
+        with self.assertRaises(ValueError):
+            checked_export(g,"generic")
+        for kwargs in ({"steps":8},{"steps":2.5},{"width":800},{"seed":-1},{"use_alex":1}):
+            with self.assertRaises(ValueError):
+                one_take.graph(**kwargs)
+
+    def test_isolate_timing_and_words(self):
+        from scene_detail import GROUPS,change
+        from one_trial import SEED
+        from edit_target import REQUEST
+        g=one_take.graph(image=SCENES["stairs"])
+        for experiment,labels in GROUPS.items():
+            self.assertEqual(len(set(labels)),6)
+            for label in labels:
+                job=change(g,"stairs",experiment,label)
+                self.assertEqual(job["5"]["inputs"]["value"],SEED)
+                for k in ("14","16","17","19","28","36","43","44","45","721"):
+                    self.assertEqual(g[k],job[k])
+                with_second="image2" in job["34"]["inputs"]
+                self.assertEqual(with_second,label!="first_only")
+                if label in ("full","late"):
+                    self.assertEqual(job["30"]["inputs"]["grounding_px"],1145)
+                if label=="full":
+                    self.assertEqual(job,one_take.graph(image=SCENES["stairs"],seed=SEED,
+                        request="" if experiment=="hair" else REQUEST["stairs"]))
+                if label in ("late","small"):
+                    self.assertEqual(job["107"]["inputs"]["height"],256)
+                    self.assertEqual(job["34"]["inputs"]["image2"],["107",0])
+        self.assertEqual(g["5"]["inputs"]["value"],27012026)
+        with self.assertRaises(ValueError):
+            change(g,"stairs","words","early")
+
+    def test_selfie_recipe(self):
+        from recipes import camera_words
+        words=dict(camera_words("bakery"))
+        self.assertEqual(len(words),6)
+        self.assertTrue(all("teal sweater" in s for s in words.values()))
+        self.assertIn("phone",words["selfie_low"])
+        self.assertNotIn("phone",words["selfie_ceiling"])

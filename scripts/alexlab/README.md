@@ -76,6 +76,46 @@ The default location is /workspace/ComfyUI/output/AlexLab-2026-12-14. The runner
 
 The six paths in klein.py are standalone native FLUX.2 Klein tests. Copy the source and first-pass stages of the A control as alexlab_source_SCENE_SEED.png and alexlab_scene_SCENE_SEED.png respectively. Use the actual scene name and decimal seed. The local server default for this script is 127.0.0.1 port 18319. Use --only to select individual cases, and check the trained adapter against staging.py before running the trained variant.
 
+## Open Alex One Take
+
+The [One Take workflow](alex-one-take.json) creates a single native frame with Krea 2 Turbo. It is an alternative to [New Take](new-take.json) and uses the experiments [RY and RZ](FINDINGS.md#two-fresh-seeds-and-the-cost-of-waiting). Leave saved production graphs alone. Use a fresh tab in the classic canvas. The top panel is the operator view.
+
+1. Select the inspiration picture, adjust the 4∶5 crop and leave the request empty for another take. To request a specific change, describe the desired result in the box. A request replaces the instruction to keep clothing and accessories. The scene image may still dominate the text.
+2. With None selected, describe the complete scene instead. If both fields are empty you get a bakery example. Turn off **Use Alex** for a control. Select a 1024 × 1024 portrait with the face near the centre, such as the supplied front portrait.
+3. Keep the same seed while comparing. **Scene steps** only matters with both a picture and Alex. Three of eight steps use depth and the scene picture. The remaining five continue the same latent with the portrait, a second view of the scene in the vision encoder and the ReID adapter. Only the portrait supplies reference latents. Two can help when dark hair persists. Four sometimes restores camera angle and background details, but also more of the original appearance.
+4. The comparison shows the post against the selected scene crop, or the post alone when there is no crop. The native PNG goes to `AlexOneTake/native` at 1088 × 1360 by default. The posting copy goes to `AlexOneTake/post` at 1080 × 1350. Choose the native file when inspecting surface texture. The 1024-wide option enlarges slightly for posting.
+
+### One Take dependencies
+
+Use the two [project nodes](../../custom_nodes) and the [depth plugin](https://github.com/facok/comfyui-krea2-controlnet/tree/79ebfd3bd80d2180b334dd7ce57f3c9ddaa0848f), [Krea2 Edit](https://github.com/lbouaraba/comfyui-krea2edit) 2.0.0, [Ostris Edit](https://github.com/ostris/ComfyUI-Krea2-Ostris-Edit) and [rgthree](https://github.com/rgthree/rgthree-comfy). The graph uses the [ReID adapter](https://huggingface.co/yijunwang2/krea2-reid) and [Patil depth adapter](https://huggingface.co/Patil/Krea-2-depth-controlnet) on separate model branches. Use the Qwen3 VL **4B BF16** text encoder with vision weights. The local depth node runs [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf) on the CPU with Transformers. The pinned small model and two JSON files must live under the actual ComfyUI models directory in `alexlab/dpt`. No caption generation, external API, person-specific LoRA, second render, sharpening, grade or background blur filter is used here.
+
+~~~sh
+# Set COMFY to the intended ComfyUI checkout. Use the environment that runs it.
+python3 scripts/alexlab/assets.py --models "$COMFY/models" turbo krea_text_bf16 krea_vae reid depth_krea dav2 dav2_cfg dav2_pp
+cp -n assets/persona_refs/persona_front_neutral.png "$COMFY/input/"
+python3 scripts/alexlab/one_take.py --schema scripts/alexlab/one_take_nodes.json --no-comparer --out /tmp/one-take-plain.json
+~~~
+
+The last command builds an optional version with the posting node in place of the comparison. The normal workflow is already checked in. Rebuild it with the same command minus `--no-comparer`. Use `--server "$url"` instead of `--schema` to validate against a running local catalogue. The research runs used ComfyUI 0.43 with node caching disabled. Initial study and known limitations are in [Findings](FINDINGS.md).
+
+### Recheck the One Take interface
+
+Use the isolated local ComfyUI server with `--cache-none` for the experiment. Import `alex-one-take.json`, keep its controls at their saved values and export the API graph from a fresh tab for each of the three named lab scenes and for None. Use `alexlab_beach.png`, `alexlab_plaza.png`, `alexlab_stairs.png` and the empty selector respectively. Save the output mapping from `app.graphToPrompt()` under `$lab/meta/export-one-{beach,plaza,stairs,generic}.json`. The trials reject an unrelated graph and keep the exported crop. The bounded runner replaces the save and preview outputs for file verification.
+
+~~~sh
+one=(--root "$lab/local" --lab "$lab")
+python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OU --cooldown 35 --dry-run
+python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OS --suite selfie --cooldown 35 --dry-run
+python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OT --suite control --cooldown 35 --dry-run
+python3 scripts/alexlab/scene_detail.py "${one[@]}" --batch OE --suite resolution --dry-run
+python3 scripts/alexlab/scene_detail.py "${one[@]}" --batch OH --suite hair --dry-run
+python3 scripts/alexlab/scene_detail.py "${one[@]}" --batch OW --suite words --dry-run
+~~~
+
+Remove `--dry-run` to submit **one** batch to the local foreground server. After OU use `python3 scripts/alexlab/check_one.py "${one[@]}" --batch OU --compare RZ --out "$lab/one-OU.csv"`. Omit the comparison argument unless the matching earlier trial is available. The pixel audit also needs the three independently prepared depth maps from the DP procedure. Use `--suite selfie` for OS and `--suite control` for OT. These use the same bakery words as SF, changing the text encoder to BF16. OS adds the Alex picture and a short instruction identifying its role.
+
+In OE and OH the 2 × 2 comparison varies only the information in the two scene pictures. The early path sees up to 1145 or 256 pixels on the long side. Later, the other encoder already limits area to 384² at input. A second 256-pixel cap reduces this further. Depth, portrait, timing and seed stay fixed. A 128-pixel control tests more reduction in OE. The final diagnostic that drops the late scene picture also changes the wording to avoid a dangling picture number. OH holds the request empty and includes two more explicit hair instructions. OW tests instructions for the foreground garment or visible eyes. None of these experiments changes the saved defaults.
+
 ## Open New Take
 
 The [separate research graph](new-take.json) has a 4∶5 photo crop, a request box, two seeds, a first-take preview, two optional finishing steps and an image comparison. It is an experiment on ComfyUI 0.43.0. It has no dependency on Ollama. The earlier saved workflow is unchanged.
