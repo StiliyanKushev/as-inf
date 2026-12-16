@@ -34,7 +34,7 @@ class Ordering(unittest.TestCase):
                         p.labels(batch,src)
                 else:
                     self.assertFalse(any(r.endswith(",control") for r in rows))
-                if batch in p.STRESS:
+                if batch in p.STRESS and "boarding" in p.scenes(batch):
                     src.write_text("\n".join(x.replace(",uncertain",",single")
                                     if x.startswith("boarding-") else x for x in rows))
                     with self.assertRaises(ValueError):

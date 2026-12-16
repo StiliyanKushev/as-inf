@@ -7,6 +7,26 @@ from stress_trial import CASES,HASH,CONTROLS,TASK,build,stage
 
 
 class Stress(unittest.TestCase):
+    def test_exact_second_seed_plan(self):
+        from stress_trial import jobs,REPEAT_SEEDS,REPEAT_SCENES,SEED
+        self.assertNotIn(SEED,REPEAT_SEEDS)
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            (root/"input").mkdir()
+            for scene in CASES:
+                (root/"input"/f"alexlab_case_{scene}.png").write_bytes(scene.encode())
+            (root/"input"/"persona_front_neutral.png").write_bytes(b"test")
+            seq=list(jobs(root,"repeat"))
+            self.assertEqual(len(seq),18)
+            self.assertEqual(len({r[0] for r in seq}),18)
+            for _,g,_,arg in seq:
+                self.assertIn(arg["scene"],REPEAT_SCENES)
+                self.assertIn(arg["seed"],REPEAT_SEEDS)
+                seed=g["5"]["inputs"].pop("value")
+                self.assertEqual(seed,arg["seed"])
+                g["5"]["inputs"]["value"]=SEED
+                self.assertEqual(g,build(arg["scene"],arg["variant"]))
+
     def test_window(self):
         from stress_trial import WINDOWS,window
         for scene in CASES:

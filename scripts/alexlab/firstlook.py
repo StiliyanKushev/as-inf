@@ -92,6 +92,8 @@ CONTRASTS = (
     ("Increase the scale at the end", "scene", "PG", "full", "PG", "end6"),
     ("Where should the scale change?", "scene", "PG", "open6", "PG", "end6"),
     ("Describe the action at the start too", "scene", "XB", "late", "XB", "joint"),
+    ("Repeat with a late instruction", "scene", "XD", "both3", "XD", "late"),
+    ("Repeat with the instruction throughout", "scene", "XD", "late", "XD", "joint"),
     ("End the portrait instruction before the final steps", "scene", "XC", "continuous", "XC", "early"),
     ("Move the two portrait steps", "scene", "XC", "early", "XC", "last"),
     ("Hold the portrait back two steps", "scene", "LD", "same2", "LD", "text2"),

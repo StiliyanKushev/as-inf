@@ -278,6 +278,8 @@ With the words in the final five steps, the woman in the kitchen showed a broade
 
 The shoulder turn approached the original horizontal angle only when described from the start. Similarity to the other portraits then fell from .358 to .257 and the expression flattened. All three kept an invented menu. On the low selfie, describing the underside of the jaw and ceiling gave the model more ceiling to draw, yet none of the three reproduced the original view up at the face. The fitted head tilt can change because either the camera or the head moved.
 
+Two frames stood out to the human reviewer of this sheet. The first was the **input** low-angle selfie (SF, Krea Turbo without a persona reference, FP8 Qwen encoder, seed 27012026). The second was **Alex with a late instruction** in the shoulder selfie (XB, BF16 Qwen encoder, seed 900127). The latter had the less exact horizontal turn of the two instructed variants. The comments were about photographic appearance. How closely an image resembles Alex, its believability as a phone photo and how well it repeats a gesture need separate judgments.
+
 ### What was in the Alex training data?
 
 The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.

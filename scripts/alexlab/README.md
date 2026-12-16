@@ -176,6 +176,7 @@ Add OW, OF, LM or LPK after OE if available. Rows marked `matched` have the corr
 python3 scripts/alexlab/stress_trial.py "${one[@]}" --batch XA --suite blank --stage --dry-run
 python3 scripts/alexlab/stress_trial.py "${one[@]}" --batch XB --suite action --dry-run
 python3 scripts/alexlab/stress_trial.py "${one[@]}" --batch XC --suite window --dry-run
+python3 scripts/alexlab/stress_trial.py "${one[@]}" --batch XD --suite repeat --dry-run
 ~~~
 
 `--stage` copies six checked PNG files into the study input directory, even with `--dry-run`. Use `--use-replays` to allow a local reproduction that still matches its own manifest. XA compares scene only, three steps before Alex and two steps before Alex. XB repeats the three-step opening, adds a target instruction in the last five steps only, then uses it in both phases. The wording combines the desired gesture and setting. These images can expose mistakes. They cannot validate generalisation to previously unseen phone photographs.
@@ -189,6 +190,8 @@ python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch XC
 ~~~
 
 For these synthetic tests the landmark reports keep smile, jaw, blink and squint coefficients separate. Averages across the two sides can conceal a wink. Crops of the same image are a robustness check. Look at the eyes and mouth in the actual frame before interpreting a coefficient.
+
+XD repeats the **exact** three XB requests at seeds 900253 and 900437 on the kitchen laugh, the shoulder selfie and the view from below. The selection follows human comments on the first comparison. The scenes are therefore familiar, but both seeds were chosen before examining the follow-up. For the kitchen, check teeth, jaw and lids together. For the shoulder selfie, compare head turn, shoulder filling the bottom, head size and menu lettering. For the low view, check chin, nostrils, ceiling and apparent distance. Use `--suite stress_repeat` in check_one.py.
 
 ### Can the scene supply the missing words?
 

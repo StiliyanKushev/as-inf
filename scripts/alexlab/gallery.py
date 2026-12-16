@@ -108,6 +108,7 @@ TITLES={
     "XA":"Six more compositions · One Take without a request",
     "XB":"Six more compositions · ask for the action explicitly",
     "XC":"Six more compositions · give the portrait two steps",
+    "XD":"Laugh and selfies · repeat with two fresh seeds",
     "LT":"Alex and a written scene · which reference connections change the image?",
     "LD":"Alex and a written scene · vary the first step that uses the portrait",
     "LN":"Alex and a written scene · remove clothing from the portrait crop",
@@ -226,7 +227,7 @@ def label(name,batch=None):
     if batch=="XC":
         return {"continuous":"Alex for steps 4–8","early":"Alex for steps 4–5",
                 "last":"Alex for steps 7–8"}[name]
-    if batch in ("XA","XB"):
+    if batch in ("XA","XB","XD"):
         return {"scene":"Scene without Alex","both2":"Alex after two steps",
                 "both3":"Alex after three steps","late":"Describe action after step 3",
                 "joint":"Describe action throughout"}[name]
@@ -407,7 +408,7 @@ def assemble(root,batches,size=350):
                if "scene" in r.get("digests",{})}
     for row in data:
         target=row.pop("source_digest",None)
-        if row["batch"] in ("XA","XB","XC") and target in by_digest:
+        if row["batch"] in ("XA","XB","XC","XD") and target in by_digest:
             row["original"]=by_digest[target]
         row["default"]=first_view(row["outputs"])
         if row.get("suite")=="action" and row["variant"]=="objects":

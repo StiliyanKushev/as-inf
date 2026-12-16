@@ -17,11 +17,11 @@ from recipes import camera_words
 from region_trial import OPTIONS
 from scene_detail import GROUPS
 from scene_pairs import SEEDS
-from stress_trial import CASES, CONTROLS, SEED as STRESS_SEED, WINDOWS
+from stress_trial import CASES, CONTROLS, SEED as STRESS_SEED, WINDOWS, REPEAT_SCENES, REPEAT_SEEDS
 from runner import sha
 
 PARTS={"LP":"parts","LQ":"words","LSS":"weight","LUG":"groups"}
-STRESS={"XA":CONTROLS["blank"],"XB":CONTROLS["action"],"XC":tuple(WINDOWS)}
+STRESS={"XA":CONTROLS["blank"],"XB":CONTROLS["action"],"XC":tuple(WINDOWS),"XD":CONTROLS["action"]}
 DETAIL={"OH":GROUPS["hair"],"PG":GROUPS["project"],"OE":GROUPS["resolution"],
         "OW":GROUPS["words"],"OF":GROUPS["grid"],"LM":OPTIONS["change"],
         "LH":OPTIONS["face"],"LPK":OPTIONS["keep"]}
@@ -44,6 +44,8 @@ SCENES=("stairs","plaza","beach")
 
 
 def scenes(batch):
+    if batch=="XD":
+        return REPEAT_SCENES
     if batch in STRESS:
         return tuple(CASES)
     if batch in STYLE:
@@ -60,6 +62,8 @@ def cases(batch):
         return {f"{s}-{seed}-{v}" for s in scenes(batch) for seed,v in plan("pairs")}
     if batch=="OS":
         return {f"bakery-{seed}-{v}" for seed in SEEDS for v,_ in camera_words("bakery")}
+    if batch=="XD":
+        return {f"{s}-{seed}-{v}" for s in scenes(batch) for seed in REPEAT_SEEDS for v in EXPECTED[batch]}
     seed=STRESS_SEED if batch in STRESS else DETAIL_SEED if batch in DETAIL else SEEDS[0]
     return {f"{s}-{seed}-{v}" for s in scenes(batch) for v in EXPECTED[batch]}
 

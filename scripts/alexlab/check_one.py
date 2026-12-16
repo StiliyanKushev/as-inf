@@ -24,7 +24,7 @@ def pixels(path):
 
 def audit(lab,root,batch,suite,compare=None):
     batch=check_name(batch)
-    if suite in ("stress_blank","stress_action","stress_window"):
+    if suite in ("stress_blank","stress_action","stress_window","stress_repeat"):
         rows=list(stress_jobs(root,suite.removeprefix("stress_")))
     elif suite in ("skin","skin_beta"):
         rows=list(skin(root,lab,suite))
@@ -85,7 +85,8 @@ def main():
     parser.add_argument("--lab",type=Path,required=True)
     parser.add_argument("--batch",required=True)
     parser.add_argument("--suite",choices=["replay","selfie","control","stress_blank",
-                                         "stress_action","stress_window","skin","skin_beta"],default="replay")
+                                         "stress_action","stress_window","stress_repeat",
+                                         "skin","skin_beta"],default="replay")
     parser.add_argument("--compare")
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()

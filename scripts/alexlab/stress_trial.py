@@ -41,6 +41,8 @@ TASK={
 }
 CONTROLS={"blank":("scene","both3","both2"),"action":("both3","late","joint")}
 SEED=900127
+REPEAT_SCENES=("laugh","shoulder","up")
+REPEAT_SEEDS=(900253,900437)
 # All routes start with three scene steps. Each uses the portrait for up
 # to five steps. "early" and "last" are matched for step count and keep
 # the scene-only path active whenever the portrait isn't being used.
@@ -108,6 +110,14 @@ def window(scene,label,seed=SEED):
 
 
 def jobs(root,suite,seed=SEED):
+    if suite=="repeat":
+        if seed!=SEED:
+            raise ValueError("The repeat plan has two preselected seeds")
+        for value in REPEAT_SEEDS:
+            for name,g,stages,args in jobs(root,"action",value):
+                if args["scene"] in REPEAT_SCENES:
+                    yield name,g,stages,dict(args,suite="stress_repeat")
+        return
     for scene in CASES:
         for label in (WINDOWS if suite=="window" else CONTROLS[suite]):
             g=(window if suite=="window" else build)(scene,label,seed)
@@ -132,7 +142,7 @@ def main():
     parser.add_argument("--lab",type=Path,required=True)
     parser.add_argument("--base-url",default="http://127.0.0.1:18319")
     parser.add_argument("--batch",required=True)
-    parser.add_argument("--suite",choices=(*CONTROLS,"window"),required=True)
+    parser.add_argument("--suite",choices=(*CONTROLS,"window","repeat"),required=True)
     parser.add_argument("--cooldown",type=int,default=35)
     parser.add_argument("--stage",action="store_true")
     parser.add_argument("--use-replays",action="store_true",help="Allow locally regenerated lab scene files")
