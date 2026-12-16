@@ -194,6 +194,19 @@ Naming a thin strip of teeth brings them back in both edits, but most of the ope
 
 These are approximate landmark measurements on changed faces. They help locate a visible change, and do not measure photographic quality. The [PixelSmile study](https://arxiv.org/abs/2603.25728) trained Qwen adapters to control intensity and found weaker results with interpolation alone. [Adaptive-Origin Guidance](https://arxiv.org/abs/2602.03826) learns an instruction for zero change. Our two branches both perform the Alex edit, so the mixture experiment has a different starting point.
 
+### Can two predictions produce an in-between smile?
+
+I kept one sunset frame, the neutral Alex portrait and the Light finish fixed. During all four Klein steps [dual guidance](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy_extras/nodes_custom_sampler.py#L849-L902) combines the prediction for a gentle smile with the prediction for the same instruction plus “A narrow strip of her upper teeth shows between her parted lips.” I tried five weights on that addition, then four alternative wordings on their own. Each row uses a different seed for the Alex edit. These are eighteen edits of **one** scene.
+
+| Lip gap as a percentage of mouth width | First render | Gentle | 25% | 50% | 75% | 100% |
+|---|---:|---:|---:|---:|---:|---:|
+| 27012026 | 12.9 | 1.1 | 1.0 | 17.7 | 23.0 | 21.9 |
+| 13042024 | 12.9 | 1.8 | 3.3 | 19.6 | 20.9 | 22.4 |
+
+Both edits jumped past the original opening between a quarter and half. The eyes and chin changed too. At 75% the opening was larger than at 100% on one seed. The three intermediate weights took about 60–66 seconds each here, against 44–45 seconds at 100%. The result at 100% matched the earlier single instruction at every saved stage. At zero the two outputs differed from the earlier gentle smile by a mean of .084 and .061 levels per posted colour channel on the 0–255 scale. Some individual pixels differed by much more.
+
+“Her lips part a little in the middle” still produced two closed-looking mouths. “A sliver of white shows at the centre of her almost closed lips” produced a solid white strip on one seed. Median estimated lightness across the three brightest samples in each column of the inner mouth jumped from about 63 at the full narrow-strip instruction to 94 with that wording. The other seed had no comparable spike. See [the complete instructions and settings](expression_mix.py). I left these controls out of Alex Light.
+
 ### A better way of finding small changes in a smile
 
 The sunset example has visible teeth. Its jaw coefficient was only .0016. The distance between the inner lips was about 13% of mouth width. A lip opening is different from exposing teeth, and exposed teeth are different from a smile. [Mileva and Burton](https://eprints.whiterose.ac.uk/id/eprint/132466/1/Smiles_in_face_matching_Mileva_Burton_2018.pdf) found that open smiles helped people compare unfamiliar faces. Their experiment did not test synthetic faces.

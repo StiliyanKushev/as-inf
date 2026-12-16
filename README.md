@@ -1,8 +1,9 @@
 # AS-INF ComfyUI / RunPod environment
 
 Portable deployment files for the current Krea 2 and FLUX.2 reference workflows.
-For the ongoing phone-photo comparisons, see [AlexLab](scripts/alexlab/README.md)
-and the [research notes](scripts/alexlab/sources.json).
+For the current snapshot experiments, start with [Alex Light](scripts/alexlab/README.md#open-alex-light).
+It saves the first scene, the portrait edit and the lighter finish separately.
+See the [paired findings](scripts/alexlab/FINDINGS.md) and [source register](scripts/alexlab/sources.json).
 The repository contains workflows, pinned plugin revisions, integrity manifests,
 and scripts for recovering the existing RunPod network volume or provisioning a
 new one.
@@ -12,8 +13,10 @@ Git LFS. The public BFS task LoRA is downloaded from its official Hugging Face
 repository and verified by SHA-256. Six canonical synthetic persona head views
 are stored with Git LFS. Large base-model weights, routine generated images,
 API keys, and SSH private keys are intentionally excluded from Git. Curated
-research benchmark outputs are retained under `research-results/` through Git
-LFS so claims can be checked visually.
+earlier benchmark outputs are retained under `research-results/` through Git
+LFS. The newer AlexLab photo comparisons, browser captures, local test
+images and review notes stay in the private study directory. A checkout
+restores the workflow and experiments. It does not contain that private gallery.
 
 The repository also contains a reproducible FLUX.2 Klein 9B persona-LoRA
 training package under [`training/`](training/README.md), including the 30-image

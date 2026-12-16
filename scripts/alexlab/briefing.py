@@ -136,6 +136,21 @@ def catalogue():
             ("First render","WQE","plain","scene"),("Alex Light","WQE","plain","post"),
             ("One feature","WQE","feature","post"),("Feature and light","WQS","together","post"))])
          for s,name,_ in changes for seed in SEEDS[:2]])
+    smile_rows=(("First render","Gentle","25%","50%"),("First render","50%","75%","100%"),
+                ("Parted lips","Barely apart","Sliver of white","Relaxed cheeks"))
+    choices=(("scene","zero","quarter","half"),("scene","half","high","all"),
+             ("parted","barely","sliver","relaxed"))
+    yield chapter("smile","Smile","Can we dial in a smaller smile?",
+        "Each seed starts from one photo. In the first two comparisons, we mix two predictions "
+        "at each Alex step. The percentage is the weight on the instruction about teeth. "
+        "In the last comparison we try four different phrasings on their own.",
+        "Twice the lips go from nearly shut at 25% to wider apart than in the first render at "
+        "50%. The eyes and chin move too. At seed 27012026 the phrase “a sliver of white” "
+        "makes the teeth look like a white bar. Try detail view to check the eyes and mouth.",
+        [(f"{name} · {seed}",[photo(title,"WQM","sunset",seed,"zero" if v=="scene" else v,
+            "scene" if v=="scene" else "post") for title,v in zip(titles,variants,strict=True)])
+         for name,titles,variants in zip(("0–50%","50–100%","Wording"),smile_rows,choices,strict=True)
+         for seed in SEEDS[:2]],focus="55% 40%")
     yield chapter("light","Skin light","Can we borrow the scene’s light?",
         "The left image is the regenerated scene that supplies the light. The middle and right "
         "show the finished edit before and after a local adjustment. Correction uses only the "
