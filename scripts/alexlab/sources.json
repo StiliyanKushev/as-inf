@@ -3898,5 +3898,41 @@
     "level": "Benchmark project site",
     "finding": "The video benchmark notes large left-right errors for many models as screen motion conflicts with camera motion.",
     "test": "A question about the direction a face points in one displayed picture need not imply physical camera movement. Check answers independently."
+  },
+  {
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/lary.30935",
+    "level": "Independent camera measurement",
+    "finding": "Twelve participants, six distances. Frontal midface proportions changed at 8 and 12 inches on a smartphone relative to the longer-distance comparison. Real cameras and cooperative subjects.",
+    "test": "Separate framing, face projection and apparent tilt. Never infer physical camera distance from a generated face."
+  },
+  {
+    "url": "https://research.google/pubs/distortion-free-wide-angle-portrait-on-camera-phone/",
+    "level": "Computational photography research",
+    "finding": "Phone wide-angle correction selectively adjusts face shape and background in group photographs. Off-centre stretch and facial perspective correction can coexist.",
+    "test": "Do not assume extreme face stretch is the correct appearance of a close phone image."
+  },
+  {
+    "url": "https://link.springer.com/article/10.1186/s13640-021-00549-3",
+    "level": "Landmark evaluation",
+    "finding": "A comparison of five face alignment methods varies focal length and camera angle independently on synthetic images with ground truth. These are different detectors from our tests.",
+    "test": "Acknowledge changes in landmark reliability as well as subject geometry. Use independent checks and review full frames."
+  },
+  {
+    "url": "https://arxiv.org/abs/2302.12253",
+    "level": "DisCO portrait camera ablation",
+    "finding": "Omitting distance initialization or focal length reparameterization harmed reconstruction. The authors identify failure with extreme expressions and occlusion.",
+    "test": "Separate viewpoint from chin movement, avoid interpreting a smile or a numeric ratio as camera height."
+  },
+  {
+    "url": "https://arxiv.org/abs/2412.19189",
+    "level": "Portrait perspective rectification paper",
+    "finding": "Distinguishes camera-to-person perspective in a close shot from radial lens distortion at the edges. Real images in one comparison were unsynchronized.",
+    "test": "Review the viewpoint cue in a close selfie separately from vignetting and curvature."
+  },
+  {
+    "url": "https://github.com/cornpip/mediapipe_face_mesh/blob/main/doc/GEOMETRY_MEASUREMENTS.md",
+    "level": "Independent landmark implementation",
+    "finding": "Lists point indices for projected cheek width, eye corners and nose width. The ratios still depend on the expression and viewpoint.",
+    "test": "Measure normalized image coordinates in several square crops, mark ambiguous or partly visible faces and report turn."
   }
 ]

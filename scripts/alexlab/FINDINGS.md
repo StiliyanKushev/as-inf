@@ -280,6 +280,30 @@ The shoulder turn approached the original horizontal angle only when described f
 
 Two frames stood out to the human reviewer of this sheet. The first was the **input** low-angle selfie (SF, Krea Turbo without a persona reference, FP8 Qwen encoder, seed 27012026). The second was **Alex with a late instruction** in the shoulder selfie (XB, BF16 Qwen encoder, seed 900127). The latter had the less exact horizontal turn of the two instructed variants. The comments were about photographic appearance. How closely an image resembles Alex, its believability as a phone photo and how well it repeats a gesture need separate judgments.
 
+### How long should the portrait stay active?
+
+For XC the request stayed empty. Instead of the usual portrait over the **last five** steps, two versions supplied it only in steps 4–5 or 7–8. The scene image and depth guide filled the other steps. [IdGlow](https://arxiv.org/abs/2603.00607) motivated a timing check, with an important qualification. Their intervention changes training. This one changes which image the model sees during generation.
+
+| At seed 900127 | Steps 4–8 | Steps 4–5 | Steps 7–8 |
+|---|---:|---:|---:|
+| Kitchen, fitted head tilt in degrees, input −7 | +4 | −5 | −6 |
+| Kitchen, eyelid closure, input .39 | .16 | .43 | .39 |
+| Kitchen, jaw opening, input .07 | .02 | .07 | .09 |
+| Looking back, horizontal turn in degrees, input 46 | 30 | 33 | 32 |
+| Looking up at the face, tilt in degrees, input −13 | +2 | +2 | +2 |
+
+Both shorter options brought back the open laugh. Neither reproduced the view from below. The unprompted shoulder smile decreased. In four of the five single-subject scenes, **both** shorter options scored lower against the Alex portraits than the five-step option. The exception was the grocery shot. The two people and reflection in the bus scene make assignment ambiguous. A second seed is needed before treating a timing change as useful.
+
+Every XC graph makes three sampler calls. The five-step control splits the portrait phase after step 5. This extra boundary alone changed all six controls vs XA, averaging **0.51 to 0.80 levels per channel** on 0–255, with isolated differences as large as 167. The graph uses [Wan21 normalization](https://github.com/Comfy-Org/ComfyUI/blob/v0.43.0/comfy/latent_formats.py) and [flow rescaling](https://github.com/Comfy-Org/ComfyUI/blob/v0.43.0/comfy/model_sampling.py) at a boundary. Roundoff is plausible. This comparison alone cannot establish the cause. The last-only split is a step later, which leaves this small confound. Avoid claiming pixel equivalence across splits.
+
+### Why the view from below disappeared
+
+The preferred SF frame and its recreations differ in the face itself. In the source the outer eye corners spanned 34% of the frame width and the fitted nose point lay 42% of the way from eye line to lips. Even the **scene-only** replay gave 29% and 59%. The two-, three- and five-step comparisons also lost that perspective. Supplying the written camera cue throughout produced more visible ceiling and **smaller** apparent eye separation at 25%.
+
+The [projection check](face_view.py) now uses three distinct crop sizes for that selfie. Earlier fixed margins all reached the same short edge, so a zero spread could simply mean three identical crops. Rechecking with different scales changed the source tilt estimate by half a degree. YuNet's coarser inner-face points gave 57% vs 59% and do **not** show the same separation. No automatic angle rule follows from this.
+
+[Real camera measurements](https://onlinelibrary.wiley.com/doi/full/10.1002/lary.30935) and [portrait reconstruction experiments](https://arxiv.org/abs/2302.12253) give reasons to separate head tilt, subject distance and framing. A [phone camera can also correct perspective locally](https://research.google/pubs/distortion-free-wide-angle-portrait-on-camera-phone/). No particular ratio certifies a phone capture or recovers the true focal length.
+
 ### What was in the Alex training data?
 
 The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.

@@ -41,14 +41,31 @@ def change(a,b):
     return round(float(np.rad2deg(np.arccos(np.clip(cosine,-1,1)))),2)
 
 
-def frames(bgr,head):
-    """One head, three deterministic crop margins as a sensitivity check."""
+def frames(bgr,head,*,distinct=False):
+    """Keep the original margins for replication or require distinct sizes.
+
+    On close selfies even 2.1 times the head size can cover the entire
+    short side. In that case use three sizes up to the available limit,
+    spaced by at least 8% of the largest. Skip views that would clip the
+    detected face vertically or horizontally.
+    """
     h,w=bgr.shape[:2]
     x,y,bw,bh=head
-    for margin in (2.1,2.4,2.7):
-        a=min(w,h,round(margin*max(bw,bh)))
+    sizes=[min(w,h,round(m*max(bw,bh))) for m in (2.1,2.4,2.7)]
+    if distinct:
+        gap=max(1,int(np.ceil(.08*sizes[2])))
+        sizes[1]=min(sizes[1],sizes[2]-gap)
+        sizes[0]=min(sizes[0],sizes[1]-gap)
+    for a in sizes:
+        if distinct and a<max(bw,bh):
+            continue
         dx=int(np.clip(round(x-.5*a),0,w-a))
         dy=int(np.clip(round(y-.55*a),0,h-a))
+        if distinct:
+            dx=int(np.clip(dx,max(0,np.ceil(x+bw/2-a)),min(w-a,np.floor(x-bw/2))))
+            dy=int(np.clip(dy,max(0,np.ceil(y+bh/2-a)),min(h-a,np.floor(y-bh/2))))
+            if dx<0 or dy<0 or dx+a<x+bw/2 or dy+a<y+bh/2:
+                continue
         yield np.ascontiguousarray(bgr[dy:dy+a,dx:dx+a,::-1])
 
 
