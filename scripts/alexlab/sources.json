@@ -5518,5 +5518,83 @@
     "level": "Community trial",
     "finding": "An SDXL user changes crop and denoise between detail passes and cautions that the checkpoint affects the outcome.",
     "test": "Compare native scale on fixed frames before trying tighter crops. SDXL scale settings may change Z-Image too much."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1q5p2y5/masking_two_areas_and_using_two_different_denoise/",
+    "level": "Community recipe",
+    "finding": "One commenter proposes separate masks and sampler ranges to give Z-Image Turbo more steps on one area, and a lighter step budget on another.",
+    "test": "Check the sampling code before transferring a mask across a new step range. In the background trial we change conditioning first and combine intermediate states."
+  },
+  {
+    "url": "https://arxiv.org/abs/2601.21857",
+    "level": "Research proposal",
+    "finding": "A structured layout paper treats preservation and variation as different goals during denoising. Its foreground can be typography or graphic layout.",
+    "test": "Test separate release times for subject and visitors. Do not equate legible text with a realistic portrait."
+  },
+  {
+    "url": "https://note.com/ai_driven/n/n71e06c1659bf",
+    "level": "Workflow example",
+    "finding": "A Japanese author documents background replacement with subject extraction, a white guide and masked compositing to avoid inconsistent channel counts.",
+    "test": "Compare region-specific interventions to a whole-frame baseline. Do not add a geometry guide by default."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1vp6d4p/replace_the_background_while_maintaining_the/",
+    "level": "Community report",
+    "finding": "Klein multi-reference and Qwen Edit are proposed to preserve a subject while replacing the setting. The discussion raises over-smoothing after edits.",
+    "test": "Compare the unedited first render as well as the final smoothness. Suggested configurations are unverified."
+  },
+  {
+    "url": "https://civarchive.com/models/2814208?modelVersionId=3173883",
+    "level": "Community workflow description",
+    "finding": "A Krea 2 two-image masked edit uses the source photo and its mask with Identity Edit v1.2. The declared input roles and noise mask differ from an early change of scene guidance.",
+    "test": "Use the same mask on both versions to distinguish a final pixel lock from giving visitors room to change during synthesis. An archive listing does not establish accuracy."
+  },
+  {
+    "url": "https://note.com/mith_mmk/n/n8b155a58a5f9",
+    "level": "Practitioner walkthrough",
+    "finding": "A Japanese author combines an extracted subject with a new background using LatentCompositeMasked and a light final image pass to reduce visible joins. Stronger final editing changes the person. The worked example mixes an illustration and architecture.",
+    "test": "Inspect long rails and the gap inside elbows after a local merge. In MR both candidates are unfinished photographs from one noise field."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1wwsrwz/how_can_i_keep_the_exact_same_backgroundlocation/",
+    "level": "Practitioner discussion",
+    "finding": "Suggestions for a stable location include filling only the subject, placing a cutout and editing the composition, or a verbal request to keep the environment. These are different standards of sameness.",
+    "test": "Compare nearby scene layout with changed bystander groups separately from an exact background lock."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1jltkpd",
+    "level": "Troubleshooting discussion",
+    "finding": "A split Euler ancestral run produced a contrast change. The author attributed it to repeated draws at the start of a sampler. Several replies used other solvers.",
+    "test": "Our plain Euler path adds no ancestral draws. Match the sampler boundaries and quantify the split even with photographic conditioning unchanged."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1peu05v/true_differential_diffusion_with_split_sampling/",
+    "level": "Custom sampler author",
+    "finding": "The author describes unwanted noise and mask handling when differential diffusion crosses denoising stages. The proposed remedy targets noise masks during sampling.",
+    "test": "MR combines unfinished latent states once and does not use a differential diffusion mask. Check residual seams without assuming the sampler applies."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1r2an1n/who_else_left_qwen_image_edit_for_flux_2_klein/",
+    "level": "Conflicting creator reports",
+    "finding": "One Klein user judges consistency by the face and room following a camera move. Another reports anatomy failures. Some suggest extra steps or explicit anatomy reminders without a controlled replay.",
+    "test": "Do not conflate position fidelity with hand contact or treat step count as a fix."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1rl012r/qwen_image_edit_vs_flux_2_klein_4b_9b_qie_wins/",
+    "level": "Contested comparison",
+    "finding": "A Qwen and Klein comparison reports a pose and text failure with the smaller Klein. Replies challenge whether the prompt made the required constants clear.",
+    "test": "Check the exact edit instructions on the same initial render before attributing changes to the editor."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1s9doh4/z_image_using_a_x2_sampler_setup_is_the_way/",
+    "level": "Creator workflow",
+    "finding": "The creator reports using Z twice, first at very small resolution for structure, followed by a sixfold latent enlargement and substantial redraw. They also mention light edits of Qwen faces.",
+    "test": "Do not carry the larger strength over to a final face pass. That example is still inventing scene detail."
+  },
+  {
+    "url": "https://huggingface.co/blog/hexgridcloud/qwen-image-21-edit-8-real-world-image-editing-stre",
+    "level": "Worked prompt collection",
+    "finding": "Eight Qwen 2.1 tasks include a change of illumination and a left-right hand exchange. The requested outcomes offer several separately testable physical constraints.",
+    "test": "Record eyes and shadow direction after an identity edit, and inspect fingers in relation to a prop. Distinguish the requested outcomes from verified ones."
   }
 ]

@@ -35,6 +35,17 @@ def catalogue():
          for scene,name,steps,b,v in (("beach","Beach","5","J5","step5_short_z33"),
                                      ("plaza","Plaza","5","SB","guided_edge"),
                                      ("stairs","Stairs","4","JA","step4_short_z33"))])
+    yield chapter("visitors","Background people","Can we change the crowd without losing the pose?",
+        "Check the white shirt and the bar on the beach, then the visitor upstairs. "
+        "Five steps keeps the photo longer. The next version lets go two steps sooner in a few "
+        "boxes around the visitors. The last one lets go everywhere except around the subject.",
+        "The smaller intervention also removes a screenshot arrow. It can bend a rail. "
+        "Changing more of the frame puts another woman directly above the subject on the stairs. "
+        "One seed per location. These are first renders, before the Alex edit.",
+        [(name,[ref(scene),photo("Five steps","MR",scene,SEEDS[0],"close"),
+                photo("Change visitors","MR",scene,SEEDS[0],"visitors"),
+                photo("Change surroundings","MR",scene,SEEDS[0],"margin")])
+         for scene,name in PLACES],focus="50% 30%")
     yield chapter("fresh","New places","What changed on three other photographs?",
         "Each row starts with a different reference and the same seed. The new frame used the "
         "photograph for four of eight steps, then its description alone. The sunset request was blank. "

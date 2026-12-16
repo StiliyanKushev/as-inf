@@ -1013,6 +1013,24 @@ The first J run used the same camera, subject description, green clothes and req
 
 Separating the early and late sampling steps gave another control. Use the same eight-step Euler schedule and initial noise throughout. In the first part, include both grounded vision and the aligned reference with General Edit. In the second part use the original Turbo model and plain text with the remaining noise. In the beach trial, cutting over after steps 2, 4 and 6 gave 1, 1 and 13 direct tile matches, respectively. Using reference conditioning for all 8 gave 85. The dress neckline changed after 2. The hand, sunglasses and single subject survived after 4. After 6 some bystanders remained close to the same places. This varies several forms of conditioning together. It does not isolate a particular module. A control split between steps 4 and 5 without an input change was close to the continuous render, with an average absolute channel difference of 0.26 on an 8-bit scale. It was not pixel identical.
 
+### Can we keep the pose and let the visitors change?
+
+On the beach, look at the woman in a dark red dress with her back to the camera. The five-step version kept her by the man in white, along with a screenshot arrow at the right. When the [new trial](scene_release.py) stopped following the photo earlier in selected areas, a woman in a black top and denim appeared at the bar, the man changed position, and the arrow disappeared. The green dress, sunglasses and hand on hip stayed close. The roof edge and posts changed too.
+
+The [Blended Latent Diffusion paper](https://cris.huji.ac.il/en/publications/blended-latent-diffusion-2/) motivated a test of local control. Here both branches generate a scene from the same noise with the same description. One follows the aligned photo for five steps. The other follows it for three, then uses text alone up to step five. A binary mask selects between the two unfinished states. The last three steps use text alone across the whole picture. Krea decodes the result once. There is no separate blend of finished photos, depth guidance or Alex edit.
+
+MR used three photos, one seed and six branches per photo. The [checks](check_release.py) measure average absolute colour change from following the photo for five steps everywhere, on a scale of 0–255. For these measurements each 8 × 8 tile contributes one mean colour. Regions are fixed before rendering and omit ambiguous edges. They are boxes, so the numbers measure local change, not the identity of people.
+
+| Where the photo stops guiding the picture after step three | Stairs subject / visitors | Plaza subject / visitors | Beach subject / visitors |
+|---|---:|---:|---:|
+| Everywhere, same extra sampling boundary | 17.1 / 34.0 | 23.4 / 30.0 | 20.2 / 31.6 |
+| Everywhere except the subject plus a margin | 3.9 / 32.1 | 5.0 / 28.7 | 6.6 / 28.3 |
+| Boxes over visitors and the screenshot arrow | 1.3 / 31.3 | 1.9 / 28.6 | 3.8 / 30.6 |
+
+The smaller selection kept the foreground closest in these three trials. It also removed the upstairs visitor but bent the handrail. Both versions that changed most of the surroundings put an extra woman directly above the subject's head. On the plaza bridge the crowd moved and a tiny face at the railing still looks questionable. Inspect small people, long straight lines and the space inside the elbow at full size.
+
+One important control failed to reproduce exactly. Splitting the same three-step-guided path again at step five without changing the model or the conditioning moved native pixels by an average of 1.61, 6.61 and 4.42 levels on the stairs, plaza and beach. The table therefore uses the extra boundary on all branches in the comparison. The displayed versions are examples, not evidence that the underlying mask guarantees new people, continuity or an unchanged subject.
+
 ### How much moved, and did the pose actually change?
 
 On the original 017 plaza frame the woman moved right by about **26% of the width**. Once scale and position are accounted for, the median remaining joint movement was only 0.48% with the Full estimator and 0.60% with Heavy. The stairs moved right by about 24%, with 1.67% and 1.15% remaining. The beach was different. The centre of its visible joints moved right by about 7%, and neither estimator saw two wrists. Translating the reference grid can move an almost identical pose across the frame. The actual change depends on the photograph.
