@@ -87,7 +87,19 @@ The [One Take workflow](alex-one-take.json) creates a single native frame with K
 
 ### One Take dependencies
 
+For a fresh, **separate** ComfyUI 0.43 checkout with its Python dependencies installed, the simplest route is [setup_one.py](setup_one.py). It adds the two project nodes, the 1024 px Alex portrait, four pinned plugins and the workflow under `user/default/workflows`. It loads eight files listed in [the model manifest](assets.json), about 23.46 GB combined if none are present. Files that pass the hash checks are reused. A conflicting local file stops the install. Keep a working installation in its own folder. The script does not install ComfyUI, change its environment, start a server or provision a GPU.
+
+~~~sh
+# Run in the research checkout with the desired ComfyUI path set.
+python3 scripts/alexlab/setup_one.py "$COMFY"
+python3 scripts/alexlab/setup_one.py "$COMFY" --verify-only
+~~~
+
+The second command is offline. To install without the slider, pass `--no-comparer` to both commands. The installer fetches GitHub archives at the four revisions in the script and checks the selected uncompressed files before installing. For an offline install, use `--archives "$folder"` with the four archives named `ostris_edit.tar.gz`, `comfyui-krea2-controlnet.tar.gz`, `comfyui-krea2edit.tar.gz` and `rgthree-comfy.tar.gz`, and put all eight files under the checkout's models tree first. Git LFS must have materialized the portrait in the research checkout. This installs only the experimental workflow. Private reference photos and past output images stay outside Git.
+
 Use the two [project nodes](../../custom_nodes) and the [depth plugin](https://github.com/facok/comfyui-krea2-controlnet/tree/79ebfd3bd80d2180b334dd7ce57f3c9ddaa0848f), [Krea2 Edit](https://github.com/lbouaraba/comfyui-krea2edit) 2.0.0, [Ostris Edit](https://github.com/ostris/ComfyUI-Krea2-Ostris-Edit) and [rgthree](https://github.com/rgthree/rgthree-comfy). The graph uses the [ReID adapter](https://huggingface.co/yijunwang2/krea2-reid) and [Patil depth adapter](https://huggingface.co/Patil/Krea-2-depth-controlnet) on separate model branches. Use the Qwen3 VL **4B BF16** text encoder with vision weights. The local depth node runs [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf) on the CPU with Transformers. The pinned small model and two JSON files must live under the actual ComfyUI models directory in `alexlab/dpt`. No caption generation, external API, person-specific LoRA, second render, sharpening, grade or background blur filter is used here.
+
+If you already maintain the plugins, these individual commands can stage the models, portrait or optional plain graph.
 
 ~~~sh
 # Set COMFY to the intended ComfyUI checkout. Use the environment that runs it.

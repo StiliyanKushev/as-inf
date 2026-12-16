@@ -8,6 +8,14 @@ from assets import TABLE, fetch
 from runner import sha
 
 
+def node_files(src):
+    """Keep local imports together, including depth, portrait and colour nodes."""
+    files=sorted(p.name for p in src.glob("*.py") if p.is_file() and not p.is_symlink())
+    if "__init__.py" not in files:
+        raise FileNotFoundError(f"Check scene lock package in {src}")
+    return files
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("comfy",type=Path)
@@ -19,7 +27,7 @@ def main():
     dst=root/"custom_nodes"/src.name
     if not ((root/"main.py").is_file() and (root/"custom_nodes").is_dir()):
         parser.error("Choose the ComfyUI root containing main.py and custom_nodes")
-    codefiles=["keep.py","edge.py","shade.py","brief.py","texture.py","odds.py","__init__.py"]
+    codefiles=node_files(src)
     sys.path.insert(0,str(src))
     from keep import DIGESTS
     for name in codefiles:
