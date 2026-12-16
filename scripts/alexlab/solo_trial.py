@@ -1,7 +1,7 @@
-"""Does a photographer or a request to reposition people add a second subject?
+"""Isolate prompt effects on subjects in the background.
 
 Two wordings times three amounts of scene direction, matched across seeds.
-Keep the whole first stage identical to the sunset holdout and stop before
+Keep the whole first stage identical to the corresponding holdout and stop before
 the identity step. Record even an unsuccessful image, including extra people.
 """
 import argparse
@@ -15,6 +15,16 @@ SEEDS=(27012026,13042024,31102025)
 ENDS={"brief":"","moment":MOMENT.removesuffix(VISITORS),"crowd":MOMENT}
 VIEWS={"friend":"her friend","camera":"the camera"}
 STAGES={"source":["200",0],"scene":["100",0]}
+REST="A little white dog on a dark green cushion at the right."
+ROOM={
+    "still":REST,
+    "omit":"",
+    "texture":("A small white dog rests on the dark green cushion at the right. "
+               "Uneven tufts of fine cream hair, a few stray hairs across the eyes, darker "
+               "strands around the muzzle. Its paws sink into the worn fabric."),
+}
+FOCUS={"base":"","phone":(" The phone caught the woman in focus. Details a little farther "
+                          "back are soft and low contrast in the dim room.")}
 
 
 def make(view,ending,seed):
@@ -44,19 +54,46 @@ def jobs(root):
                 yield f"sunset-{seed}-{label}",g,STAGES,params,["222"]
 
 
+def home(phase,focus,seed):
+    if seed not in SEEDS or phase not in ROOM or focus not in FOCUS:
+        raise ValueError("Check indoor trial conditions")
+    g=prune(holdout("sofa","written",4,seed),["100","200","222"])
+    p=g["202"]["inputs"]
+    if p["mode"]!="manual" or p["request"].count(REST)!=1:
+        raise ValueError("Check original description of the dog")
+    p["request"]=p["request"].replace(REST+" ",ROOM[phase]+" " if ROOM[phase] else "")+FOCUS[focus]
+    return g
+
+
+def home_jobs(root):
+    im=root/"input"/source_name("sofa")
+    if im.is_symlink() or not im.is_file():
+        raise ValueError(f"Check {im.name}")
+    digest=sha(im)
+    for seed in SEEDS:
+        for focus in FOCUS:
+            for phase in ROOM:
+                label=phase+"_"+focus
+                g=home(phase,focus,seed)
+                params=dict(scene="sofa",seed=seed,variant=label,suite="room",width=1024,
+                            scene_steps=4,photo_hash=digest,phase=phase,focus=focus)
+                yield f"sofa-{seed}-{label}",g,STAGES,params,["222"]
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",type=Path,required=True)
     parser.add_argument("--lab",type=Path,required=True)
     parser.add_argument("--base-url",default="http://127.0.0.1:18319")
     parser.add_argument("--batch",required=True)
+    parser.add_argument("--suite",choices=["sunset","home"],default="sunset")
     parser.add_argument("--cooldown",type=int,default=35)
     parser.add_argument("--dry-run",action="store_true")
     args=parser.parse_args()
     lab=args.lab.resolve()
     if (lab/check_name(args.batch)).exists():
         parser.error("Use a new batch")
-    tasks=list(jobs(args.root))
+    tasks=list((home_jobs if args.suite=="home" else jobs)(args.root))
     if args.dry_run:
         for name,g,stages,params,extra in tasks:
             api,_=stage_graph(g,name,stages,extra)

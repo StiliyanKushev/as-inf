@@ -4930,5 +4930,77 @@
     "level": "Base-model trial",
     "finding": "A 30-image 1024 px LoRA experiment reports good identity on Z-Image Base with EMA, repeat and learning-rate changes together.",
     "test": "Do not conflate Base with Turbo or infer which training change helped."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qyvm9e/lora_zimage_turbo_vs_flux_2_klein_9b_part_2/",
+    "level": "Creator comparison",
+    "finding": "A photographer compared two personal adapters using a best-of-four selection and reported less polished hair and expressions with Klein, but more anatomy and object errors. The model, weights and generation method all changed.",
+    "test": "Keep all seeds and score the person, the moment and the physical defects separately. These were direct renders, unlike a late Z pass."
+  },
+  {
+    "url": "https://kiko-an.com/local-illust-danjo/",
+    "level": "Fixed-seed examples",
+    "finding": "Changing a single gender word changed expression and hairstyle too on these 12 illustrative outputs with Klein 4B and Z-Image Turbo.",
+    "test": "Run the identity word alone as a control. Changes from a word can be mistaken for changes from the trained model."
+  },
+  {
+    "url": "https://note.com/truenorthai/n/nf3ac9d5d4385?hl=en",
+    "level": "Community workflow",
+    "finding": "A creator shows a two-step upscale with Real-ESRGAN and a Z redraw, reporting better hair and texture while allowing that the subject is retained only to a degree.",
+    "test": "Isolate the redraw on same-size inputs before giving it credit for extra detail or face preservation."
+  },
+  {
+    "url": "https://www.techno-edge.net/article/2026/04/28/5030.html",
+    "level": "Photographer workflow",
+    "finding": "Nishikawa tried a real front photo plus three generated views on a separate canvas. The examples reportedly kept the scene shadows but lost a wink. The consistency LoRA in the graph was at zero.",
+    "test": "For Alex, compare two genuine persona views against the front alone and two copies of front. Check eye closure and smile independently of face similarity."
+  },
+  {
+    "url": "https://research.google/blog/night-sight-seeing-in-the-dark-on-pixel-phones/",
+    "level": "Paired camera example",
+    "finding": "Google shows two Pixel 3 conversions of a moving dog at 73 and 48 ms per frame. With motion metering enabled the shorter exposure reduces blur on the head.",
+    "test": "Movement and focus have different spatial effects. Check the nose and the stationary cushion separately. A phone photo need not blur every dog."
+  },
+  {
+    "url": "https://arxiv.org/abs/2207.11617",
+    "level": "Camera paper",
+    "finding": "Lai and colleagues combine a noisy short exposure with the main frame to reduce motion blur specifically on faces.",
+    "test": "The furry subject, clothes and human face in a phone frame may have different treatment. A global blur control cannot capture that."
+  },
+  {
+    "url": "https://note.com/curegorira35/n/nc2d67eb7a787",
+    "level": "Creator experiment",
+    "finding": "A series of synthetic phone albums treats an unexpected moment and its cause as a prompt rather than specifying blur by itself. These examples are from another model.",
+    "test": "Keep this distinction when reading the home example. It does not show that changing the action fixes synthetic-looking textures."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1fe6iym/which_model_is_best_for_locally_generating/",
+    "level": "Community report",
+    "finding": "A wildlife image creator reports better fur by refining images with a 70/30 DreamShaper and Juggernaut XL blend at .25–.45 denoise. Most examples concerned large cats.",
+    "test": "Try an SDXL pass as an adaptation on the dog. Do not equate the local RealVisXL with the reported blend or a large cat with a small pet."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1gtlsaq/what_would_be_the_best_way_to_avoid_comb/",
+    "level": "Community report",
+    "finding": "Regular ridges in animal hair reportedly persist after enlargement and weak image-to-image sampling. The poster used a second model and a separate upscale with partial success.",
+    "test": "Distinguish spatially repeating patterns from simple sharpness and check the whole cushion as well as a fur patch."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1hs0itt/anyone_else_creating_with_flux_and_refining_with/",
+    "level": "Workflow anecdote",
+    "finding": "An animal image creator first uses FLUX for the action and then Juggernaut for surface appearance. The replies also discuss the opposite order for faces.",
+    "test": "Treat the three related animal reports as one line of evidence. Vary only the refiner on the same saved frame and protect the person from changes."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ogkss8/model_for_realistic_animal_generation/",
+    "level": "Mixed community reports",
+    "finding": "An animal generation thread includes both a Qwen example and complaints about a cutout look. The example uses very different subject lighting.",
+    "test": "Separate local cloth and fur detail from whether light and shadows agree across objects."
+  },
+  {
+    "url": "https://huggingface.co/SG161222/RealVisXL_V5.0",
+    "level": "Model card",
+    "finding": "RealVisXL V5 recommends DPM++ 2M with the Karras scheduler, 25 or more steps and a .10–.30 redraw for its enlargement stage. The primary generation recommendation is different.",
+    "test": "Use the existing pinned checkpoint at original resolution to test texture. Check the VAE alone and complete image before local blending. The same-size pass is an adaptation."
   }
 ]

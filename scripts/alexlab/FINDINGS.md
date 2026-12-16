@@ -60,6 +60,18 @@ WI uses one fixed generated frame per scene, the WP wording (one for red leaves 
 
 Two angles exceeded the repeated front in all three. Yet in the sunset photo the woman almost stopped smiling. The smiling front portrait kept the teeth visible in that frame. On the sofa she kept her eyes closed with all six inputs. Her head turned farther to the side with a single side portrait. These results suggest testing the expression and head direction as well as which person is depicted. The route with the closest score can lose the moment.
 
+### Reintroduce the old Alex adapter at the end
+
+WLH changes the Klein identity stage only. Each of the same three new scenes has the neutral front portrait and the WP text, with or without the prefix `vexa_person, ` and model weights 0, .35 and .70. WTH replays the resulting PNGs through Light. The 54 matching stages (scene, raw identity and posting copy without Z) were pixel-identical and all three bypass cases exactly reproduced the WL Light posting copy. Here are the fixed-landmark similarities to the six reserved faces after Light.
+
+| Scene | No adapter | Word only | .35 | .35 and word | .70 | .70 and word |
+|---|---:|---:|---:|---:|---:|---:|
+| Red leaves | .401 | .413 | .401 | .459 | .463 | .507 |
+| Sunset | .445 | .476 | .377 | .503 | .419 | .443 |
+| Sofa | .434 | .459 | .450 | .488 | .517 | .480 |
+
+Two cautions matter. The word alone changed the image even without the adapter. And the highest setting helped more on one scene while hurting another. At .35 with the word, the reserve score increased on all three versus the word alone, including with fresh landmark detection. The smile on the sunset image and the angle on the sofa also changed. The single seed and score do not establish which photo a viewer would prefer.
+
 ### Is it the VAE or the redraw?
 
 WL starts with those same three Klein edits saved as PNGs. The codec row goes through the Z autoencoder with no diffusion. All other rows use Z-Image Turbo BF16, prompt `realism`, DPM++ 2M SDE, CFG 1, beta, shift 3 and seed 27012026. Compare the posted results made from the same head selection and palette correction. Below are the fixed-landmark changes in reserve cosine from no Z.

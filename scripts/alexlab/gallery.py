@@ -114,6 +114,7 @@ TITLES={
     "UR":"One Take · portrait adapter weight",
     "UV":"One Take · front, smiling and turned portraits",
     "BKN":"Focus behind the subject · selfies",
+    "BKH":"Focus in the room · four sofa takes and two other scenes",
     "BKW":"Focus behind the subject · wider views",
     "BKD":"Hair and background texture · light falloff",
     "BKF":"Hair and background texture · more falloff",
@@ -153,6 +154,7 @@ TITLES={
     "WH":"Sunset pilot · before removing the crowd sentence",
     "WJ":"Three new photographs · written versus automatic",
     "WC":"Empty beach · does mentioning a friend create another person?",
+    "WD":"At home · change the description of fur and fabric",
     "WP":"Same new frame · expression and light in the Alex instruction",
     "FH":"Local light · first six pairs",
     "FR":"Local light · six more takes",
@@ -165,6 +167,11 @@ TITLES={
     "WZ":"Z finish · additional noise at 0.20",
     "WZS":"Z finish · additional noise at 0.20 on other Klein images",
     "WZR":"Z finish · additional noise at 0.33",
+    "WTH":"Personal model with Light · new photos",
+    "WTN":"Personal model with Light · second edit seed",
+    "WTO":"Personal model with Light · earlier photos",
+    "WTI":"Portrait choices with Light · first edit seed",
+    "WTR":"Portrait choices with Light · second edit seed",
     "WLH":"Alex portrait plus a trained adapter · three new scenes",
     "WLN":"Alex portrait plus a trained adapter · second edit seed",
     "WLO":"Alex portrait plus a trained adapter · stairs, beach and plaza",
@@ -273,17 +280,21 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch=="WD":
+        phase,focus=name.split("_")
+        return ({"still":"Short description","omit":"No pet words","texture":"Fur and fabric"}[phase]+
+                {"base":" · original focus","phone":" · less detail behind"}[focus])
     if batch=="WC":
         view,suffix=name.split("_")
         return view.title()+" · "+{"brief":"description only","moment":"a moment later",
                                   "crowd":"also move other visitors"}[suffix]
     if batch=="WP":
         return {"original":"Replay","one":"First change","two":"Second change"}[name]
-    if batch in ("WI","WN"):
+    if batch in ("WI","WN","WTI","WTR"):
         return {"front":"Neutral front","angle":"Three-quarter alone","smile":"Front smile",
                 "repeat":"Two copies of the front","close":"Front and tighter crop",
                 "second":"Front and three-quarter"}[name]
-    if batch in ("WLO","WLH","WLN"):
+    if batch in ("WLO","WLH","WLN","WTO","WTH","WTN"):
         return {"plain":"Portrait","name":"Portrait and trigger",
                 "light":"0.35","light_name":"0.35 with trigger",
                 "standard":"0.70","standard_name":"0.70 with trigger"}[name]
@@ -323,7 +334,7 @@ def label(name,batch=None):
         return {"short":"Sun from the left","linked":"Also link shadow to shoes"}[name]
     if batch in ("BKD","BKF"):
         return {"same":"Depth only","hair":"Keep loose hair","texture":"Keep hair and some texture"}[name]
-    if batch in ("BKN","BKW"):
+    if batch in ("BKN","BKW","BKH"):
         return {"off":"Unchanged","light":"Lighter falloff","more":"Stronger falloff"}[name]
     if batch in ("MA","MK","MZ"):
         return {"visible":"Visible mouth and eye details","named":"Name the action"}[name]
@@ -404,7 +415,7 @@ def label(name,batch=None):
 def has_source(row):
     """Only show a common scene if that photograph actually informed this case."""
     batch=row["batch"]
-    if batch in ("BKN","BKW","BKD","BKF"):
+    if batch in ("BKN","BKW","BKD","BKF","BKH"):
         return False
     if batch in ("OU","OH","OE","OW","OF","LM","LH","LPK","PG"):
         return row["scene"] in ("plaza","stairs","beach")
@@ -557,7 +568,7 @@ def assemble(root,batches,size=350):
             r["label"]="No extra adjustment"
         if r["batch"]=="JS" and r["variant"]=="phone":
             r["label"]="Phone lifts dark areas"
-        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS"):
+        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN"):
             r["original"]=r["outputs"]["scene"]
             r["default"]="post"
         elif r["batch"]=="WP":
@@ -567,7 +578,7 @@ def assemble(root,batches,size=350):
                             "leaves":["Remove red light","Also remove warm flash"],
                             "sofa":["Soft room light","Hair and eyelid shadow"]
                             }[r["scene"]][int(r["variant"]=="two")]
-        elif r["batch"] in ("JM","WH","WJ","WK","WC"):
+        elif r["batch"] in ("JM","WH","WJ","WK","WC","WD"):
             r["original"]=r["outputs"]["source"]
         elif has_source(r) and r["scene"] in originals:
             r["original"]=originals[r["scene"]]

@@ -36,7 +36,7 @@ CONTRASTS = (
       for label,b in (("Light","BKD"),("More","BKF"))
       for a,v in (("same","hair"),("hair","texture"))),
     *((label+" · focus behind subject","post",b,a,b,v)
-      for label,b in (("Close","BKN"),("Wide","BKW"))
+      for label,b in (("Close","BKN"),("Wide","BKW"),("Room","BKH"))
       for a,v in (("off","light"),("light","more"))),
     *((label+" · "+shot,"scene",a,shot+"_"+v,b,shot+"_"+other)
       for shot in ("ceiling","twist") for label,a,v,b,other in (
@@ -184,12 +184,16 @@ CONTRASTS = (
         ("Written or automatic","four steps","written4","auto4"),
         ("Written or automatic","five steps","written5","auto5"))),
     *(("Does the visitor sentence help?", "scene", "WJ",f"written{n}","WK",f"crowd{n}") for n in (4,5)),
+    *((f"Dog behind her · {v}","scene","WD",v+"_base","WD",v+"_phone")
+      for v in ("still","omit","texture")),
+    *((f"Dog texture · {f}","scene","WD",a+"_"+f,"WD",b+"_"+f)
+      for a,b in (("still","omit"),("still","texture")) for f in ("base","phone")),
     *((f"Friend or camera · {v}","scene","WC","friend_"+v,"WC","camera_"+v)
       for v in ("brief","moment","crowd")),
     *((f"Move other visitors · {v}","scene","WC",v+"_moment","WC",v+"_crowd")
       for v in ("friend","camera")),
     *((f"Alex wording · {v}","post","WP","original","WP",v) for v in ("one","two")),
-    *((label,"post",b,x,b,y) for b in ("WI","WN") for x,y,label in (
+    *((label,"post",b,x,b,y) for b in ("WI","WN","WTI","WTR") for x,y,label in (
         ("front","angle","Which portrait angle works here?"),
         ("front","smile","Does a smile travel between portraits?"),
         ("repeat","close","Does tighter framing help?"),
@@ -208,7 +212,7 @@ CONTRASTS = (
     *((label,"post",b,x,b,"direction") for b in ("FH","FR","FW")
       for x,label in (("off","Does the face fit the light?"),("even","Direction of the light"))),
     ("Brightness versus tint","post","FX","exposure","FX","colour"),
-    *((label,"post",b,x,b,y) for b in ("WLH","WLN","WLO") for x,y,label in (
+    *((label,"post",b,x,b,y) for b in ("WLH","WLN","WLO","WTH","WTN","WTO") for x,y,label in (
         ("plain","name","Does the trigger change the face by itself?"),
         ("light","light_name","Does the trigger matter at 0.35?"),
         ("standard","standard_name","Does the trigger matter at 0.70?"),

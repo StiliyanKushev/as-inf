@@ -35,6 +35,8 @@ def experiments():
                     ("repeat","close"),("front","repeat")):
             for scene in NEW:
                 yield "Portrait choice", scene, seed, (b,x,"post"), (b,y,"post")
+                light=("WTI","WTR")[i]
+                yield "Portrait choice with Light", scene, seed, (light,x,"post"), (light,y,"post")
         b = ("WL","WG")[i]
         for x,y in (("mild","medium"),("medium","old"),("medium","long")):
             for scene in NEW:
@@ -47,6 +49,8 @@ def experiments():
                     ("name","light_name"),("name","standard_name")):
             for scene in scenes:
                 yield "Personal model", scene, seed, (b,x,"post"), (b,y,"post")
+                light={"WLH":"WTH","WLO":"WTO","WLN":"WTN"}[b]
+                yield "Personal model with Light", scene, seed, (light,x,"post"), (light,y,"post")
 
 
 def pairs(rows):

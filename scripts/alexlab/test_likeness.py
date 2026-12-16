@@ -20,8 +20,8 @@ class Likeness(unittest.TestCase):
     def test_stable_and_balanced(self):
         rows=fixture()
         deck=pairs(rows)
-        self.assertEqual(len(deck),123)
-        self.assertEqual(len({p["id"] for p in deck}),123)
+        self.assertEqual(len(deck),198)
+        self.assertEqual(len({p["id"] for p in deck}),198)
         self.assertEqual(deck,pairs(reversed(rows)))
         some=pairs([r for r in rows if r["scene"]!="stairs"])
         self.assertEqual(some,[p for p in deck if p["scene"]!="stairs"])

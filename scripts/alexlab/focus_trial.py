@@ -13,6 +13,11 @@ from stage_inputs import reuse
 
 # Different subject sizes, lighting and existing depth cues.
 SOURCES={
+    "home":(
+        *((v,"WJ","sofa",27012026,v,"post") for v in ("written4","written5","auto4","auto5")),
+        ("night","WJ","leaves",27012026,"written4","post"),
+        ("dusk","WJ","sunset",27012026,"auto4","post"),
+    ),
     "near":(
         ("shoulder","XB","shoulder",900127,"late","post"),
         ("low","XB","up",900127,"late","post"),
@@ -27,7 +32,7 @@ SOURCES={
         *((s,"OU",s,13042024,"blank","post") for s in ("stairs","plaza","beach","bakery")),
     )
 }
-VALUES={"near":(0,1.25,2.4),"wide":(0,2.4,4.)}
+VALUES={"near":(0,1.25,2.4),"wide":(0,2.4,4.),"home":(0,2.4,4.)}
 OPTIONS=("off","light","more")
 FINE_OPTIONS=("same","hair","texture")
 

@@ -885,9 +885,20 @@ python3 scripts/alexlab/finish_adapter.py --lab "$lab" --root "$lab/local" --bat
 * WL and WG load the exact WP Klein images for the first or second seed. They compare a codec round trip, five steps at .15, .20, .25 or .33 and nine at .25. The Z seed stays at 27012026. Verify the .33 replay against the old WP result. The off file in every case bypasses even the extra codec. Compare that with post at the same posting resolution. Use the same stage check above with WL and WG and a new CSV path.
 * WZ, WZR and WZS compare DPM++ 2M SDE with the same sampler in a custom graph. First check whether these yield the same pixels. Vary only the extra noise coefficient, then test zero eta, then Euler. All use five steps and identical beta schedules within each comparison. WZ and WZS use .20 on the two different Klein seeds. WZR uses .33 on the first. The [sampler code](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/k_diffusion/sampling.py#L907-L939) changes both the deterministic update and the random term when eta changes. Setting only s_noise to zero keeps the update and the initial noise.
 * WLH and WLN add the [selected Klein adapter](../../training/SELECTED_CHECKPOINT.md) to the same fixed scene, front portrait and edit instruction as WI and WN. The trigger is crossed with weights 0, .35 and .70. WLO applies the same design to the first seed from JA and J5. Verify the no-adapter controls separately.
+* WTH, WTN and WTO use the generations from WLH, WLN and WLO respectively. WTI and WTR use WI and WN. Run the same `finish_adapter.py` command with the batch name substituted, using a Python environment with Pillow. Each of these only loads previously verified scene and identity PNGs, runs Light and saves the unchanged version for comparison. Check the RGB digest of the first frame across variants even when its embedded metadata changes.
 * Each batch is 18 cases. Remove `--dry-run` only when ready to submit that batch to the single local ComfyUI server with caching disabled. Keep GPU headroom and the cooldown. The expected saving path under the server output directory is `$lab`.
 
 The gallery also builds `likeness.html` when a relevant pair is available. It includes a controlled set of four synthetic Alex portraits under `review-persona` with verified file digests. Both photos show the same pixel window from the stored posts. The choices live in browser storage and can be exported as JSON. Choose likeness separately from the photographic impression in `first-look.html`. Toggling settings reveals the batch, variant, stage and seed. Pair keys include frame hashes, order and portrait setup. The viewer itself sends no requests outside the local files.
+
+### How much detail belongs behind the person?
+
+For the indoor scene check what the first pass does to the pet and the dark cushion. The reference stays fixed in WD. Three descriptions (short, none and specific fur and fabric) cross the focus wording with three seeds. In BKH each of the four original indoor posts and two outdoor controls is unchanged, processed with focus scale 2.4 or processed at 4. Use the same CPU study server as in the focus experiments for BKH. Compare against the input from WJ before a human review. WD is a new first-stage render on the GPU.
+
+~~~
+python3 scripts/alexlab/focus_trial.py --lab "$lab" --root "$lab/scratch/FocusCPU" --batch BKH --suite home --dry-run
+python3 scripts/alexlab/focus_pairs.py "$lab" BKH --out "$lab/planes-BKH.csv"
+python3 scripts/alexlab/solo_trial.py --lab "$lab" --root "$lab/local" --batch WD --suite home --base-url "$url" --dry-run
+~~~
 
 ### Can exposure be corrected without redrawing the face?
 

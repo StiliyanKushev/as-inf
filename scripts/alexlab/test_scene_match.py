@@ -21,10 +21,10 @@ class ReferenceChoice(TestCase):
 
     @patch("scene_match.stages",fixtures)
     def test_new_references(self):
-        for batch in ("JM","WH","WJ","WK","WC","WP","WI","WN","WG","WL","FH","FR","FW","FX",
-                      "WLH","WLO","WLN"):
+        for batch in ("JM","WH","WJ","WK","WC","WD","WP","WI","WN","WG","WL","FH","FR","FW","FX",
+                      "WLH","WLO","WLN","WTH","WTN","WTO","WTI","WTR"):
             field,paths=reference_files(Path("lab"),batch)
             self.assertEqual(field,"case")
-            want="source" if batch in ("JM","WH","WJ","WK","WC") else "scene"
+            want="source" if batch in ("JM","WH","WJ","WK","WC","WD") else "scene"
             for case in ("first","next"):
                 self.assertEqual(paths[case],Path("lab")/batch/case/want)

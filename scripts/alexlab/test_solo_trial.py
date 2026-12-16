@@ -4,10 +4,32 @@ import unittest
 
 from reference_holdout import make as holdout, source_name
 from runner import prune, stage_graph
-from solo_trial import jobs, make, SEEDS, STAGES, ENDS
+from solo_trial import jobs, make, SEEDS, STAGES, ENDS, home, home_jobs, FOCUS, ROOM, REST
 
 
 class Solo(unittest.TestCase):
+    def test_room(self):
+        for seed in SEEDS:
+            control=prune(holdout("sofa","written",4,seed),["100","200","222"])
+            self.assertEqual(home("still","base",seed),control)
+            for k,detail in ROOM.items():
+                for f,extra in FOCUS.items():
+                    g=home(k,f,seed)
+                    p=g["202"]["inputs"]
+                    self.assertTrue(p["request"].endswith(extra))
+                    orig=control["202"]["inputs"]["request"]
+                    self.assertEqual(p["request"].removesuffix(extra),
+                                     orig.replace(REST+" ",detail+" " if detail else ""))
+                    self.assertEqual("dog" in p["request"],k!="omit")
+                    p["request"]=orig
+                    self.assertEqual(g,control)
+                    self.assertEqual(g["200"]["inputs"]["crop_h"],.832)
+        with TemporaryDirectory() as td:
+            p=Path(td)/"input"/source_name("sofa")
+            p.parent.mkdir()
+            p.write_bytes(b"test")
+            self.assertEqual(len({t[0] for t in home_jobs(Path(td))}),18)
+
     def test_isolation(self):
         for seed in SEEDS:
             for ending in ENDS:
