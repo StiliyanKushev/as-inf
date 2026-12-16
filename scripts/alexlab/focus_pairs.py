@@ -14,7 +14,7 @@ import numpy as np
 
 from edge_width import POSITIONS,inspect_profiles,sample
 from focus_planes import inspect,locate,make_depth
-from focus_trial import OPTIONS
+from focus_trial import OPTIONS,FINE_OPTIONS
 from measure import Locations,comparable_faces,read,stages
 from runner import check_name
 
@@ -99,6 +99,7 @@ def main():
     parser.add_argument("lab",type=Path)
     parser.add_argument("batches",nargs="+")
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--original",help="Include the matching off branch in a detail study")
     opt=parser.parse_args()
     if len(set(opt.batches))!=len(opt.batches) or opt.out.exists():
         parser.error("Use a fresh destination and distinct batches")
@@ -110,6 +111,11 @@ def main():
     loc=Locations(root/"tools")
     estimate=make_depth(root/"scratch"/"models")
     results=[]
+    untouched={}
+    if opt.original:
+        for path,row in stages(root,check_name(opt.original)):
+            if row["stage"]=="post" and row["variant"]=="off":
+                untouched[row["scene"],row["seed"]]=path
     for batch in opt.batches:
         items={}
         for path,row in stages(root,check_name(batch)):
@@ -119,18 +125,24 @@ def main():
         if not items:
             raise ValueError("No matching takes")
         for (scene,seed),paths in sorted(items.items()):
-            if set(paths)!=set(OPTIONS):
+            opts=OPTIONS
+            if opt.original:
+                opts=("off",*FINE_OPTIONS)
+                if "off" in paths:
+                    raise ValueError("Original already present in detail set")
+                paths["off"]=untouched[scene,seed]
+            if set(paths)!=set(opts):
                 raise ValueError(f"{scene} is missing one or more variants")
-            frames=[read(paths[v]) for v in OPTIONS]
+            frames=[read(paths[v]) for v in opts]
             boxes=loc.prominent(frames[0])
             if comparable_faces(boxes)!=1:
                 raise ValueError(f"Check the subject in {scene}")
             box=tuple(round(float(v)) for v in boxes[0][:4])
             raw=estimate(cv.cvtColor(frames[0],cv.COLOR_BGR2RGB))
             rows=compare(frames,raw,box)
-            for tag,stats in zip(OPTIONS,rows,strict=True):
+            for tag,stats in zip(opts,rows,strict=True):
                 results.append(dict(batch=batch,scene=scene,seed=seed,variant=tag,**stats))
-        print(batch,len(items),"trios",flush=True)
+        print(batch,len(items),"matched groups",flush=True)
     with opt.out.open("x",newline="") as stream:
         writer=csv.DictWriter(stream,fieldnames=list(dict.fromkeys(k for r in results for k in r)))
         writer.writeheader()

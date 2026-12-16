@@ -4,6 +4,9 @@ from pathlib import Path
 
 from focus_trial import graph
 from runner import stage_graph
+from runner import graph_from_ui
+import focus_ui
+import json
 
 try:
     import cv2 as cv
@@ -13,6 +16,7 @@ try:
     from edge_width import sample
     sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"custom_nodes"))
     from as_inf_scene_lock.focus import Focus,plane,render,spread,kernels
+    from as_inf_scene_lock.detail import protect,finish,MATTE_SHA
 except ImportError as e:
     if e.name not in ("numpy","cv2"):
         raise
@@ -20,6 +24,22 @@ except ImportError as e:
 
 
 class Routes(unittest.TestCase):
+    def test_import_preset(self):
+        src=Path(__file__).parent
+        spec=json.loads((src/"focus_nodes.json").read_text())
+        g=focus_ui.graph()
+        ui=focus_ui.workflow(g,spec)
+        self.assertEqual(graph_from_ui(ui),g)
+        self.assertEqual(json.loads((src/"alex-focus.json").read_text()),ui)
+        self.assertEqual(g["2"]["inputs"]["pupil_mm"],0)
+        self.assertEqual(g["5"]["inputs"],{"image_a":["3",0],"image_b":["1",0]})
+        plain=focus_ui.workflow(focus_ui.graph(comparer=False),spec)
+        self.assertEqual(len(plain["nodes"]),4)
+        self.assertNotEqual(ui["id"],plain["id"])
+        self.assertNotIn("5",graph_from_ui(plain))
+        with self.assertRaises(ValueError):
+            focus_ui.graph(amount=-1)
+
     def test_constant_grid(self):
         for stage in ("post","scene"):
             g,out=graph("test.png",stage,1.25)
@@ -34,6 +54,38 @@ class Routes(unittest.TestCase):
 
 @unittest.skipIf(cv is None,"Needs NumPy and OpenCV")
 class FocusTests(unittest.TestCase):
+    def test_matte_near_selected_head(self):
+        from assets import TABLE
+        self.assertEqual(TABLE["matte"]["sha256"],MATTE_SHA)
+        original=np.full((256,256,3),.4,np.float32)
+        empty=np.zeros((256,256),np.float32)
+        person=np.ones_like(empty)
+        self.assertFalse(protect(original,empty,(90,94,63,78)).any())
+        alpha=protect(original,person,(90,94,63,78))
+        self.assertEqual(float(alpha[94,90]),1)
+        self.assertEqual(float(alpha[94,237]),0)
+        changed=np.zeros_like(original)
+        kept=finish(original,changed,person,alpha,0.)
+        np.testing.assert_array_equal(kept[94,90],original[94,90])
+        np.testing.assert_array_equal(kept[94,237],changed[94,237])
+        # The zero-spread band is immutable even for unquantized inputs.
+        original+=.001
+        np.testing.assert_array_equal(finish(original,changed,empty,alpha,.65),original)
+
+    def test_only_restore_fine_residual(self):
+        shape=(188,256)
+        y,x=np.indices(shape)
+        original=(128+(x+y)%2*4-2).astype(np.float32)/255
+        rgb=np.repeat(original[...,None],3,axis=-1)
+        plain=np.full_like(rgb,128/255)
+        zero=np.zeros(shape,np.float32)
+        out=finish(rgb,plain,zero+1,zero,.65)
+        self.assertGreater(float(out.std()),.002)
+        self.assertLess(float(out.std()),float(rgb.std()))
+        np.testing.assert_allclose(finish(plain,plain,zero+1,zero,1.),plain)
+        with self.assertRaises(ValueError):
+            finish(rgb,plain,zero+1,zero[:1],.5)
+
     def test_geometry(self):
         self.assertAlmostEqual(geometric_diameter(400,2.7,2.2),3.27)
         self.assertAlmostEqual(geometric_diameter(200,2.7,2.2),1.64)

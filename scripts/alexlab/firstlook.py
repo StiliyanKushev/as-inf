@@ -9,6 +9,9 @@ import tempfile
 # and stage. Batches that aren't available produce no pairs. No image
 # metrics, outcome ratings or selections by seed enter the assignment.
 CONTRASTS = (
+    *((label+" · hair and texture","post",b,a,b,v)
+      for label,b in (("Light","BKD"),("More","BKF"))
+      for a,v in (("same","hair"),("hair","texture"))),
     *((label+" · focus behind subject","post",b,a,b,v)
       for label,b in (("Close","BKN"),("Wide","BKW"))
       for a,v in (("off","light"),("light","more"))),

@@ -1,0 +1,120 @@
+{
+  "ASInfFocus": {
+    "inputs": {
+      "image": [
+        "IMAGE",
+        false
+      ],
+      "pupil_mm": [
+        "FLOAT",
+        false
+      ],
+      "near_white": [
+        "IMAGE",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "image",
+        "IMAGE"
+      ],
+      [
+        "added_spread",
+        "MASK"
+      ],
+      [
+        "status",
+        "STRING"
+      ]
+    ]
+  },
+  "ASInfFocusDetail": {
+    "inputs": {
+      "original": [
+        "IMAGE",
+        false
+      ],
+      "softened": [
+        "IMAGE",
+        false
+      ],
+      "added_spread": [
+        "MASK",
+        false
+      ],
+      "protect_hair": [
+        "BOOLEAN",
+        false
+      ],
+      "original_texture": [
+        "FLOAT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "image",
+        "IMAGE"
+      ],
+      [
+        "protected",
+        "MASK"
+      ]
+    ]
+  },
+  "Image Comparer (rgthree)": {
+    "inputs": {
+      "image_a": [
+        "IMAGE",
+        false
+      ],
+      "image_b": [
+        "IMAGE",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "images",
+        "IMAGE"
+      ]
+    ]
+  },
+  "LoadImage": {
+    "inputs": {
+      "image": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ],
+      [
+        "MASK",
+        "MASK"
+      ]
+    ]
+  },
+  "SaveImage": {
+    "inputs": {
+      "images": [
+        "IMAGE",
+        false
+      ],
+      "filename_prefix": [
+        "STRING",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "images",
+        "IMAGE"
+      ]
+    ]
+  }
+}

@@ -29,9 +29,10 @@ SOURCES={
 }
 VALUES={"near":(0,1.25,2.4),"wide":(0,2.4,4.)}
 OPTIONS=("off","light","more")
+FINE_OPTIONS=("same","hair","texture")
 
 
-def graph(path,stage,pupil):
+def graph(path,stage,pupil,detail=None):
     g={"10":node("LoadImage",image=path)}
     src=["10",0]
     if stage=="scene":
@@ -42,6 +43,14 @@ def graph(path,stage,pupil):
     elif stage!="post":
         raise ValueError("Check input stage")
     g["13"]=node("ASInfFocus",image=src,pupil_mm=float(pupil))
+    if detail is not None:
+        if detail not in FINE_OPTIONS:
+            raise ValueError("Check detail setting")
+        # Round all three controls to nearest, including the control. This
+        # avoids crediting the texture step for a darker quantization.
+        g["14"]=node("ASInfFocusDetail",original=src,softened=["13",0],added_spread=["13",1],
+                     protect_hair=detail!="same",original_texture=.65 if detail=="texture" else 0.)
+        return g,{"post":["14",0]}
     return g,{"post":["13",0]}
 
 
@@ -53,6 +62,7 @@ def main():
     parser.add_argument("--suite",choices=list(SOURCES),required=True)
     parser.add_argument("--base-url",default="http://127.0.0.1:18323")
     parser.add_argument("--dry-run",action="store_true")
+    parser.add_argument("--detail",choices=["light","more"])
     args=parser.parse_args()
     lab=args.lab.resolve()
     cases=[]
@@ -60,11 +70,17 @@ def main():
         parser.error("Choose a separate output batch")
     code=Path(__file__).resolve().parents[2]/"custom_nodes"/"as_inf_scene_lock"
     digests={k:sha(code/k) for k in ("__init__.py","focus.py","keep.py","depth.py")}
+    if args.detail:
+        digests["detail.py"]=sha(code/"detail.py")
     for label,b,scene,seed,var,stage in SOURCES[args.suite]:
         path=reuse(args.root,b,scene,seed,var,stage,lab=lab)
-        for tag,pupil in zip(OPTIONS,VALUES[args.suite],strict=True):
-            g,stages=graph(path.name,stage,pupil)
-            params=dict(suite="focus_"+args.suite,scene=label,variant=tag,seed=seed,
+        settings=zip(OPTIONS,VALUES[args.suite],strict=True)
+        if args.detail:
+            settings=((v,VALUES[args.suite][OPTIONS.index(args.detail)]) for v in FINE_OPTIONS)
+        for tag,pupil in settings:
+            g,stages=graph(path.name,stage,pupil,tag if args.detail else None)
+            suffix="_"+args.detail if args.detail else ""
+            params=dict(suite="focus_"+args.suite+suffix,scene=label,variant=tag,seed=seed,
                         origin=f"{b}/{scene}-{seed}-{var}",input_stage=stage,
                         pupil_mm=pupil,images={path.name:sha(path)},code=digests)
             cases.append((f"{label}-{seed}-{tag}",g,stages,params))

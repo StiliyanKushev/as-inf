@@ -76,6 +76,24 @@ The default location is /workspace/ComfyUI/output/AlexLab-2026-12-14. The runner
 
 The six paths in klein.py are standalone native FLUX.2 Klein tests. Copy the source and first-pass stages of the A control as alexlab_source_SCENE_SEED.png and alexlab_scene_SCENE_SEED.png respectively. Use the actual scene name and decimal seed. The local server default for this script is 127.0.0.1 port 18319. Use --only to select individual cases, and check the trained adapter against staging.py before running the trained variant.
 
+## Open Alex Focus to compare an existing picture
+
+[Alex Focus](alex-focus.json) is a separate workflow. It keeps the input dimensions and compares the modified result with the original on a slider. It needs no diffusion model. In a separate ComfyUI checkout use its Python environment with OpenCV DNN, NumPy, PyTorch, Transformers and Pillow installed. This was tested with ComfyUI 0.43.0. Use the same revision of the scene lock package if combining it with One Take. The installer refuses to overwrite different versions.
+
+```bash
+python scripts/alexlab/setup_focus.py "$COMFY"
+python scripts/alexlab/setup_focus.py "$COMFY" --verify-only
+```
+
+For a headless checkout or a frontend without rgthree, add `--plain` to both commands. The installer verifies a repository sample portrait, the node package, two small ONNX files, three depth files and, when selected, the pinned comparer plugin. The detector finds a face box. No face embeddings are needed. The three sets of weights total about 120 MiB. A verified file in the correct location is reused.
+
+1. Restart ComfyUI after installing and open **alex-focus**. Select a saved RGB frame. Start with a picture that has a single prominent subject and an overly sharp background.
+2. Leave `pupil_mm` at **0** for no change. Try **1.25** for a close selfie and compare **2.4** for a wider shot. Larger values add more softness. This adds to existing blur, so leave a soft original at zero.
+3. Keep `protect_hair` on at first. `original_texture` returns some of the fine variation that was removed in visually quiet areas. Its default of **0.65** is a test value. It adds no synthetic noise.
+4. The slider starts on the result. Inspect the edges around the eyes, stray hair, fingers and objects behind them. Output goes to `AlexFocus/finish` with ComfyUI's normal sequence number. Inputs outside the expected size range, including sides above 4320 pixels, are rejected. The workflow processes one photo at a time. Ambiguous focus estimation normally passes the image through and prints the reason.
+
+This is an experimental RGB adjustment, with no attempt to preserve EXIF, HDR gain maps, embedded colour profiles or alpha. Use a copy intended for posting. Keep the original file.
+
 ## Open Alex One Take
 
 The [One Take workflow](alex-one-take.json) creates a single native frame with Krea 2 Turbo. It is an alternative to [New Take](new-take.json) and uses the experiments [RY and RZ](FINDINGS.md#two-fresh-seeds-and-the-cost-of-waiting). Leave saved production graphs alone. Use a fresh tab in the classic canvas. The top panel is the operator view.
@@ -1136,6 +1154,8 @@ python scripts/alexlab/focus_pairs.py "$lab" BKN BKW --out "$lab/focus-pairs-1.c
 The graphs take six verified local synthetic frames at a time. Off, light and more use effective pupil scales of 0, 1.25, 2.4 mm for the closer takes and 0, 2.4, 4 mm for the wider ones. The added far-field disk diameter in pixels is approximately the apparent face width times that scale divided by an assumed 150 mm face width. For an ideal thin lens, the projected width of a target is magnification times its real width. The circle diameter at infinity is the same magnification times the entrance pupil diameter. See the [camera geometry in this bokeh benchmark](https://www.dxomark.cn/wp-content/uploads/2018/02/image-quality-benchmark.pdf). A cropped detector box and a relative depth prediction are rough guides. The camera may already have produced some of this blur.
 
 The maximum additional spread per axis is capped at 1.65 pixels at 1080 across. Eleven off outputs match their existing posting PNGs exactly. The SF example only has a native take, so that one is scaled and quantized once for all comparisons. Inspect `BKN-morning.jpg`, `BKN-turn.jpg`, `BKW-market.jpg` and `BKW-street.jpg`. Use the source PNG at 100% as a second check. Only `focus_planes.py` reads the licensed real-phone control set for aggregate measurements. No phone control was used in a generation or finish graph.
+
+For the detailed comparison, rerun `focus_trial.py` with `--suite near --batch BKD --detail light` or `--suite near --batch BKF --detail more`. Run `focus_pairs.py "$lab" BKD BKF --original BKN --out "$lab/focus-pairs-2.csv"` after both finish. These use common rounding to the nearest byte for all three variants. The reference added to the four-way analysis is the unmodified BKN take.
 
 ### Selfie framing in one location
 

@@ -1,0 +1,379 @@
+{
+  "id": "2f728ef6-80d8-5222-b105-6b88ddfee660",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 7,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "title": "Saved image   ·   choose one RGB take",
+      "pos": [
+        35,
+        108
+      ],
+      "size": [
+        436,
+        614
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1,
+            2,
+            7
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "persona_front_neutral.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "persona_front_neutral.png"
+      },
+      "color": "#213c50",
+      "bgcolor": "#315574"
+    },
+    {
+      "id": 2,
+      "type": "ASInfFocus",
+      "title": "Focus   ·   0 off, try 1.25 or 2.4",
+      "pos": [
+        521,
+        108
+      ],
+      "size": [
+        391,
+        178
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 1,
+      "properties": {
+        "Node name for S&R": "ASInfFocus"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "added_spread",
+          "type": "MASK",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "status",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        0.0
+      ],
+      "widgets_values_named": {
+        "pupil_mm": 0.0
+      },
+      "color": "#503d2c",
+      "bgcolor": "#674d3b"
+    },
+    {
+      "id": 3,
+      "type": "ASInfFocusDetail",
+      "title": "Hair and distant texture",
+      "pos": [
+        521,
+        351
+      ],
+      "size": [
+        391,
+        206
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 2,
+      "properties": {
+        "Node name for S&R": "ASInfFocusDetail"
+      },
+      "inputs": [
+        {
+          "name": "original",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "softened",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "added_spread",
+          "type": "MASK",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            5,
+            6
+          ]
+        },
+        {
+          "name": "protected",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        true,
+        0.65
+      ],
+      "widgets_values_named": {
+        "protect_hair": true,
+        "original_texture": 0.65
+      },
+      "color": "#503d2c",
+      "bgcolor": "#674d3b"
+    },
+    {
+      "id": 4,
+      "type": "SaveImage",
+      "title": "Save full-size PNG",
+      "pos": [
+        521,
+        925
+      ],
+      "size": [
+        391,
+        325
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 3,
+      "properties": {
+        "Node name for S&R": "SaveImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "AlexFocus/finish"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "AlexFocus/finish"
+      },
+      "color": "#234536",
+      "bgcolor": "#355c49"
+    },
+    {
+      "id": 5,
+      "type": "Image Comparer (rgthree)",
+      "title": "Result   ·   slide to see original",
+      "pos": [
+        962,
+        108
+      ],
+      "size": [
+        554,
+        614
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 4,
+      "properties": {
+        "Node name for S&R": "Image Comparer (rgthree)",
+        "cnr_id": "rgthree-comfy",
+        "comparer_mode": "Slide"
+      },
+      "inputs": [
+        {
+          "name": "image_a",
+          "type": "IMAGE",
+          "link": 6
+        },
+        {
+          "name": "image_b",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        [
+          {
+            "name": "A",
+            "selected": true,
+            "url": ""
+          },
+          {
+            "name": "B",
+            "selected": true,
+            "url": ""
+          }
+        ]
+      ],
+      "widgets_values_named": {
+        "rgthree_comparer": [
+          {
+            "name": "A",
+            "selected": true,
+            "url": ""
+          },
+          {
+            "name": "B",
+            "selected": true,
+            "url": ""
+          }
+        ]
+      },
+      "color": "#234536",
+      "bgcolor": "#355c49"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      1,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      2,
+      0,
+      3,
+      1,
+      "IMAGE"
+    ],
+    [
+      4,
+      2,
+      1,
+      3,
+      2,
+      "MASK"
+    ],
+    [
+      5,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      3,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      1,
+      0,
+      5,
+      1,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "01   /   Focus behind the subject",
+      "bounding": [
+        0,
+        0,
+        1550,
+        765
+      ],
+      "color": "#376472",
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "02   /   Same size as the original",
+      "bounding": [
+        485,
+        815,
+        470,
+        484
+      ],
+      "color": "#406554",
+      "font_size": 25,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.86,
+      "offset": [
+        90,
+        124
+      ]
+    }
+  },
+  "version": 0.4
+}

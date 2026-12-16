@@ -103,6 +103,8 @@ TITLES={
     "OY":"First step · zero, quarter and three quarters portrait",
     "BKN":"Focus behind the subject · selfies",
     "BKW":"Focus behind the subject · wider views",
+    "BKD":"Hair and background texture · light falloff",
+    "BKF":"Hair and background texture · more falloff",
     "MK":"Expressions · Krea with the 4B BF16 encoder",
     "MZ":"Expressions · Z-Image Turbo",
     "MA":"Expressions · Krea with Alex",
@@ -234,6 +236,8 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch in ("BKD","BKF"):
+        return {"same":"Depth only","hair":"Keep loose hair","texture":"Keep hair and some texture"}[name]
     if batch in ("BKN","BKW"):
         return {"off":"Unchanged","light":"Lighter falloff","more":"Stronger falloff"}[name]
     if batch in ("MA","MK","MZ"):
@@ -314,7 +318,7 @@ def label(name,batch=None):
 def has_source(row):
     """Only show a common scene if that photograph actually informed this case."""
     batch=row["batch"]
-    if batch in ("BKN","BKW"):
+    if batch in ("BKN","BKW","BKD","BKF"):
         return False
     if batch in ("OU","OH","OE","OW","OF","LM","LH","LPK","PG"):
         return row["scene"] in ("plaza","stairs","beach")
