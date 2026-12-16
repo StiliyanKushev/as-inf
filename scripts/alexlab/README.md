@@ -340,7 +340,7 @@ Include only batches that exist locally. The gallery checks graph and PNG hashes
 The gallery also builds `findings.html` with short visual comparisons. Choose a question, then a group of photos. **Zoom** moves all crops together. **Slider** lets you drag between two frames. Each image links to its full PNG. The page uses local files and omits chapters missing any of their examples. The notes report the original experiments. Running different inputs under the same batch names does not reproduce the evidence.
 
 ~~~sh
-python3 scripts/alexlab/gallery.py "$lab" A RZ RX SF OS LM OH XB L VD SB
+python3 scripts/alexlab/gallery.py "$lab" A RZ RX SF OT OS LM OH XB L VD SB
 ~~~
 
 For the protocols, counts and limitations, see [research findings](FINDINGS.md). These reference photos and the resulting PNGs are kept locally.

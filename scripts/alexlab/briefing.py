@@ -32,11 +32,12 @@ def catalogue():
         [(name,[ref(scene),*[photo(f"Take {i+1}","RZ",scene,seed,"both3")
                              for i,seed in enumerate(SEEDS[1:])]]) for scene,name in PLACES])
     yield chapter("camera","Viewpoint","The camera moves when Alex enters",
-        "The original text recipe produced three views up at the face and three looks over a shoulder. "
-        "One Take with Alex and the same request brought the camera closer to eye level. "
+        "With Alex off, both text encoders produced three views up at the face and three looks over a shoulder. "
+        "Turning on Alex with the same request brought the viewpoint closer to eye level. "
         "Compare the underside of the chin and how much of her back is visible.",
-        "The first recipe uses the FP8 text encoder. One Take also changes the encoder, model adapter "
-        "and instruction. This two-way test cannot isolate which caused the change.",
+        "Compare the middle and right images. They use the same BF16 encoder, seed and scene request. "
+        "The Alex switch adds the adapter, portrait and identity instruction together. The original "
+        "FP8 recipe is a separate baseline. All six examples come from one setting.",
         camera_rows())
     yield chapter("depth","Geometry","Depth helps hold the pose",
         "Both versions start with a written description and the same photo. Only the right one "
@@ -92,7 +93,7 @@ def catalogue():
 
 def camera_rows():
     return [(name+" · "+str(i+1),[photo(label,b,"bakery",seed,"selfie_"+shot)
-            for label,b in (("Original recipe","SF"),("One Take with Alex","OS"))])
+            for label,b in (("Original recipe","SF"),("Alex off","OT"),("Alex on","OS"))])
             for shot,name in (("ceiling","View up"),("twist","Shoulder"))
             for i,seed in enumerate(SEEDS)]
 

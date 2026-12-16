@@ -304,6 +304,21 @@ The [projection check](face_view.py) now uses three distinct crop sizes for that
 
 [Real camera measurements](https://onlinelibrary.wiley.com/doi/full/10.1002/lary.30935) and [portrait reconstruction experiments](https://arxiv.org/abs/2302.12253) give reasons to separate head tilt, subject distance and framing. A [phone camera can also correct perspective locally](https://research.google/pubs/distortion-free-wide-angle-portrait-on-camera-phone/). No particular ratio certifies a phone capture or recovers the true focal length.
 
+#### Does the text encoder explain the lost viewpoint?
+
+SF and OT repeat the six bakery prompts with no portrait. SF uses the earlier Turbo recipe with the FP8 text encoder. OT uses the One Take interface with BF16 and Alex switched off. OS uses the same interface as OT with Alex on from the first step. The matched comparison is OT against OS. It changes the portrait, edit adapter and short identity instruction together. All three groups used the same three seeds at 1088 × 1360 with no input scene photo.
+
+| What the request asked for | Earlier recipe SF | Alex off OT | Alex on OS |
+|---|---:|---:|---:|
+| View from below with the underside of the chin visible | 3/3 | 3/3 | 0/3 |
+| Back facing camera, chin turned over the shoulder | 3/3 | 3/3 | 0/3 |
+| Visible extra phone when the text says she holds one | 3/3 | 3/3 | 0/3 |
+| Visible extra phone with the chin and ceiling wording | 0/3 | 0/3 | 0/3 |
+
+With the same BF16 encoder and ceiling wording, the median fitted tilt across the three seeds moves from −17° to +4°. With the back turned, median absolute head turn falls from 44° to 19°. These estimates use the three crop sizes in `face_view.py`. Head turn is only part of the change. In `Alex-on-off.jpg` look at the orientation of the sweater and the area of back visible over the shoulder. Both no-portrait recipes also retain the unwanted second phone when the request describes a device held under the face. The Alex recipe produces less of this error at the cost of the requested angle.
+
+Across all six descriptions the [phone comparison](person_light.py) also shows much less variety. The middle half of usable face widths spans 382–509 pixels with Alex off (16 measured) and 389–428 with Alex on (18 measured). These are different faces, subject sizes and poses in one bakery. This test cannot assign the change to a skin texture filter or establish that matching a width distribution makes a believable photograph.
+
 ### How much expression can the editor read automatically?
 
 QA asked Krea's own BF16 Qwen encoder ten questions about each of 18 generated examples. [Reference labels](cue_trial.py) were recorded before any answers. Each query saw the same picture independently, without a text history. Three of the four eyes-squeezed examples are variants of a single kitchen view. Results describe these cases only.
