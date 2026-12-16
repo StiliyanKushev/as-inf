@@ -227,12 +227,12 @@ class Trials(unittest.TestCase):
                         if suite=="vision_schedule":
                             self.assertEqual(api["32"]["inputs"]["prompt"],"")
                             self.assertEqual("14" in api,name in ("stored","lower"))
-                            self.assertEqual("752" in api,name=="lower")
+                            self.assertEqual("752" in api,name in ("lower","lower_empty"))
                             self.assertEqual("748" in api,name not in ("wan","beta"))
                             if name!="wan":
                                 self.assertEqual(api["750"]["inputs"]["beta"],.7)
                                 self.assertEqual(api["36"]["inputs"]["sigmas"],
-                                    ["752",1] if name=="lower" else ["750",0])
+                                    ["752",1] if name in ("lower","lower_empty") else ["750",0])
                                 self.assertEqual(api["36"]["inputs"]["model"],api["750"]["inputs"]["model"])
                         if suite in ("reference_words","edit_focus","native_styles","sample","raw"):
                             for k in ("7","8","62","28"):
@@ -762,6 +762,7 @@ class Trials(unittest.TestCase):
             path = Path(spec["destination"])
             self.assertFalse(path.is_absolute() or ".." in path.parts)
             special={"alexlab/selfie_multiclass_256x256.onnx":".onnx",
+                     "alexlab/garment/config.json":".json","alexlab/garment/preprocessor_config.json":".json",
                      "alexlab/dpt/config.json":".json","alexlab/dpt/preprocessor_config.json":".json"}
             self.assertEqual(path.suffix,special.get(spec["destination"],".safetensors"))
 
@@ -893,6 +894,56 @@ class Trials(unittest.TestCase):
                 self.assertEqual(g["16"]["inputs"],{"image":"depth.png"})
         with self.assertRaises(ValueError):
             make("stairs",1,"blank100",Path("depth.png"))
+
+    def test_adherence(self):
+        from depth_trial import make
+        from edit_target import CAPS, DESIRED, REQUEST, BLEND
+        for scene in DESIRED:
+            for family in ("resolution","caption","blend"):
+                caption=(REQUEST if family=="resolution" else DESIRED)[scene]
+                for mode in BLEND if family=="blend" else CAPS:
+                    g=make(scene,7,mode,Path("depth.png"),1088,suite=family)
+                    api,_=stage_graph(g,"edits",{"scene":["37",0]})
+                    op=api["36"]["inputs"]
+                    self.assertEqual(api["18"]["inputs"]["strength"],1)
+                    self.assertEqual(op["model"],["19",0])
+                    self.assertEqual("30" in api,mode not in ("text_only","words"))
+                    if "30" in api:
+                        self.assertEqual(api["30"]["inputs"]["prompt"],caption)
+                        self.assertEqual(api["30"]["inputs"]["grounding_px"],CAPS.get(mode,1145))
+                    if "32" in api:
+                        self.assertEqual(api["32"]["inputs"]["text"],caption)
+                    if mode in ("first_two","words","text_only"):
+                        self.assertEqual(op["positive"],["32",0])
+                    elif family=="blend":
+                        self.assertEqual(op["cfg"],BLEND[mode])
+                        self.assertEqual(op["negative"],["32",0])
+                    if mode=="first_two":
+                        self.assertEqual(api["721"]["inputs"]["model"],op["model"])
+                        self.assertEqual(api["721"]["inputs"]["positive"],["30",0])
+                        self.assertEqual(op["start_at_step"],2)
+                    else:
+                        self.assertEqual(op["seed"],7)
+
+    def test_colour_noise(self):
+        from depth_trial import make, NOISE
+        for family in ("colour","no_depth"):
+            for mode,(fraction,gain) in NOISE.items():
+                g=make("stairs",31102025,mode,Path("depth.png"),1088,suite=family)
+                api,_=stage_graph(g,"colour",{"scene":["37",0]})
+                self.assertEqual(api["36"]["class_type"],"SamplerCustomAdvanced")
+                self.assertEqual(api["36"]["inputs"]["latent_image"],["15",0])
+                self.assertEqual(api["36"]["inputs"]["noise"],["756",0])
+                self.assertEqual(api["756"]["inputs"]["fraction"],fraction)
+                self.assertEqual(api["756"]["inputs"]["gain"],gain)
+                self.assertEqual(api["753"]["inputs"]["noise_seed"],31102025)
+                self.assertEqual(api["754"]["inputs"]["width"],1088)
+                self.assertEqual(api["754"]["inputs"]["height"],1360)
+                self.assertEqual(api["751"]["inputs"]["sampler_name"],"euler")
+                self.assertEqual("19" in api,family=="colour")
+                self.assertEqual(api["752"]["inputs"]["positive"],["30",0])
+                for i in ("750","752","756"):
+                    self.assertEqual(api[i]["inputs"]["model"],["19" if family=="colour" else "10",0])
 
     def test_depth_cutoff(self):
         from depth_trial import make,TIMED

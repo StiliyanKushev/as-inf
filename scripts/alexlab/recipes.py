@@ -497,7 +497,7 @@ def vision_schedule(template,old,scene,seed):
     Compare against VE blank. Change decoder, schedule, weights, starting
     content, then noise. Keep the vision input unchanged throughout.
     """
-    for label in ("wan","beta","rank64","rank256","stored","lower"):
+    for label in ("wan","beta","rank64","rank256","stored","lower","lower_empty"):
         g=vision_graph(template,scene,seed)
         change(g,12,vae_name=asset("wan_vae"))
         if label not in ("wan","beta"):
@@ -508,7 +508,7 @@ def vision_schedule(template,old,scene,seed):
             change(g,13,upscale_method="nearest-exact")
             change(g,36,latent_image=["14",0])
         if label!="wan":
-            beta57(g,skip=int(label=="lower"))
+            beta57(g,skip=int(label in ("lower","lower_empty")))
         yield scene_only(label,g)
 
 

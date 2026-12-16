@@ -339,6 +339,16 @@ The [audit](check_take.py) reproduced all nine crops, depth maps and DV first ta
 
 The right column is a similarity diagnostic against held-out synthetic views. The face in the bakery measured only about 63 pixels wide. Eyewear and angle affect these values. The texture pass changed the face noticeably, especially the lips at the beach and the eyes on the stairs. The glasses stayed visible at the beach, plaza and bakery and absent on the stairs. The shape of the frames changed. In the bakery picture her face turned about 21° toward the camera after the edit. The automatic description called both the beach and bakery expressions neutral. The slight smile at the stairs was correctly described but weakened in the direct Alex result. This leaves an expression problem even with a correct caption.
 
+#### Does it follow a specific request?
+
+DQ is a warning against making the DI result the default. In nine photo trials the actual text sent to Krea was checked. On the beach it asked for a deep red dress including the sleeves. At the plaza it asked for bare eyes and removal of the sunglasses. On the stairs it asked for a cobalt blue dress. Each had three versions, the request alone, the standard instruction plus request, and the same combination with depth released after five steps.
+
+* **Beach** — All three first takes still had olive dresses. In both halves of the main garment, at most 0.3% of pixels met the diagnostic for a dominant red channel.
+* **Plaza** — Sunglasses survived all three requests. In each case the caption on the new image told the identity pass to keep them. Both eyewear parsers and visual inspection agreed that the glasses were present before and after the edit.
+* **Stairs** — All three turned just the upper part blue. The upper area scored 84–86% blue, the lower area 0%. At least 99% of each lower sample was dark. The change to blue is visible on the sleeves. A black skirt remains.
+
+The standard brief asks for the clothes to stay the same. The same failures with the request alone show that wording is only one possible factor. The separate no-photo test requested a yellow sweater and pears in a grocery shop. Both appeared. The job folder still says bakery because that is the runner's name for the no-photo input. All ten ungraded posting copies passed the native protection and resize checks. These are three examples at one seed. Do not equate exact outside-mask protection with successful editing.
+
 ### Repeating the split in other places
 
 J2 holds the 1024 × 1280 canvas and seed 27012026 fixed. Values count direct matches among up to 96 side patches at 640 pixels wide. This diagnostic can miss a person whose clothing, face or position has changed. A high count can include repeated architecture. The steps count how long the reference stays active, out of eight. They do not express a similarity percentage.

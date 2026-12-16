@@ -7,6 +7,79 @@ import unittest
 
 
 class Brief(unittest.TestCase):
+    def test_outfit_regions(self):
+        import numpy as np
+        from garment import sample
+        y=np.zeros((200,160),np.uint8)
+        p=np.zeros((*y.shape,3),np.uint8)
+        y[60:99,55:103]=4
+        y[101:140,55:103]=5
+        y[20:150,:30]=7
+        p[60:99,55:103]=[171,31,34]
+        p[101:140,55:103]=[6,4,3]
+        r,used=sample(p,y,"blue")
+        self.assertEqual(r["upper_dominant_pct"],100)
+        self.assertEqual(r["lower_dark_pct"],100)
+        self.assertEqual(r["lower_dominant_pct"],0)
+        self.assertFalse(used["lower"][:,:31].any())
+        self.assertEqual(sample(p,y,"red")[0]["upper_dominant_pct"],0)
+        with self.assertRaises(ValueError):
+            sample(p,np.zeros_like(y),"blue")
+
+    def test_paired_cells(self):
+        import numpy as np
+        from blocks import cells,compare
+        x=np.zeros((100,80,3),np.uint8)
+        x[:,:40]=255
+        a=cells(x,8)
+        b=cells(x[:,::-1],8)
+        self.assertEqual(a.shape,(10,8,3))
+        self.assertEqual(compare(a,a)["lightness_abs"],0)
+        self.assertAlmostEqual(compare(a,b)["lightness_bias"],0.,places=3)
+        self.assertGreater(compare(a,b)["lightness_abs"],99.)
+        self.assertLess(compare(a,b)["chroma_plane_distance"],.01)
+        with self.assertRaises(ValueError):
+            cells(x[:,:77],8)
+        with self.assertRaises(ValueError):
+            compare(a,b[:,:3])
+
+    def test_initial_noise_bands(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("ComfyUI needs torch")
+        from custom_nodes.as_inf_scene_lock.colour_noise import ColourNoise, low_band
+        from types import SimpleNamespace
+        for w,h in ((64,80),(63,79),(136,170)):
+            z=torch.randn(1,16,1,h,w,generator=torch.Generator().manual_seed(7))
+            y=torch.ones_like(z)*2.
+            self.assertIs(low_band(z,y,0,.2),z)
+            high=low_band(z,y,.015,0.)
+            new=low_band(z,y,.015,.1)
+            self.assertTrue(torch.allclose(high+.2,new,atol=2e-6))
+            self.assertLess(float(high.mean((-1,-2)).abs().max()),1e-6)
+            # High spatial frequencies are retained. The nearest nonzero
+            # Fourier coefficient in width and height is removed.
+            a,b=torch.fft.fft2(z),torch.fft.fft2(high)
+            self.assertLess(float(b[...,1,1].abs().max()),1e-4)
+            self.assertTrue(torch.allclose(b[...,h//3,w//3],a[...,h//3,w//3],atol=1.5e-4))
+        source=SimpleNamespace(seed=14,generate_noise=lambda inputs:z)
+        fmt=SimpleNamespace(latent_dimensions=3,latent_channels=16,process_in=lambda x:x-.5)
+        model=SimpleNamespace(get_model_object=lambda k:fmt)
+        op=ColourNoise()
+        self.assertIs(op.apply(source,model,{},0,0)[0],source)
+        for guide in (y,y.squeeze(2)):
+            route,=op.apply(source,model,dict(samples=guide),.015,.1)
+            self.assertEqual(route.seed,source.seed)
+            self.assertAlmostEqual(float(route.generate_noise({}).mean()),.15,places=5)
+        for frac,gain in ((-1,0),(.5,.2),(.05,float('nan'))):
+            with self.assertRaises(ValueError):
+                low_band(z,y,frac,gain)
+        with self.assertRaises(ValueError):
+            low_band(z,y[:,:,:,:,:-1],.01,.1)
+        with self.assertRaises(ValueError):
+            op.apply(source,model,dict(samples=y[:,:4]),.01,.1)
+
     def test_native_protection_and_post_copy(self):
         import numpy as np
         from PIL import Image

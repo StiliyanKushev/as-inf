@@ -82,6 +82,11 @@ TITLES={
     "DV":"Krea · photo for appearance, depth for pose",
     "DW":"Krea · check depth again on fresh seeds",
     "DT":"Krea · limit depth to the first steps on Turbo and RAW",
+    "CN":"Krea · broad colour in the initial noise with depth",
+    "CO":"Krea · broad colour in the initial noise without depth",
+    "DR":"Krea · edit request while reducing photo resolution",
+    "DC":"Krea · edited caption while reducing photo resolution",
+    "DG":"Krea · how much of the prediction should come from the photo?",
     "DI":"Depth workflow · finished pictures before and after the identity pass",
     "DQ":"Depth workflow · request changes to the first scene",
     "CS":"Candid snapshots · three adapters and a trigger control",
@@ -89,6 +94,7 @@ TITLES={
     "VW":"Krea · image conditioning controls on fresh seeds",
     "VE":"Krea · how much of a photo comes through the vision encoder alone?",
     "VR":"Krea · initial photo and noise with an empty prompt",
+    "VL":"Krea · seven-step control without an initial photo latent",
     "UP":"Krea · UNPOSED on and off in three sampling setups",
     "SD":"Krea · seed diversity adapter during the first two steps",
     "BK":"Character adapters · Krea on an existing take",
@@ -189,7 +195,9 @@ def has_source(row):
         return row["scene"]=="plaza"
     if batch=="JC":
         return row["variant"]!="text_only"
-    if batch in ("DP","DV","DW","DT","VR","VW","RS"):
+    if batch in ("DP","DV","DW","DT","CN","CO","DR","DC","DG","VR","VL","VW","RS"):
+        if batch in ("DR","DC","DG"):
+            return True
         return row["variant"]!="words"
     if batch in ("TA","TB","TZ","TD","TM","TX","TP","TH","LU","LW","DI","DQ"):
         return row["scene"]!="bakery"

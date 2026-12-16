@@ -350,8 +350,11 @@ The [native scheduler](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6
 
 ~~~sh
 python3 scripts/alexlab/assets.py --models "$models" raw distill distill256 wan_vae
-python3 scripts/alexlab/experiment.py --base-url "$url" --output "$(dirname "$lab")" --batch VR --suite vision_schedule --scenes beach stairs plaza --seeds 27012026 --width 1088 --limit 18 --seconds 4800 --cooldown 35 --dry-run
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$(dirname "$lab")" --batch VR --suite vision_schedule --scenes beach stairs plaza --seeds 27012026 --width 1088 --limit 18 --seconds 4800 --cooldown 35 --only wan beta rank64 rank256 stored lower --dry-run
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$(dirname "$lab")" --batch VL --suite vision_schedule --scenes beach stairs plaza --seeds 27012026 --width 1088 --limit 3 --seconds 1200 --cooldown 35 --only lower_empty --dry-run
 ~~~
+
+VL is the companion check at the lower starting sigma with an empty latent. It keeps both the seven remaining steps and the image conditioning in the language model. Compare it with VR lower to isolate the encoded starting image.
 
 ### How long should the depth constraint last?
 
@@ -361,6 +364,48 @@ Keep the DV short instruction, crop, image tokens, depth weight 1 and seed. Firs
 
 ~~~sh
 python3 scripts/alexlab/depth_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch DT --suite timed --width 1088 --dry-run
+~~~
+
+### How much visual guidance competes with a change request?
+
+DR and DC keep the 1088 × 1360 output canvas, depth map, seed, eight simple Euler steps and weight 1. Only the vision encoder sees a smaller picture. The last case removes the picture from that encoder. The depth map stays active. ComfyUI's grounding limit of zero would send the original full-size picture. Use a text-only encoder instead for this last case.
+
+DR gives the exact short request from DQ alone. DC describes the entire desired scene with the garment or eyewear change already in place. Compare the correct garment colour at the waist, skirt and sleeves separately. At the plaza, check bare eyes and head angle. [The examples from Krea](https://github.com/krea-ai/krea-2/blob/main/docs/prompting.md) and [this discussion of two passes](https://www.reddit.com/r/StableDiffusion/comments/1w16ymw/workflow_suggestions_for_editing_on_krea_2/) motivate testing a description before resorting to another edit.
+
+DG keeps the DC caption. With a photo and text in the positive path, and the same text without the photo in the second path, [ComfyUI's default prediction blend](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/samplers.py#L592) at 0.25, 0.5 or 0.75 interpolates two predictions. Both see depth. At the endpoints run the respective direct paths. The final variant removes image tokens after two steps, retaining the control adapter. The idea is related to [Fill's reference guider](https://github.com/filliptm/ComfyUI_Fill-Nodes/blob/main/docs/krea-reference-control-scope.md). DG has one whole-photo reference and no role instructions, masking, or context mode. Midpoint runs can cost more as they evaluate both conditions.
+
+~~~sh
+for pair in DR:resolution DC:caption DG:blend; do
+  python3 scripts/alexlab/depth_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch "${pair%:*}" --suite "${pair#*:}" --width 1088 --cooldown 35 --dry-run
+done
+~~~
+
+For the [clothing audit](garment.py) use the local research environment only. The [segmentation model](https://huggingface.co/mattmdjaga/segformer_b2_clothes) lists its licence as other. Its weights stay out of the workflow. The analysis combines dress, upper body clothing, skirt and trousers because the labels can disagree on a single garment. It selects a substantial central region, then samples the upper and lower portions separately. A dominant colour here requires its 8-bit channel to lead each other channel by at least 22 levels. A value below 32 in every channel counts as dark. These are checks on colour coverage, subject to segmentation and exposure errors. Verify sleeves, shadows and garment shape visually.
+
+~~~sh
+python3 scripts/alexlab/assets.py --models "$models" garment garment_pp garment_cfg
+CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=2 HF_HUB_OFFLINE=1 python scripts/alexlab/garment.py "$lab" DI DQ --models "$models" --out "$lab/garment-Dstart.csv"
+~~~
+
+### Can coarse colour survive a new take?
+
+CN and CO adapt [Colorful-Noise](https://arxiv.org/abs/2605.00548) to Krea Turbo. [The released implementation](https://github.com/Nadavc220/colorful_noise/blob/main/utils.py) uses a radial percentile and SDXL. Here the VAE guide goes through Krea's own Wan latent normalization. The [noise node](../../custom_nodes/as_inf_scene_lock/colour_noise.py) selects whole rings of spatial frequencies from the true FFT bins, maintaining conjugate symmetry even on an even-size grid. It runs once at initialization, on CPU, across the 16 channels. The same 4∶5 photograph also stays in the vision encoder. CN keeps depth on all eight steps. CO leaves it off.
+
+| Setting | Fraction of bins | Gain on the reference |
+|---|---:|---:|
+| Plain | 0 | 0 |
+| Remove the low band | .015 | 0 |
+| Weak | .015 | .05 |
+| More | .015 | .15 |
+| Wide | .125 | .05 |
+| Photo setting from the paper | .125 | .20 |
+
+Use the plain result to check the switch to a custom sampler against DV brief100 and VE short. A gain of zero with a nonzero fraction removes signal. The bypass requires a zero fraction. The [block comparison](blocks.py) uses 80 equal regions and computes average absolute lightness error and the average distance in the a*, b* plane. Colours are converted to Lab individually before taking cell means. Also check edges, pose and matched side tiles. Copying can give perfect numbers here. Changes in layout, clothing and light can all increase them.
+
+~~~sh
+python3 scripts/alexlab/depth_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch CN --suite colour --width 1088 --cooldown 35 --dry-run
+python3 scripts/alexlab/depth_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch CO --suite no_depth --width 1088 --cooldown 35 --dry-run
+python scripts/alexlab/blocks.py "$lab" DV VE CN CO --out "$lab/blocks-colour.csv"
 ~~~
 
 ### Do candid or diversity adapters help the action?

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from experiment import SCENES
 from finish import FIXED
+from edit_target import REQUEST
 from recipes import asset, node
 from runner import Session, sha
 import take_ui
@@ -75,13 +76,7 @@ def trial(graph,scene,variant,identity,z,decoder,lab):
     if variant in ("head","head_z"):
         g["232"]["inputs"]["read_scene"]="head and eyewear"
     if variant in ("whole","alone","extra","shorter"):
-        request={"generic":"A casual phone photo in a grocery shop. An adult woman with light brown "
-                           "hair in a yellow pullover is looking at the price of pears. The fluorescent "
-                           "lights are reflected on the fruit and the counter. A few customers queue.",
-                 "beach":"Her entire dress is deep red, including both long sleeves.",
-                 "plaza":"Her face is bare and both eyes are visible, looking down. Remove her sunglasses.",
-                 "stairs":"She wears a cobalt blue long-sleeved dress."}[scene]
-        g["202"]["inputs"]["request"]=request
+        g["202"]["inputs"]["request"]=REQUEST[scene]
         if variant=="alone":
             g["202"]["inputs"]["instruction"]="request alone"
         if variant=="shorter":

@@ -11,6 +11,7 @@ from pathlib import Path
 from prepare_depth import verify, FIXED, SCENES
 from recipes import asset,node,ADJACENT,VISION_BRIEF,split_euler
 from experiment import SCENES as PHOTOS,lora
+from edit_target import CAPS, BLEND, adjust
 from runner import Session,check_name,stage_graph,sha
 
 CONTROL_COMMIT="79ebfd3bd80d2180b334dd7ce57f3c9ddaa0848f"
@@ -38,7 +39,31 @@ IMAGE={"blank75":.75,"blank100":1.,"blank115":1.15,"brief85":.85,
 # same solver tests the sampler boundary before comparing the tail changes.
 TIMED={"turbo_full":1.,"turbo_two":1.,"turbo_five":1.,
        "raw_none":0.,"raw_two":1.,"raw_three":1.}
-SUITES={"depth":MODES,"vision":IMAGE,"timed":TIMED}
+NOISE={"plain":(0.,0.),"zero":(.015,0.),"weak":(.015,.05),"more":(.015,.15),
+       "wide":(.125,.05),"photo":(.125,.20)}
+SUITES={"depth":MODES,"vision":IMAGE,"timed":TIMED,
+        "resolution":dict.fromkeys(CAPS,1.),"caption":dict.fromkeys(CAPS,1.),
+        "blend":dict.fromkeys(BLEND,1.),
+        "colour":dict.fromkeys(NOISE,1.),"no_depth":dict.fromkeys(NOISE,0.)}
+WITH_PHOTO=("vision","timed","colour","no_depth","resolution","caption","blend")
+
+
+def colour_noise(g,mode):
+    a=g["36"]["inputs"]
+    model=a["model"]
+    fraction,gain=NOISE[mode]
+    g["750"]=node("BasicScheduler",model=model,steps=a["steps"],scheduler=a["scheduler"],
+                  denoise=a["denoise"])
+    g["751"]=node("KSamplerSelect",sampler_name=a["sampler_name"])
+    g["752"]=node("CFGGuider",model=model,positive=a["positive"],negative=a["negative"],cfg=a["cfg"])
+    g["753"]=node("RandomNoise",noise_seed=a["seed"])
+    g["754"]=node("ImageScale",image=["1",0],width=g["15"]["inputs"]["width"],
+                  height=g["15"]["inputs"]["height"],upscale_method="lanczos",crop="disabled")
+    g["755"]=node("VAEEncode",pixels=["754",0],vae=["12",0])
+    g["756"]=node("ASInfColourNoise",noise=["753",0],model=model,reference=["755",0],
+                  fraction=fraction,gain=gain)
+    g["36"]=node("SamplerCustomAdvanced",noise=["756",0],guider=["752",0],sampler=["751",0],
+                 sigmas=["750",0],latent_image=a["latent_image"])
 
 
 def make(scene,seed,mode,depth,width=1024,*,suite="depth"):
@@ -72,7 +97,7 @@ def make(scene,seed,mode,depth,width=1024,*,suite="depth"):
                      strength=strength)
         g["19"]=node("Krea2ControlApply",model=["18",0],control_latent=["17",0])
         g["36"]["inputs"]["model"]=["19",0]
-    if suite in ("vision","timed"):
+    if suite in WITH_PHOTO:
         caption="" if mode.startswith("blank") else VISION_BRIEF
         if mode=="touch100":
             caption+=CONTACT[scene]
@@ -82,6 +107,10 @@ def make(scene,seed,mode,depth,width=1024,*,suite="depth"):
                     crop_x=0.,crop_y=0.,crop_w=1.,crop_h=1.)
         g["30"]=node("Krea2EditGroundedEncode",clip=["11",0],image=["1",0],
                      prompt=caption,grounding_px=1145,system_prompt="")
+    if suite in ("resolution","caption","blend"):
+        adjust(g,scene,suite,mode)
+    if suite in ("colour","no_depth"):
+        colour_noise(g,mode)
     if suite=="timed":
         if mode.startswith("turbo"):
             # One split control that should reproduce DV brief100.
@@ -121,7 +150,7 @@ def main():
         parser.error("Use a new label")
     for scene in args.scenes:
         _,depth,record=verify(args.root,lab,scene)
-        if args.suite in ("vision","timed"):
+        if args.suite in WITH_PHOTO:
             rgb=args.root/"input"/PHOTOS[scene]
             if rgb.is_symlink() or not rgb.is_file():
                 parser.error(f"Missing original {PHOTOS[scene]}")
@@ -135,6 +164,8 @@ def main():
                               control=record if variants[label] else None,control_version=CONTROL_COMMIT,
                               photo_hash=record.get("photo"),
                               strength=variants[label])
+                if args.suite in ("colour","no_depth"):
+                    metadata.update(fraction=NOISE[label][0],gain=NOISE[label][1])
                 cases.append((name,g,{"scene":["37",0]},metadata))
     if len(cases)>18 or len({c[0] for c in cases})!=len(cases):
         parser.error("Max 18 distinct cases")

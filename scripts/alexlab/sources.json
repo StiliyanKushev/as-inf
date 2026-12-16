@@ -2734,5 +2734,95 @@
     "level": "Third-party model card, indexed copy only",
     "finding": "This adapter uses a region map with categorical colours and a depth map. The examples include mannequin poses and illustrated page layouts. The live public model endpoint returned 401 during this review.",
     "test": "Keep regional control distinct from preserving the colours of an actual photograph. No weights were installed for this entry."
+  },
+  {
+    "url": "https://arxiv.org/abs/2605.00548",
+    "level": "Colour-guided noise paper",
+    "finding": "Cohen and colleagues replace low spatial frequencies of the initial noise with a scaled low band of an encoded guide. They report different optima for sketches and photographs, loss of sharpness at high gain and greater parameter sensitivity on FLUX than on SDXL.",
+    "test": "Try a matched no-op, band removal alone, small fractions and the photo setting. Check sharpness, colour edits and reuse of background detail."
+  },
+  {
+    "url": "https://github.com/Nadavc220/colorful_noise/blob/main/utils.py",
+    "level": "Authors’ numerical implementation",
+    "finding": "The reference code scales a sample from the VAE and uses a radial percentile to choose the band. It operates on every spatial channel. A fourth variable, the angular position of the bin, is not fitted to the picture.",
+    "test": "Use Krea’s own latent normalization and conjugate-symmetric FFT bins. Keep a separate plain-noise control because a different graph can already change a render."
+  },
+  {
+    "url": "https://github.com/Nadavc220/colorful_noise/blob/main/sdxl_fft.py",
+    "level": "Authors’ implementation and model scope",
+    "finding": "The released example creates SDXL latents then replaces a frequency band. An optional region mask returns the rest to random noise. The public example is not a Krea workflow.",
+    "test": "Keep the photo in the vision encoder constant. Report the comparison as an adaptation and check the same input without depth."
+  },
+  {
+    "url": "https://arxiv.org/abs/2108.02938",
+    "level": "Iterative diffusion conditioning paper",
+    "finding": "ILVR replaces coarse information during reverse diffusion. A coarser scale or shorter period of conditioning can permit greater variation. Their results are from DDPM.",
+    "test": "Separate detail reuse from matching the colour scheme. Replacing a band at the start is a different intervention from matching a reference at every step."
+  },
+  {
+    "url": "https://arxiv.org/abs/2408.00998",
+    "level": "Frequency substitution study",
+    "finding": "FBSDiff uses different DCT bands from a reference inversion to control layout, brightness and contours. Those bands were injected along a trajectory.",
+    "test": "Check local lighting, subject location and edge detail separately. Colorful-Noise lacks that inversion and trajectory."
+  },
+  {
+    "url": "https://arxiv.org/abs/2108.01073",
+    "level": "Image editing paper",
+    "finding": "SDEdit varies how much noise the guide receives before reconstruction. Its user study considers fidelity and realism as distinct criteria.",
+    "test": "Compare starting at lower noise with both the cropped image and an empty reference latent at the same noise level."
+  },
+  {
+    "url": "https://arxiv.org/abs/2611.30728",
+    "level": "Few-step flow sampling study",
+    "finding": "The authors study when the same seed keeps the same scene under a shorter sampler. They find structural decisions can occur at very high noise on the tested models.",
+    "test": "Recheck the seed using the unchanged sampler whenever a custom noise route or schedule is added. Do not equate equal seed numbers to equal scenes."
+  },
+  {
+    "url": "https://arxiv.org/abs/2404.11895",
+    "level": "Diffusion editing study",
+    "finding": "FreeDiff separates the guidance frequencies during different parts of a reverse trajectory. The authors report excess low-frequency changes in tasks requiring local edits.",
+    "test": "Test garment changes and composition together. A colour regularizer that prevents the requested edit is a failure for that use case."
+  },
+  {
+    "url": "https://github.com/dimmedcrow/ComfyUI-ColorBias",
+    "level": "Independent ComfyUI implementation",
+    "finding": "Color Bias combines a palette latent with colour text conditioning. The examples concern other model families.",
+    "test": "Avoid changing the words at the same time as the initial colour signal. For flow models first check that the sampler actually reads that signal."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1w16ymw/workflow_suggestions_for_editing_on_krea_2/",
+    "level": "Independent workflow suggestion",
+    "finding": "One user reports that building the setting first, then editing apparel on the result, retained clothing better for their multi-reference setup. A manual selection is their fallback.",
+    "test": "Test the clothing request on a saved, newly generated scene independently from changing the person."
+  },
+  {
+    "url": "https://github.com/filliptm/ComfyUI_Fill-Nodes/blob/main/docs/krea-reference-control-scope.md",
+    "level": "Independent implementation notes",
+    "finding": "Fill reports a three-seed comparison in which blending predictions from intact references still copied panels. Context mode changes how the references are represented. The author also reports loss of layers in one rebalance implementation.",
+    "test": "Compare a blend of full model predictions against changing the image resolution. Keep per-reference balance distinct from blending unrelated token positions."
+  },
+  {
+    "url": "https://github.com/januspluto/ComfyUI-Krea2-Regional/blob/main/docs/ARCHITECTURE.md",
+    "level": "Regional implementation design",
+    "finding": "Regional conditioning routes prompts to spatial regions in attention. Its regional LoRA mechanism computes and gates individual deltas. Extra reference tokens occupy their own span.",
+    "test": "Treat pose input, spatial text masks and adapter weights as independent mechanisms. Confirm that background details can still change."
+  },
+  {
+    "url": "https://github.com/krea-ai/krea-2/blob/main/docs/prompting.md",
+    "level": "Krea prompting examples",
+    "finding": "The examples describe the image that should be visible, often including a specific palette and the relative positions of subjects. These are demonstrations across styles.",
+    "test": "Compare descriptions of the finished wardrobe and setting with an edit sentence alone, holding seed and input size fixed."
+  },
+  {
+    "url": "https://huggingface.co/mattmdjaga/segformer_b2_clothes",
+    "level": "Clothing segmentation model card",
+    "finding": "The garment parser assigns separate labels to a dress, skirt, trousers and upper clothes. The card lists an other licence. This local diagnostic uses the safetensors export.",
+    "test": "Combine all four clothing labels before sampling fabric. Report the two halves separately and inspect masks around arms, belts and tights."
+  },
+  {
+    "url": "https://github.com/lemasc/cloth-segment/blob/main/docs/reports/2026-11-09-M12-final-report.md",
+    "level": "Independent garment label audit",
+    "finding": "The report distinguishes the category mappings across LIP and CIHP. It notes ambiguous skirts, shorts, dresses and one-piece labels in the annotated data.",
+    "test": "Avoid declaring an outfit correct from the predicted class. Use an interior colour check and human review of shape and coverage."
   }
 ]
