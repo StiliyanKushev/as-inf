@@ -43,6 +43,8 @@ def canonical(url):
         raise ValueError(url)
     path = parsed.path.rstrip("/")
     params = sorted((k,v) for k,v in parse_qsl(parsed.query) if not k.startswith("utm_") and k not in TRACKING)
+    if host == "techno-edge.net" and path.startswith("/article/"):
+        params = [(k,v) for k,v in params if not re.fullmatch(r"pickup_list_click\d+", k)]
     if host in {"reddit.com","old.reddit.com","new.reddit.com","np.reddit.com","m.reddit.com","redd.it"}:
         m = re.search(r"/comments/([a-z0-9]+)",path,re.I) if host != "redd.it" else re.fullmatch(r"/(\w+)",path)
         if m:

@@ -1,7 +1,8 @@
 from unittest import TestCase
 import numpy as np
 from lip_rules import candidates, LABELS
-from lip_check import sample, DEVELOP, CHECK
+from lip_check import sample, DEVELOP, CHECK, plan, MOMENTS
+from unittest.mock import patch
 
 
 def chart(teeth=True):
@@ -20,6 +21,12 @@ def chart(teeth=True):
 
 
 class Mouth(TestCase):
+    def test_native_moments(self):
+        examples=[(None,dict(stage=k)) for k in ("scene","source","post","identity")]
+        with patch("lip_check.stages",return_value=examples):
+            self.assertEqual([r["stage"] for p,r,s in plan(None,MOMENTS)],["scene"]*3)
+            self.assertEqual([r["stage"] for p,r,s in plan(None,["WQ"])],["scene","post"])
+
     def test_stripe(self):
         full=sample(*chart())
         dim=sample(*chart(False))

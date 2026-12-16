@@ -22,6 +22,8 @@ DEVELOP=("WJ","WI","WP","XD","OT","J2")
 CHECK=("TS","XA","RY","DC","L","TV")
 # Include only synthetic scenes or generated identities, before texture.
 READ={"WI":("identity",),"WP":("identity",)}
+# Do not count a resized copy as another expression in the prospective test.
+MOMENTS=("MK","MA","MZ")
 INNER=[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]
 OUTER=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146]
 
@@ -113,8 +115,9 @@ def observe(bgr,locator,det,mp):
 def plan(lab,extra):
     if extra:
         for b in extra:
+            interested=("scene",) if b in MOMENTS else ("scene","post")
             for path,entry in stages(lab,check_name(b)):
-                if entry["stage"] in ("scene","post"):
+                if entry["stage"] in interested:
                     yield path,entry,"new"
         return
     for test,blocks in (("dev",DEVELOP),("check",CHECK)):

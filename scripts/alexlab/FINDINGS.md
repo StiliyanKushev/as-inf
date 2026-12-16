@@ -78,6 +78,20 @@ WLH changes the Klein identity stage only. Each of the same three new scenes has
 
 Two cautions matter. The word alone changed the image even without the adapter. And the highest setting helped more on one scene while hurting another. At .35 with the word, the reserve score increased on all three versus the word alone, including with fresh landmark detection. The smile on the sunset image and the angle on the sofa also changed. The single seed and score do not establish which photo a viewer would prefer.
 
+### Retest the adapter on the earlier scenes
+
+The improvement from .35 and the word did **not** carry over to the original three photographs. WLO used the same six settings as WLH. All nine control frames (first take, identity and posting version) matched their older JA or J5 equivalents exactly. WTO used each of those generated identities to make Light. The 54 inputs and no-Z posting controls matched WLO pixel for pixel.
+
+| Light finish | Portrait | Word only | 0.35 | 0.35 and word | 0.70 | 0.70 and word |
+|---|---:|---:|---:|---:|---:|---:|
+| Stairs | .544 | .504 | .570 | .520 | .566 | .558 |
+| Plaza | .413 | .381 | .347 | .354 | .354 | .376 |
+| Beach | .318 | .319 | .326 | .335 | .323 | .326 |
+
+These are fixed-landmark reserve cosines after posting. At the beach the small gain in column four reverses when finding landmarks again (.326 to .286). At the plaza, the .35 and word condition scored lower with both methods. On the stairs the lips separate with the word alone. Compare the controls before ascribing that change to the adapter. Keep the LoRA optional.
+
+On the newer and older scenes together, all 36 edits scored lower after Light than their own version without Z. This holds under both alignments. Median paired changes with fixed alignment were −.097 in WTH and −.071 in WTO. These are **six variants on each of six scenes**, all at one identity seed. A decrease in this diagnostic can accompany a photo the reviewer prefers.
+
 ### Is it the VAE or the redraw?
 
 WL starts with those same three Klein edits saved as PNGs. The codec row goes through the Z autoencoder with no diffusion. All other rows use Z-Image Turbo BF16, prompt `realism`, DPM++ 2M SDE, CFG 1, beta, shift 3 and seed 27012026. Compare the posted results made from the same head selection and palette correction. Below are the fixed-landmark changes in reserve cosine from no Z.
@@ -113,6 +127,16 @@ These are paired relative changes in a compressed measure of variation in log li
 With the small margin the median correlation between the finest variations before and after the strong pass was .17. For the smooth light and shade it was .96. At Light on the 18 adapter examples those values were .51 and .995. The fine detail was being changed substantially even as its contrast fell. A shift in position alone can also reduce the correlation.
 
 The [Camera Raw team](https://blog.adobe.com/en/publish/2019/05/14/from-the-acr-team-introducing-the-texture-control-uk) shows examples of reducing the contrast of medium features while leaving small details visible. [Face perception experiments](https://pubmed.ncbi.nlm.nih.gov/22055429/) also distinguish the roles of shape and texture in recognising a face and judging age. Neither establishes that artificially reducing contrast makes Alex look more real. A useful next comparison is to leave her features alone and change contrast very lightly on the skin.
+
+### What if Z can change only small skin details?
+
+The [surface test](contrast_trial.py) transfers only parts of the change in luminance between Klein and Z at the exact same coordinates. [WaveFace](https://openaccess.thecvf.com/content/CVPR2024/papers/Miao_WaveFace_Authentic_Face_Restoration_with_Efficient_Frequency_Recovery_CVPR_2024_paper.pdf) trains different paths for broad structure and small details. [Facial texture transfer](https://arxiv.org/abs/1706.04306) warns that mismatches between the inputs can create artifacts. These informed a simpler diagnostic. Neither published method was run in AlexLab.
+
+1. Use the same Klein head twice, before and after the Z redraw. Select common skin away from the contour, feature boundaries, sharp edges and exposure extremes. Work on luma, leaving all three channel differences unchanged. Compare less and more local contrast, fine detail under 2 px, medium detail between 2 and 5 px and the two together. The scales are Gaussian standard deviations. Each change is bounded to ten levels before mixing.
+2. **Hold the outline fixed.** In HK a difference of up to four levels on the cheeks changed the automatic head mask. Pixels beyond the skin moved by up to 132 levels in the 1024 × 1280 composite. HKA reused the exact changed-skin pixels, detected the binary head outline on the unchanged identity, and applied the normal margin once. The exterior change vanished across all 15 active comparisons. A difference at the hairline in the first test is not evidence that the texture itself looked better.
+3. **Protect closed eyes.** An alternative parser flagged 173 changed eye pixels over the 15 active HKA edits, all in the sofa shot. Its labels are estimates. In HKB, HTB, HZB and HCB the two eye positions and the direction between them define exclusion regions even if the primary parser sees ordinary skin.
+
+The [pixel checks](check_contrast.py) cover 60 active changes plus 12 bypasses. HKB used Light as donor, HZB used the old .33 Z, HTB used the .35 Alex LoRA with its word and Light, and HCB used Light on the earlier stairs, plaza and beach. They share six first photos. No eye, lip or hair pixels flagged by the second parser changed on the native adjusted layer. No pixels beyond the adjusted area changed after compositing or posting, allowing for the area and Lanczos sampling footprints. The median absolute change in reserve cosine was .00464, with signed changes from −.02184 to +.01948. These comparisons do not give the new approach a win. The changes are often hard to see even in a crop. They do not imitate the change in mouth shape or illumination that may have made a full Z pass appealing.
 
 ## Does a softer room make the dog look real?
 

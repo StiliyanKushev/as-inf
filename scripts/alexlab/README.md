@@ -993,6 +993,17 @@ python3 scripts/alexlab/check_face_light.py "$lab" FH FR FW FX --out "$lab/light
 
 Point `$cpu` to that instance's base directory and `$cpu_url` to its loopback URL. Each suite reads the exact earlier inputs listed in [face_light_trial.py](face_light_trial.py). The dry run stages and checks inputs only. Run the audit after the four completed suites. Contact sheets and blind review use the same local gallery command. The gallery preserves skipped frames for inspection and omits the corresponding no-op comparisons from blind review.
 
+### How much does skin detail alone change a generated face?
+
+Use the same CPU study checkout and weights as Face Light. Install [the separate study node](../../custom_nodes/as_inf_skin_response) beside `as_inf_scene_lock` and enable both in the study server. The first test requires WL's mild (0.15) outputs. HZB uses WL's original (0.33) finish. HTB and HCB require WTH and WTO. Only use the matching 1088 × 1360 Klein and Z decodes for one synthetic picture. The runner verifies their manifests and stages fresh inputs. A mask from the unaltered edit controls every composite. The node only processes one aligned pair at a time.
+
+~~~sh
+python3 scripts/alexlab/contrast_trial.py --lab "$lab" --root "$cpu" --base-url "$cpu_url" --batch HKB --dry-run
+python3 scripts/alexlab/check_contrast.py "$lab" HKB --reserve "$reserve" --out "$lab/skin-hkb.csv"
+~~~
+
+Remove `--dry-run` to run a fresh batch before checking its output. Supply the same six withheld Alex portraits as the other stage comparisons. Use an unused CSV name. HK was the experimental control with a moving mask. HKA additionally checks its native layer against HK. HKA, HZA and HTA predate the extra eye protection. The B runs stand alone and include eye protection.
+
 ### Can a portrait take over after aligned scene steps?
 
 [The aligned portrait trial](aligned_portrait.py) joins the original aligned General Edit V2 opening to the [ReID](https://huggingface.co/yijunwang2/krea2-reid) portrait in one eight-step render. Keep the 1024 × 1280 resolution and FP8 encoder for the J2 control. Compare the plain text tail, portrait plus text and the same portrait plus the scene in the vision encoder. Only the portrait enters the reference latent in the last two. The same image VAE decodes once at the end. The control file is a small enlargement to 1080 × 1350.

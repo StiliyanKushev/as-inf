@@ -218,6 +218,10 @@ CONTRASTS = (
     *((label,"post",b,x,b,"direction") for b in ("FH","FR","FW")
       for x,label in (("off","Does the face fit the light?"),("even","Direction of the light"))),
     ("Brightness versus tint","post","FX","exposure","FX","colour"),
+    *((label,"post",b,x,b,y) for b in ("HKB","HZB","HTB","HCB") for x,y,label in (
+        ("reduce","increase","Which amount of skin contrast fits the scene?"),
+        ("off","fine","Does a finer pattern change the impression?"),
+        ("off","detail","Can you see a difference in the skin?"))),
     *((label,"post",b,x,b,y) for b in ("WLH","WLN","WLO","WTH","WTN","WTO") for x,y,label in (
         ("plain","name","Does the trigger change the face by itself?"),
         ("light","light_name","Does the trigger matter at 0.35?"),

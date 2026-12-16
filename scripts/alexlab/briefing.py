@@ -68,6 +68,17 @@ def catalogue():
         [(name,[photo(title,"WL",s,SEEDS[0],v,st) for title,v,st in (
             ("Portrait before Z","mild","off"),("Light · 0.15","mild","post"),
             ("Earlier · 0.33","old","post"))]) for s,name,_ in changes])
+    yield chapter("skin","Fine detail","What can we change without redrawing the face?",
+        "Each row uses the same Alex edit and a fixed outline. The two middle pictures "
+        "take just fine skin detail, then fine and medium detail from the Light render. "
+        "The last image uses Light on the entire edited head.",
+        "At normal size the middle pictures are difficult to tell apart. Look at the texture "
+        "of her cheek. The full Light version changes the mouth and eyelids too. The small "
+        "skin adjustment alone misses that part of the change.",
+        [(name,[photo(title,b,s,SEEDS[0],v,"post") for title,b,v in (
+            ("Before Z","HKB","off"),("Fine only","HKB","fine"),
+            ("Fine and medium","HKB","detail"),("Full Light","WL","mild"))])
+         for s,name,_ in changes])
     yield chapter("adapter","Alex LoRA","Does the old face adapter have a second use?",
         "Only the face edit gets the Alex LoRA. The first render and the 0.15 finish stay fixed. "
         "The second column contains the trigger in the prompt with the LoRA turned off. "
@@ -78,6 +89,16 @@ def catalogue():
         [(name,[photo(title,"WTH",s,SEEDS[0],v,"post") for title,v in (
             ("Light alone","plain"),("Word only","name"),("Word + 0.35","light_name"),
             ("Word + 0.70","standard_name"))]) for s,name,_ in changes])
+    yield chapter("repeat","LoRA retest","Does 0.35 also help on the earlier scenes?",
+        "Each row uses the same scene and the same Alex portrait as the earlier comparison. "
+        "The second column changes only the prompt. The third adds the LoRA with its trigger. "
+        "The last omits the trigger but keeps that same LoRA. All four get Light.",
+        "The third column scored lower than the first on the stairs and plaza. The beach went "
+        "either way depending on how the check aligned the eyes. Compare the mouth on the stairs. "
+        "The trigger alone can move the lips. The earlier improvement did not hold across places.",
+        [(name,[photo(title,"WTO",s,SEEDS[0],v,"post") for title,v in (
+            ("Light alone","plain"),("Word only","name"),("Word + 0.35","light_name"),
+            ("0.35 alone","light"))]) for s,name in PLACES])
     yield chapter("room","At home","Why does the dog look plastic?",
         "These are first renders, before Alex. Each row uses the same scene and seed. "
         "Second column asks for a slightly softer room behind her. Third adds details about "

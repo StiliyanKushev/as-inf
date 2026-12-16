@@ -157,6 +157,14 @@ TITLES={
     "WD":"At home · change the description of fur and fabric",
     "WDX":"At home · RealVisXL on the cushion and dog",
     "WDZ":"At home · Z-Image on the cushion and dog",
+    "HK":"Skin detail · confounded by a moving mask",
+    "HKA":"Skin detail · Light donor",
+    "HZA":"Skin detail · original Z donor",
+    "HTA":"Skin detail · Light plus Alex adapter",
+    "HKB":"Skin detail · keep eyes untouched",
+    "HZB":"Skin detail · protect eyes with stronger donor",
+    "HCB":"Skin detail · previous places",
+    "HTB":"Skin detail · protected with Alex adapter",
     "WP":"Same new frame · expression and light in the Alex instruction",
     "WQ":"Face lighting · generic and specific directions",
     "WQE":"Light finish · expression or pose cues",
@@ -233,6 +241,8 @@ def first_view(outputs):
 STAGES.update(wan="Wan 2.1",hd="HD VAE",real="Real VAE",fix="Texture Fix")
 STAGES.update(depth="Estimated depth",scaled="Crop for depth")
 STAGES.update(off="Local edit without Z")
+STAGES.update(skin="Skin detail before reinsertion")
+STAGES.update(outline="Fixed head mask")
 LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "plain":"Scene only","phone":"Phone","objects":"Phone + depth cues",
         "visible_state":"Describe the contact","viewpoint":"Contact and viewpoint",
@@ -309,6 +319,9 @@ def label(name,batch=None):
         return {"plain":"Portrait","name":"Portrait and trigger",
                 "light":"0.35","light_name":"0.35 with trigger",
                 "standard":"0.70","standard_name":"0.70 with trigger"}[name]
+    if batch in ("HK","HKA","HZA","HTA","HKB","HZB","HCB","HTB"):
+        return {"off":"Unchanged","reduce":"Lower contrast","increase":"More contrast",
+                "fine":"Fine detail","middle":"Middle frequencies","detail":"Fine and middle"}[name]
     if batch in ("WQ","WQE"):
         return {"plain":"Earlier instruction","image":"Lighting from first image",
                 "shadows":"Local shadow or flash","feature":"One visible feature",
@@ -541,8 +554,9 @@ def assemble(root,batches,size=350):
                 data.append(dict(batch=batch,scene=params["scene"],seed=str(params["seed"]),
                                  variant=params["variant"],label=label(params["variant"],batch),outputs=outputs,
                                  source_digest=params.get("photo_sha256"),
-                                 unchanged=bool(str(params["suite"]).startswith("face_light_") and
-                                     any(msg.startswith("Unchanged.") for msg in obj.get("text",{}).get("15",[]))),
+                                 unchanged=any(msg.startswith("Unchanged.") for name,group in
+                                     (("15","face_light_"),("16","contrast_")) if str(params["suite"]).startswith(group)
+                                     for msg in obj.get("text",{}).get(name,[])),
                                  graph=graph_path.relative_to(root).as_posix(),
                                  digests={k:v["sha256"] for k,v in obj["files"].items()},
                                  seconds=round(obj["seconds"],1),suite=params["suite"]))
@@ -585,6 +599,9 @@ def assemble(root,batches,size=350):
             r["label"]="Phone lifts dark areas"
         if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ","WQ","WQE","WZM"):
             r["original"]=r["outputs"]["scene"]
+            r["default"]="post"
+        elif r["batch"] in ("HK","HKA","HZA","HTA","HKB","HZB","HCB","HTB"):
+            r["original"]=r["outputs"]["off"]
             r["default"]="post"
         elif r["batch"]=="WP":
             r["original"]=r["outputs"]["scene"]

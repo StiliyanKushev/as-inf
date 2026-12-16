@@ -5134,5 +5134,53 @@
     "level": "Community example",
     "finding": "One reply specifically calls for eye direction and expression in the instruction. The example uses a different image ordering and different processing.",
     "test": "Name which frame supplies the expression. Compare with a more literal cue using the exact same scene."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Liao_FreqEdit_Preserving_High-Frequency_Features_for_Robust_Multi-Turn_Image_Editing_CVPR_2026_paper.pdf",
+    "level": "CVPR methods paper",
+    "finding": "FreqEdit injects selected high-frequency velocity components during multi-turn edits. Uniform reuse can suppress a requested change. Its benefit depends on what the source has and how much is edited.",
+    "test": "Separate changing facial structures from the skin available for small changes. A luma-band test after decoding is only an analogy to latent trajectory work."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2024/papers/Miao_WaveFace_Authentic_Face_Restoration_with_Efficient_Frequency_Recovery_CVPR_2024_paper.pdf",
+    "level": "CVPR methods paper",
+    "finding": "WaveFace trains separate paths for coarse faces and details, conditioning low-frequency diffusion on the input while recovering several high-frequency bands separately.",
+    "test": "Test how much of a changed face comes from small detail alone. Direct transfer on two decodes does not reproduce this restoration network."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Xu_Face_Retouching_with_Diffusion_Data_Generation_and_Spectral_Restorement_ICCV_2025_paper.pdf",
+    "level": "ICCV ablation",
+    "finding": "Their spectral module and multiscale refinement each improve reconstruction metrics on paired retouching examples. The detail comparison and ablation are in Figure 9 and Table 4.",
+    "test": "Inspect small marks separately at several scales. Fidelity to a retouched target cannot decide whether a phone image feels plausible."
+  },
+  {
+    "url": "https://arxiv.org/abs/1706.04306",
+    "level": "Methods paper with caveats",
+    "finding": "The texture-transfer method uses dense correspondences. The authors warn of artifacts when the inputs differ semantically.",
+    "test": "Use only a matched edit as donor, exclude both sets of facial features and test protected pixels. Watch for pores that resemble duplicate lashes."
+  },
+  {
+    "url": "https://arxiv.org/abs/2601.04520",
+    "level": "3D reconstruction study",
+    "finding": "FaceRefiner uses a render loss to retain visible facial appearance while refining texture. Removing it led to discrepancies in visible regions in Figure 15.",
+    "test": "Keep the visible no-Z identity and illumination as measured controls. This 3D test does not validate our two-dimensional transfer."
+  },
+  {
+    "url": "https://github.com/v3devv/comfyui-skin-detailer",
+    "level": "ComfyUI implementation notes",
+    "finding": "The proposed skin treatment quilts luminance patches with weaker action at high contrast and exposure extremes. The author explicitly reports no test run in the notes.",
+    "test": "Check same-frame tone and texture separately without borrowing skin from a real person. Do not treat the README as validation."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1p8p3uj/recovering_missing_details_with_zimage/",
+    "level": "Practitioner report",
+    "finding": "The author used three to five steps of DPM++ SDE with beta and .18 to .25 denoise to recover missing details. Examples came from SDXL.",
+    "test": "Try a matched case next to 2M SDE. This report does not include a person matching test."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1r1qyj2/zimageturboprogressivelockedupscale_works_with_z/",
+    "level": "Creator clarification",
+    "finding": "Their progressive upscale method takes the tail of a sigma sequence. It does not expose a conventional strength slider.",
+    "test": "Log the actual start sigma and remaining steps in a comparison. The name alone says little about how much can move."
   }
 ]
