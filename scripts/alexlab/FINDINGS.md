@@ -69,6 +69,22 @@ The doubled subject disappeared but the portrait still influenced the scene. All
 
 The unchanged-conditioning split at step 2 differs slightly from the corresponding unsplit LT render. Absolute mean RGB differences in 8-bit levels are 1.47, 0.84 and 1.49 respectively. No nodes were reused. The split alone left the same two subjects. Only the two-step head-start trials share the exact same split boundary as this control.
 
+#### Crop the portrait and repeat the timing test
+
+LN repeats LD at the same seed. It takes the 640 × 640 square at (192, 16) out of the 1024 × 1024 front portrait to leave the shirt out. The same encoder rescales either square to the same size. This also makes the face larger in the encoder, so the intervention changes more than colour. The full-portrait repeat at two steps reproduced LD pixel for pixel on each scene.
+
+| First steps without cropped portrait | Duplicate leads | Stairs | Plaza | Beach |
+|---|---:|---:|---:|---:|
+| 0, split at step 2 | 1/3 | Excluded | .365 | .275 |
+| 1 | 0/3 | .392 | .359 | .174 |
+| 2 | 0/3 | .354 | .371 | .243 |
+| 4 | 0/3 | .331 | .265 | .219 |
+| 2, single-subject wording in second part | 0/3 | .379 | .355 | .272 |
+
+With the crop present throughout, the staircase still shows two women, both now wearing black. The plaza and beach are framed closer. Feet drop out of the plaza shot. Delaying the cropped portrait kept one lead in all twelve cases. The conspicuous white shoulder or collar from LD is absent on the four staircase and four beach retakes. The plaza outfit is already white. Both automated eyewear checks agreed with the instruction on all twelve delayed pictures.
+
+Alex resemblance moved in both directions. The added single-subject words no longer improved all three two-step comparisons. The two-step crop kept the intended framing better than using the crop throughout. These are three written scenes with one seed, without a scene photo. Review `Portrait-arrival.jpg` before using this as a reference-photo recipe.
+
 ### A change in the caption can remove the glasses
 
 TB exercises the [New Take](new-take.json) browser export. There are four scenes, three from photographs and a bakery fallback without a photograph or typed request. Each has a first render alone, a local Klein edit and the same edit followed by Z. All 12 ran in the capped process. The three first renders per scene matched pixel for pixel. So did the Klein stage in both finishes. The eight saved composites left 93.5% to 98.2% of the scene outside the edit, with zero changed pixels there. The native canvas is 1088 × 1360. All posting copies are 1080 × 1350.

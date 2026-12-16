@@ -94,6 +94,10 @@ TITLES={
     "LT":"Alex and a written scene · which reference connections change the image?",
     "LD":"Alex and a written scene · vary the first step that uses the portrait",
     "LN":"Alex and a written scene · remove clothing from the portrait crop",
+    "RI":"Alex and a written scene · Krea 2 ReID with isolated reference attention",
+    "ZA":"Z-Image Turbo · same three everyday actions as Krea",
+    "ZX":"Z-Image Turbo · specify the contact and viewpoint",
+    "ZP":"Z-Image Turbo · match the scene from a depth map",
     "VX":"One pass · a portrait and a scene at different resolutions",
     "VY":"One pass · the same portrait and scene with depth",
     "RK":"Reproducibility · run the original size sweep in order",
@@ -188,6 +192,17 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus"]
 
 
 def label(name,batch=None):
+    if batch=="ZP":
+        return {"text":"Text only","light":"Depth at 0.5","normal":"Depth at 1.0",
+                "touch":"Specify body position","colours":"Specify position and light",
+                "early":"Stop depth at 0.55"}[name]
+    if batch=="RI":
+        return {"head":"ReID · head and hair",
+                "whole":"ReID · whole portrait",
+                "weak":"ReID · weight 0.7",
+                "fp8":"ReID · FP8 checkpoint",
+                "compact":"ReID · tighter head crop",
+                "solo":"ReID · specify the same woman"}[name]
     if batch in ("LD","LN"):
         prefix = "Head crop" if batch=="LN" else "Whole portrait"
         return {"same2":prefix+" throughout",
@@ -207,6 +222,8 @@ def label(name,batch=None):
 def has_source(row):
     """Only show a common scene if that photograph actually informed this case."""
     batch=row["batch"]
+    if batch=="ZP":
+        return row["variant"]!="text"
     if batch in ("VX","VY","RK","RH"):
         return True
     if batch in ("TG","TN","OA","OB"):

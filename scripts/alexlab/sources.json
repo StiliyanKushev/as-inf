@@ -3106,5 +3106,71 @@
     "level": "Author account accompanying commercial course",
     "finding": "The author reports six variations on one image pair at a fixed seed and attributes face mixing to dual adapters. The free graph limits inputs to 1024. This is a narrow comparison.",
     "test": "Isolate the BFS adapter on a fully generated scene. Avoid generalising their finding to unrelated adapters and other face sizes."
+  },
+  {
+    "url": "https://note.com/michiru_ai/n/n5902d8fff542",
+    "level": "Community caption and outfit test",
+    "finding": "The author modifies an automatically extracted outfit description under a fixed seed. A single pattern change also alters fasteners and footwear. Even outfit-focused extraction retains hair, eyes and light cues.",
+    "test": "For scene prompts, separate the desired wardrobe from donor appearance. Inspect secondary changes to accessories at the same seed."
+  },
+  {
+    "url": "https://note.com/yakumo808/n/n98ab4650d6ef",
+    "level": "Community local comparison with all seeds",
+    "finding": "On one illustration, FLUX 3 changed the whole garment in all three seeds. In Krea with an Ostris style adapter the change covered the whole garment in one. The author also reports sleeve-only red and different prompt processing between models.",
+    "test": "Check torso and sleeves separately. Compare similar editor types before drawing conclusions about base models."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1x9qq05/how_good_is_flux3_klein_at_editing_a_12task/",
+    "level": "Community 12-task comparison",
+    "finding": "The poster distinguishes edit success from preservation and reports an oversized transplanted head and a remaining reflection after object removal. This is a task-level comparison of configured workflows.",
+    "test": "Check relative head scale against shoulders. For sunglasses removal inspect both temples and the shadow on the cheek."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1x7fx0m/flux3_klein_is_disappointing_for_image_generation/",
+    "level": "Community trial and conflicting replies",
+    "finding": "A photographer reports a 3000 by 4000 edit at 16 steps. Replies include both retention and poor high-resolution results. Downsampling, model variant and input type vary.",
+    "test": "Do not infer that a nominal high-resolution edit recovers detail or works equally well on tiny faces."
+  },
+  {
+    "url": "https://note.com/ai_portrait_lab/n/n26ebcdc51d8a",
+    "level": "Community single-output comparison",
+    "finding": "One character was tested in three tasks with FLUX 3.1. The author warns that small faces make visual comparison harder and localizes the jacket change in a separate trial.",
+    "test": "Show a face crop at its real size alongside the whole picture. Check pose separately."
+  },
+  {
+    "url": "https://note.com/aikimi/n/n0c4c4dcbd43f",
+    "level": "Community serial-edit audit",
+    "finding": "Ten successive edits preserved one small face patch exactly for the first five. After a larger edit, the face also changed. A mask that protected other areas had only partly changed a cushion's colour.",
+    "test": "Count both inside completion and outside changes. Start new requests from a verified clean base."
+  },
+  {
+    "url": "https://www.krea.ai/blog/krea-3-technical-report",
+    "level": "Model developer report",
+    "finding": "Krea describes missing and invented changes in automatic captions, unintended edits outside a chosen region, and using human judgments for fine texture and identity. Physical shadows can extend beyond a nominal edit area.",
+    "test": "Compare caption fidelity, requested changes, exterior differences and human face impressions independently. These findings do not establish the performance of Krea 2."
+  },
+  {
+    "url": "https://bfl.ai/models/flux-3-image-klein",
+    "level": "Official model description",
+    "finding": "BFL recommends a specific prompt upsampler for its editing model. It includes multi-reference composition as a separate task.",
+    "test": "Record automatic rewriting separately. Avoid direct rankings of systems where only one used an upsampler."
+  },
+  {
+    "url": "https://imagebench.ai/blog/realbench-v1-methodology",
+    "level": "Benchmark methodology",
+    "finding": "RealBench pairs an AI image with photographs described by the same captions and collects one-picture real-or-AI votes. Participants are self-selected and categories include more than faces.",
+    "test": "Use independent single-frame ratings in addition to pair choices. Do not equate plausibility with instruction following."
+  },
+  {
+    "url": "https://imagebench.ai/realbench-v1",
+    "level": "Human votes across multiple categories",
+    "finding": "The June 23 snapshot records 1,646 of 3,603 votes calling the local Z-Image Turbo outputs real across 140 images. The panel covers five systems. Krea 2 was absent.",
+    "test": "Try the actual local image generator as its own baseline as well as a finishing stage. The observed percentage is specific to this benchmark."
+  },
+  {
+    "url": "https://imagebench.ai/imagebench-v1/local--krea-2-turbo",
+    "level": "Separate capability benchmark",
+    "finding": "ImageBench V1 includes a 192-prompt Krea Turbo run with machine judgments. These labels are separate from the RealBench vote pool.",
+    "test": "Use its prompts to locate reproducible failure cases. Keep capability checks and human realism ratings distinct."
   }
 ]

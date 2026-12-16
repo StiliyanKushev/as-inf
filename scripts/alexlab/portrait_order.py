@@ -12,11 +12,12 @@ from pathlib import Path
 from measure import Portrait, ROOT, cv, pixels, read, stages
 from runner import sha
 
-BATCHES=("LT","LD","LN","VX","VY")
+BATCHES=("LT","LD","LN","VX","VY","RI")
 LABELS=("single","duplicate","overlay","grid","absent","uncertain","control")
 EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
           "LD":set("same2 text1 text2 text4 named2 no_photo".split()),
           "LN":set("same2 text1 text2 text4 named2 whole2".split()),
+          "RI":set("whole head compact weak fp8 solo".split()),
           "VX":set("photo whole close equal finer reverse".split())}
 EXPECTED["VY"]=EXPECTED["VX"]
 SCENES=("stairs","plaza","beach")

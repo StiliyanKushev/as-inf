@@ -439,6 +439,22 @@ Review the one-pass trials at full frame before measuring identity. A copied por
 python3 scripts/alexlab/portrait_order.py "$lab" LT "$lab/labels-LT.csv" --reserve "$reserve" --out "$lab/portrait-LT.csv"
 ~~~
 
+### Isolated reference attention
+
+RI follows [the Krea 2 ReID graph](https://huggingface.co/yijunwang2/krea2-reid/blob/da2d32b1aaaa62fdba496e3d1bec856cc94238c3/workflow/krea2_reid_comfyui.json) with [Ostris's corresponding nodes](https://github.com/ostris/ComfyUI-Krea2-Ostris-Edit). This is an independent adapter with its own training setup. The node package used for the test has Git blobs `b5c680b7104580c7bee30ab01d6dab21ec7dd242` for nodes.py and `39a8c6bf593f484470ded4f9172655157d6845db` for __init__.py. The script accepts the original downloaded workflow for comparison without executing the downloaded file.
+
+~~~sh
+python3 scripts/alexlab/assets.py --models "$lab/scratch/models" int8 reid krea_text_bf16 krea_vae
+python3 scripts/alexlab/reid_trial.py --lab "$lab" --root "$lab/local" --batch RI --base-url "$url" --workflow "$lab/workflows/official-reid.json" --dry-run
+~~~
+
+The graph check permits a different text, seed, portrait filename, a 4∶5 height at width 1024 and saving the decoded output in place of its preview. The actual tests use width 1088. Both branches use the same prepared image, indexed reference at time zero and enabled K/V cache. The reference loader receives one image. The clothing, light and scene details are in the same written descriptions as LD. The author example uses a square gallery portrait. Treat this as a test of their method in our scenes.
+
+* **head** starts with a 640-pixel square centred on Alex's head and hair, then scales to 384. **whole** and **compact** change the input crop to 1024 or 512 pixels. All crops are from the same neutral portrait.
+* **weak** lowers adapter weight from 1 to 0.7. **fp8** changes the INT8 ConvRot Turbo backbone to FP8 scaled. **solo** explicitly directs the model to the woman in Picture 1. They each keep the head crop.
+
+Check for an extra subject, the portrait's shirt appearing under the dress, the requested pose, eyewear and arm movement. These are all single portrait and text tests. They cannot establish that the same identity survives a photograph of the target location.
+
 ### Two photos in a single visual prompt
 
 VX and VY adapt the [shared character and pose workflow](https://github.com/KonokoAz/ComfyUI-Krea2-Reference/blob/master/workflows/krea2_reference_character_pose.json). The example borrows the character's clothes. We want Alex's face and hair, with the clothes from the scene. We also want a vertical frame. Hold the BF16 Qwen3-VL text encoder, FP8 Turbo, Qwen image VAE, empty canvas, eight Euler steps, simple schedule and CFG 1 fixed. VX uses no depth. VY uses full depth for eight steps. Neither uses a second identity edit. This gives another way to check if the identity stage adds an overall colour cast.
@@ -617,6 +633,21 @@ python3 scripts/alexlab/adapter_trial.py --root "$lab/local" --lab "$lab" --base
 python3 scripts/alexlab/adapter_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch BF --suite klein --dry-run
 python3 scripts/alexlab/adapter_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch BQ --suite qwen --dry-run
 ~~~
+
+### Is Z-Image a useful first pass?
+
+The [RealBench V1 snapshot](https://imagebench.ai/realbench-v1/local--z-image-turbo-6b) lists a local Z-Image Turbo system in a five-model pool with human votes. The [methodology](https://imagebench.ai/blog/realbench-v1-methodology) combines subjects beyond portraits. The results motivate a comparison, without predicting its outcome on Alex. ZA and ZX use the exact same scene instructions as AW and AX and a fixed 1088 × 1360 canvas. The seed list is shared for repeatability. Different architectures do not map a particular noise seed to the same composition.
+
+ZP follows the [official ControlNet example](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_z_image_turbo_fun_union_controlnet.json) with three adaptations. It takes the saved Depth Anything maps in place of Canny edges, uses the [2.1 Lite 2602 eight-step model patch](https://huggingface.co/alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union-2.1) and uses the same fixed 4∶5 canvas as ZA. The reference photograph never reaches the generator as an RGB photograph. The depth map contains relative structure, including outlines of bystanders. The full written description supplies the colours.
+
+~~~sh
+python3 scripts/alexlab/assets.py --models "$lab/scratch/models" z_turbo z_vae z_text z_control
+python3 scripts/alexlab/z_first.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch ZA --action --only objects action --seeds 27012026 13042024 31102025 --dry-run
+python3 scripts/alexlab/z_first.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch ZX --action --only visible_state viewpoint --seeds 27012026 13042024 31102025 --dry-run
+python3 scripts/alexlab/z_first.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch ZP --dry-run
+~~~
+
+Include `model_patches: model_patches` in the path entry for the scratch models. All three groups use eight steps of res_multistep with simple, flow shift 3 and CFG 1. ZP compares text-only, depth weights 0.5 and 1, adding a more precise contact description at 1, adding lighting to the latter, and ending the original full-strength control at 0.55. This last number is a schedule fraction, with no assumption that it equals a fraction of the eight evaluations. Inspect posture, object contact, colour, background structure and unintended bystanders before deciding whether to test an Alex pass.
 
 ### Action in an ordinary picture
 

@@ -965,6 +965,57 @@ class Trials(unittest.TestCase):
                 else:
                     self.assertNotIn("image2",inputs)
 
+    def test_z_first(self):
+        from z_first import make, DEPTH, ACTION, caption
+        from recipes import MOMENTS, CONTACT, ADJACENT
+        for scene in ADJACENT:
+            for label,a in DEPTH.items():
+                g=make(scene,19,label,Path("depth.png") if a else None)
+                api,_=stage_graph(g,"audit",{"scene":["37",0]})
+                self.assertEqual(api["13"]["inputs"]["shift"],3.)
+                self.assertEqual(api["36"]["inputs"]["model"],["19" if a else "13",0])
+                self.assertEqual(api["36"]["inputs"]["sampler_name"],"res_multistep")
+                self.assertEqual(api["36"]["inputs"]["cfg"],1.)
+                self.assertEqual(api["30"]["inputs"]["text"].startswith(ADJACENT[scene]),True)
+                self.assertEqual("16" in api,bool(a))
+                if a:
+                    self.assertEqual(api["19"]["inputs"]["strength"],a)
+                    self.assertEqual(api["19"]["inputs"]["end_percent"],.55 if label=="early" else 1.)
+                    self.assertEqual(api["16"]["inputs"],dict(image="depth.png"))
+        for scene,(head,still,moving,tail) in MOMENTS.items():
+            visible,view=CONTACT[scene]
+            for label,clause in zip(ACTION,(still,moving,visible,visible+" "+view),strict=True):
+                self.assertEqual(caption(scene,label)," ".join((head,clause,tail)))
+                self.assertNotIn("16",make(scene,19,label))
+        with self.assertRaises(ValueError):
+            make("plaza",19,"touch")
+        with self.assertRaises(ValueError):
+            make("shop",19,"action",Path("depth.png"))
+
+    def test_reid_graph(self):
+        from reid_trial import make, VARIANTS, LINK, check_graph
+        from recipes import asset
+        for label in VARIANTS:
+            g=make("plaza",42,label)
+            api,_=stage_graph(g,"audit",{"scene":["8",0]})
+            self.assertEqual(api["801"]["inputs"]["images"],["8",0])
+            self.assertEqual(api["28"]["inputs"]["megapixels"]*1024**2,384**2)
+            self.assertEqual(api["2"]["inputs"]["unet_name"],asset("turbo" if label=="fp8" else "int8"))
+            self.assertEqual(api["32"]["inputs"]["strength_model"],.7 if label=="weak" else 1.)
+            self.assertEqual(api["33"]["inputs"],dict(model=["32",0],kv_cache=True))
+            self.assertEqual(api["7"]["inputs"]["seed"],42)
+            self.assertEqual(api["6"]["inputs"],dict(width=1088,height=1360,batch_size=1))
+            self.assertEqual(api["28"]["inputs"]["image"],["25" if label=="whole" else "26",0])
+            if label!="whole":
+                self.assertEqual(api["26"]["inputs"]["width"],512 if label=="compact" else 640)
+            for idx,cond in (("34","21"),("35","24")):
+                self.assertEqual(api[idx]["inputs"]["image1"],["28",0])
+                self.assertEqual(api[idx]["inputs"]["vae"],["1",0])
+                self.assertEqual(api[cond]["inputs"]["reference_latents_method"],LINK)
+            self.assertEqual("Picture 1" in api["34"]["inputs"]["prompt"],label=="solo")
+        with self.assertRaises(ValueError):
+            check_graph(Path(__file__))
+
     def test_crop_and_delay(self):
         from latent_trial import crop,delay,CROPS
         for scene in ("plaza","stairs","beach"):
