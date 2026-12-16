@@ -169,6 +169,12 @@ TITLES={
     "HZB":"Skin detail · protect eyes with stronger donor",
     "HCB":"Skin detail · previous places",
     "HTB":"Skin detail · protected with Alex adapter",
+    "HEA":"Light · eyes and central features",
+    "HEB":"Light · mouth and skin",
+    "HEC":"Previous Z setting · eyes and central features",
+    "HED":"Previous Z setting · mouth and skin",
+    "HEF":"Light on earlier scenes · eyes and central features",
+    "HEG":"Light on earlier scenes · mouth and skin",
     "WP":"Same new frame · expression and light in the Alex instruction",
     "WQ":"Face lighting · generic and specific directions",
     "WQE":"Light finish · expression or pose cues",
@@ -340,6 +346,12 @@ def label(name,batch=None):
         return {"plain":"Portrait","name":"Portrait and trigger",
                 "light":"0.35","light_name":"0.35 with trigger",
                 "standard":"0.70","standard_name":"0.70 with trigger"}[name]
+    if batch in ("HEA","HEB","HEC","HED","HEF","HEG"):
+        if name in ("off","all"):
+            return {"off":"Alex before the finish","all":"Full finish"}[name]
+        region={"middle":"eyes, nose and lips","mouth":"mouth","skin":"skin",
+                "eyes":"eyes"}[name.removeprefix("keep_")]
+        return "Finish except "+region if name.startswith("keep_") else "Finish only on "+region
     if batch in ("HK","HKA","HZA","HTA","HKB","HZB","HCB","HTB"):
         return {"off":"Unchanged","reduce":"Lower contrast","increase":"More contrast",
                 "fine":"Fine detail","middle":"Middle frequencies","detail":"Fine and middle"}[name]
@@ -554,7 +566,7 @@ def read_metrics(root):
 def skipped_adjustment(suite,text):
     # Metadata also varies when an adjustment declined to change any pixels.
     # The explicit Off variant is a valid control and must stay in the deck.
-    nodes=(("15","face_light_"),("16","contrast_"),("15","lighting"))
+    nodes=(("15","face_light_"),("16","contrast_"),("15","lighting"),("14","face_region"))
     return any(msg.startswith("Unchanged.") for name,group in nodes
                if suite.startswith(group) for msg in text.get(name,[]))
 
@@ -641,7 +653,8 @@ def assemble(root,batches,size=350):
         if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ","WQ","WQE","WQS","WQM","WZP","WZN","WZM","LS","LSA","LSF","LSC","LSD","LSE","LSG","LSH","LSJ"):
             r["original"]=r["outputs"]["scene"]
             r["default"]="post"
-        elif r["batch"] in ("HK","HKA","HZA","HTA","HKB","HZB","HCB","HTB"):
+        elif r["batch"] in ("HK","HKA","HZA","HTA","HKB","HZB","HCB","HTB",
+                             "HEA","HEB","HEC","HED","HEF","HEG"):
             r["original"]=r["outputs"]["off"]
             r["default"]="post"
         elif r["batch"]=="WP":

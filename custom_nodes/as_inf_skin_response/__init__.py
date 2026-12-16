@@ -165,7 +165,10 @@ class Study:
 
 
 from .local_shade import ShadeStudy
+from .feature_study import FeatureStudy
 
-NODE_CLASS_MAPPINGS={"ASInfStudyDetail":Study,"ASInfStudyShade":ShadeStudy}
+NODE_CLASS_MAPPINGS={"ASInfStudyDetail":Study,"ASInfStudyShade":ShadeStudy,
+                     "ASInfStudyFeature":FeatureStudy}
 NODE_DISPLAY_NAME_MAPPINGS={"ASInfStudyDetail":"AlexLab · Matched skin contrast study",
-                            "ASInfStudyShade":"AlexLab · Shading study"}
+                            "ASInfStudyShade":"AlexLab · Shading study",
+                            "ASInfStudyFeature":"AlexLab · Face region comparison"}

@@ -140,6 +140,18 @@ def catalogue():
                 ("Parted lips","Barely apart","Sliver of white","Relaxed cheeks"))
     choices=(("scene","zero","quarter","half"),("scene","half","high","all"),
              ("parted","barely","sliver","relaxed"))
+    yield chapter("features","Eyes & mouth","Which changes make her look different?",
+        "Each row uses the same two posts. The last two columns keep parts of the earlier "
+        "Alex edit underneath the finish. Zoom to check the eyelids, lip line and upper cheeks. "
+        "The centre includes both eyes, the nose and the mouth.",
+        "On red leaves a small area around the eyes explains much of the drop in the "
+        "likeness check. Keeping the eyes helped less on the sofa, and hurt the score on "
+        "the beach with glasses and on the stairs. These are exploratory composites.",
+        [(f"{setting} · {name}",[photo(title,b,s,SEEDS[0],v,"post") for title,v in (
+            ("Before Z","off"),("With Z","all"),("Keep eyes","keep_eyes"),
+            ("Keep centre","keep_middle"))])
+         for b,setting,locs in (("HEA","Light",changes),("HEF","Light",PLACES),("HEC","0.33",changes))
+         for s,name,*_ in locs],focus="49% 35%")
     yield chapter("smile","Smile","Can we dial in a smaller smile?",
         "Each seed starts from one photo. In the first two comparisons, we mix two predictions "
         "at each Alex step. The percentage is the weight on the instruction about teeth. "

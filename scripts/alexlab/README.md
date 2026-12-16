@@ -1514,6 +1514,19 @@ python scripts/alexlab/combined_ui.py --schema scripts/alexlab/combined_nodes.js
 python scripts/alexlab/combined_ui.py --schema scripts/alexlab/combined_nodes.json --without-z --out "$lab/workflows/combined-light.json"
 ```
 
+## Compare the same two posts by facial region
+
+[Feature study](feature_trial.py) borrows a question from a [ComfyUI practitioner](https://www.reddit.com/r/comfyui/comments/1m782hb/your_favorite_postgeneration_steps_for_realistic/). Could we keep the earlier features when a new render changes the face? That suggestion uses another diffusion pass and restores features. Here we first test the restoration alone. These are diagnostic composites of two **generated** 1080 × 1350 posts of the same fictional person. Each source pair was already on disk. No real photo enters this node.
+
+Use the isolated CPU install with `as_inf_skin_response`, `as_inf_scene_lock`, the face detector and the checked ResNet18 parser in `models/alexlab`. Each batch checks both controls and two regions in both directions. Run HEA and HEB on the three Light cases in WL, HEC and HED on the older .33 finishes in WL, then HEF and HEG on the earlier scenes in WTO. The check needs the original saved outputs, code and input files and a new CSV name. It also needs the same six private synthetic reserve portraits and second parser as the contrast check.
+
+~~~sh
+python3 scripts/alexlab/feature_trial.py --root "$cpu" --lab "$lab" --batch HEA --dry-run
+python3 scripts/alexlab/check_feature.py --root "$cpu" --lab "$lab" --reserve "$reserve" HEA HEB --out "$lab/region-first.csv"
+~~~
+
+Remove `--dry-run` to submit to the CPU instance on port 18323. Complete both batches before checking a pair. The check verifies the saved weights, exact complementary RGB sums and pixels outside each region. It reports fixed and newly detected landmark comparisons, the number of pixels touched and potential seam changes. A disagreement between the two alignment methods is worth inspecting. Record visible differences independently.
+
 ## Keep the first render after adding Alex
 
 The [scene preservation workflow](keep-scene.json) compares two saved versions of **one generated take**. The first input is the new Krea render before the identity step. The second is a matching full-frame edit, e.g. the native Klein or Z-Image output. The original photograph from which Krea took inspiration belongs further upstream. Feeding it in place of the first render will reintroduce the source people and can misalign the mask.

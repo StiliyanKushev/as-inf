@@ -241,6 +241,14 @@ CONTRASTS = (
     *((label,"post",b,x,b,"direction") for b in ("FH","FR","FW")
       for x,label in (("off","Does the face fit the light?"),("even","Direction of the light"))),
     ("Brightness versus tint","post","FX","exposure","FX","colour"),
+    *((label,"post",b,x,b,y) for b in ("HEA","HEC","HEF") for x,y,label in (
+        ("all","keep_eyes","Check the eyes"),
+        ("off","eyes","Does the gaze belong here?"),
+        ("all","keep_middle","Which one resembles Alex?"),
+        ("off","keep_middle","How natural is the chin?"))),
+    *((label,"post",b,x,b,y) for b in ("HEB","HED","HEG") for x,y,label in (
+        ("all","keep_mouth","Check the smile"),
+        ("off","skin","Can you see the change on the cheeks?"))),
     *((label,"post",b,x,b,y) for b in ("HKB","HZB","HTB","HCB") for x,y,label in (
         ("reduce","increase","Which amount of skin contrast fits the scene?"),
         ("off","fine","Does a finer pattern change the impression?"),

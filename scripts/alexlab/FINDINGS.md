@@ -111,6 +111,25 @@ The denoise slider selects a **tail of a discrete schedule**. For 5 at .33, this
 
 Replay caveat. The 3 scenes, 3 Klein inputs and 3 no-Z posts matched WP pixel for pixel. The .33 replay from a file instead of the in-graph tensor had small differences from WP. Mean absolute differences in the three 8-bit posts were .035 to .056 levels per channel. All comparisons above are internal to WL.
 
+### Which part of the face moved the score?
+
+A [ComfyUI discussion](https://www.reddit.com/r/comfyui/comments/1m782hb/your_favorite_postgeneration_steps_for_realistic/) suggests restoring the earlier eyes, lips and brows after changing the skin. I tested a narrower question using pairs of **finished posts**. Which differences between the Alex and Z versions mattered to the likeness check? For each pair I retained the earlier eyes and their immediate surroundings, the mouth, the central features together, or areas both parses labelled skin away from these features. I also made the inverse of each region, for instance changing the eyes alone. These tests use no extra diffusion.
+
+The [verification](check_feature.py) checked all 108 files against nine input pairs, including repeated controls. All 36 complementary pairs added up to their two inputs at every pixel. The median change relative to the earlier Alex post is shown below. The face is aligned to the **posted** Alex landmarks throughout. That differs from fixing the landmarks on the raw Klein output before compositing.
+
+| What the Z finish changed | Light, six scenes | Older .33, three of those scenes |
+|---|---:|---:|
+| Full finish | −.058 | −.143 |
+| Eye area only | −.006 | −.056 |
+| Everything except the eye area | −.063 | −.090 |
+| Everything except eyes, nose and mouth | −.043 | −.069 |
+| Mouth only | −.006 | −.001 |
+| Skin away from features only | −.016 | −.042 |
+
+On the leaves image, changing only **3,709 eye-area pixels** after Light moved the score by −.114, compared with −.134 for the whole change. Keeping the eyes, nose and mouth from before Z limited the drop to .007. On the sofa with closed eyes, the eye-only change was just −.009 against −.089 overall. The sunglasses and stairs broke the pattern. Keeping the old eye area in the beach and stairs photos worsened the fixed-landmark measurement. Keeping all central features helped four of six by that measure, but the result on the plaza switched direction when the landmarks were found again.
+
+The [masks](../../custom_nodes/as_inf_skin_response/feature_study.py) use the union of landmark regions in the two pictures. Eye regions can include glasses, brows and small areas of hair. The cosine comparison is nonlinear. The numbers are not additive contributions. These combinations can also create a fresh seam or double edge, especially around the lip line or a pair of glasses. They identify areas to inspect. They do not establish that a composite looks better. I kept this operation out of the default workflow.
+
 ### The face could look more real with less fine contrast
 
 The Z pass could improve the impression of a photograph in side-by-side review. A natural guess was that it added pores. The measurements went the other way.
