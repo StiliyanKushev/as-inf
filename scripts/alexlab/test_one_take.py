@@ -16,6 +16,20 @@ HERE=Path(__file__).parent
 
 
 class OneTake(unittest.TestCase):
+    def test_picture_source(self):
+        from gallery import has_source,label,TITLES
+        from region_trial import OPTIONS
+        from scene_detail import GROUPS
+        for batch,labels in (("LPK",OPTIONS["keep"]),("LM",OPTIONS["change"]),
+                             ("LH",OPTIONS["face"]),("OH",GROUPS["hair"]),
+                             ("OE",GROUPS["resolution"])):
+            self.assertTrue(has_source(dict(batch=batch,scene="stairs")))
+            self.assertIn(batch,TITLES)
+            self.assertEqual(len(set(label(key,batch) for key in labels)),6)
+        self.assertFalse(has_source(dict(batch="OU",scene="bakery")))
+        for batch in ("XA","XB","SK","SKB","OS","OT"):
+            self.assertFalse(has_source(dict(batch=batch,scene="plaza")))
+
     def test_face_scale_and_trigger_controls(self):
         src=one_take.graph()
         baseline=json.dumps(src)

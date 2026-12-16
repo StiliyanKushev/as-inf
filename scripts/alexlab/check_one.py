@@ -9,7 +9,8 @@ from PIL import Image
 
 from check_take import check_pixels
 from measure import stages
-from one_trial import plan,selfies
+from one_trial import plan,selfies,skin
+from stress_trial import jobs as stress_jobs
 from prepare_depth import verify
 from runner import check_name,stage_graph
 
@@ -23,7 +24,12 @@ def pixels(path):
 
 def audit(lab,root,batch,suite,compare=None):
     batch=check_name(batch)
-    rows=list(plan(root,lab) if suite=="replay" else selfies(root,lab,suite=="selfie"))
+    if suite in ("stress_blank","stress_action"):
+        rows=list(stress_jobs(root,suite.removeprefix("stress_")))
+    elif suite in ("skin","skin_beta"):
+        rows=list(skin(root,lab,suite))
+    else:
+        rows=list(plan(root,lab) if suite=="replay" else selfies(root,lab,suite=="selfie"))
     saved={}
     for path,metadata in stages(lab,batch):
         saved.setdefault(metadata["case"],{})[metadata["stage"]]=path
@@ -48,7 +54,7 @@ def audit(lab,root,batch,suite,compare=None):
                  height=detail["height"],post_width=detail["post_width"],
                  post_height=detail["post_height"],changed_post=detail["changed_post"],
                  source_ok="",depth_ok="",compared="",mae="",max_delta="",identical="")
-        if args["source_scene"]!="generic":
+        if suite=="replay" and args["source_scene"]!="generic":
             source,depth=verify(root,lab,args["source_scene"])[:2]
             for key,other in (("source",source),("depth",depth)):
                 # The CPU depth precomputation stores one channel on disk.
@@ -57,8 +63,14 @@ def audit(lab,root,batch,suite,compare=None):
                 if not np.array_equal(expected,pixels(saved[name][key])):
                     raise ValueError(f"{name} {key} mismatch")
                 row[key+"_ok"]=True
-        if compare and args["source_scene"]!="generic" and args["variant"]=="blank":
+        target=None
+        if suite=="replay" and args["source_scene"]!="generic" and args["variant"]=="blank":
             target=f'{args["scene"]}-{args["seed"]}-both3'
+        elif suite=="stress_action" and args["variant"]=="both3":
+            target=name
+        elif suite=="skin" and args["scene"]=="selfie" and args["variant"]=="bare":
+            target=f'bakery-{args["seed"]}-selfie_arm'
+        if compare and target:
             diff=np.abs(native.astype(np.int16)-pixels(previous[target]))
             row.update(compared=target,mae=round(float(diff.mean()),5),
                        max_delta=int(diff.max()),identical=not diff.any())
@@ -70,7 +82,8 @@ def main():
     parser.add_argument("--root",type=Path,required=True)
     parser.add_argument("--lab",type=Path,required=True)
     parser.add_argument("--batch",required=True)
-    parser.add_argument("--suite",choices=["replay","selfie","control"],default="replay")
+    parser.add_argument("--suite",choices=["replay","selfie","control","stress_blank",
+                                         "stress_action","skin","skin_beta"],default="replay")
     parser.add_argument("--compare")
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()

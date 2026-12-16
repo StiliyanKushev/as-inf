@@ -3670,5 +3670,53 @@
     "level": "Author recipe on a model listing",
     "finding": "Artfat gives a fully specified option for a custom Turbo merge. Eight er_sde steps on simple feed five steps of dpmpp_2m_sde on sgm_uniform with renewed noise, both at CFG 1. A separate recipe uses RES4LYF then Euler.",
     "test": "Recreate the portable schedule with stock Turbo and compare the unrefined intermediate. Hold seeds and camera cues still, track pose, lighting and body duplication. This does not reproduce the merge."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v4b0jw/influence_on_viewers_distance_krea2/",
+    "level": "Community comparison",
+    "finding": "A user unable to force distance with lens and wide-shot keywords received conflicting feedback. One reply shows similarly long prompts changing emphasis from the astronaut to the surroundings. Another reports persistent mid-shots.",
+    "test": "Check actual face width and visible extremities. Relative area occupied by the face can confound a skin comparison."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vboxu8/krea_2_turbo_eyes/",
+    "level": "Community report",
+    "finding": "Krea Turbo users describe damaged eyes even with the same control settings. One workflow stacks a separate eye pass after face refinement but no controlled success rate is supplied.",
+    "test": "Inspect an unretouched crop first, including gaze, skin tone and the eyewear edge. Compare against identical first-pass inputs."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1upazhx/krea2_and_eye_contact_the_thousand_yard_stare/",
+    "level": "Community report",
+    "finding": "Multiple users distinguish asking for expressions from getting eye contact between people or with a particular object. They suspect training portraits or a tendency to stare ahead.",
+    "test": "Score target contact separately from head yaw and smile. An avatar looking at a pear needs a visible line of sight as well as a downward chin."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1vvple1/krea_2_raw_in_comfyui_sharper_more_detailed/",
+    "level": "Community sampler tests",
+    "finding": "A 52-step Raw study reports contrast issues in dark features during the opening and noise in later steps on several schedules. Raw uses guidance 3.5 in the report.",
+    "test": "Treat 8-step Turbo separately. Compare contrast, flat wall noise and step changes without assuming a shared cutoff."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1upaq3v/help_getting_sharper_images_krea2/",
+    "level": "Community experiment and counterexample",
+    "finding": "A Raw INT8 recipe changes acceleration strength, schedule and shift between a base pass and two low-denoise steps. A different user found their partial denoise still blurry.",
+    "test": "Keep decoded intermediate files and separate the change of prompt. Check colour and contact along with any gain in detail."
+  },
+  {
+    "url": "https://aurelm.com/2026/07/02/krea-2-and-maybe-others-infinite-scene-images-with-consistancy-using-description-comfy-ui-workflow/",
+    "level": "Community workflow",
+    "finding": "A project proposes independent scene descriptions with the complete character repeated on each frame to avoid multi-panel layouts. A claim of unlimited consistency is not quantified.",
+    "test": "Compare a fixed compact biography and a detailed appearance block across everyday actions, without the reference or trained identity. Check for panel layouts."
+  },
+  {
+    "url": "https://www.sciencedirect.com/science/article/pii/S2949882126001714",
+    "level": "Behavioural study",
+    "finding": "With backgrounds removed, face hyperrealism differed between StyleGAN generations. Symmetry and averageness had little relation to judgments at that scale. The models differ from Krea.",
+    "test": "Pair whole-frame and face-only questions. Do not rank portraits by facial symmetry."
+  },
+  {
+    "url": "https://cyberpsychology.eu/article/view/39165",
+    "level": "Preregistered behavioural study",
+    "finding": "817 US adults evaluated professional headshots with varied origin and labels. Perceived image quality and impressions of the person were separate outcomes. No casual phone snapshots were tested.",
+    "test": "Ask about concrete visual faults before disclosing settings, then ask about subject continuity separately. Retain the synthetic provenance."
   }
 ]

@@ -4,6 +4,10 @@ These were exploratory tests on a fictional adult persona. Three original scenes
 
 ## Practical starting point
 
+For a reference and an empty request box, start with [Alex One Take](alex-one-take.json) and the [installation and replay guide](README.md#open-alex-one-take). Compare three opening steps against two with the same seed. The graph guides a single Krea render first with the scene, then with the portrait. The plaza test shows the value of inspecting the whole frame. Even when the head and shoulders seem close, a raised hand can move into a pocket.
+
+For a first render you already like, use the separate approach below.
+
 1. Inspect the first render before adding identity. Reject seams, stray phones, duplicated people and broken clothes here. A finish pass can preserve all of them.
 2. Start from a saved 4∶5 render and a head-and-hair crop of the neutral Alex portrait. Try the [two-input editor](klein-finish.json). The exact replay instructions add a scene-specific description. The general workflow has a shorter editable instruction.
 3. For sunglasses, describe the frames and head direction. Leave out eye colour for covered eyes. For bare eyes, omit eyewear words. In one of the staircase edits, even a conditional mention of glasses added a clear pair.
@@ -220,6 +224,23 @@ On the plaza, a short request to reveal the eyes and look down changed the cloth
 OH also compared two versions of the entire final instruction. One calls for light blonde hair and attributes the facial features to the portrait, while the other simply names the woman in that picture. The opening did not change. At the higher resolution the two hair parsers measure increases of about 5–6 lightness units on the beach, 6 on the stairs and 6 on the plaza. Across both input sizes, hair brightened in all six paired frames in both masks. The most obvious outdoor change is in the highlights. Plaza hair can still look dark. The change to the late instruction included wording about the camera and person. Only a narrower comparison could attribute it solely to a hair adjective.
 
 Hair-to-skin contrast also illustrates a measurement trap. On the stairs the lower-detail opening changes estimated **skin** lightness from about 47 to 68 while the hair drops only from 29 to 27. Much of the apparent relative darkening in that case is an exposure change. With smaller openings the plaza head becomes nearly frontal and the hand moves to a pocket. The beach motion tracker had too few crops for three lower-detail openings, even though the glasses parsers worked. These are exploratory observations at seed 13042024.
+
+#### Can a new outfit stay local during generation?
+
+LM uses [two partial predictions](README.md#compare-partial-predictions-before-decoding) at the same seed. One sees the high-detail scene and a blank request, the other sees the smaller image with the edit. The chosen part of the second prediction joins the first one after step three of eight. The final five steps receive the request everywhere. Even a small mask can therefore influence the rest of the picture. See [the fork and controls](region_trial.py) and the related [DiffEdit experiment](https://arxiv.org/abs/2210.11427) for context. The boxes here were fixed in advance for these three 4∶5 inputs.
+
+The three whole-image controls reproduced OE's smaller opening **pixel for pixel**. The baseline for the table is the ordinary high-detail blank generation OH, with the same seed 13042024. These are distant mean colour differences on the 0–255 scale defined above. They include changes from lowering the resolution of the edit branch and changing the prompt.
+
+| What the edit could change before step four | Beach | Stairs | Plaza |
+|---|---:|---:|---:|
+| Nothing, request only in the final five steps | 5.60 | 4.12 | 3.43 |
+| Entire image | 37.77 | 46.81 | 33.41 |
+| Entire image, half of each prediction | 25.85 | 30.11 | 19.78 |
+| Target area | 7.28 | 4.85 | 4.14 |
+| Target with room around it | 11.33 | 7.03 | 4.26 |
+| Target area, share the first step | 7.06 | 3.89 | 3.17 |
+
+With the small boxes the main dress turned red at the beach and blue on the stairs. Both pose trackers found the new colour across all four sampled garment areas in both scenes. The beach hem stayed near the original length and the bright stairwell stayed bright. Both dresses changed shape at the shoulders. The beach image acquired a light bag, a background skirt changed colour and the stairs gained a red shape behind the discs. The wider beach condition produced a dark bag and changed more of the crowd. Inspection of the plaza is decisive. All six kept the sunglasses, including all three regional variants. We can make a large change to the eye area simply by moving the head. This did not remove the accessory. A colour request and an object removal need separate success criteria.
 
 ### What was in the Alex training data?
 

@@ -92,6 +92,20 @@ TITLES={
     "DQ":"Depth workflow · request changes to the first scene",
     "CS":"Candid snapshots · three adapters and a trigger control",
     "SF":"A bakery selfie · asking for the angle or specifying what we can see",
+    "OS":"Bakery selfies · Alex at six camera angles",
+    "OT":"Bakery selfies · same control panel with Alex off",
+    "SK":"Alex · skin detail and framing under Euler",
+    "SKB":"Alex · skin detail and framing under ancestral Euler",
+    "OU":"One Take · the control panel with and without a request",
+    "OE":"One Take · when does the scene resist a change?",
+    "OH":"One Take · blank controls and a description of Alex",
+    "OF":"One Take · first scene at different resolutions",
+    "OW":"One Take · specifying the intended change",
+    "LM":"During sampling · choose where to start the change",
+    "LPK":"During sampling · go back to a neutral instruction",
+    "LH":"During sampling · let Alex in a step earlier in part of the frame",
+    "XA":"Six more compositions · One Take without a request",
+    "XB":"Six more compositions · ask for the action explicitly",
     "LT":"Alex and a written scene · which reference connections change the image?",
     "LD":"Alex and a written scene · vary the first step that uses the portrait",
     "LN":"Alex and a written scene · remove clothing from the portrait crop",
@@ -199,10 +213,29 @@ LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "lcs10_light":"LCS 1 · light prompt","lcs10_short":"LCS 1 · no light clause",
         "window":"Window only","available":"Ambient light","brief":"Short instruction",
         "trained":"Trained LoRA","id_smile":"Smile portrait","clean_stack":"General Edit only"}
-SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus"]
+SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
+        "boarding","laugh","door","fruit","shoulder","up","selfie","counter","aisle"]
 
 
 def label(name,batch=None):
+    if batch in ("XA","XB"):
+        return {"scene":"Scene without Alex","both2":"Alex after two steps",
+                "both3":"Alex after three steps","late":"Describe action after step 3",
+                "joint":"Describe action throughout"}[name]
+    if batch in ("LM","LH","LPK"):
+        return {"zero":"Leave the opening intact","all":"Entire opening",
+                "small":"Target only","room":"Wider target","half":"Entire opening · 50%",
+                "delay":"Target after step 1","reverse":"Outside target only"}[name]
+    if batch in ("SK","SKB"):
+        return {"bare":"No added detail","word":"Trigger only","strong":"RealSkin 1",
+                "strong_word":"RealSkin 1 with trigger","light":"RealSkin 0.75",
+                "light_word":"RealSkin 0.75 with trigger"}[name]
+    if batch in ("OH","OE"):
+        return {"full":"Standard resolution","early":"256 px opening","late":"256 px later",
+                "small":"256 px both","tiny":"128 px both","first_only":"Photo at opening only",
+                "word":"Describe hair","word_small":"Describe hair · 256 px both"}[name]
+    if batch=="OU":
+        return {"blank":"Default settings","disabled":"Alex off","edit":"With request"}[name]
     if batch in ("RY","RZ"):
         if name.startswith("both") and name[-1] in "12346":
             n=int(name[-1])
@@ -246,6 +279,8 @@ def label(name,batch=None):
 def has_source(row):
     """Only show a common scene if that photograph actually informed this case."""
     batch=row["batch"]
+    if batch in ("OU","OH","OE","OW","OF","LM","LH","LPK"):
+        return row["scene"] in ("plaza","stairs","beach")
     if batch=="ZP":
         return row["variant"]!="text"
     if batch=="RX":
@@ -352,12 +387,20 @@ def assemble(root,batches,size=350):
                     outputs[stage]=f.relative_to(root).as_posix()
                 data.append(dict(batch=batch,scene=params["scene"],seed=str(params["seed"]),
                                  variant=params["variant"],label=label(params["variant"],batch),outputs=outputs,
+                                 source_digest=params.get("photo_sha256"),
                                  graph=graph_path.relative_to(root).as_posix(),
                                  digests={k:v["sha256"] for k,v in obj["files"].items()},
                                  seconds=round(obj["seconds"],1),suite=params["suite"]))
         if len(data)==start:
             raise ValueError("No complete cases for "+batch)
+    # Stress cases are generated compositions. Resolve them by file hash in
+    # this verified collection. Scene names and filenames alone are ambiguous.
+    by_digest={r["digests"]["scene"]:r["outputs"]["scene"] for r in data
+               if "scene" in r.get("digests",{})}
     for row in data:
+        target=row.pop("source_digest",None)
+        if row["batch"] in ("XA","XB") and target in by_digest:
+            row["original"]=by_digest[target]
         row["default"]=first_view(row["outputs"])
         if row.get("suite")=="action" and row["variant"]=="objects":
             row["label"]="Objects only"
