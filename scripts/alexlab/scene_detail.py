@@ -16,10 +16,15 @@ from one_trial import SEED,checked_export
 from recipes import node
 from runner import Session,check_name,sha
 
+# At 240 and 256 the upstream preprocessor sends the same number of
+# tokens, but the resampling operations and pixels differ. At the other
+# sizes both dimensions are already multiples of the merged patch size.
+CAPS={"grid160":160,"grid240":240,"early":256,"grid320":320,"grid480":480,"grid640":640}
 GROUPS={
     "resolution":("full","early","late","small","tiny","first_only"),
     "hair":("full","early","late","small","word","word_small"),
     "words":("full","target","alone","subject","subject_small","target_small"),
+    "grid":tuple(CAPS),
 }
 TARGET={
     "beach":"The foreground woman wears one solid deep red dress from the neckline to the hem, with matching red sleeves.",
@@ -37,7 +42,9 @@ def change(g,scene,suite,label):
     g=deepcopy(g)
     g["5"]["inputs"]["value"]=SEED
     g["2"]["inputs"]["request"]="" if suite=="hair" else REQUEST[scene]
-    if label in ("early","small","tiny","first_only","word_small","subject_small","target_small"):
+    if suite=="grid":
+        g["30"]["inputs"]["grounding_px"]=CAPS[label]
+    elif label in ("early","small","tiny","first_only","word_small","subject_small","target_small"):
         g["30"]["inputs"]["grounding_px"]=128 if label=="tiny" else 256
     if label in ("late","small","tiny","word_small","subject_small","target_small"):
         # Keep the 4:5 scene shape. The Qwen processor snaps to multiples

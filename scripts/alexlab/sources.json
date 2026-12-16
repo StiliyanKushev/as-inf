@@ -3514,5 +3514,29 @@
     "level": "Trained composition control study",
     "finding": "The authors describe combined structure and appearance routing with a model trained on roughly two million pairs and evaluate compositional fidelity separately from aesthetics.",
     "test": "Keep photo and geometry controls separable. Compositional fidelity does not demonstrate casual camera rendering."
+  },
+  {
+    "url": "https://note.com/ultracrab/n/n1126b81b2e76",
+    "level": "Community masked edit tutorial",
+    "finding": "An anime Krea 2 detailer uses a slightly generous painted mask and a description of the finished colour. Increasing the crop to include more context also increased change outside the selected part. The page shows examples without a repeat count.",
+    "test": "Keep the rest of the prompt fixed when changing a single attribute. Count changes to background clothing separately, including on rejected examples. These examples do not test a human portrait or unmasked One Take."
+  },
+  {
+    "url": "https://huggingface.co/EllaPriest45/Krea2_base/blob/main/Krea%202%20Identity%20Edit%20v1.2%20-%20Krea2.txt",
+    "level": "Mirrored adapter notes",
+    "finding": "The mirrored v1.2 Identity Edit guidance puts the scene first and person second with that specific LoRA and Krea2Edit nodes. It recommends Turbo, CFG 1, eight to twelve steps and suggests comparing reference boost two through six.",
+    "test": "Mark reference ordering and weights per adapter. An order that works for Identity Edit need not transfer to a different ReID or Qwen-only route."
+  },
+  {
+    "url": "https://arxiv.org/abs/2508.09131",
+    "level": "Research paper, controlled ablations",
+    "finding": "ColorCtrl Table 4 raises background SSIM on SD3 from .8411 with the seed fixed to .9960 with structure and colour preservation. The edited CLIP score moves down. Appendix B.10 shows the wrong trees or even the lipstick case changing instead of the target.",
+    "test": "Pair each edit with the identical pipeline run without the request. Examine other garments, signs, shadows and seams as well as the foreground target. The study does not test Krea."
+  },
+  {
+    "url": "https://arxiv.org/abs/2505.08705",
+    "level": "Research paper, trained colourisation model",
+    "finding": "Their Table 4 has only a small CLIP gain from the mask on top of instance guidance, while omitting instance guidance hurts more. FID favours one ablation. The task is colouring grayscale images.",
+    "test": "Test targeting the specific foreground object separately from confining a change in space. Check background instances manually. A CLIP gain alone cannot establish that the right garment changed."
   }
 ]

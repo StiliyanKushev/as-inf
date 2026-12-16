@@ -91,7 +91,7 @@ class OneTake(unittest.TestCase):
                 one_take.graph(**kwargs)
 
     def test_isolate_timing_and_words(self):
-        from scene_detail import GROUPS,change
+        from scene_detail import CAPS,GROUPS,change
         from one_trial import SEED
         from edit_target import REQUEST
         g=one_take.graph(image=SCENES["stairs"])
@@ -112,6 +112,11 @@ class OneTake(unittest.TestCase):
                 if label in ("late","small"):
                     self.assertEqual(job["107"]["inputs"]["height"],256)
                     self.assertEqual(job["34"]["inputs"]["image2"],["107",0])
+                if experiment=="grid":
+                    control=change(g,"stairs","resolution","early")
+                    self.assertEqual(job["30"]["inputs"]["grounding_px"],CAPS[label])
+                    job["30"]["inputs"]["grounding_px"]=256
+                    self.assertEqual(job,control)
         self.assertEqual(g["5"]["inputs"]["value"],27012026)
         with self.assertRaises(ValueError):
             change(g,"stairs","words","early")

@@ -122,7 +122,10 @@ python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OT --suite control --co
 python3 scripts/alexlab/scene_detail.py "${one[@]}" --batch OE --suite resolution --dry-run
 python3 scripts/alexlab/scene_detail.py "${one[@]}" --batch OH --suite hair --dry-run
 python3 scripts/alexlab/scene_detail.py "${one[@]}" --batch OW --suite words --dry-run
+python3 scripts/alexlab/scene_detail.py "${one[@]}" --batch OF --suite grid --dry-run
 ~~~
+
+OF only varies the opening scene's long-edge cap. For a 4∶5 input larger than 640 px, caps of 160, 320, 480 and 640 give exact 4∶5 grids with 20, 80, 180 and 320 visual tokens. The 240 and 256 controls both yield 192 × 256 (48 tokens), with slightly different pixels from the resampling. This last pair tests sensitivity at the same token count. Across different grid sizes, sampling detail, geometry and token count can all vary. These calculations are for the Qwen3-VL patch and merge sizes in the [pinned ComfyUI encoder](https://github.com/Comfy-Org/ComfyUI/blob/v0.43.0/comfy/text_encoders/qwen3vl.py) and [its image processor](https://github.com/Comfy-Org/ComfyUI/blob/v0.43.0/comfy/text_encoders/qwen_vl.py).
 
 Remove `--dry-run` to submit **one** batch to the local foreground server. After OU use `python3 scripts/alexlab/check_one.py "${one[@]}" --batch OU --compare RZ --out "$lab/one-OU.csv"`. Omit the comparison argument unless the matching earlier trial is available. The pixel audit also needs the three independently prepared depth maps from the DP procedure. Use `--suite selfie` for OS and `--suite control` for OT. These use the same bakery words as SF, changing the text encoder to BF16. OS adds the Alex picture and a short instruction identifying its role.
 
