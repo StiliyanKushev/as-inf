@@ -895,6 +895,85 @@ class Trials(unittest.TestCase):
         with self.assertRaises(ValueError):
             make("stairs",1,"blank100",Path("depth.png"))
 
+    def test_replay_links(self):
+        from replay_trial import replay, TRACE, KEYS, VARIANTS
+        import take_ui
+        from experiment import SCENES
+        panel=take_ui.graph(image=SCENES["stairs"],subject="check eyewear",depth={})
+        bundles={}
+        for variant in VARIANTS:
+            g,stages,extra=replay("stairs",variant,panel,Path("depth.png"))
+            api,_=stage_graph(g,"audit",stages,extra)
+            self.assertEqual(list(api[TRACE]["inputs"]),list(KEYS))
+            self.assertEqual(api[TRACE]["inputs"]["resized"][1],1)
+            self.assertEqual(api[TRACE]["inputs"]["control"][1],0)
+            self.assertEqual(sum(v["class_type"]=="ASInfDepthSmall" for v in api.values()),
+                             int(variant in ("live","panel")))
+            self.assertNotIn("232",api)
+            bundles[variant]=api
+        self.assertEqual(bundles["disk"],bundles["repeat"])
+
+    def test_trace_values(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("PyTorch unavailable")
+        from lab_fingerprint import fingerprint
+        x=torch.arange(16,dtype=torch.float).view(4,4).transpose(0,1)
+        self.assertEqual(fingerprint(x),fingerprint(x.contiguous()))
+        self.assertNotEqual(fingerprint(x),fingerprint(x.T))
+        self.assertNotEqual(fingerprint(x),fingerprint(x.reshape(-1)))
+        self.assertNotEqual(fingerprint(x),fingerprint(x.bfloat16()))
+
+    def test_dual_views(self):
+        from dual_view import make, VARIANTS
+        for use_depth in (False,True):
+            for label in VARIANTS:
+                depth=Path("d.png") if use_depth else None
+                g=make("plaza",label,42,depth)
+                api,_=stage_graph(g,"duo",{"scene":["37",0]})
+                inputs=api["30"]["inputs"]
+                self.assertEqual(api["36"]["inputs"]["model"],["19" if use_depth else "10",0])
+                self.assertEqual("18" in api,use_depth)
+                self.assertIn("Picture 1",inputs["prompt"])
+                self.assertEqual("100" in api,label!="photo")
+                self.assertEqual("101" in api,label not in ("photo","whole"))
+                if label!="photo":
+                    a,b=(2,1) if label=="reverse" else (1,2)
+                    self.assertIn(f"character from Picture {a}",inputs["prompt"])
+                    self.assertIn(f"colours from Picture {b}",inputs["prompt"])
+                    self.assertEqual(inputs[f"image{b}"],["1",0])
+                    self.assertEqual(inputs[f"image{a}"],["100" if label=="whole" else "101",0])
+                    self.assertEqual(inputs[f"image{b}_detail"],{"equal":"normal","finer":"high"}.get(label,"low"))
+                else:
+                    self.assertNotIn("image2",inputs)
+
+    def test_reference_latent_paths(self):
+        from latent_trial import make, VARIANTS, METHODS
+        for variant in VARIANTS:
+            g=make("plaza",42,variant)
+            api,_=stage_graph(g,"latent",{"scene":["37",0]})
+            op=api["36"]["inputs"]
+            self.assertNotIn("vae",api["30"]["inputs"])
+            self.assertNotIn("image1",api["31"]["inputs"])
+            self.assertEqual(api["30"]["inputs"]["image1"],["1",0])
+            self.assertEqual(op["latent_image"],["15",0])
+            self.assertEqual(op["cfg"],2.5 if variant.startswith("guide") else 1.)
+            self.assertEqual(op["steps"],12 if variant.startswith("guide") else 8)
+            if variant in ("vision","guide"):
+                self.assertNotIn("32",api)
+                self.assertEqual(op["positive"],["30",0])
+            else:
+                self.assertEqual(api["32"]["inputs"]["pixels"],["1",0])
+                self.assertEqual(api["33"]["inputs"]["conditioning"],["30",0])
+                self.assertEqual(api["33"]["inputs"]["latent"],["32",0])
+                if variant in METHODS:
+                    self.assertEqual(op["positive"],["34",0])
+                    self.assertEqual(api["34"]["inputs"]["reference_latents_method"],METHODS[variant])
+                else:
+                    self.assertEqual(op["positive"],["33",0])
+                    self.assertNotIn("34",api)
+
     def test_adherence(self):
         from depth_trial import make
         from edit_target import CAPS, DESIRED, REQUEST, BLEND

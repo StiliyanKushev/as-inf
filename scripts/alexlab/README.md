@@ -387,6 +387,47 @@ python3 scripts/alexlab/assets.py --models "$models" garment garment_pp garment_
 CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=2 HF_HUB_OFFLINE=1 python scripts/alexlab/garment.py "$lab" DI DQ --models "$models" --out "$lab/garment-Dstart.csv"
 ~~~
 
+The [alternate check](clothing_points.py) runs in the MediaPipe environment used for the pose test. It samples four small squares along the shoulder-to-hip centreline at 39%, 72%, 101% and 117% of that length. For each square it reports the median per-pixel difference between the target channel and the larger of the two others, using both the Full and Heavy landmarks. Inspect these positions if the hand overlaps the dress, the body is sideways, or the two estimators disagree. This check covers the body of the dress. Inspect sleeves and belts separately.
+
+~~~sh
+python scripts/alexlab/clothing_points.py "$lab" DR DC --out "$lab/dress-points-caps.csv"
+~~~
+
+### Repeating the same request without cache hits
+
+The [FP8 LoRA report](https://github.com/Comfy-Org/ComfyUI/issues/15365) and an [earlier Krea report](https://github.com/Comfy-Org/ComfyUI/issues/14692) give two accounts of fixed seeds producing different results. Neither establishes the cause here. Compare only on the private guarded server. Place [lab_fingerprint.py](lab_fingerprint.py) in its own custom node directory as `alexlab_fingerprint/__init__.py`, include this directory in the node allowlist, and pass `--cache-none` when starting the server. Keep the memory and cooling limits. The script checks the command line and refuses cached runs.
+
+RH compares a saved depth map, on-the-fly depth calculation, the browser graph clipped at the first decoder, and an exact repeat of the saved map path. Each job records hashes for seven tensors. The first three hold the RGB crop, the depth image, and the control image resized for encoding. Control latent, prompt and vision embedding, sampled latent, and floating-point decoder output follow. Verify the panel prompt and the scene again after PNG storage. A matching saved PNG does not ensure the floating-point decoder outputs match. Use the same live server and three original exported graphs as DI.
+
+~~~sh
+python3 scripts/alexlab/replay_trial.py --lab "$lab" --root "$lab/local" --batch RH --base-url "$url" --dry-run
+~~~
+
+### Does adding a reference latent affect the native model?
+
+LT checks the claim in [the Earngenix tutorial](https://www.earngenix.com/tutorials/krea-2-character-consistency-comfyui) using one neutral synthetic Alex portrait and a written scene. A [community discussion](https://www.reddit.com/r/StableDiffusion/comments/1ulnjxs/character_consistency_on_krea2_1st_approach_no/) also questions the role of this input. The [native Krea model](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/comfy/ldm/krea2/model.py) checks for an active reference method. The vision side still operates in its absence.
+
+All tests use TextEncodeQwenImageEditPlus with an image and no VAE input, an empty 1088 × 1360 target, the local FP8 Turbo and FP8 text encoder, Wan 2.1 VAE, Euler and simple. These are adaptations of the author's square BF16 example. Compare vision and plus at eight steps and CFG 1, then guide and guide_plus at twelve steps and CFG 2.5. In each pair only the second adds a VAE-encoded ReferenceLatent. Two additional eight-step positive controls explicitly choose index or index_timestep_zero via FluxKontextMultiReferenceLatentMethod. These controls test sensitivity. The native checkpoint was not tuned here to use these extra tokens.
+
+~~~sh
+python3 scripts/alexlab/latent_trial.py --lab "$lab" --root "$lab/local" --batch LT --base-url "$url" --dry-run
+~~~
+
+### Two photos in a single visual prompt
+
+VX and VY adapt the [shared character and pose workflow](https://github.com/KonokoAz/ComfyUI-Krea2-Reference/blob/master/workflows/krea2_reference_character_pose.json). The example borrows the character's clothes. We want Alex's face and hair, with the clothes from the scene. We also want a vertical frame. Hold the BF16 Qwen3-VL text encoder, FP8 Turbo, Qwen image VAE, empty canvas, eight Euler steps, simple schedule and CFG 1 fixed. VX uses no depth. VY uses full depth for eight steps. Neither uses a second identity edit. This gives another way to check if the identity stage adds an overall colour cast.
+
+Use the reviewed [KonokoAz encoder](https://github.com/KonokoAz/ComfyUI-Krea2-Reference/blob/master/__init__.py) on the experiment server. The tested source file has Git blob `68a00fdda8d586ec544a7b11419f0672e9927904` and SHA256 `b3357f29a3c7e565c7db40ae750224c9dee0c73447187d749326300dbbb07c63`. These jobs need only the encoder, without the optional reference LoRA, background removal, patch shuffling, or layout split.
+
+* **photo** uses just the scene at 256 pixels on the long side. This control also omits the identity sentence.
+* **whole** adds the entire Alex portrait at 1024. **close** substitutes the 640-pixel square face and hair crop, also presented at 1024.
+* **equal** uses the crop and scene at 512 each. **finer** uses 1024 each. **reverse** changes only the order and picture numbers from close.
+
+~~~sh
+python3 scripts/alexlab/dual_view.py --lab "$lab" --root "$lab/local" --batch VX --base-url "$url" --dry-run
+python3 scripts/alexlab/dual_view.py --lab "$lab" --root "$lab/local" --batch VY --depth --base-url "$url" --dry-run
+~~~
+
 ### Can coarse colour survive a new take?
 
 CN and CO adapt [Colorful-Noise](https://arxiv.org/abs/2605.00548) to Krea Turbo. [The released implementation](https://github.com/Nadavc220/colorful_noise/blob/main/utils.py) uses a radial percentile and SDXL. Here the VAE guide goes through Krea's own Wan latent normalization. The [noise node](../../custom_nodes/as_inf_scene_lock/colour_noise.py) selects whole rings of spatial frequencies from the true FFT bins, maintaining conjugate symmetry even on an even-size grid. It runs once at initialization, on CPU, across the 16 channels. The same 4∶5 photograph also stays in the vision encoder. CN keeps depth on all eight steps. CO leaves it off.

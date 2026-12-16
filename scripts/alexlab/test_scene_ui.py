@@ -7,6 +7,21 @@ import unittest
 
 
 class Brief(unittest.TestCase):
+    def test_patch_colours(self):
+        import numpy as np
+        from clothing_points import patches
+        points=np.array([[.50,.5,1.,1.]]*13)
+        points[1:3,1]=.20
+        frame=np.zeros((200,160,3),np.uint8)
+        frame[27:69,:]=[150,30,40]
+        frame[69:106,:]=[9,15,160]
+        self.assertEqual(patches(points,frame,"blue")["chest_margin"],110)
+        self.assertEqual(patches(points,frame,"red")["hip_margin"],145)
+        self.assertEqual(patches(points,frame,"red")["skirt_margin"],145)
+        self.assertEqual(patches(None,frame,"red")["status"],"no body")
+        points[1,2]=.32
+        self.assertIn("missing",patches(points,frame,"blue")["status"])
+
     def test_outfit_regions(self):
         import numpy as np
         from garment import sample

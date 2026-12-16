@@ -2824,5 +2824,131 @@
     "level": "Independent garment label audit",
     "finding": "The report distinguishes the category mappings across LIP and CIHP. It notes ambiguous skirts, shorts, dresses and one-piece labels in the annotated data.",
     "test": "Avoid declaring an outfit correct from the predicted class. Use an interior colour check and human review of shape and coverage."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wqmsmn/i_trained_a_krea_2_lora_on_356_real_portraits/",
+    "level": "Creator report and critical replies",
+    "finding": "A Krea 2 face adapter author describes structured feature captions, a narrow 356 portrait population of adults 20–40 and an eyebrow failure. Strength preferences are personal.",
+    "test": "First measure gaze and mouth changes with the current identity. A feature-control adapter could add variation or damage individual traits. It is not evidence for a new Alex default."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vd794r/krea_2_realism_lora_stack_feedback/",
+    "level": "Community comparison with confounds",
+    "finding": "The shared Krea stack comparison includes instructions about selective focus and quality. Readers discuss an apparent focal length change between pictures.",
+    "test": "Compare adapters on the same plain caption before attributing focus shifts to the weights. This example explicitly asks for a photographed subject to stand out."
+  },
+  {
+    "url": "https://www.reddit.com/r/AskPhotography/comments/1qk4jpr/why_does_the_picture_i_took_look_fake/",
+    "level": "Phone photographer discussion",
+    "finding": "A phone photographer described a near-midnight photo as artificial. Comments differed over the influence of lighting and processing. The original acquisition process is unverified.",
+    "test": "Include a genuine phone photograph in private evaluations and allow false positives. A strong visual objection is not a provenance test."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1vyharr/what_details_instantly_make_you_recognize_an/",
+    "level": "Community failure catalogue",
+    "finding": "Observers flag prop scale relative to the hand, and ingredient sizes in ordinary food photographs, even when the main subject looks coherent.",
+    "test": "Look at hand-to-prop scale as well as finger number on the held-out domestic actions. Allow occlusion."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1xz90ai/what_are_your_model_agnostic_prompting_techniques/",
+    "level": "Practitioner anecdote",
+    "finding": "A contributor reports a benefit from describing mouth position, gaze, and each eye explicitly on Krea.",
+    "test": "Compare concrete observable expression details against an emotion label. Score head direction independently of the face match."
+  },
+  {
+    "url": "https://note.com/u248ra/n/n609d199cc330",
+    "level": "Practitioner explanation in Japanese",
+    "finding": "Explains why asking for a phone photo does not directly disable skin beautification.",
+    "test": "Separate device vocabulary from real constraints such as source direction, camera distance and an action. Verify with the same scene."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vlofa7/krea2_inpainting_with_reference_style/",
+    "level": "Community node announcement",
+    "finding": "An ETUR contributor reports that reduced Qwen visual influence and less than 0.8 denoise help in differential inpainting. They warn about fusing the source in place.",
+    "test": "Separate strength on the vision prediction from a spatial reference. Do not extrapolate their specific denoise setting to an empty latent."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ulnjxs/character_consistency_on_krea2_1st_approach_no/",
+    "level": "Contradictory claims on a shared reference recipe",
+    "finding": "The author attributes preservation to optional reference latents. Another participant questions whether they are used. The workflow also supplies an image to a vision-language model.",
+    "test": "Test adding just ReferenceLatent. Then explicitly choose index or zero-time with the very same image. Record exact decoded equality before inferring which path works."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wpaqsu/krea_2_inpainting_edit_lora/",
+    "level": "Adapter creator with user failure reports",
+    "finding": "An inpainting author compares mask shapes, outpainting and different strengths. A reader reports redraw outside the mask above one megapixel.",
+    "test": "Evaluate at the crop size used in training. Record leakage at native dimensions before and after explicit compositing."
+  },
+  {
+    "url": "https://note.com/blackcat9627/n/n1b5ea65cfb69?hl=en",
+    "level": "Practitioner with illustrated examples",
+    "finding": "An early Krea experiment reports scene and character changes through the visual encoder. The author notes ignored instructions and occasional duplicate figures. They report roughly 80 percent success without a clear denominator.",
+    "test": "Test one subject with a second full-frame reference and count duplicates. Keep image conditioning distinct from a trained editing adapter."
+  },
+  {
+    "url": "https://note.com/veluna/n/na9f87a02e17c",
+    "level": "Self-reported clothing QC in Japanese",
+    "finding": "Veluna describes reviewing 420 Krea renders and designing 35 retries. The recommendations describe a garment by its construction, material and fastener state.",
+    "test": "Use specific positive descriptions of closed, opaque clothing. The data do not establish which individual words change a dress colour."
+  },
+  {
+    "url": "https://note.com/wolf_valley1/n/n073b3011db41",
+    "level": "AI-authored article preview",
+    "finding": "A synthetic café subject is the starting point for separate skin and hair, capture style, and combined laughing variants. The public introduction does not establish a result.",
+    "test": "Design independent capture and expression pairs. Report this as a test idea only."
+  },
+  {
+    "url": "https://note.com/ai_life_lab_aya/n/n55d602170c4e",
+    "level": "Practitioner comparison in Japanese",
+    "finding": "The article attributes an artificial appearance partly to an improbably tidy background and perfectly placed subject.",
+    "test": "Test an ordinary, motivated intrusion near an edge at constant seed. Record changes in face direction, clutter and clipping."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1q1ejo1/realistic_snapshot_lora_zimageturbo/",
+    "level": "Adapter author on a different architecture",
+    "finding": "The Snapshot LoRA author discusses skin, fabric and background changes for Z-Image Turbo around 0.60.",
+    "test": "Do not import that strength into Krea. Inspect textile changes as well as skin if testing a finishing adapter."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/issues/15365",
+    "level": "Open ComfyUI issue with measurements",
+    "finding": "On a 4070 the reporter saw 5–7 levels of mean channel difference in Krea runs with FP8, dynamic memory and LoKr. Their matched no-LoRA runs were identical. The proposed paging mechanism is a hypothesis.",
+    "test": "Compare input, VAE control, text, sampled latent and output hashes on fresh evaluations. Our depth adapter, GPU and sampler differ."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/issues/14692",
+    "level": "Independent Krea user report",
+    "finding": "The author saw changes when bypassing apparently disabled adapters. They report that disabling dynamic VRAM or smart memory helped. Disabling pinned memory or async offload alone did not.",
+    "test": "If repeatability fails, isolate memory modes on a capped process with batch size one. This is not a reason to run unrestricted or reconfigure the normal instance."
+  },
+  {
+    "url": "https://arxiv.org/abs/2611.30545",
+    "level": "Paper with exact replay controls",
+    "finding": "Conde and colleagues contrast a fixed prompt and seed generated singly, in a batch and across devices. The repeated identical configurations in their study are reported as bit-exact.",
+    "test": "Keep each image in its own job and compare like executions. Do not assign a change between two batch-size-one runs to a change in batch size."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uuu6yk/i_benchmarked_every_krea_2_turbo_checkpoint/",
+    "level": "Community benchmark design",
+    "finding": "Merserk describes a shared initial noise tensor, two seeds per prompt, Euler with simple schedule and a common decoder for Krea format comparisons. The hardware used fallbacks on some formats.",
+    "test": "Measure repeatability first. Transfer neither speed rankings from the 4060 Ti nor closeness to BF16 as a ranking of human realism."
+  },
+  {
+    "url": "https://huggingface.co/datasets/Merserk/Krea-2-Turbo-Checkpoint-Format-Benchmark/blob/main/README.md",
+    "level": "Supporting data from same experiment",
+    "finding": "The dataset supplies per-format differences, sheets and selected crops. This is another artifact from the benchmark, not an independent experiment.",
+    "test": "Use paired views with preserved settings. Check the stage before decode and avoid selecting only close-ups that flatter one method."
+  },
+  {
+    "url": "https://docs.pytorch.org/docs/2.14/notes/numerical_accuracy.html",
+    "level": "Official PyTorch 2.14 numerical accuracy note",
+    "finding": "The execution order of floating point operations can change results, and reduced precision or different implementations can change the amount of error.",
+    "test": "Keep the task, device, model format, dimensions and runtime fixed when comparing nominally identical generations."
+  },
+  {
+    "url": "https://docs.pytorch.org/docs/2.14/notes/randomness.html",
+    "level": "Official PyTorch 2.14 reproducibility guidance",
+    "finding": "The library documents limits on identical results between releases, devices and platforms and the tradeoffs of deterministic algorithms.",
+    "test": "Require fresh uncached controls before drawing conclusions about small shifts. Test one variable at a time."
   }
 ]

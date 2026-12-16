@@ -349,6 +349,37 @@ DQ is a warning against making the DI result the default. In nine photo trials t
 
 The standard brief asks for the clothes to stay the same. The same failures with the request alone show that wording is only one possible factor. The separate no-photo test requested a yellow sweater and pears in a grocery shop. Both appeared. The job folder still says bakery because that is the runner's name for the no-photo input. All ten ungraded posting copies passed the native protection and resize checks. These are three examples at one seed. Do not equate exact outside-mask protection with successful editing.
 
+#### How much of the photo should the vision encoder see?
+
+DR keeps depth 1 throughout, a short requested change, eight steps, Turbo, Euler, simple and the same seed. Each cap limits the longest side of the **vision input alone**. The output is always 1088 × 1360. The uncapped crops have heights 1130, 1190 and 1125 pixels respectively. The 1145 setting only reduces the plaza photo. Internally, the Qwen processor also rounds each side to a multiple of 32. In the last row the encoder sees only words, while the separate depth map still covers the full picture.
+
+| Photo cap | Beach red, top / bottom % | Stairs blue, top / bottom % | Plaza |
+|---|---:|---:|---|
+| 1145 | 0 / 0.3 | 85.6 / 0 | Sunglasses |
+| 768 | 0.7 / 0.4 | 86.6 / 0 | Sunglasses |
+| 512 | 41.5 / 0.9 | 99.2 / 100 | Sunglasses |
+| 256 | 98.7 / 100 | 98.9 / 96.7 | Sunglasses |
+| 128 | 99.4 / 99.9 | 97.6 / 11.9 | Sunglasses |
+| No photo in the encoder | 99.3 / 99.1 | 96.2 / 91.3 | Huge face merged with railing |
+
+These are [fractions of sampled clothing pixels](garment.py) in a single frame per cell. Red or blue must exceed both other channels by 22 levels. They are **not** success rates. At 512 the beach dress has a red sleeve and an olive body. At 256 the fabric changes throughout but its neckline and length change too. At 128 background edges broaden and the staircase has lost the hanging discs. On the stairs the parser sometimes groups the tights and skirt together, badly undercounting the blue. See the second test below. With no photo the beach becomes a dark garden and the staircase disappears altogether. The sunglasses stay even with the plaza reduced to 128 pixels. The instruction itself still contains the word sunglasses.
+
+The original crop, depth pixels, request and seed match the standalone comparison for DQ alone in all three scenes. Decoded first scenes match exactly on the stairs. The mean absolute channel differences are 7.05 on the beach and 39.53 in the plaza on a 0–255 scale. Both plaza versions still show sunglasses. The reason for this difference is under investigation. Use the complete DR series for within-run comparisons.
+
+#### Describe the whole desired scene
+
+DC replaces the request with a full scene description, including the desired result. The plaza caption omits the word sunglasses. The stairs specify the short off-shoulder cut. Each column still represents only one seed. DR and DC together cover 36 first renders. These are **before** Alex.
+
+| Scene | Full vision input | 512 | 256 | 128 | Depth and words only |
+|---|---|---|---|---|---|
+| Beach | Green | Green | Red, long hem | Red, short hem | Red, short hem |
+| Stairs | Blue body, dark lace sleeves | Blue | Blue | Blue | Blue |
+| Plaza | Sunglasses | Sunglasses | Sunglasses | Visible eyes | Visible eyes |
+
+The 768 cases show green, blue and sunglasses respectively. With no photo in the encoder, this time all three settings remained recognisable. Even without a photo, depth and the written description kept the stair rail, plaza bridge and the beach thatch roof. Conversely, lowering the photo detail sacrifices colour and gestures. At 128 on the beach, average signed lightness error across the 80 spatial cells was −16.7 L* versus −7.7 at full resolution. The visible pose moved 3.1% of image width in the 128 plaza run compared with 1.9% at 256 using Full, and 4.6% versus 2.3% using Heavy. A stronger textual description helps specify the desired scene, including where she places her hand. It does not ensure the requested change or preserve the original lighting.
+
+**Measurement correction.** On the DC stairs at 256 the parser estimated only 2.2% blue in the lower region even though the dress looks blue. Its clothing box reaches the lower legs. A [second check](clothing_points.py) takes four small samples from the line joining the shoulders and hips, including a point 17% below the hips. Blue exceeded both other channels by 70 levels there using Full and by 71 using Heavy. Both methods agree the DR stairs at 768 have a black skirt, with a margin of just 3. At 128 on the DR stairs both see a blue skirt, with margins of 101 and 100. In the 512 beach DR case the red sleeve lifted the upper clothing percentage to 41.5%, yet neither body-centred sample exceeded 7 anywhere. This diagnostic intentionally misses sleeves. The body detectors both failed on DR beach 128. Treat those readings as missing.
+
 ### Repeating the split in other places
 
 J2 holds the 1024 × 1280 canvas and seed 27012026 fixed. Values count direct matches among up to 96 side patches at 640 pixels wide. This diagnostic can miss a person whose clothing, face or position has changed. A high count can include repeated architecture. The steps count how long the reference stays active, out of eight. They do not express a similarity percentage.
