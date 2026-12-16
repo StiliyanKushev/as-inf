@@ -149,6 +149,22 @@ Median displacement of the Full body landmarks, percent of frame width. All 18 f
 
 This tests the timing of a bundled change that switches the model patch, prompt and visual inputs together. It cannot say which conditioning signal causes the dark hair to return.
 
+#### Two fresh seeds and the cost of waiting
+
+RZ held the two pictures and automatic instructions fixed at seeds 13042024 and 31102025. All 18 frames have one clear lead. In each of six matched pairs, giving the scene three opening steps instead of two lowered the median body landmark displacement on **both** Full and Heavy. The gain on the second plaza seed was 0.03 points on Full, well within plausible tracker jitter. Four improved over three on only three of five complete pairs with each tracker. Both missed the same four-step beach frame. These are repeated measurements on three scenes, not independent samples of photographers or styles.
+
+| Scene | Full medians, 2 → 3 → 4, seed 13042024 | Seed 31102025 | What the median misses |
+|---|---|---|---|
+| Beach | 3.07 → 2.40 → 2.18 | 8.83 → 2.41 → missing | A tricolour flag appears at three and four in both seeds. The palm lights and stool return. |
+| Plaza | 2.90 → 2.16 → 2.03 | 2.65 → 2.62 → 2.81 | No raised hand in any of the six. Worst residual after fitting still exceeds 12% of the width each time. |
+| Stairs | 2.31 → 1.77 → 1.85 | 2.99 → 1.44 → 1.37 | All keep discs and tights. The bright back window still disappears. |
+
+Visual inspection found sunglasses on all 12 outdoor leads. One parser missed one thin pair. See `RZ-three.jpg` for two new three-step examples per reference and `RZ-plaza-head.jpg` for the hair.
+
+`hair_light.py` compares median CIELAB lightness in hair and nearby facial skin pixels. Two independent parser architectures must agree on the hair region with at least 0.65 intersection over union. Erode class boundaries and require 90% of the measurement window in frame. On the plaza across RY and RZ, hair minus skin moves from −15 to −50, −21 to −35 and −21 to −38 between two and four. Both parsers agree on the direction in each seed. The stairs move about four to five points darker. The beach varies by seed. This can measure shadow, styling or exposure as well as pigment. It cannot establish whose hair was drawn.
+
+**Working choice.** Three scene steps as a starting option, two for comparison if a dark ponytail returns. Four sometimes restores architectural detail. A pose score can conceal a changed gesture. None of these settings guarantees likeness or authorship of background details.
+
 ### What was in the Alex training data?
 
 The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.
