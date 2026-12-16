@@ -242,6 +242,26 @@ LS, LSA and LSF give 54 CPU runs on the same six generated pairs. All six bypass
 
 The full correction moved both sunset edits within one point of the starting face. Look at the eyes and mouth before accepting it. At sunset the average change in the labelled lips reached 31 luma levels out of 255, and pixels labelled hair changed too. The full correction on the last sofa edit darkened a face already slightly darker than its guide. At .60 the simple grid reduced the median absolute gap from 1.86 to 1.25, yet the lateral lighting difference on the sofa remained far off. These six inputs give no basis for a universal strength. The effect stays out of the default.
 
+### Does the face need adjusting at all?
+
+The matched patches and the two whole faces can disagree. After seeing the sofa failure we tried [requiring agreement](../../custom_nodes/as_inf_skin_response/local_shade.py) before adjusting. We attenuated a nominal .80 correction when either difference was small, refused opposite directions, and restricted the local variation. The thresholds are engineering choices from three scenes. Comparing with the unconditional setting also changes the local variation.
+
+* **Six development pairs.** LSC adjusted both sunsets and one sofa shot. The other sofa result stayed intact. The flash shots changed by less than one point at baseline and the method skipped both.
+* **Twelve other pairs.** LSD and LSE drew on existing plaza, beach, stairway, bus and bakery outputs. Three attempts had too small a face or too much movement. Five others lacked evidence. Four were adjusted. The median absolute face lightness difference on those four fell from 5.68 to 2.88. The beach adjustment was only .13 of a point. These are familiar scenes and some first renders repeat.
+* **Seven adjusted faces overall.** All seven moved closer to the generated scene in median skin lightness measured with the second parser. Six of seven improved along each of the horizontal and vertical axes. Spread improved in five. The lighting estimates that select these cases and those used for evaluation are related, so a gain here does not establish a visual preference.
+
+The sunglasses supplied a better failure test. We found black regions where there had been faint detail. LSG, LSH and LSJ compared three ways to apply the **same estimated change**. One adds L* directly. One eases it to zero from L* 32 down to 3. The last scales linear RGB by a bounded light ratio. The last two also preserve a one-code margin for nonzero channels. The [pixel audit](check_limits.py) verifies the original adjustment against 18 exact replays and counts crossings, including near-black values to catch clipping disguised by a one-code margin.
+
+| Newly dark pixels over all matched pairs | Add L* | Ease through shadows | Linear light |
+|---|---:|---:|---:|
+| Completely black at native size | 798 | 0 | 0 |
+| Maximum channel at most 7, native | 1,244 | 0 | 206 |
+| Completely black after posting resize | 639 | 0 | 2 |
+| Maximum channel at most 7, posted | 1,190 | 0 | 183 |
+| Individual channels reaching zero, posted | 3,547 | 21 | 49 |
+
+Easing through shadows preserves the most near-black detail on these shots. Both protected settings retained a similar change in median face lightness. Neither guarantees smooth transitions. Even with easing, the largest adjacent step in the applied luma adjustment was 13.3 levels. Eyelids, hair and mouth can still change. The setting is experimental and separate from Alex Light.
+
 ## Evidence by trial
 
 | Question | Controlled comparison | Observation | Limitation |

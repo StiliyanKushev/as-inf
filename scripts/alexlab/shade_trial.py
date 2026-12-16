@@ -15,6 +15,27 @@ OPTIONS={
     "LSF":{"grid":("grid",1.),"aligned":("aligned",1.),"shared":("shared",1.)},
 }
 ORIGINS={"LS":("WQ","plain"),"LSA":("WQ","plain"),"LSF":("WQ","plain")}
+# LSC reuses the development pairs. LSD includes three older scenes with
+# Light and three existing edits. LSE includes a second seed for the latter
+# three, and other edits for the first three locations.
+EXPANSION={
+    "LSC":tuple(("WQ",s,n,"plain") for n in SEEDS for s in SCENES),
+    "LSD":tuple(("WTO",s,SEEDS[0],"plain") for s in ("stairs","beach","plaza"))
+        +tuple(("TN",s,SEEDS[1],"lips") for s in ("bakery","bus","plaza")),
+    "LSE":tuple(("TN",s,31102025,"lips") for s in ("bakery","bus","plaza"))
+        +tuple(("TH",s,SEEDS[0],"head_z") for s in ("stairs","beach","plaza")),
+}
+for key,repeat in zip(tuple(EXPANSION),("LSG","LSH","LSJ")):
+    OPTIONS[key]={"off":("off",0.),"shared":("shared",.8),"cautious":("cautious",.8)}
+    EXPANSION[repeat]=EXPANSION[key]
+    OPTIONS[repeat]={label:(label,.8) for label in ("cautious","rolloff","linear")}
+
+
+def origins(batch):
+    if batch in EXPANSION:
+        return EXPANSION[batch]
+    group,suffix=ORIGINS[batch]
+    return tuple((group,s,n,suffix) for n in SEEDS for s in SCENES)
 
 
 def graph(base,finished,method,amount):
@@ -30,18 +51,16 @@ def jobs(root,lab,batch):
     checks={k:sha(home/k) for k in ("as_inf_skin_response/local_shade.py",
             "as_inf_skin_response/__init__.py","as_inf_scene_lock/face_light.py",
             "as_inf_scene_lock/keep.py")}
-    group,suffix=ORIGINS[batch]
-    for seed in SEEDS:
-        for scene in SCENES:
-            pair=[reuse(root,group,scene,seed,suffix,stage,lab=lab)
-                  for stage in ("scene","final")]
-            for variant,(method,amount) in OPTIONS[batch].items():
-                g=graph(*(path.name for path in pair),method,amount)
-                params=dict(suite="lighting",scene=scene,seed=seed,variant=variant,
-                            method=method,amount=amount,
-                            origin=f"{group}/{scene}-{seed}-{suffix}",
-                            code=checks,images={path.name:sha(path) for path in pair})
-                yield f"{scene}-{seed}-{variant}",g,STAGES,params,["15"]
+    for group,scene,seed,suffix in origins(batch):
+        pair=[reuse(root,group,scene,seed,suffix,stage,lab=lab)
+              for stage in ("scene","final")]
+        for variant,(method,amount) in OPTIONS[batch].items():
+            g=graph(*(path.name for path in pair),method,amount)
+            params=dict(suite="lighting",scene=scene,seed=seed,variant=variant,
+                        method=method,amount=amount,
+                        origin=f"{group}/{scene}-{seed}-{suffix}",
+                        code=checks,images={path.name:sha(path) for path in pair})
+            yield f"{scene}-{seed}-{variant}",g,STAGES,params,["15"]
 
 
 if __name__=="__main__":

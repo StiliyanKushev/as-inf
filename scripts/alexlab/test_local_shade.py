@@ -7,10 +7,11 @@ import numpy as np
 
 from test_face_light import sample, shift
 from runner import stage_graph
-from shade_trial import graph, STAGES, OPTIONS, SCENES, SEEDS
+from check_limits import endpoints
+from shade_trial import graph, STAGES, OPTIONS, origins
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"custom_nodes"))
-from as_inf_skin_response.local_shade import coverage, local_shade, METHODS
+from as_inf_skin_response.local_shade import agreement, coverage, local_shade, shade_output, METHODS
 
 
 class LocalLight(unittest.TestCase):
@@ -25,7 +26,7 @@ class LocalLight(unittest.TestCase):
 
     def test_graph(self):
         for suite,plan in OPTIONS.items():
-            self.assertEqual(len(plan)*len(SCENES)*len(SEEDS),18)
+            self.assertEqual(len(plan)*len({(s,n) for _,s,n,_ in origins(suite)}),18)
             for tag,(mode,k) in plan.items():
                 g=graph("before.png","after.png",mode,k)
                 stage_graph(g,"sofa-27012026-"+tag,STAGES,["15"])
@@ -85,3 +86,49 @@ class LocalLight(unittest.TestCase):
         self.mask[:]=0
         with self.assertRaisesRegex(ValueError,"Skin area"):
             self.apply()
+
+    def test_require_agreement(self):
+        for a,b in ((1.2,1.3),(12.,-6.),(-13.,-1.),(0.,0.)):
+            self.assertEqual(agreement(a,b),0.)
+        self.assertAlmostEqual(agreement(-12.,-12.),1.)
+        self.assertAlmostEqual(agreement(9.,6.),2./3)
+        self.assertLess(agreement(-6.,-3.),agreement(-6.,-4.))
+        with self.assertRaises(ValueError):
+            agreement(np.nan,42.)
+        self.edited=shift(self.base,self.mask,np.array([1.,0.,0.]))
+        out,m,msg=self.apply("cautious")
+        self.assertTrue(msg.startswith("Unchanged"))
+        self.assertFalse(m.any())
+        np.testing.assert_array_equal(out,self.edited)
+
+    def test_endpoints(self):
+        x=np.arange(256,dtype=np.uint8)
+        img=np.stack([x,x[::-1],np.roll(x,25)],axis=1)[None]
+        lab=cv.cvtColor(img.astype(np.float32)/255,cv.COLOR_BGR2LAB)
+        for mode in ("linear","rolloff"):
+            for value in (0.,-16.,16.):
+                result=shade_output(img,lab,np.full((1,256),value,np.float32),mode)
+                self.assertFalse(((img>0)&(result==0)).any())
+                self.assertFalse(((img<255)&(result==255)).any())
+                if value==0.:
+                    np.testing.assert_array_equal(img,result)
+
+    def test_count_near_black(self):
+        x=np.array([[[0,0,0],[1,1,1],[9,5,4],[33,31,34]]],np.uint8)
+        y=np.array([[[0,0,0],[0,0,0],[1,1,1],[255,252,238]]],np.uint8)
+        counts=endpoints(x,y)
+        self.assertEqual((counts["new_low_0"],counts["new_low_1"]),(3,3))
+        self.assertEqual((counts["dark_0"],counts["dark_1"]),(1,1))
+        self.assertEqual(counts["new_high_255"],1)
+        with self.assertRaises(ValueError):
+            endpoints(y,x[0])
+
+    def test_keep_dark_ramp(self):
+        ramp=np.repeat(np.arange(256,dtype=np.uint8)[None,:,None],3,axis=2)
+        lab=cv.cvtColor(ramp.astype(np.float32)/255,cv.COLOR_BGR2LAB)
+        delta=np.full((1,256),-8.,np.float32)
+        full=shade_output(ramp,lab,delta,"cautious")
+        for mode in ("rolloff","linear"):
+            result=shade_output(ramp,lab,delta,mode)
+            self.assertGreater(len(np.unique(result[0,:22,0])),len(np.unique(full[0,:22,0])))
+            self.assertTrue(np.all(np.diff(result[0,:,0].astype(int))>=0))

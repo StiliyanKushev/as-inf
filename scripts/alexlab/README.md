@@ -1013,6 +1013,18 @@ done
 python3 scripts/alexlab/check_face_light.py "$lab" LS LSA LSF --out "$lab/light-audit-pair.csv"
 ~~~
 
+Use LSC, LSD and LSE for the agreement test. Repeat with LSG, LSH and LSJ for the comparison with extra shadow protection. LSC and LSG require the WQ controls, LSD and LSH use WTO and TN, and LSE and LSJ use TH and a second seed of TN. The second group repeats the cautious setting exactly. The final script checks those repeat pixels and counts pixels near black before and after the posting resize.
+
+~~~sh
+for batch in LSC LSD LSE LSG LSH LSJ
+do
+  python3 scripts/alexlab/shade_trial.py --lab "$lab" --root "$cpu" --base-url "$cpu_url" --batch "$batch" --dry-run
+done
+# As above, submit without --dry-run. Keep the existing outputs.
+python3 scripts/alexlab/check_face_light.py "$lab" LSC LSD LSE LSG LSH LSJ --out "$lab/shade-results.csv"
+python3 scripts/alexlab/check_limits.py "$lab" --out "$lab/light-limit.csv"
+~~~
+
 ### How much does skin detail alone change a generated face?
 
 Use the same CPU study checkout and weights as Face Light. Install [the separate study node](../../custom_nodes/as_inf_skin_response) beside `as_inf_scene_lock` and enable both in the study server. The first test requires WL's mild (0.15) outputs. HZB uses WL's original (0.33) finish. HTB and HCB require WTH and WTO. Only use the matching 1088 × 1360 Klein and Z decodes for one synthetic picture. The runner verifies their manifests and stages fresh inputs. A mask from the unaltered edit controls every composite. The node only processes one aligned pair at a time.

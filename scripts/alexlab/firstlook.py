@@ -216,6 +216,12 @@ CONTRASTS = (
         ("LS","old","LS","shared","Shade around the eyes and mouth"),
         ("LSA","grid","LSA","shared","Where to measure the light"),
         ("LSA","shared","LSF","shared","How dark is the face?"))),
+    *((label,"post",b,x,b,"cautious") for b in ("LSC","LSD","LSE")
+      for x,label in (("off","Is the face in the same light as the room?"),
+                      ("shared","Where does adjusting the light help?"))),
+    *((label,"post",b,"cautious",b,x) for b in ("LSG","LSH","LSJ")
+      for x,label in (("rolloff","Do shadow details survive?"),
+                      ("linear","Exposure around the eyes and mouth"))),
     *((label,"post",b,x,b,y) for b in ("WZ","WZR","WZS","WZM") for x,y,label in (
         ("custom","no_noise","Does the added noise help?"),
         ("custom","half_noise","Less noise per step"),

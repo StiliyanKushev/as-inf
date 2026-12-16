@@ -172,6 +172,12 @@ TITLES={
     "LS":"Broad light · compare two corrections with Light",
     "LSA":"Broad light · change the guide pixels",
     "LSF":"Broad light · full correction",
+    "LSC":"Lighting agreement · development",
+    "LSD":"Lighting agreement · earlier scenes and first repeats",
+    "LSE":"Lighting agreement · additional repeats",
+    "LSG":"Dark details · three scenes",
+    "LSH":"Dark details · earlier scenes and first repeats",
+    "LSJ":"Dark details · additional repeats",
     "WZM":"Light finish · additional noise at 0.15",
     "FH":"Local light · first six pairs",
     "FR":"Local light · six more takes",
@@ -326,8 +332,10 @@ def label(name,batch=None):
     if batch in ("HK","HKA","HZA","HTA","HKB","HZB","HCB","HTB"):
         return {"off":"Unchanged","reduce":"Lower contrast","increase":"More contrast",
                 "fine":"Fine detail","middle":"Middle frequencies","detail":"Fine and middle"}[name]
-    if batch in ("LS","LSA","LSF"):
-        return {"off":"Unchanged Light","old":"Lighting slope on skin only",
+    if batch in ("LS","LSA","LSF","LSC","LSD","LSE","LSG","LSH","LSJ"):
+        return {"off":"Unchanged edit","old":"Lighting slope on skin only",
+                "cautious":"Check bright and dark areas before applying",
+                "rolloff":"Protect dark areas","linear":"Scale linear light",
                 "grid":"Same coordinates","aligned":"Aligned face pixels",
                 "shared":"Only comparable skin as guide"}[name]
     if batch in ("WQ","WQE","WQS"):
@@ -606,7 +614,7 @@ def assemble(root,batches,size=350):
             r["label"]="No extra adjustment"
         if r["batch"]=="JS" and r["variant"]=="phone":
             r["label"]="Phone lifts dark areas"
-        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ","WQ","WQE","WQS","WZM","LS","LSA","LSF"):
+        if r["batch"] in ("FH","FR","FW","FX","WI","WN","WL","WG","WLH","WLN","WLO","WZ","WZR","WZS","WTI","WTR","WTO","WTH","WTN","WDX","WDZ","WQ","WQE","WQS","WZM","LS","LSA","LSF","LSC","LSD","LSE","LSG","LSH","LSJ"):
             r["original"]=r["outputs"]["scene"]
             r["default"]="post"
         elif r["batch"] in ("HK","HKA","HZA","HTA","HKB","HZB","HCB","HTB"):

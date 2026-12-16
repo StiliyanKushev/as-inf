@@ -57,6 +57,9 @@ def compare(im,base,weight,labels):
     if (moved&(weight==0)).any():
         raise ValueError("Changed a pixel outside the saved support")
     result={"changed":int(moved.sum()),"outside":0,"support":int((weight>0).sum())}
+    result["new_black"]=int(((im.max(axis=2)==0)&(base.max(axis=2)>0)).sum())
+    result["new_zero_channels"]=int(((im==0)&(base!=0)).sum())
+    result["new_white_channels"]=int(((im==255)&(base!=255)).sum())
     # Maximum discrete step in the applied luma adjustment, per edge.
     # This flags abrupt transitions, including those just inside a skin edge.
     dy=cv.cvtColor(delta,cv.COLOR_BGR2GRAY)

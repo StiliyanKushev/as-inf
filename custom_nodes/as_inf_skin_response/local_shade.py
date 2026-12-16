@@ -10,7 +10,57 @@ import cv2 as cv
 import numpy as np
 
 
-METHODS=("off","grid","aligned","shared")
+METHODS=("off","grid","aligned","shared","cautious","rolloff","linear")
+
+
+def shade_output(edit,b,change,method):
+    """Compare additive L* with dark-tone protection and linear RGB exposure."""
+    if method=="linear":
+        # Above L* 8, relative Y is ((L* + 16) / 116)^3. Clamp the denominator
+        # to limit exposure changes of pixels darker than the measured skin.
+        src=edit.astype(np.float32)/255
+        lin=np.where(src<=.04045,src/12.92,((src+.055)/1.055)**2.4)
+        ratio=(1.+change/np.maximum(b[:,:,0]+16.,48.))**3
+        scaled=lin*ratio[:,:,None]
+        tone=np.where(scaled<=.0031308,12.92*scaled,1.055*scaled**(1/2.4)-.055)
+        output=tone*255
+    else:
+        if method=="rolloff":
+            # Gradually vanish in the shadows. Do not lift black sunglasses
+            # or darken their small reflections the same amount as midtones.
+            span=np.clip((b[:,:,0]-3.)/29.,0.,1.)
+            change=change*span*span*(3.-2.*span)
+        moved=b.copy()
+        moved[:,:,0]+=change
+        offset=cv.cvtColor(moved,cv.COLOR_LAB2BGR)-cv.cvtColor(b,cv.COLOR_LAB2BGR)
+        output=edit.astype(np.float32)+255*offset
+    if method in ("rolloff","linear"):
+        # Fade increases near the highlight limit and preserve the original
+        # headroom in all channels to the nearest available 8-bit level.
+        if method=="linear":
+            gain=np.maximum(0.,output-edit)
+            cap=(255.-edit)/np.maximum(gain,1.)
+            limit=np.minimum(1.,np.min(np.where(gain>0,cap,1.),axis=2))
+            output=np.where((change>0)[:,:,None],edit+(output-edit)*limit[:,:,None],output)
+        output=np.clip(output,(edit>0).astype(np.float32),255.-(edit<255))
+    return np.rint(output.clip(0,255)).astype(np.uint8)
+
+
+def agreement(common,all_skin):
+    """Reduce corrections that depend on the precise face alignment.
+
+    Compare signed guide-minus-edit L* on matched locations with the medians
+    of the two independently parsed faces. A disagreement in sign is a veto.
+    """
+    if not np.isfinite((common,all_skin)).all():
+        raise ValueError("Invalid light measurements")
+    if common*all_skin<=0:
+        return 0.
+    lower=min(abs(common),abs(all_skin))
+    upper=max(abs(common),abs(all_skin))
+    # Avoid an abrupt threshold. Require both measurements to be appreciable.
+    evidence=np.clip((lower-1.5)/4.,0.,1.)
+    return float((lower/upper)*evidence*evidence*(3.-2.*evidence))
 
 
 def coverage(mask,width):
@@ -80,6 +130,7 @@ def local_shade(guide,edited,old,new,before,after,transform,method,amount,fracti
         raise ValueError("Large lighting or complexion difference")
     def smooth(p):
         return cv.GaussianBlur(p,(2*radius+1,)*2,sigma)
+    strength=amount
     if method=="grid":
         field=smooth(lab(guide[sl])[:,:,0]-b[:,:,0])
     elif method=="aligned":
@@ -90,16 +141,23 @@ def local_shade(guide,edited,old,new,before,after,transform,method,amount,fracti
         local=a[:,:,0]-b[:,:,0]-middle[0]
         weights=inner.astype(np.float32)
         field=middle[0]+smooth(weights*local.clip(-12.,12.))/(smooth(weights)+.045)
+        if method in ("cautious","rolloff","linear"):
+            # Use unregistered medians so alignment cannot bias both estimates.
+            original_L=lab(guide[before>0].reshape(-1,1,3))[:,:,0]
+            broad=float(np.median(original_L)-np.median(b[:,:,0][area>0]))
+            strength*=agreement(float(middle[0]),broad)
+            if strength<.02:
+                return edited,alpha,f"Unchanged. Weak evidence {middle[0]:+.2f}, {broad:+.2f}"
+            # Avoid transferring local extrema caused by moving lips, eyebrow
+            # highlights or shadows in the mouth of a smiling source face.
+            field=middle[0]+(field-middle[0]).clip(-4.,4.)*.5
     m=coverage(area,width)
-    change=m*field.clip(-16.,16.)*amount
-    # Subtract the unadjusted round trip to avoid quantisation drift.
-    moved=b.copy()
-    moved[:,:,0]+=change
-    offset=cv.cvtColor(moved,cv.COLOR_LAB2BGR)-cv.cvtColor(b,cv.COLOR_LAB2BGR)
+    change=m*field.clip(-16.,16.)*strength
     output=edited.copy()
-    output[sl]=np.rint((edit.astype(np.float32)+255*offset).clip(0,255)).astype(np.uint8)
+    output[sl]=shade_output(edit,b,change,method)
     alpha[sl]=m
-    status=f"{method}, width {width:.1f}, sigma {sigma:.2f}, median aligned delta {middle[0]:+.2f}"
+    status=(f"{method}, width {width:.1f}, sigma {sigma:.2f}, median aligned delta {middle[0]:+.2f}, "
+            f"applied {strength:.3f}")
     return output,alpha,status
 
 
