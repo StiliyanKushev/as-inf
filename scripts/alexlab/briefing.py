@@ -1,0 +1,145 @@
+"""Curate a short evidence tour from the same verified files as the gallery."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import tempfile
+
+SEEDS=(27012026,13042024,31102025)
+PLACES=(("beach","Beach"),("plaza","Plaza"),("stairs","Stairs"))
+
+
+def photo(title,batch,scene,seed,variant,stage="scene"):
+    return title,(batch,scene,str(seed),variant),stage
+
+
+def ref(scene):
+    return photo("Inspiration","A",scene,SEEDS[0],"control","source")
+
+
+def chapter(key,section,title,body,evidence,rows,*,focus=None):
+    return dict(key=key,section=section,title=title,body=body,evidence=evidence,
+                rows=rows,focus=focus or "50% 50%")
+
+
+def catalogue():
+    yield chapter("take","One Take","A second shot in the same setting",
+        "Three of eight steps use the photograph and its depth map. The remaining five bring in Alex. "
+        "The request was blank. Look for differences in the people, background and camera position.",
+        "The new composition keeps the tiled rail and glasses. In the plaza it misses the raised hand "
+        "in every two-, three- and four-step test on both seeds. The beach also gains a flag. "
+        "These two outputs per scene illustrate the current workflow.",
+        [(name,[ref(scene),*[photo(f"Take {i+1}","RZ",scene,seed,"both3")
+                             for i,seed in enumerate(SEEDS[1:])]]) for scene,name in PLACES])
+    yield chapter("camera","Viewpoint","The camera moves when Alex enters",
+        "The original text recipe produced three views up at the face and three looks over a shoulder. "
+        "One Take with Alex and the same request brought the camera closer to eye level. "
+        "Compare the underside of the chin and how much of her back is visible.",
+        "The first recipe uses the FP8 text encoder. One Take also changes the encoder, model adapter "
+        "and instruction. This two-way test cannot isolate which caused the change.",
+        camera_rows())
+    yield chapter("depth","Geometry","Depth helps hold the pose",
+        "Both versions start with a written description and the same photo. Only the right one "
+        "also gets a depth map for its first two steps. Look at the position of the torso and shoes.",
+        "Median body landmark displacement, in percent of picture width, fell from 10.1 to 2.5 at the "
+        "beach, 8.5 to 1.9 in the plaza and 10.9 to 4.2 on the stairs. Another tracker agreed on the "
+        "direction in all three images. One seed per scene. A low median can hide a misplaced wrist.",
+        [(name,[ref(scene),photo("Photo","RX",scene,SEEDS[0],"photo_first"),
+                photo("Photo + depth","RX",scene,SEEDS[0],"both")]) for scene,name in PLACES])
+    yield chapter("edits","Edits","The dress can change while the room stays close",
+        "The full edit gives Krea a smaller view of the photo during the opening. The targeted version "
+        "applies that change only within boxes chosen for this frame. Look beyond the main subject.",
+        "In the targeted edit, average colour change outside the edit area fell about 81% at the beach "
+        "and 90% on the stairs relative to editing the whole frame. The dress changed shape and a bag "
+        "appeared. The glasses stayed in the plaza. One exploratory seed, with hand-set boxes.",
+        [(name,[photo("No request","OH",scene,SEEDS[1],"full"),
+                photo("Whole frame","LM",scene,SEEDS[1],"all"),
+                photo("Target area","LM",scene,SEEDS[1],"small")])
+            for scene,name in (("beach","Red dress"),("stairs","Blue dress"),("plaza","Remove glasses"))])
+    yield chapter("expression","Expression","A laugh can turn into a small smile",
+        "These inputs are earlier synthetic frames. In the right column, a sentence describing "
+        "the visible action is supplied only during the last five steps. Compare eyes, jaw and shoulders.",
+        "In the kitchen the blank version already showed teeth. The later cue brought back the open jaw, "
+        "squeezed eyes and tilt. It also changed the sleeve and fridge. The same timing failed to recreate "
+        "the camera below her chin. This row uses a single output seed.",
+        [(name,[source,photo("Blank","XB",scene,900127,"both3"),
+                photo("Late instruction","XB",scene,900127,"late")])
+         for name,scene,source in (
+            ("Laugh","laugh",photo("Input","L","kitchen",27012026,"plain")),
+            ("Shoulder","shoulder",photo("Input","SF","bakery",31102025,"selfie_twist")),
+            ("Below","up",photo("Input","SF","bakery",27012026,"selfie_ceiling")))])
+    yield chapter("decoder","Fine texture","What changed in the final decode?",
+        "The same generated latent runs through three decoders. Look at the staircase first. "
+        "The HD version buries dark fabric and tread detail. Use the full files to examine texture.",
+        "We tested five decoders on nine images. Texture Fix reduced a faint two-pixel alternation "
+        "from 0.258 to 0.026 horizontally and 0.292 to 0.019 vertically in grey levels. HD raised the "
+        "median near-black fraction on the three stair pictures from 9.38% to 48%. The pattern alone "
+        "does not account for a staged appearance.",
+        [(name+" · "+str(i+1),
+            [photo(c,"VD",scene,seed,"text4" if scene=="stairs" else "text5",stage)
+             for c,stage in (("Qwen","scene"),("HD","hd"),("Texture Fix","fix"))])
+         for scene,name in reversed(PLACES) for i,seed in enumerate(SEEDS)])
+    yield chapter("shadow","Light","Look at the shadow between her feet",
+        "The dark edge was already present before the identity pass. Changing the exposure alone "
+        "reduced the contrast but left the transition unusually abrupt. The third picture also softens isolated edges.",
+        "On a 39-column stretch of floor the peak change per row fell from 33.6 levels to 13.4. "
+        "The reference measured 13.1. This was tuned on the same boundary. It can affect other edges "
+        "and needs testing on unrelated shadows before use as a default.",
+        [("Plaza",[photo(c,"SB","plaza",27012026,v,"post") for c,v in
+            (("Baseline","neutral"),("Exposure","guided"),("Exposure and edge","guided_edge"))])],
+        focus="50% 94%")
+
+
+def camera_rows():
+    return [(name+" · "+str(i+1),[photo(label,b,"bakery",seed,"selfie_"+shot)
+            for label,b in (("Original recipe","SF"),("One Take with Alex","OS"))])
+            for shot,name in (("ceiling","View up"),("twist","Shoulder"))
+            for i,seed in enumerate(SEEDS)]
+
+
+def collect(data):
+    indexed={}
+    for row in data:
+        if row.get("batch")=="archive":
+            continue
+        key=tuple(str(row[k]) for k in ("batch","scene","seed","variant"))
+        if key in indexed:
+            raise ValueError(f"Duplicate gallery example {key}")
+        indexed[key]=row
+    selected=[]
+    for page in catalogue():
+        groups=[]
+        rows=page.pop("rows")
+        for title,items in rows:
+            files=[]
+            for tag,key,stage in items:
+                row=indexed.get(key)
+                if row is None or stage not in row["outputs"]:
+                    break
+                files.append(dict(label=tag,batch=key[0],scene=key[1],seed=key[2],
+                                  variant=key[3],stage=stage,path=row["outputs"][stage],
+                                  sha=row["digests"][stage]))
+            if len(files)==len(items):
+                groups.append(dict(title=title,items=files))
+        # A chapter's text describes all of its examples, including failed cases.
+        # Never publish a partial selection as though the omissions had succeeded.
+        if groups and len(groups)==len(rows):
+            selected.append(dict(**page,groups=groups))
+    return selected
+
+
+def write_briefing(root,data):
+    pages=collect(data)
+    if not pages:
+        return 0
+    values=dict(pages=pages,library=(root/"library/index.html").is_file())
+    payload=json.dumps(values,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
+    html=Path(__file__).with_suffix(".html").read_text().replace("/*DATA*/null",payload)
+    out=root/"findings.html"
+    if out.is_symlink() or (out.exists() and "alexlab-evidence" not in out.read_text()):
+        raise FileExistsError(out)
+    with tempfile.NamedTemporaryFile("w",dir=root,delete=False,encoding="utf-8") as file:
+        file.write(html)
+        temp=Path(file.name)
+    temp.replace(out)
+    return len(pages)

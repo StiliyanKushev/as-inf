@@ -13,6 +13,7 @@ from collections import Counter
 
 from runner import sha
 from firstlook import write_review
+from briefing import write_briefing
 
 TITLES={
     "A":"Krea · 017 and the stages of an edit",
@@ -472,11 +473,15 @@ def main():
     root=args.root.resolve()
     data=assemble(root,args.batches,args.size)
     print("First look pairs",write_review(root,data))
+    count=write_briefing(root,data)
+    print("Field notes",count)
     for row in data:
         row.pop("digests",None)
     payload=json.dumps(dict(items=data,titles=TITLES,stages=STAGES,library=(root/"library/index.html").exists()),
                        ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
     html=Path(__file__).with_name("gallery.html").read_text().replace("/*DATA*/null",payload)
+    if count:
+        html=html.replace("<!--EVIDENCE-->",'<a href="findings.html">Field notes</a>')
     target=root/"index.html"
     if target.exists() and "alexlab-gallery" not in target.read_text():
         raise FileExistsError(target)

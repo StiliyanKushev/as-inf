@@ -335,6 +335,16 @@ python3 scripts/alexlab/gallery.py "$lab" E F G C B K A D archive
 
 Include only batches that exist locally. The gallery checks graph and PNG hashes for current trials. The archive uses a separate CSV inventory. Open index.html locally, select a stage or scene, pin two pictures and compare at full size. Hiding the labels shuffles the cards. The private images, prompts, metrics and web caches stay outside the repository.
 
+### Field notes
+
+The gallery also builds `findings.html` with short visual comparisons. Choose a question, then a group of photos. **Zoom** moves all crops together. **Slider** lets you drag between two frames. Each image links to its full PNG. The page uses local files and omits chapters missing any of their examples. The notes report the original experiments. Running different inputs under the same batch names does not reproduce the evidence.
+
+~~~sh
+python3 scripts/alexlab/gallery.py "$lab" A RZ RX SF OS LM OH XB L VD SB
+~~~
+
+For the protocols, counts and limitations, see [research findings](FINDINGS.md). These reference photos and the resulting PNGs are kept locally.
+
 ### First impressions
 
 The same command builds `first-look.html`. Use a folder with completed pairs, for example `VE DV AW TH TN SB A`. The **First look** link in the gallery opens it. Start with a single whole frame, show B and then compare. A first impression is optional. Choose either, a tie or neither. You can flag a defect separately on each frame and add a note. **Reveal settings** shows the method and the common photograph if available. The scene tests can contain the reference subject. They precede the Alex pass.

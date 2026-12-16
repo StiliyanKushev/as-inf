@@ -1,0 +1,65 @@
+from pathlib import Path
+import tempfile
+import unittest
+
+from briefing import catalogue, collect, write_briefing
+
+
+def fixtures():
+    rows = {}
+    for page in catalogue():
+        for _, group in page["rows"]:
+            for _, key, stage in group:
+                batch, scene, seed, variant = key
+                row = rows.setdefault(key, dict(batch=batch, scene=scene, seed=int(seed),
+                                                 variant=variant, outputs={}, digests={}))
+                row["outputs"][stage] = "/".join(key) + "/" + stage + ".png"
+                row["digests"][stage] = stage + "_digest"
+    return list(rows.values())
+
+
+class FieldNotes(unittest.TestCase):
+    def test_examples_are_paired_and_do_not_mix_stages(self):
+        items = fixtures()
+        chapters = collect([{"batch": "archive"}, *reversed(items)])
+        self.assertEqual([x["key"] for x in chapters],
+                         ["take", "camera", "depth", "edits", "expression", "decoder", "shadow"])
+        self.assertEqual([len(x["groups"]) for x in chapters], [3, 6, 3, 3, 3, 9, 1])
+        self.assertEqual([r["stage"] for r in chapters[0]["groups"][1]["items"]],
+                         ["source", "scene", "scene"])
+        for group in chapters[5]["groups"]:
+            self.assertEqual([r["sha"] for r in group["items"]],
+                             ["scene_digest", "hd_digest", "fix_digest"])
+        self.assertEqual(chapters[3]["groups"][2]["items"][2]["path"],
+                         "LM/plaza/13042024/small/scene.png")
+
+    def test_omit_incomplete_chapter_only_and_reject_duplicates(self):
+        items = fixtures()
+        next(row for row in items if row["batch"] == "VD")["outputs"].pop("hd")
+        chapters = collect(items)
+        self.assertEqual(len(chapters), 6)
+        self.assertNotIn("decoder", [x["key"] for x in chapters])
+        with self.assertRaises(ValueError):
+            collect([*items, items[0]])
+
+    def test_output_is_private_escapes_paths_and_preserves_user_files(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder, items = Path(name), fixtures()
+            out = folder / "findings.html"
+            self.assertEqual(write_briefing(folder, []), 0)
+            self.assertFalse(out.exists())
+            items[0]["outputs"]["source"] = "</script>12.png"
+            self.assertEqual(write_briefing(folder, items), 7)
+            self.assertEqual(out.stat().st_mode & 0o777, 0o600)
+            self.assertNotIn("</script>12.png", out.read_text())
+            self.assertIn(r"\u003c/script>12.png", out.read_text())
+            self.assertEqual(write_briefing(folder, items), 7)
+            out.write_text("Personal notes")
+            with self.assertRaises(FileExistsError):
+                write_briefing(folder, items)
+            self.assertEqual(out.read_text(), "Personal notes")
+            out.unlink()
+            out.symlink_to(folder / "elsewhere.html")
+            with self.assertRaises(FileExistsError):
+                write_briefing(folder, items)
+            self.assertFalse((folder / "elsewhere.html").exists())
