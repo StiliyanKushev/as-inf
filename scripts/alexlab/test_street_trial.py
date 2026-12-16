@@ -39,6 +39,19 @@ class StreetTests(unittest.TestCase):
                 self.assertNotIn("112",a)
                 self.assertEqual(a["56"]["class_type"],"KSampler")
 
+    def test_holder(self):
+        for scene in SETTINGS["shoulders"]:
+            for name,control in (("holder","quarter"),("repeat","half")):
+                before=build("shoulders",scene,SEEDS[0],control)
+                alternatives=[build(name,scene,SEEDS[0],tag) for tag in variants(name)]
+                self.assertEqual(alternatives[0],before)
+                a,b,c=[g["2"]["inputs"].pop("request") for g in alternatives]
+                self.assertEqual(alternatives[:2],alternatives[1:])
+                self.assertIn("selfie",a)
+                self.assertNotIn("selfie",b)
+                self.assertIn("One arm",c)
+                self.assertEqual(len({t[t.index("Her back"): ] for t in (a,b,c)}),1)
+
     def test_inventory(self):
         with tempfile.TemporaryDirectory() as name:
             folder=Path(name)

@@ -104,6 +104,8 @@ TITLES={
     "OJ":"First step · repeat at full strength and test one and three eighths",
     "TV":"Shoulder views · tram platform and crossing",
     "TW":"Low views · garage and record store",
+    "TC":"Who held the phone? · Alex at 25% on step one",
+    "TY":"Who held the phone? · Alex at 50% on step one",
     "TS":"Daylight · ground shadows in direct sun",
     "UE":"Plaza · what changes the light on the ground?",
     "UT":"Plaza · keep the camera, let go of depth",
@@ -260,6 +262,8 @@ def label(name,batch=None):
                 "split_two":"Depth · all three, split at 2"}[name]
     if batch in ("TV","TW"):
         return {"zero":"First step 0%","quarter":"First step 25%","half":"First step 50%"}[name]
+    if batch in ("TC","TY"):
+        return {"plain":"Selfie","friend":"A friend takes it","arm":"Selfie · extended arm"}[name]
     if batch=="TS":
         return {"short":"Sun from the left","linked":"Also link shadow to shoes"}[name]
     if batch in ("BKD","BKF"):

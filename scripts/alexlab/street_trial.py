@@ -1,7 +1,8 @@
 """New locations and seeds for three specific questions about outdoor snapshots.
 
-Frame the back or the chin using the same words as the bakery trials. The third
-batch looks for a ground shadow under direct sunlight. It uses no mixing.
+Frame the back or the chin using the same words as the bakery trials. One
+batch looks for a ground shadow under direct sunlight. Two additional trials
+change the camera cue while keeping the request for a turned shoulder.
 """
 from pathlib import Path
 import argparse
@@ -16,8 +17,11 @@ SETTINGS={
     "shoulders":("platformside","crossing"),
     "chin":("parking","recordstore"),
     "sun":("courtyard","marina","cafe"),
+    "holder":("platformside","crossing"),
+    "repeat":("platformside","crossing"),
 }
-BATCHES={"TV":"shoulders","TW":"chin","TS":"sun"}
+BATCHES={"TV":"shoulders","TW":"chin","TS":"sun","TC":"holder","TY":"repeat"}
+TAKER={"holder":.25,"repeat":.50}
 PLACES={
     "platformside":"On a tram stop platform at dusk. Sodium lamps by a blue ticket machine, "
                    "a row of bicycles and red tail lights in the street.",
@@ -46,12 +50,27 @@ OUTPUTS={"scene":["60",0],"post":["62",0]}
 def variants(suite):
     if suite not in SETTINGS:
         raise ValueError("Check scenario")
+    if suite in TAKER:
+        return ("plain","friend","arm")
     return ("short","linked") if suite=="sun" else tuple(VALUES)
 
 
 def words(suite,place,v):
     if place not in SETTINGS[suite] or v not in variants(suite):
         raise ValueError("Choose one of the prepared settings")
+    if suite in TAKER:
+        base=words("shoulders",place,"quarter")
+        # The pose, expression and location match TV, including the control.
+        original="An over-the-shoulder selfie."
+        replacement={
+            "plain":original,
+            "friend":"A friend photographs her from a step behind.",
+            "arm":"An over-the-shoulder selfie. One arm reaches back toward the lens and "
+                  "gets wider as it runs out through the bottom corner.",
+        }[v]
+        if base.count(original)!=1:
+            raise ValueError("The camera description has changed")
+        return base.replace(original,replacement)
     if suite=="sun":
         text=("An ordinary full-length phone photo taken by a friend. "+SUN[place]+
               " Clear afternoon, hard sunlight from the left. The picture includes her shoes "
@@ -73,7 +92,7 @@ def build(suite,place,seed,v):
         raise ValueError("Expected a held-out seed")
     g=graph(request=words(suite,place,v),seed=seed,comparer=False)
     if suite!="sun":
-        g=first_step(g,VALUES[v])
+        g=first_step(g,TAKER[suite] if suite in TAKER else VALUES[v])
     g["37"]["inputs"]["samples"]=["56",0]
     return prune(g,["62"])
 
@@ -89,7 +108,7 @@ def jobs(root,suite):
                 params=dict(scene=place,seed=seed,variant=v,suite="street_"+suite,
                             portrait_sha256=sha(ref),request=words(suite,place,v),width=1088)
                 if suite!="sun":
-                    params["portrait_fraction"]=VALUES[v]
+                    params["portrait_fraction"]=TAKER[suite] if suite in TAKER else VALUES[v]
                 yield f"{place}-{seed}-{v}",g,OUTPUTS.copy(),params
 
 

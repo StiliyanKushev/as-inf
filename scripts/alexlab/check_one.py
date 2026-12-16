@@ -79,6 +79,9 @@ def audit(lab,root,batch,suite,compare=None):
         target=None
         if suite.startswith("plaza_") and args["variant"]=="alex" and args["seed"] in (13042024,31102025):
             target=f'{args["scene"]}-{args["seed"]}-both3'
+        elif suite in ("street_holder","street_repeat") and args["variant"]=="plain":
+            end="quarter" if suite=="street_holder" else "half"
+            target=name.removesuffix("-plain")+"-"+end
         elif suite=="replay" and args["source_scene"]!="generic" and args["variant"]=="blank":
             target=f'{args["scene"]}-{args["seed"]}-both3'
         elif suite=="stress_action" and args["variant"]=="both3":

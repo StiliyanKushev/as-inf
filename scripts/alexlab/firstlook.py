@@ -28,6 +28,10 @@ CONTRASTS = (
       for label,b in (("Turn","TV"),("Below","TW"))
       for a,v in (("zero","quarter"),("quarter","half"))),
     ("Pavement shadow","scene","TS","short","TS","linked"),
+    *((label+" · viewpoint","post",b,"friend",b,"arm")
+      for label,b in (("25%","TC"),("50%","TY"))),
+    *((label+" · turn","post","TC",v,"TY",v)
+      for label,v in (("Friend","friend"),("Selfie","arm"))),
     *((label+" · hair and texture","post",b,a,b,v)
       for label,b in (("Light","BKD"),("More","BKF"))
       for a,v in (("same","hair"),("hair","texture"))),

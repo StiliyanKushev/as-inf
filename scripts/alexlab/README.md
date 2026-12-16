@@ -286,13 +286,19 @@ TS uses those same three seeds at a courtyard, at a marina and outside a cafe. E
 
 ~~~sh
 python3 scripts/alexlab/street_trial.py "${one[@]}" --batch TV --dry-run
+python3 scripts/alexlab/street_trial.py "${one[@]}" --batch TC --dry-run
+python3 scripts/alexlab/street_trial.py "${one[@]}" --batch TY --dry-run
 python3 scripts/alexlab/street_trial.py "${one[@]}" --batch TW --dry-run
 python3 scripts/alexlab/street_trial.py "${one[@]}" --batch TS --dry-run
 python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch TV --suite street_shoulders --out "$lab/one-TV.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch TC --suite street_holder --compare TV --out "$lab/one-TC.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch TY --suite street_repeat --compare TV --out "$lab/one-TY.csv"
 python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch TW --suite street_chin --out "$lab/one-TW.csv"
 python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch TS --suite street_sun --out "$lab/one-TS.csv"
 python3 scripts/alexlab/phone_files.py "$lab/library/comparisons" --shadows --verify-only
 ~~~
+
+TC and TY explore the two kinds of photo the reviewer picked on the tram platform. TC uses 25% portrait influence on step one and TY uses 50%. Both reuse the three TV seeds, so they are exploratory follow-ups. Six plain controls in each should recover the corresponding TV pixels. In the friend version, replace the selfie label with a friend behind the subject. In the arm version, keep the selfie label and add a single clause describing a reaching arm. Leave all other words alone. Track the view of her back, which shoulder is close, reach from that shoulder into a lower corner, a phone in view, extra hands and whether any action conflicts with the camera position. Rate the photographer as friend, selfie or unclear before revealing the instruction. A [study of actual profile photos](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00188/full) found that viewers sometimes remembered both kinds despite seeing only one. Its question involved profile recall, so the study supplies no baseline for accuracy in this test.
 
 For the [separate photographic examples](camera_shadows.json), omit `--verify-only` on first use to fetch public originals. The file records authors, licence links, hashes and source pages. Search results include a mix of subjects, cameras and lighting. Some do not contain a measurable shadow or come from artificial lighting. Only use visually checked portions for the direct-sun comparison. Keep original files and EXIF local. None are prompts or input to the image model.
 
