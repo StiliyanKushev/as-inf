@@ -27,9 +27,12 @@ class Ordering(unittest.TestCase):
                     src.write_text("\n".join(bad))
                     with self.assertRaises(ValueError):
                         p.labels(batch,src)
-                if batch!="LT":
+                if batch in ("LD","VX","VY"):
+                    self.assertEqual(sum(r.endswith(",control") for r in rows),3)
                     src.write_text("\n".join(rows).replace(",control",",single"))
                     with self.assertRaises(ValueError):
                         p.labels(batch,src)
+                else:
+                    self.assertFalse(any(r.endswith(",control") for r in rows))
         with self.assertRaises(ValueError):
             p.cases("UNKNOWN")

@@ -56,6 +56,8 @@ CONTRASTS = (
     ("Hold the portrait back two steps", "scene", "LD", "same2", "LD", "text2"),
     ("Hold the portrait back four steps", "scene", "LD", "text2", "LD", "text4"),
     ("Name a single subject", "scene", "LD", "text2", "LD", "named2"),
+    ("Change only the portrait crop", "scene", "LN", "whole2", "LN", "text2"),
+    ("Show the head crop later", "scene", "LN", "same2", "LN", "text2"),
     ("Use a face crop", "scene", "VX", "whole", "VX", "close"),
     ("Switch the two pictures", "scene", "VX", "close", "VX", "reverse"),
     ("Add depth to two images", "scene", "VX", "close", "VY", "close"),

@@ -426,7 +426,10 @@ All tests use TextEncodeQwenImageEditPlus with an image and no VAE input, an emp
 ~~~sh
 python3 scripts/alexlab/latent_trial.py --lab "$lab" --root "$lab/local" --batch LT --base-url "$url" --dry-run
 python3 scripts/alexlab/latent_trial.py --lab "$lab" --root "$lab/local" --batch LD --delay --base-url "$url" --dry-run
+python3 scripts/alexlab/latent_trial.py --lab "$lab" --root "$lab/local" --batch LN --crop --base-url "$url" --dry-run
 ~~~
+
+LN follows a [clothing leak reported by another user](https://note.com/abechin_t/n/n2a250fde1022) and the white shoulder visible in LD. It repeats five LD tests with only the portrait changed to a 640 × 640 head-and-hair crop, 192 pixels from the left and 16 from the top. The native Qwen edit encoder scales both square views to 384 × 384. This also enlarges the head and removes the ends of the hair. The whole2 control repeats LD text2 with the entire portrait. Record a visible extra garment separately from duplicate subjects. White fabric alone is ambiguous in the plaza scene where a sleeveless white top was requested.
 
 LD tests [a composition idea from rakshazi](https://github.com/rakshazi/krea2-prompting/blob/main/references/reference-images.md) on an adult portrait and one written scene. The author describes two references. This adaptation gives the scene alone one, two or four of the first eight steps and introduces the same face portrait on the next step. It uses two contiguous Euler segments instead of percentages, so both instructions cannot fire on the same boundary. The original seed and noise carry through. Headline comparisons use the same second instruction. `named2` changes the second instruction to identify the subject once by picture number, `same2` keeps the image throughout to check the split itself, and `no_photo` uses words throughout.
 

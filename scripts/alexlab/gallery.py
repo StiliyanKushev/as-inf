@@ -93,6 +93,7 @@ TITLES={
     "SF":"A bakery selfie · asking for the angle or specifying what we can see",
     "LT":"Alex and a written scene · which reference connections change the image?",
     "LD":"Alex and a written scene · vary the first step that uses the portrait",
+    "LN":"Alex and a written scene · remove clothing from the portrait crop",
     "VX":"One pass · a portrait and a scene at different resolutions",
     "VY":"One pass · the same portrait and scene with depth",
     "RK":"Reproducibility · run the original size sweep in order",
@@ -186,7 +187,16 @@ LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
 SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus"]
 
 
-def label(name):
+def label(name,batch=None):
+    if batch in ("LD","LN"):
+        prefix = "Head crop" if batch=="LN" else "Whole portrait"
+        return {"same2":prefix+" throughout",
+                "whole2":"Whole portrait after step 2",
+                "text1":prefix+" after step 1",
+                "text2":prefix+" after step 2",
+                "text4":prefix+" after step 4",
+                "named2":prefix+" after step 2 · single subject wording",
+                "no_photo":"Written scene only"}[name]
     if name.startswith("tb_"):
         return {"tb_replay_omit":"Keep accessories · automatic wording",
                 "tb_explicit":"Keep accessories · name the sunglasses"}.get(
@@ -296,7 +306,7 @@ def assemble(root,batches,size=350):
                         raise ValueError(f"Changed image at {f}")
                     outputs[stage]=f.relative_to(root).as_posix()
                 data.append(dict(batch=batch,scene=params["scene"],seed=str(params["seed"]),
-                                 variant=params["variant"],label=label(params["variant"]),outputs=outputs,
+                                 variant=params["variant"],label=label(params["variant"],batch),outputs=outputs,
                                  graph=graph_path.relative_to(root).as_posix(),
                                  digests={k:v["sha256"] for k,v in obj["files"].items()},
                                  seconds=round(obj["seconds"],1),suite=params["suite"]))

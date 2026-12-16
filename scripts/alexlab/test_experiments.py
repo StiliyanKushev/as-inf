@@ -965,6 +965,23 @@ class Trials(unittest.TestCase):
                 else:
                     self.assertNotIn("image2",inputs)
 
+    def test_crop_and_delay(self):
+        from latent_trial import crop,delay,CROPS
+        for scene in ("plaza","stairs","beach"):
+            for label in CROPS:
+                g=crop(scene,42,label)
+                if label=="whole2":
+                    self.assertEqual(g,delay(scene,42,"text2"))
+                    continue
+                api,_=stage_graph(g,"crop",{"scene":["37",0]})
+                self.assertEqual(api["30"]["inputs"]["image1"],["101",0])
+                self.assertEqual(g.pop("101")["inputs"],dict(image=["1",0],
+                                 width=640,height=640,x=192,y=16))
+                g["30"]["inputs"]["image1"]=["1",0]
+                self.assertEqual(g,delay(scene,42,label))
+        with self.assertRaises(ValueError):
+            crop("beach",42,"no_photo")
+
     def test_delay_portrait(self):
         from latent_trial import delay,make,DELAYS
         from recipes import ADJACENT

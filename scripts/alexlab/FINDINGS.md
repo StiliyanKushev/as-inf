@@ -51,6 +51,24 @@ These are elapsed rendering times including thermal pauses. All 18 jobs ran with
 
 **Why I excluded these frames from identity scoring.** Each duplicate put a large woman in the white T-shirt of the input portrait beside the other woman wearing the requested scene outfit. The size-based face counter reported just one prominent face for every duplicate. The second face was too small relative to the copied portrait. A high face similarity would be misleading. The [manual check](portrait_order.py) instead records the visible failure on all 18 renders and leaves all identity scores blank.
 
+#### Give the scene a head start
+
+[Rakshazi's guide](https://github.com/rakshazi/krea2-prompting/blob/main/references/reference-images.md) suggests holding back the visual input to mitigate doubled subjects. LD uses a single portrait and three written scenes. The first 1, 2 or 4 steps use the written scene alone. The remainder use LT’s original portrait plus instruction. We inspected the whole frames first. A visitor at the beach bar does not count as a second lead. The three text-only controls were also retained.
+
+| First steps without portrait | Duplicate leads | Stairs | Plaza | Beach |
+|---|---:|---:|---:|---:|
+| 0, split at step 2 | 3/3 | Excluded | Excluded | Excluded |
+| 1 | 0/3 | .380 | .412 | .276 |
+| 2 | 0/3 | .376 | .299 | .230 |
+| 4 | 0/3 | .322 | .275 | .237 |
+| 2, single-subject wording in second part | 0/3 | .416 | .358 | .264 |
+
+Values are median SFace cosine against six other generated Alex portraits. Compare within each scene. There is one seed per scene and no validated threshold. Covering the eyes or changing the head angle can move these numbers. Both glasses checks agreed with the requested presence or absence on the twelve delayed examples. A four-step wait weakened resemblance against the one-step version on each scene. The revised wording raised the score on all three paired two-step cases, a small exploratory comparison.
+
+The doubled subject disappeared but the portrait still influenced the scene. All four staircase pictures show a white shoulder panel underneath an off-shoulder black dress. The beach series also shows white along the shoulder or collar. The plaza already asks for a sleeveless white top. On the beach the bottom right has a dark human-shaped shadow. Check how the hands meet the stair rail and how the fingers meet the waist at the beach.
+
+The unchanged-conditioning split at step 2 differs slightly from the corresponding unsplit LT render. Absolute mean RGB differences in 8-bit levels are 1.47, 0.84 and 1.49 respectively. No nodes were reused. The split alone left the same two subjects. Only the two-step head-start trials share the exact same split boundary as this control.
+
 ### A change in the caption can remove the glasses
 
 TB exercises the [New Take](new-take.json) browser export. There are four scenes, three from photographs and a bakery fallback without a photograph or typed request. Each has a first render alone, a local Klein edit and the same edit followed by Z. All 12 ran in the capped process. The three first renders per scene matched pixel for pixel. So did the Klein stage in both finishes. The eight saved composites left 93.5% to 98.2% of the scene outside the edit, with zero changed pixels there. The native canvas is 1088 × 1360. All posting copies are 1080 × 1350.

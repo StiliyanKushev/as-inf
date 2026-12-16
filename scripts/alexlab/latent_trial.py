@@ -13,6 +13,7 @@ VARIANTS = ("vision", "plus", "index", "time_zero", "guide", "guide_plus")
 METHODS = {"index": "index", "time_zero": "index_timestep_zero"}
 DELAYS = {"same2": 2, "text1": 1, "text2": 2, "text4": 4,
           "named2": 2, "no_photo": 8}
+CROPS = ("whole2", "same2", "text1", "text2", "text4", "named2")
 AVOID = "diptych, grid, collage, duplicate subject, split frame, contact sheet"
 
 
@@ -71,6 +72,18 @@ def delay(scene,seed,label,width=1088):
     return g
 
 
+def crop(scene,seed,label,width=1088):
+    """Run the same instructions and schedule as LD with no shirt in the portrait."""
+    if label not in CROPS:
+        raise ValueError(label)
+    if label=="whole2":
+        return delay(scene,seed,"text2",width)
+    g=delay(scene,seed,label,width)
+    g["101"]=node("ImageCrop",image=["1",0],width=640,height=640,x=192,y=16)
+    g["30"]["inputs"]["image1"]=["101",0]
+    return g
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
@@ -79,7 +92,9 @@ def main():
     parser.add_argument("--base-url", default="http://127.0.0.1:18319")
     parser.add_argument("--cooldown", type=int, default=35)
     parser.add_argument("--scenes", choices=SCENES, nargs="+", default=SCENES)
-    parser.add_argument("--delay",action="store_true")
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument("--delay",action="store_true")
+    group.add_argument("--crop",action="store_true")
     parser.add_argument("--only", nargs="+")
     parser.add_argument("--seed", type=int, default=FIXED)
     parser.add_argument("--width", type=int, default=1088)
@@ -92,11 +107,11 @@ def main():
     if check_name(args.batch) == "A" or not 0 <= args.seed < 2**64:
         parser.error("Check batch and seed")
     digest = sha(portrait)
-    methods = tuple(DELAYS) if args.delay else VARIANTS
+    methods = CROPS if args.crop else tuple(DELAYS) if args.delay else VARIANTS
     selected = args.only or methods
     if not set(selected).issubset(methods):
         parser.error("Choose among "+", ".join(methods))
-    build = delay if args.delay else make
+    build = crop if args.crop else delay if args.delay else make
     jobs = []
     for scene in args.scenes:
         for label in selected:
@@ -104,7 +119,7 @@ def main():
             g = build(scene, args.seed, label, args.width)
             params = dict(scene=scene, seed=args.seed, variant=label, width=args.width,
                           portrait_sha256=digest if label!="no_photo" else None,
-                          suite="late_portrait" if args.delay else "krea_latents")
+                          suite="cropped_portrait" if args.crop else "late_portrait" if args.delay else "krea_latents")
             jobs.append((name, g, {"scene": ["37", 0]}, params))
     if len(jobs) > 18 or len({job[0] for job in jobs}) != len(jobs):
         parser.error("Max 18 distinct cases")

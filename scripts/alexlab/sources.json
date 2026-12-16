@@ -3046,5 +3046,65 @@
     "level": "Community developer on composition and prompting",
     "finding": "The author reports multi-character duplicates and suggests introducing vision after a prompt-only interval. Longer intervals weakened details in a single-reference example. Some duplicates survived the change.",
     "test": "Test exact first-step counts with fixed Euler sigmas. Test one portrait separately, include a split-schedule control, count duplicated figures, and inspect identity only on single-subject outputs."
+  },
+  {
+    "url": "https://note.com/kataochi_ailab/n/n9ca7f228fd5b",
+    "level": "Community trial",
+    "finding": "A 26-image second attempt reported correct expressions and actions in eight running or seated examples. An imperative instruction, facial detail and a three-view sheet all changed together. Face-only inputs let clothing change. The two walking characters stood still.",
+    "test": "Separate visible clothing coverage from wording. A successful standing portrait cannot validate an action recipe."
+  },
+  {
+    "url": "https://note.com/abechin_t/n/n2a250fde1022",
+    "level": "Community demonstration",
+    "finding": "With two synthetic subjects, one reported example copied clothes from the identity portrait after bypassing a realism adapter. Without a smile instruction, it copied the source expression too.",
+    "test": "Use a separate label for shirt transfer. Hold the model constant when reducing the amount of visible shirt."
+  },
+  {
+    "url": "https://note.com/pudu_23/n/n7322091defe3",
+    "level": "Community trial",
+    "finding": "Pudu held three seeds and prompt fixed and compared early conditioning noise factors 1, 2 and 3. They reported greater face variety at 2 and composition changes including duplicate people at 3. A separate SDA baseline looked similar to the unmodified render.",
+    "test": "Test variation in the background independently of identity drift. Keep seeds and observed failures when trying an early perturbation."
+  },
+  {
+    "url": "https://note.com/shinao39/n/nc0a0d05dcb12",
+    "level": "Practitioner preview",
+    "finding": "The public section describes using one or two sources with scene first and identity second on a Mac. The detailed example settings are paywalled.",
+    "test": "Check reversed order in the local multi-image experiment. Do not treat this as an independently verified preference."
+  },
+  {
+    "url": "https://github.com/alvdansen/krea2-reference-edit",
+    "level": "Training experiment with code",
+    "finding": "Alvdansen reports a reference-attention plus vision experiment on one illustrated character. Vision-only training reduced doubling while losing distinctive traits. With the extra path, outfit detail peaked before the end. The author flags memorisation as a confound.",
+    "test": "Keep separate checks for number of subjects, facial identity and the desired clothing. Their raw checkpoint and trained attention path differ from native Turbo conditioning."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v9nlxa/krea_2_lora_training_on_a_16gb_rtx_5080_full/",
+    "level": "Community training log",
+    "finding": "A 36-image training run on an RTX 5080 produced a visible change to a fixed prompt without any trigger. This persisted at epochs 8–16. The author corrected advice on training resolution in the thread. Their actual timing used 768.",
+    "test": "Use zero model weight as a separate control from trigger omission. Compare early, middle and late weights on frozen prompts."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vbdez4/massive_update_to_my_krea_2_multilora_bounding/",
+    "level": "Regional LoRA author and community replies",
+    "finding": "The author describes regional blocking while allowing global lighting cues. The discussion proposes easing the positional constraint during the final steps. The developer had not yet tried that schedule.",
+    "test": "A claimed local change needs an outside-region difference check. Treat a time-varying mask as a hypothesis."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uo8e4m/krea_2_multicharacter_lora_and_lokr_that_last_one/",
+    "level": "Community multi-identity training report",
+    "finding": "One author reports improved likeness late in a 5,000-step training run with singles and two-person shots, but still sees artifacts in generated scenes. The in-training previews were judged differently from ComfyUI results.",
+    "test": "Record the inference stack for any future training trial. Comparing in-training pictures to final renders confounds the checkpoint."
+  },
+  {
+    "url": "https://note.com/airamfart/n/n2cfa47c088ae",
+    "level": "Community training log",
+    "finding": "Six similar square portraits, saved weights every 200 steps through 800. At fixed seed and 0.8 the author reports a better resemblance along with clothing changes and a new object near the cup.",
+    "test": "Keep props and outfit checks alongside the face crop for same-seed tests."
+  },
+  {
+    "url": "https://stableyogi.com/resources/krea-2-head-swap-comfyui-workflow",
+    "level": "Author account accompanying commercial course",
+    "finding": "The author reports six variations on one image pair at a fixed seed and attributes face mixing to dual adapters. The free graph limits inputs to 1024. This is a narrow comparison.",
+    "test": "Isolate the BFS adapter on a fully generated scene. Avoid generalising their finding to unrelated adapters and other face sizes."
   }
 ]
