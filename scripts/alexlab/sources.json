@@ -3346,5 +3346,41 @@
     "level": "User disagreement about skin rendering",
     "finding": "One user saw excessive noise in Z Image Turbo, another wanted to add more. Other comments propose omitting realism terms or changing samplers.",
     "test": "Judge the camera framing and skin contrast independently. Use matched samples when testing changes to those words or steps."
+  },
+  {
+    "url": "https://arxiv.org/abs/2409.13346",
+    "level": "Published ablation within a personalized generator",
+    "finding": "The Imagine Yourself team evaluated 51 identities and 65 prompts. Their paired training raised reported prompt alignment from 57.0% to 80.8% but reduced identity preservation from 95.5% to 83.3%. Their pairs could contain facial differences.",
+    "test": "Preserve the distinction between following the prompt and preserving the face. Training and evaluation on near copies can overstate performance on new expressions. These numbers do not estimate Krea performance."
+  },
+  {
+    "url": "https://arxiv.org/abs/2607.01383",
+    "level": "Multi-subject evaluation framework",
+    "finding": "MIBE separates entity counts, keeping each person's traits and interaction. A missed person can leave clothing or facial features on another.",
+    "test": "First count the leads. Look at visitors separately. Do not score a duplicated or layered subject as a good identity match."
+  },
+  {
+    "url": "https://arxiv.org/abs/2412.09694",
+    "level": "Multi-reference representation study",
+    "finding": "Omni-ID trains an identity representation across variable input views. Its personalized generation comparison uses a trained IP-Adapter on Flux Dev and ten identities.",
+    "test": "Extra views processed by a trained encoder differ from a contact sheet pasted into one prompt. Compare a single view against multiple views without assuming they work the same."
+  },
+  {
+    "url": "https://note.com/pharm_15chopa/n/n1b9adb1d6834",
+    "level": "Creator diary and ten personal comparisons",
+    "finding": "The author kept 63 of 162 synthetic pictures by eye, then compared ten scenes with a global adapter, local adapter and no adapter. Even the off condition seemed consistent. With the adapter they noticed different cheeks and face shape.",
+    "test": "Inspect the off condition and avoid giving the training credit for apparent resemblance already present. Keep the full context and a held-out face."
+  },
+  {
+    "url": "https://note.com/ai_0049/n/n490584585b05",
+    "level": "Independent Krea 2 model and adapter comparisons",
+    "finding": "In an eleven-prompt comparison of base and HD with and without a photographic adapter, a held card switched hands in both adapter cases. One combination repeatedly changed style. Several components differed across variants.",
+    "test": "Flag left and right wrist placement and check the same seed across controls. Treat the cause of the style change as unverified."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1vbkb2b/looking_for_the_workflow_that_changes_cfg/",
+    "level": "Advice from memory, disputed",
+    "finding": "A commenter recalls stronger guidance for the first 4–6 steps and returning to 1 later. Another questions the effect on short Turbo runs. The referenced workflow and ratings were not supplied.",
+    "test": "Compare flat, early and late guidance with identical steps, prompt, seed and sampler. Keep time and check for overexposure or changed skin."
   }
 ]

@@ -41,11 +41,16 @@ TIMED={"turbo_full":1.,"turbo_two":1.,"turbo_five":1.,
        "raw_none":0.,"raw_two":1.,"raw_three":1.}
 NOISE={"plain":(0.,0.),"zero":(.015,0.),"weak":(.015,.05),"more":(.015,.15),
        "wide":(.125,.05),"photo":(.125,.20)}
+# Eight-step simple, post-shift percentage at the start of each evaluation
+# is x/8. Select a threshold strictly between steps 4 and 5, so a rounded
+# boundary cannot flip an extra step on. The node wraps the model once.
+GUIDANCE={"one":(1.,0.,1.),"flat":(1.6,0.,1.),"early":(1.6,0.,.438),
+          "late":(1.6,.438,1.),"strong":(2.,0.,.438),"text":(1.6,0.,.438)}
 SUITES={"depth":MODES,"vision":IMAGE,"timed":TIMED,
         "resolution":dict.fromkeys(CAPS,1.),"caption":dict.fromkeys(CAPS,1.),
-        "blend":dict.fromkeys(BLEND,1.),
+        "blend":dict.fromkeys(BLEND,1.),"guidance":dict.fromkeys(GUIDANCE,1.),
         "colour":dict.fromkeys(NOISE,1.),"no_depth":dict.fromkeys(NOISE,0.)}
-WITH_PHOTO=("vision","timed","colour","no_depth","resolution","caption","blend")
+WITH_PHOTO=("vision","timed","colour","no_depth","resolution","caption","blend","guidance")
 
 
 def colour_noise(g,mode):
@@ -109,6 +114,18 @@ def make(scene,seed,mode,depth,width=1024,*,suite="depth"):
                      prompt=caption,grounding_px=1145,system_prompt="")
     if suite in ("resolution","caption","blend"):
         adjust(g,scene,suite,mode)
+    if suite=="guidance":
+        from edit_target import REQUEST
+        line=REQUEST[scene]
+        g["30"]["inputs"]["prompt"]=line
+        cfg,start,end=GUIDANCE[mode]
+        g["39"]=node("CFGOverride",model=["19",0],cfg=cfg,
+                     start_percent=start,end_percent=end)
+        g["36"]["inputs"]["model"]=["39",0]
+        if mode=="text":
+            # Compare to early. Give the negative branch the same image
+            # and an empty caption, instead of an empty text-only prompt.
+            g["31"]=node("Krea2EditGroundedEncode",**dict(g["30"]["inputs"],prompt=""))
     if suite in ("colour","no_depth"):
         colour_noise(g,mode)
     if suite=="timed":
@@ -166,6 +183,8 @@ def main():
                               strength=variants[label])
                 if args.suite in ("colour","no_depth"):
                     metadata.update(fraction=NOISE[label][0],gain=NOISE[label][1])
+                if args.suite=="guidance":
+                    metadata.update(guidance=GUIDANCE[label],empty_with_photo=label=="text")
                 cases.append((name,g,{"scene":["37",0]},metadata))
     if len(cases)>18 or len({c[0] for c in cases})!=len(cases):
         parser.error("Max 18 distinct cases")

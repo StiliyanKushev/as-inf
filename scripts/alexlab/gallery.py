@@ -87,6 +87,7 @@ TITLES={
     "DR":"Krea · edit request while reducing photo resolution",
     "DC":"Krea · edited caption while reducing photo resolution",
     "DG":"Krea · how much of the prediction should come from the photo?",
+    "GC":"Krea · request an edit, change guidance timing",
     "DI":"Depth workflow · finished pictures before and after the identity pass",
     "DQ":"Depth workflow · request changes to the first scene",
     "CS":"Candid snapshots · three adapters and a trigger control",
@@ -233,7 +234,7 @@ def has_source(row):
         return row["variant"]!="text"
     if batch=="RX":
         return row["variant"] not in ("all","words")
-    if batch=="RY":
+    if batch in ("RY","GC"):
         return True
     if batch in ("VX","VY","RK","RH","RL"):
         return True

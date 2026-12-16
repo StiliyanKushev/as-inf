@@ -393,6 +393,16 @@ The [alternate check](clothing_points.py) runs in the MediaPipe environment used
 python scripts/alexlab/clothing_points.py "$lab" DR DC --out "$lab/dress-points-caps.csv"
 ~~~
 
+### When does stronger guidance help a short edit?
+
+An [exchange about Krea Turbo](https://www.reddit.com/r/StableDiffusion/comments/1vbkb2b/looking_for_the_workflow_that_changes_cfg/) recalled applying more guidance for the first part of a run. The speakers disagreed on whether it works in a short schedule. The linked example was missing. GC uses the native [CFG Override](https://github.com/Comfy-Org/ComfyUI/blob/v0.43.0/comfy_extras/nodes_custom_sampler.py) from the installed ComfyUI revision. It keeps a single sampler invocation.
+
+~~~sh
+python3 scripts/alexlab/depth_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --suite guidance --batch GC --width 1088 --cooldown 35 --dry-run
+~~~
+
+The short requests, depth, full photo, steps and seed match DR. Compare **one** to DR/source, then **flat** (1.6 throughout), **early** (1.6 on steps 1–4), **late** (1.6 on 5–8) and **strong** (2 on 1–4). Otherwise guidance is 1. **text** uses early guidance and includes the same photograph in the empty branch. This changes what the two predictions disagree on. The threshold .438 lies between 3/8 and 4/8 of the simple Flux schedule, with both sides of the comparison using the model's sigma transformation. This split is specific to eight simple steps at full denoise.
+
 ### Repeating the same request without cache hits
 
 The [FP8 LoRA report](https://github.com/Comfy-Org/ComfyUI/issues/15365) and an [earlier Krea report](https://github.com/Comfy-Org/ComfyUI/issues/14692) give two accounts of fixed seeds producing different results. Neither establishes the cause here. Compare only on the private guarded server. Place [lab_fingerprint.py](lab_fingerprint.py) in its own custom node directory as `alexlab_fingerprint/__init__.py`, include this directory in the node allowlist, and pass `--cache-none` when starting the server. Keep the memory and cooling limits. The script checks the command line and refuses cached runs.
