@@ -9,7 +9,7 @@ from PIL import Image
 
 from check_take import check_pixels
 from measure import stages
-from one_trial import plan,selfies,skin
+from one_trial import plan,selfies,skin,PERSPECTIVE,perspectives
 from stress_trial import jobs as stress_jobs
 from prepare_depth import verify
 from runner import check_name,stage_graph
@@ -26,6 +26,8 @@ def audit(lab,root,batch,suite,compare=None):
     batch=check_name(batch)
     if suite in ("stress_blank","stress_action","stress_window","stress_repeat"):
         rows=list(stress_jobs(root,suite.removeprefix("stress_")))
+    elif suite in PERSPECTIVE:
+        rows=list(perspectives(root,lab,suite))
     elif suite in ("skin","skin_beta"):
         rows=list(skin(root,lab,suite))
     else:
@@ -70,6 +72,8 @@ def audit(lab,root,batch,suite,compare=None):
             target=name
         elif suite=="stress_window" and args["variant"]=="continuous":
             target=f'{args["scene"]}-{args["seed"]}-both3'
+        elif suite in PERSPECTIVE and args["route"] in ("text","repeat"):
+            target=f'bakery-{args["seed"]}-selfie_{args["variant"].split("_")[0]}'
         elif suite=="skin" and args["scene"]=="selfie" and args["variant"]=="bare":
             target=f'bakery-{args["seed"]}-selfie_arm'
         if compare and target:
@@ -86,7 +90,7 @@ def main():
     parser.add_argument("--batch",required=True)
     parser.add_argument("--suite",choices=["replay","selfie","control","stress_blank",
                                          "stress_action","stress_window","stress_repeat",
-                                         "skin","skin_beta"],default="replay")
+                                         "skin","skin_beta",*PERSPECTIVE],default="replay")
     parser.add_argument("--compare")
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()

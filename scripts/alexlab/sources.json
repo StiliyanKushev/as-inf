@@ -3934,5 +3934,77 @@
     "level": "Independent landmark implementation",
     "finding": "Lists point indices for projected cheek width, eye corners and nose width. The ratios still depend on the expression and viewpoint.",
     "test": "Measure normalized image coordinates in several square crops, mark ambiguous or partly visible faces and report turn."
+  },
+  {
+    "url": "https://note.com/veluna/n/nfe0d08c5d929",
+    "level": "Krea Turbo creator comparison, four examples",
+    "finding": "The author reports low views failed when camera distance, the closest object and the movement conflicted. The public part lists 12 steps, Euler, beta, CFG 1, two LoRAs. The exact prompts are behind a paywall.",
+    "test": "Check whether the camera location corresponds to visibly closer anatomy and context. This is action photography, so isolate simple close poses."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1yl4pct/anyone_else_disappointed_with_image_models_for/",
+    "level": "Uncontrolled comparison",
+    "finding": "A Klein user rates skin and person consistency above the other open editors they tried. Reproducible tests and paired controls were not specified.",
+    "test": "Retain Klein as a comparison. This alone gives no basis to discard Krea."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1tdi287/which_model_is_best_for_image_editing_maintaining/",
+    "level": "Contrary user experience",
+    "finding": "Another user reports identity loss with Klein and difficulty getting a selfie from Kontext. A reply suggests doing perspective on its own first. The poster recalls no precise recipe.",
+    "test": "Use identical angle text with and without Alex, a control for prompt encoders, and varying start times."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ug5d91/flux2_zimage_krea2_ideogram4_face_expressions/",
+    "level": "Community expression comparison",
+    "finding": "A single close-up template is used across four models. The author lists FP8 Krea Turbo and BF16 Z-Image Turbo. Replies disagree on how readily Krea changes expression. The representation of Ideogram prompts is contested.",
+    "test": "Control for skin, light and face shape. Test named expressions and visible signs separately at fixed seeds."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1x3ff0r/identity_lora_fluctuating_trained_on_66_images_do/",
+    "level": "Krea Raw LoRA troubleshooting",
+    "finding": "One commenter reports a blonde-hair clause helped a specific identity and recommends reusing training vocabulary. The original poster describes 66 references and inconsistent identity, with incomplete training details.",
+    "test": "A useful parallel to the hair clause in OH. A shared prompt result gives no evidence that retraining at another rank will help."
+  },
+  {
+    "url": "https://note.com/ai_portrait_lab/n/nb45ff4b9fc78",
+    "level": "Three creator examples",
+    "finding": "Compares three closed-mouth smiles while holding the reference and other details steady. Acknowledges no testing with teeth or a wide open smile.",
+    "test": "Explicitly include exposed teeth, a full laugh, talking and occlusion as distinct states."
+  },
+  {
+    "url": "https://www.reddit.com/r/generativeAI/comments/1ta0hoq/control_facial_expressions_with_facs_sheet_in/",
+    "level": "Creator demonstration on video",
+    "finding": "Uses numbered grids of expression examples for a video model. The author notes that labeling can fail and the controls depend on the input grid.",
+    "test": "Language codes may not transfer. Start with simple visible details and held-out examples."
+  },
+  {
+    "url": "https://huggingface.co/siraxe/krea2_to_selfie_edit",
+    "level": "Author card and pinned checkpoints",
+    "finding": "Ostris edit adapter for Krea Turbo, trained on 50 pairs, four candidate weights. The provided phrases describe camera height and holding a phone.",
+    "test": "Test only on a fictional adult, control for the same instruction without the model, check for a visible phone and identity drift. No license field in the card."
+  },
+  {
+    "url": "https://arxiv.org/abs/1802.01873",
+    "level": "Smile transfer research",
+    "finding": "Every Smile is Unique varies mouth and eyelid opening independently within the smile category and extracts cheek and lip movement from aligned video sequences.",
+    "test": "Check a restrained smile separately from a mouth-open laugh or a phrase delivered in conversation."
+  },
+  {
+    "url": "https://arxiv.org/abs/2107.12143",
+    "level": "Action-unit editing study, StyleGAN",
+    "finding": "The authors describe visible artifacts from directly transplanting areas between faces with different colours or dimensions. Their localized latent interpolation requires inversion for real images.",
+    "test": "Review the entire head and shoulders under changed light for every successful mouth edit. No estimate here transfers to Krea."
+  },
+  {
+    "url": "https://arxiv.org/abs/2611.28665",
+    "level": "Spatial question benchmark",
+    "finding": "Open VLMs in this work can answer according to incorrect spatial relations written out earlier. The benchmark includes Qwen3 VL models, independent of Krea generation.",
+    "test": "Use one independent direct question per fact. Our own direction errors occurred even without reasoning text, so this is not a diagnosis of them."
+  },
+  {
+    "url": "https://arxiv.org/abs/2602.15892",
+    "level": "Perspective benchmark",
+    "finding": "FlipSet distinguishes a visible scene from the view after rotating 180 degrees to another person's position. Models show bias toward the presented viewpoint.",
+    "test": "Test a mirrored frame and screen left/right separately. Direction of a nose, subject-relative left and gaze are distinct labels."
   }
 ]

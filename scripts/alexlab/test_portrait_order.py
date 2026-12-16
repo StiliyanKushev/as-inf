@@ -17,7 +17,8 @@ class Ordering(unittest.TestCase):
                 src=Path(temp)/"labels.csv"
                 rows=["case,appearance"]
                 for case in sorted(p.cases(batch)):
-                    control=case.split("-",2)[-1] in ("photo","no_photo","repeat","scene")
+                    control=case.split("-",2)[-1] in ("photo","no_photo","repeat","scene",
+                                                      "ceiling_text","twist_text")
                     rows.append(case+(",control" if control else ",uncertain"))
                 src.write_text("\n".join(rows))
                 self.assertEqual(len(p.labels(batch,src)),18)
@@ -27,8 +28,9 @@ class Ordering(unittest.TestCase):
                     src.write_text("\n".join(bad))
                     with self.assertRaises(ValueError):
                         p.labels(batch,src)
-                if batch in ("LD","VX","VY","RY","XA"):
-                    self.assertEqual(sum(r.endswith(",control") for r in rows),6 if batch=="XA" else 3)
+                if batch in ("LD","VX","VY","RY","XA","OP"):
+                    self.assertEqual(sum(r.endswith(",control") for r in rows),
+                                     6 if batch in ("XA","OP") else 3)
                     src.write_text("\n".join(rows).replace(",control",",single"))
                     with self.assertRaises(ValueError):
                         p.labels(batch,src)

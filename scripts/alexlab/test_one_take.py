@@ -16,6 +16,46 @@ HERE=Path(__file__).parent
 
 
 class OneTake(unittest.TestCase):
+    def test_selfie_portrait_switch(self):
+        from one_trial import portrait_after, PERSPECTIVE, SHOTS
+        from runner import prune
+        from gallery import label
+        from portrait_order import cases
+        original=one_take.graph(request="A close selfie.")
+        initial=json.dumps(original,sort_keys=True)
+        for batch,suite in (("OX","split"),("OP","timing")):
+            self.assertEqual(len(cases(batch)),18)
+            self.assertEqual(len({label(shot+"_"+v,batch)
+                                  for shot in SHOTS for v,n in PERSPECTIVE[suite]}),6)
+            for name,n in PERSPECTIVE[suite]:
+                route=name if name in ("repeat","text") else "delay"
+                g=portrait_after(original,n,route)
+                self.assertEqual(g["36"],original["36"])
+                self.assertEqual(g["721"],original["721"])
+                self.assertEqual(g["58"],original["58"])
+                for idx,control in (("110","56" if route=="repeat" else "53"),
+                                    ("56","53" if route=="text" else "56")):
+                    args=g[idx]["inputs"]
+                    self.assertEqual(args["steps"],8)
+                    self.assertEqual(args["cfg"],1.)
+                    self.assertEqual(args["noise_seed"],["5",0])
+                    for key in ("positive","negative","model","sampler_name","scheduler"):
+                        self.assertEqual(args[key],original[control]["inputs"][key])
+                a,b=g["110"]["inputs"],g["56"]["inputs"]
+                self.assertEqual((a["start_at_step"],a["end_at_step"]),(0,n))
+                self.assertEqual((b["start_at_step"],b["end_at_step"]),(n,8))
+                self.assertEqual((a["add_noise"],b["add_noise"]),("enable","disable"))
+                self.assertEqual((a["return_with_leftover_noise"],b["return_with_leftover_noise"]),
+                                 ("enable","disable"))
+                self.assertEqual((a["latent_image"],b["latent_image"]),(["15",0],["110",0]))
+                self.assertEqual("25" in prune(g,["56"]),route!="text")
+        self.assertEqual(initial,json.dumps(original,sort_keys=True))
+        for n in (False,0,8,1.9):
+            with self.assertRaises(ValueError):
+                portrait_after(original,n)
+        with self.assertRaises(ValueError):
+            portrait_after(one_take.graph(image="scene.png"),3)
+
     def test_picture_source(self):
         from gallery import has_source,label,TITLES
         from region_trial import OPTIONS

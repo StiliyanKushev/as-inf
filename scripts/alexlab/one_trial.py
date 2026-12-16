@@ -9,7 +9,7 @@ from pathlib import Path
 import one_take
 from edit_target import REQUEST
 from experiment import SCENES
-from recipes import asset,beta57,camera_words,lora
+from recipes import asset,beta57,camera_words,lora,split_euler
 from runner import Session,check_name,sha
 from scene_pairs import SEEDS
 from take_trial import CROPS
@@ -89,6 +89,50 @@ def selfies(root,lab,use_alex):
             yield name,job,{"scene":["60",0],"post":["62",0]},args
 
 
+PERSPECTIVE={
+    "split":(("repeat",2),("two",2),("four",4)),
+    "timing":(("text",2),("one",1),("three",3)),
+}
+SHOTS=("ceiling","twist")
+
+
+def portrait_after(graph,steps,route="delay"):
+    """Split only the no-scene route of an unmodified One Take export.
+
+    All routes start at the same seed. 'repeat' keeps Alex throughout,
+    'text' uses only the words throughout and 'delay' changes once, from
+    the plain Turbo prompt to the original Alex model and edit instruction.
+    """
+    if route not in ("delay","text","repeat") or type(steps) is not int or steps not in range(1,8):
+        raise ValueError("Check portrait timing")
+    if graph["1"]["inputs"]["image"]!=one_take.EMPTY or not graph["4"]["inputs"]["value"]:
+        raise ValueError("Start with the no-scene export with Alex enabled")
+    g=deepcopy(graph)
+    parts={"36":g["53" if route=="text" else "56"]}
+    split_euler(parts,steps,"same")
+    if route=="delay":
+        for key in ("positive","negative","model"):
+            parts["721"]["inputs"][key]=g["53"]["inputs"][key]
+    g["110"]=parts["721"]
+    g["56"]=parts["36"]
+    g["56"]["inputs"]["latent_image"]=["110",0]
+    return g
+
+
+def perspectives(root,lab,suite):
+    for _,g,outputs,base in selfies(root,lab,True):
+        shot=base["variant"].removeprefix("selfie_")
+        if shot not in SHOTS:
+            continue
+        for label,n in PERSPECTIVE[suite]:
+            route=label if label in ("text","repeat") else "delay"
+            v=shot+"_"+label
+            args=dict(base,suite="perspective_"+suite,variant=v,route=route,opening=n)
+            if route=="text":
+                args["portrait_sha256"]=None
+            yield f'bakery-{base["seed"]}-{v}',portrait_after(g,n,route),outputs,args
+
+
 SKIN=(
     ("bare",0.,False),("word",0.,True),
     ("light",.75,False),("light_word",.75,True),
@@ -148,7 +192,7 @@ def main():
     parser.add_argument("--lab",type=Path,required=True)
     parser.add_argument("--base-url",default="http://127.0.0.1:18319")
     parser.add_argument("--batch",required=True)
-    parser.add_argument("--suite",choices=["replay","selfie","control","skin","skin_beta"],
+    parser.add_argument("--suite",choices=["replay","selfie","control","skin","skin_beta",*PERSPECTIVE],
                         default="replay")
     parser.add_argument("--cooldown",type=int,default=35)
     parser.add_argument("--dry-run",action="store_true")
@@ -157,7 +201,9 @@ def main():
     if (lab/check_name(args.batch)).exists():
         parser.error("Use a fresh batch")
     limit=12 if args.suite=="replay" else 18
-    if args.suite in ("skin","skin_beta"):
+    if args.suite in PERSPECTIVE:
+        jobs=list(perspectives(args.root,lab,args.suite))
+    elif args.suite in ("skin","skin_beta"):
         jobs=list(skin(args.root,lab,args.suite))
     else:
         jobs=list(plan(args.root,lab) if limit==12 else selfies(args.root,lab,args.suite=="selfie"))

@@ -94,6 +94,8 @@ TITLES={
     "SF":"A bakery selfie · asking for the angle or specifying what we can see",
     "OS":"Bakery selfies · Alex at six camera angles",
     "OT":"Bakery selfies · same control panel with Alex off",
+    "OX":"Selfie perspective · portrait throughout, after two or four steps",
+    "OP":"Selfie perspective · text control, portrait after one or three steps",
     "SK":"Alex · skin detail and framing under Euler",
     "SKB":"Alex · skin detail and framing under ancestral Euler",
     "OU":"One Take · the control panel with and without a request",
@@ -221,6 +223,11 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch in ("OX","OP"):
+        place,action=name.split("_")
+        return ({"ceiling":"View from below","twist":"Over the shoulder"}[place]+" · "+
+                {"repeat":"Alex throughout","two":"After 2","four":"After 4","text":"No Alex",
+                 "one":"After 1","three":"After 3"}[action])
     if batch=="PG":
         return {"full":"Normal gain","open2":"Opening ×2","open6":"Opening ×6",
                 "end6":"Later ×6","both6":"All steps ×6","both11":"All steps ×11"}[name]

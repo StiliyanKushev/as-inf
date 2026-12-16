@@ -207,6 +207,20 @@ python3 scripts/alexlab/cue_trial.py "${one[@]}" --batch QA --dry-run
 
 This command verifies the earlier scene files, stages them in the study server's input folder and checks the crop for each. Remove `--dry-run` to run five full-frame questions with fixed answers, three repeated on a 448 px face crop, an action description and a head description. The 4B BF16 encoder uses deterministic decoding. The runner writes its text under `meta/captions/QA` and creates `cues-QA.csv` once. To reconstruct a missing table from saved answers, use `--report` with that batch. The report checks graph equality, metadata, source paths and digests before counting a response. Unsure and invalid responses both count against the number correct on labelled items.
 
+### Prompt-only camera experiment
+
+The two prompts that elicited specific positive feedback describe a ceiling seen from below and a look back over a shoulder. SF used Turbo without Alex and an FP8 text encoder. OS uses the same descriptions and seeds with the One Take Alex path and BF16 encoder. OT checks BF16 with Alex off. OX and OP isolate the effect of delaying the entire portrait path in the two descriptions. The change includes the edit adapter, image conditioning and short instruction. It cannot isolate just one of these.
+
+~~~sh
+python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OT --suite control --dry-run
+python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OX --suite split --dry-run
+python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OP --suite timing --dry-run
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OX --suite split --compare OS --out "$lab/one-OX.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OP --suite timing --compare OT --out "$lab/one-OP.csv"
+~~~
+
+Use the original six prompts for both OS and OT, and remove the three preview flags to execute the new batches after verification. OX compares all eight portrait steps against starting after two or four text steps. OP compares a text-only control against starting after one or three. Each control includes the step-two split with one noise draw. Compare the same split at the same seed first. Inspect the neck and shoulders, a visible second phone, the crop, ceiling location, upper body twist and background writing. A projected nose point measures apparent geometry. It cannot certify the capture position. See a [Krea user's low-angle tests](https://note.com/veluna/n/nfe0d08c5d929) and [reports of identity and angle conflicts](https://www.reddit.com/r/StableDiffusion/comments/1tdi287/which_model_is_best_for_image_editing_maintaining/).
+
 ## Open New Take
 
 The [separate research graph](new-take.json) has a 4∶5 photo crop, a request box, two seeds, a first-take preview, two optional finishing steps and an image comparison. It is an experiment on ComfyUI 0.43.0. It has no dependency on Ollama. The earlier saved workflow is unchanged.

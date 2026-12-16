@@ -304,6 +304,22 @@ The [projection check](face_view.py) now uses three distinct crop sizes for that
 
 [Real camera measurements](https://onlinelibrary.wiley.com/doi/full/10.1002/lary.30935) and [portrait reconstruction experiments](https://arxiv.org/abs/2302.12253) give reasons to separate head tilt, subject distance and framing. A [phone camera can also correct perspective locally](https://research.google/pubs/distortion-free-wide-angle-portrait-on-camera-phone/). No particular ratio certifies a phone capture or recovers the true focal length.
 
+### How much expression can the editor read automatically?
+
+QA asked Krea's own BF16 Qwen encoder ten questions about each of 18 generated examples. [Reference labels](cue_trial.py) were recorded before any answers. Each query saw the same picture independently, without a text history. Three of the four eyes-squeezed examples are variants of a single kitchen view. Results describe these cases only.
+
+| Detail | Full photo | Head crop | Main warning |
+|---|---:|---:|---|
+| Teeth visible | 18/18 | 18/18 | Only 5 positive examples. A few teeth can be visible even when a laugh becomes a small smile. |
+| Lids open, squeezed, or hidden | 16/17 | 15/17 | All mistakes were sunglasses called open eyes. Omitted one uncertain label. |
+| Nose direction in the displayed frame | 9/18 | 14/18 | Seven full-frame answers reversed left to right. Both views got all five frontal examples right. |
+| Camera below the chin | 4/7 | — | Missed 3 of 4 low views. Eleven other examples lacked a confident label. |
+| A phone inside the picture | 18/18 | — | Only 1 positive example. |
+
+Two short caption requests per picture complete the 180 queries. In the over-the-shoulder example the model described a hand on a tray even though the hand is outside the picture. In one laughing frame the crop caption said the mouth was closed while the explicit question correctly identified teeth. In the plaza and beach examples the captions mention sunglasses but the crop question describes the eyes as open.
+
+**Decision.** Keep automatic camera direction and hand contact out of the default prompt. Test narrowly worded cues with separate checks for obstructed eyes and an explicit override. A dedicated question can catch a visible fact without preserving it through generation. The [Japanese smile test](https://note.com/ai_portrait_lab/n/nb45ff4b9fc78) and the [four-model expression thread](https://www.reddit.com/r/StableDiffusion/comments/1ug5d91/flux2_zimage_krea2_ideogram4_face_expressions/) also use materially different targets. We still need a held-out test on a range of expressions.
+
 ### What was in the Alex training data?
 
 The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.

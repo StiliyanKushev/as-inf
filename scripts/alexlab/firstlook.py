@@ -67,6 +67,12 @@ CONTRASTS = (
     ("Visible arm with Alex", "scene", "OS", "selfie_plain", "OS", "selfie_arm"),
     ("Visible phone with Alex", "scene", "OS", "selfie_low", "OS", "selfie_ceiling"),
     ("Shoulder turn with Alex", "scene", "OS", "selfie_turn", "OS", "selfie_twist"),
+    *((label+" · "+shot,"scene",a,shot+"_"+v,b,shot+"_"+other)
+      for shot in ("ceiling","twist") for label,a,v,b,other in (
+          ("Start with the photo or add after two","OX","repeat","OX","two"),
+          ("Introduce Alex at two or four","OX","two","OX","four"),
+          ("Only text or wait two steps","OP","text","OX","two"),
+          ("Introduce Alex at one or three","OP","one","OP","three"))),
     ("Texture adapter without a trigger", "scene", "SK", "bare", "SK", "strong"),
     ("Control for the texture trigger", "scene", "SK", "word", "SK", "strong_word"),
     ("Change texture strength", "scene", "SK", "light_word", "SK", "strong_word"),

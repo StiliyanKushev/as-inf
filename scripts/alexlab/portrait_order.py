@@ -12,7 +12,7 @@ from pathlib import Path
 from measure import Portrait, ROOT, cv, pixels, read, stages
 from adapter_parts import SCHEDULE, SCENES as TEXT_SCENES
 from bridge_trial import PARTS as BRIDGE, plan
-from one_trial import SKIN, SEED as DETAIL_SEED
+from one_trial import SKIN, SEED as DETAIL_SEED, SHOTS, PERSPECTIVE
 from recipes import camera_words
 from region_trial import OPTIONS
 from scene_detail import GROUPS
@@ -27,7 +27,9 @@ DETAIL={"OH":GROUPS["hair"],"PG":GROUPS["project"],"OE":GROUPS["resolution"],
         "LH":OPTIONS["face"],"LPK":OPTIONS["keep"]}
 STYLE={"SK":tuple(k for k,_,_ in SKIN)}
 STYLE["SKB"]=STYLE["SK"]
-POST=(*STRESS,*STYLE,"OS")
+SHUTTER={b:tuple(shot+"_"+key for shot in SHOTS for key,_ in PERSPECTIVE[suite])
+         for b,suite in (("OX","split"),("OP","timing"))}
+POST=(*STRESS,*STYLE,"OS",*SHUTTER)
 BATCHES=("LT","LD","LN","VX","VY","RI","RX","RY","RZ",*PARTS,*DETAIL,*POST)
 LABELS=("single","duplicate","overlay","grid","absent","uncertain","control")
 EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
@@ -39,7 +41,7 @@ EXPECTED["VY"]=EXPECTED["VX"]
 EXPECTED["RX"]=set(BRIDGE["written"])
 EXPECTED["RY"]=set(BRIDGE["auto"])
 EXPECTED.update({batch:set(SCHEDULE[group]) for batch,group in PARTS.items()})
-EXPECTED.update({**STRESS,**DETAIL,**STYLE})
+EXPECTED.update({**STRESS,**DETAIL,**STYLE,**SHUTTER})
 SCENES=("stairs","plaza","beach")
 
 
@@ -50,7 +52,7 @@ def scenes(batch):
         return tuple(CASES)
     if batch in STYLE:
         return ("selfie","counter","aisle")
-    if batch=="OS":
+    if batch=="OS" or batch in SHUTTER:
         return ("bakery",)
     return tuple(TEXT_SCENES) if batch in PARTS else SCENES
 
@@ -60,6 +62,8 @@ def cases(batch):
         raise ValueError(f"Unknown preset {batch}")
     if batch=="RZ":
         return {f"{s}-{seed}-{v}" for s in scenes(batch) for seed,v in plan("pairs")}
+    if batch in SHUTTER:
+        return {f"bakery-{seed}-{v}" for seed in SEEDS for v in SHUTTER[batch]}
     if batch=="OS":
         return {f"bakery-{seed}-{v}" for seed in SEEDS for v,_ in camera_words("bakery")}
     if batch=="XD":
@@ -76,6 +80,8 @@ def labels(batch,source):
         raise ValueError("Check missing or repeated observations")
     for case,label in marks.items():
         control=case.split("-",2)[-1] in ("no_photo","photo","repeat","scene")
+        if batch=="OP" and case.endswith("_text"):
+            control=True
         if label not in LABELS or control!=(label=="control"):
             raise ValueError(f"Check appearance in {case}")
         if batch in STRESS and case.startswith("boarding-") and label=="single":
