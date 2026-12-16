@@ -5,6 +5,32 @@ from runner import stage_graph
 
 
 class Release(unittest.TestCase):
+    def test_stair_wording_and_seed_are_the_only_changes(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import stair_people as plan
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "input" / plan.PHOTOS["stairs"]
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"fixture")
+            tasks = list(plan.jobs(root, "MC"))
+        self.assertEqual(len(tasks), 18)
+        self.assertEqual(len({t[0] for t in tasks}), 18)
+        self.assertEqual(sum(bool(m["parent"]) for _, _, _, m in tasks), 4)
+        for case, g, stages, m in tasks:
+            self.assertEqual(m["scene"], "stairs")
+            self.assertEqual(case, f"stairs-{m['seed']}-{m['variant']}")
+            self.assertEqual(stages, STAGES)
+            self.assertEqual(g["204"]["inputs"]["value"], m["seed"])
+            prompt = g["202"]["inputs"]["request"]
+            self.assertEqual(prompt.endswith(plan.VISITORS), m["condition"] != "quiet")
+            if m["parent"]:
+                self.assertEqual(g, make(m["parent"],"stairs",m["kind"]))
+            g["204"]["inputs"]["value"] = plan.SEEDS[0]
+            g["202"]["inputs"]["request"] = plan.ADJACENT["stairs"] + plan.NEXT
+            self.assertEqual(g, make("MR", "stairs", m["kind"]))
+
     def test_schedule_and_noise(self):
         for batch,(seed,early,ending) in TRIALS.items():
             for s in SCENES:

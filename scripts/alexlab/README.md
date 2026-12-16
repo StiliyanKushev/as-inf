@@ -950,6 +950,16 @@ python3 scripts/alexlab/check_release.py --lab "$lab" --root "$lab/local" --batc
 
 The [audit](check_release.py) measures changes from the three full-frame controls inside the same fixed areas on each version. The regions are coarse and include some architecture. A strip along their edges stays out of that comparison. Edge readings compare grey differences across each proposed join with parallel offsets eight and sixteen pixels away. Architecture can fall on a boundary. Check the images before interpreting an edge. Positions were chosen manually for these three frames. They will miss an actor standing somewhere else.
 
+#### Why are there extra people on the landing?
+
+The [staircase trial](stair_people.py) separates a change of wording from a change of seed. It compares the long and short timing clauses with a third version that drops only the last sentence about moving visitors. It crosses all three with three scene seeds and two schedules. Confirm the engine is still on the same settings as MR and MX. Use the Python environment with Pillow and OpenCV for verification.
+
+~~~sh
+python3 scripts/alexlab/stair_people.py --lab "$lab" --root "$lab/local" --batch MC --base-url "$url" --dry-run
+~~~
+
+Remove `--dry-run` for the eighteen first renders. Replace it with `--verify` to check the graphs, file hashes, posting pixels and the four control cases against MR and MX. Count the far visitor above the diagonal, the bystanders on the right landing and any duplicate main subject separately. If two people overlap, flag the uncertain count. A change in the original upper visitor and a new crowd on the landing are different outcomes.
+
 #### Do the different crowds survive Alex Light?
 
 Select one six-frame set before editing and confirm the foreground person is unambiguous. The second pass reads the exact stored PNGs for `close` and `visitors` at each of the three locations. MHR reads MR, MHX reads MX, MHN reads MN, and MHS reads MS. In each pair the first test uses identical written instructions for Klein. The second uses the normal Alex Light automatic description. Both the Klein seed and the Z seed stay at 27012026. The manifest seed identifies the original Krea frame.

@@ -126,6 +126,7 @@ TITLES={
     "MS":"Crowd · two and five steps",
     "MX":"Crowd · different seed and short instruction",
     "MN":"Crowd · prior duplicate subject seed",
+    "MC":"Staircase · when extra people appear",
     "MHR":"Crowd · Alex Light on the first three frames",
     "MHX":"Crowd · Alex Light on a second set",
     "MHN":"Crowd · Alex Light on a third set",
@@ -338,6 +339,11 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch=="MC":
+        version,words=name.split("_")
+        return ({"close":"Five steps","visitors":"Release earlier"}[version]+" · "+
+                {"second":"A second photograph","moment":"A moment later",
+                 "quiet":"Omit the visitor sentence"}[words])
     if batch in ("HB","HBT","HBK","HBC","HBP","HBX","HBN"):
         version,setting=name.rsplit("_",1)
         place={"close":"Five steps","visitors":"New visitors",
@@ -544,7 +550,7 @@ def has_source(row):
         return True
     if batch in ("VX","VY","RK","RH","RL","WA","WB","MR","MS","MX","MN",
                  "MHR","MHX","MHN","MHS","MGL","MI","MI2","MI3","MU","MU2","MU3",
-                 "HB","HBT","HBK","HBC","HBX","HBN"):
+                 "HB","HBT","HBK","HBC","HBX","HBN","MC"):
         return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"
