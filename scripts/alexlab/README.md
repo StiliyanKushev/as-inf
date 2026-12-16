@@ -278,6 +278,24 @@ OQ has one step of plain text followed by seven more with plain text as the no-p
 
 OJ checks the 100% endpoint against an ordinary portrait step using the same break after step one. The other weights in this batch are 12.5% and 37.5%. These were chosen **after** viewing the shoulder poses at 0, 25 and 50%. All three batches use the six plain OQ controls when measuring the face. Keep the two requested shots separate and use fresh seeds to confirm any apparent transition.
 
+#### Try the viewpoint again on fresh seeds and in other locations
+
+The [held-out trials](street_trial.py) keep the first two sentences from each bakery request. TV uses the shoulder instruction at a tram stop at dusk and a crossing in the sun. TW uses the low angle at a garage and in a record store. The three seeds 706134, 706201 and 706239 differ from the bakery set. Evaluate the requested view first, then any extra phone, body direction, consistency with the setting and likeness. Each combination tries 0, 25 and 50% portrait on step one. Check whether 25% still produces a turn with the back visible. Check the nose and chin separately for a low view.
+
+TS uses those same three seeds at a courtyard, at a marina and outside a cafe. Each frame should include shoes, hard sun from the left and a nearby object. Compare the short wording to a second which also specifies consistent light on the clothes and a rightward cast shadow with the foot as its origin. These are normal eight-step One Take renders with Alex on and no scene photo. Check the contact, direction and softness along each cast shadow. Record an obscured or off-frame trace separately from an absent shadow. Avoid assuming that a change in shadow contour alone is an improvement.
+
+~~~sh
+python3 scripts/alexlab/street_trial.py "${one[@]}" --batch TV --dry-run
+python3 scripts/alexlab/street_trial.py "${one[@]}" --batch TW --dry-run
+python3 scripts/alexlab/street_trial.py "${one[@]}" --batch TS --dry-run
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch TV --suite street_shoulders --out "$lab/one-TV.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch TW --suite street_chin --out "$lab/one-TW.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch TS --suite street_sun --out "$lab/one-TS.csv"
+python3 scripts/alexlab/phone_files.py "$lab/library/comparisons" --shadows --verify-only
+~~~
+
+For the [separate photographic examples](camera_shadows.json), omit `--verify-only` on first use to fetch public originals. The file records authors, licence links, hashes and source pages. Search results include a mix of subjects, cameras and lighting. Some do not contain a measurable shadow or come from artificial lighting. Only use visually checked portions for the direct-sun comparison. Keep original files and EXIF local. None are prompts or input to the image model.
+
 #### Compare a generated face with its same-seed control
 
 [Camera change](camera_change.py) covers only those two synthetic bakery requests. Run `face_view.py` with `--out "$lab/view-BATCH.csv"` for each input batch. Inspect each frame before recording `labels-BATCH.csv` in the [manual portrait check](portrait_order.py) format. Use `control` for OP text, OQ plain, OI patch and OI bare. OT instead needs only the independent control check below. Never substitute someone else's photo.

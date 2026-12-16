@@ -18,6 +18,7 @@ from recipes import camera_words
 from region_trial import OPTIONS
 from scene_detail import GROUPS
 from scene_pairs import SEEDS
+from street_trial import BATCHES as STREET, SETTINGS, SEEDS as STREET_SEEDS, variants as street_variants
 from stress_trial import CASES, CONTROLS, SEED as STRESS_SEED, WINDOWS, REPEAT_SCENES, REPEAT_SEEDS
 from runner import sha
 
@@ -33,7 +34,7 @@ SHUTTER={b:tuple(shot+"_"+key for shot in SHOTS for key,_ in PERSPECTIVE[suite])
                          ("OY","fraction"),("OJ","bracket"))}
 SHUTTER.update({b:tuple(shot+"_"+key for shot in SHOTS for key in CHANNELS[suite])
                 for b,suite in (("OC","paths"),("OI","paths_other"))})
-POST=(*STRESS,*STYLE,"OS","MA",*SHUTTER)
+POST=(*STRESS,*STYLE,"OS","MA",*SHUTTER,*STREET)
 BATCHES=("LT","LD","LN","VX","VY","RI","RX","RY","RZ",*PARTS,*DETAIL,*POST)
 LABELS=("single","duplicate","overlay","grid","absent","uncertain","control")
 EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
@@ -47,10 +48,13 @@ EXPECTED["RY"]=set(BRIDGE["auto"])
 EXPECTED.update({batch:set(SCHEDULE[group]) for batch,group in PARTS.items()})
 EXPECTED.update({**STRESS,**DETAIL,**STYLE,**SHUTTER})
 EXPECTED["MA"]=MOMENT_STYLES
+EXPECTED.update({batch:street_variants(trial) for batch,trial in STREET.items()})
 SCENES=("stairs","plaza","beach")
 
 
 def scenes(batch):
+    if batch in STREET:
+        return SETTINGS[STREET[batch]]
     if batch=="MA":
         return tuple(MOMENTS)
     if batch=="XD":
@@ -71,6 +75,8 @@ def cases(batch):
         return {f"{s}-{seed}-{v}" for s in scenes(batch) for seed,v in plan("pairs")}
     if batch=="MA":
         return {f"{s}-{seed}-{v}" for s in MOMENTS for seed in SEEDS for v in MOMENT_STYLES}
+    if batch in STREET:
+        return {f"{s}-{seed}-{v}" for s in scenes(batch) for seed in STREET_SEEDS for v in EXPECTED[batch]}
     if batch in SHUTTER:
         return {f"bakery-{seed}-{v}" for seed in SEEDS for v in SHUTTER[batch]}
     if batch=="OS":

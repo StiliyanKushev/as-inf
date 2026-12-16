@@ -4324,5 +4324,41 @@
     "level": "Peer-reviewed method",
     "finding": "DC2 uses complementary captures from two cameras. Its reported failure cases include a region out of focus in an auxiliary view. A single generated frame has no complementary optical information.",
     "test": "Keep sharpening and deblurring out of this comparison. With no other view, limit added spread when detail is already faint."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5514174/",
+    "level": "Human image study",
+    "finding": "People judged altered everyday scenes including impossible shadows. Detecting an implausible change was easier than pinpointing it. The manipulations and task differ from generative portrait comparisons.",
+    "test": "Record an initial impression before asking for a specific shadow edge to avoid cueing the viewer."
+  },
+  {
+    "url": "https://link.springer.com/article/10.3758/s13414-019-01773-w",
+    "level": "Human perception experiment",
+    "finding": "In seven experiments viewers more readily identified larger inconsistencies in shadows and reflections, with poor detection overall. The authors discuss how little of the scene an observer may encode.",
+    "test": "Use unprompted whole frames first. Localized critiques serve as diagnosis, with no claim about how many people will notice the issue."
+  },
+  {
+    "url": "https://www.dxomark.com/we-found-out-what-chinese-consumers-really-think-of-hdr-smartphone-portraits/",
+    "level": "Manufacturer comparison and preference study",
+    "finding": "DXOMARK in Shanghai used seven flagship phones, 80 participants and ten photographers. Dim faces were a reason for rejection, and bright treatment could look oily. The study targeted HDR rendering preferences.",
+    "test": "Track exposure and bright reflections separately, and do not transfer these preference percentages to SDR Alex renders."
+  },
+  {
+    "url": "https://www.contentauthenticity.org/blog/photo-forensics-from-lighting-shadows-and-reflections",
+    "level": "Forensic worked example",
+    "finding": "A point on an object and its corresponding cast shadow point should align with the projected source of a single direct light. The linked photograph demonstrates why eyeballing two angles is unreliable.",
+    "test": "Assess shoe contact, the direction of a post and its shadow and the neighbouring ground separately. Do not demand identical slopes in perspective."
+  },
+  {
+    "url": "https://note.com/right_walrus4055/n/n4636bdc77edb",
+    "level": "Community prompt note",
+    "finding": "An overcast portrait recipe recommends faint shading under the chin, alongside the nose and in folds of clothing. It gives no matched comparison with sunny exposures.",
+    "test": "Add overcast tests with visible contacts. Distinguish the weather from the colour grade."
+  },
+  {
+    "url": "https://www.mcs.anl.gov/~xhuang/publications/2011_Huang_ShadowDetection_ICCV.pdf",
+    "level": "Outdoor optical model and measurements",
+    "finding": "Huang et al. relate the cast transition on flat ground to the blocker height, the sun’s apparent size and the angle of incidence. They measure a relative blue shift in part of the shade.",
+    "test": "Check whether the width changes along one shadow. Compare colours across the same material. A JPEG and unknown perspective cannot recover exact object height or ambient irradiance."
   }
 ]

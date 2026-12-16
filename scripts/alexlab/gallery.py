@@ -102,6 +102,9 @@ TITLES={
     "OQ":"First step · text control, full portrait and equal mixture",
     "OY":"First step · zero, quarter and three quarters portrait",
     "OJ":"First step · repeat at full strength and test one and three eighths",
+    "TV":"Shoulder views · tram platform and crossing",
+    "TW":"Low views · garage and record store",
+    "TS":"Daylight · ground shadows in direct sun",
     "BKN":"Focus behind the subject · selfies",
     "BKW":"Focus behind the subject · wider views",
     "BKD":"Hair and background texture · light falloff",
@@ -233,10 +236,15 @@ LABELS={"id_no_eye":"Omit eye colour","outfit_blue":"Name the eye colour",
         "trained":"Trained LoRA","id_smile":"Smile portrait","clean_stack":"General Edit only"}
 SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
         "boarding","laugh","door","fruit","shoulder","up","selfie","counter","aisle",
-        "diner","platform","steps"]
+        "diner","platform","steps","platformside","crossing","parking","recordstore",
+        "courtyard","marina","cafe"]
 
 
 def label(name,batch=None):
+    if batch in ("TV","TW"):
+        return {"zero":"First step 0%","quarter":"First step 25%","half":"First step 50%"}[name]
+    if batch=="TS":
+        return {"short":"Sun from the left","linked":"Also link shadow to shoes"}[name]
     if batch in ("BKD","BKF"):
         return {"same":"Depth only","hair":"Keep loose hair","texture":"Keep hair and some texture"}[name]
     if batch in ("BKN","BKW"):

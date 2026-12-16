@@ -12,6 +12,7 @@ from measure import stages
 from moments import SUITES as MOMENTS,jobs as moment_jobs
 from one_trial import plan,selfies,skin,PERSPECTIVE,perspectives,CHANNELS,channels
 from stress_trial import jobs as stress_jobs
+from street_trial import SETTINGS, jobs as street_jobs
 from prepare_depth import verify
 from runner import check_name,stage_graph
 
@@ -27,6 +28,8 @@ def audit(lab,root,batch,suite,compare=None):
     batch=check_name(batch)
     if suite.removeprefix("moment_") in MOMENTS:
         rows=list(moment_jobs(root,suite.removeprefix("moment_")))
+    elif suite.removeprefix("street_") in SETTINGS:
+        rows=list(street_jobs(root,suite.removeprefix("street_")))
     elif suite in ("stress_blank","stress_action","stress_window","stress_repeat"):
         rows=list(stress_jobs(root,suite.removeprefix("stress_")))
     elif suite in PERSPECTIVE:
@@ -102,6 +105,7 @@ def main():
     parser.add_argument("--suite",choices=["replay","selfie","control","stress_blank",
                                          "stress_action","stress_window","stress_repeat",
                                          "skin","skin_beta",*PERSPECTIVE,*CHANNELS,
+                                         *("street_"+s for s in SETTINGS),
                                          *("moment_"+s for s in MOMENTS)],default="replay")
     parser.add_argument("--compare")
     parser.add_argument("--out",type=Path,required=True)

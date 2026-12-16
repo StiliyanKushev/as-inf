@@ -12,15 +12,16 @@ import time
 from urllib.parse import urlparse
 
 
-def records(check_iso=False,*,people=False):
-    if people and check_iso:
+def records(check_iso=False,*,people=False,shadows=False):
+    if sum((check_iso,people,shadows))>1:
         raise ValueError("Choose one camera control group")
-    name="camera_people.json" if people else "check_iso.json" if check_iso else "camera_controls.json"
+    name=("camera_shadows.json" if shadows else "camera_people.json" if people
+          else "check_iso.json" if check_iso else "camera_controls.json")
     return json.loads(Path(__file__).with_name(name).read_text())
 
 
 def target(root, item):
-    if not re.fullmatch(r"(beach|plaza|stairs|low|high|snapshot)-\d\d",item["id"]):
+    if not re.fullmatch(r"(beach|plaza|stairs|low|high|snapshot|shade)-\d\d",item["id"]):
         raise ValueError("Invalid local label")
     url=urlparse(item["url"])
     ext=Path(url.path).suffix.lower()
@@ -74,10 +75,11 @@ if __name__=="__main__":
     group=p.add_mutually_exclusive_group()
     group.add_argument("--check-iso",action="store_true",help="Use the second group from different creators")
     group.add_argument("--people",action="store_true",help="Use the separate portrait comparison group")
+    group.add_argument("--shadows",action="store_true",help="Use the separate daylight and shade comparison group")
     args=p.parse_args()
     args.folder.mkdir(exist_ok=True,parents=True)
     failed=[]
-    for item in records(args.check_iso,people=args.people):
+    for item in records(args.check_iso,people=args.people,shadows=args.shadows):
         try:
             path=(verified(target(args.folder,item),item) if args.verify_only else fetch(args.folder,item))
             print("Verified",path.name,flush=True)
