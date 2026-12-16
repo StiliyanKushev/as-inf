@@ -94,17 +94,19 @@ def catalogue():
                 photo("Target area","LM",scene,SEEDS[1],"small")])
             for scene,name in (("beach","Red dress"),("stairs","Blue dress"),("plaza","Remove glasses"))])
     yield chapter("expression","Expression","A laugh can turn into a small smile",
-        "These inputs are earlier synthetic frames. In the right column, a sentence describing "
-        "the visible action is supplied only during the last five steps. Compare eyes, jaw and shoulders.",
-        "In the kitchen the blank version already showed teeth. The later cue brought back the open jaw, "
-        "squeezed eyes and tilt. It also changed the sleeve and fridge. The same timing failed to recreate "
-        "the camera below her chin. This row uses a single output seed.",
-        [(name,[source,photo("Blank","XB",scene,900127,"both3"),
-                photo("Late instruction","XB",scene,900127,"late")])
+        "Each row starts with a synthetic picture. Compare blank text with a sentence describing the "
+        "action, either during the last five steps or throughout. Look at eyes, jaw and shoulders.",
+        "The later cue narrowed her eyes in all three kitchen shots. Her mouth opened more in two. "
+        "The shoulder turn only came close to the source when guided from the start. In all three rows "
+        "that also lowered the likeness score, which is sensitive to head angle. Neither instruction "
+        "recovered the camera view from below.",
+        [(name+" · "+str(i+1),[source,photo("Blank",batch,scene,seed,"both3"),
+                photo("At end",batch,scene,seed,"late"),photo("Throughout",batch,scene,seed,"joint")])
          for name,scene,source in (
             ("Laugh","laugh",photo("Input","L","kitchen",27012026,"plain")),
             ("Shoulder","shoulder",photo("Input","SF","bakery",31102025,"selfie_twist")),
-            ("Below","up",photo("Input","SF","bakery",27012026,"selfie_ceiling")))])
+            ("Below","up",photo("Input","SF","bakery",27012026,"selfie_ceiling")))
+         for i,(batch,seed) in enumerate((("XB",900127),("XD",900253),("XD",900437)))])
     yield chapter("decoder","Fine texture","What changed in the final decode?",
         "The same generated latent runs through three decoders. Look at the staircase first. "
         "The HD version buries dark fabric and tread detail. Use the full files to examine texture.",

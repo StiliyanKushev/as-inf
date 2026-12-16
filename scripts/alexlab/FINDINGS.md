@@ -280,6 +280,20 @@ The shoulder turn approached the original horizontal angle only when described f
 
 Two frames stood out to the human reviewer of this sheet. The first was the **input** low-angle selfie (SF, Krea Turbo without a persona reference, FP8 Qwen encoder, seed 27012026). The second was **Alex with a late instruction** in the shoulder selfie (XB, BF16 Qwen encoder, seed 900127). The latter had the less exact horizontal turn of the two instructed variants. The comments were about photographic appearance. How closely an image resembles Alex, its believability as a phone photo and how well it repeats a gesture need separate judgments.
 
+#### Which changes held up on two new seeds?
+
+XD repeats the three rows above with seeds 900253 and 900437. Each condition keeps the same original synthetic scene. **The eyelids respond late, the shoulder responds early and neither instruction fixes the low angle.** All 18 new generation graphs and 36 PNG files passed the replay checks. Inspect the complete rows in `XD-900127.jpg` (the original XB run), `XD-900253.jpg` and `XD-900437.jpg`, plus `Alex-laugh.jpg` and `Alex-shoulder.jpg` for face crops.
+
+| Three-seed median | Input | Blank | Last five steps | Throughout |
+|---|---:|---:|---:|---:|
+| Kitchen eyelid closure | .39 | .13 | .43 | .44 |
+| Kitchen jaw opening | .07 | .02 | .07 | .05 |
+| Kitchen head tilt | −7° | +2° | −2° | −4° |
+| Shoulder selfie horizontal turn | 46° | 31° | 31° | 46° |
+| Low selfie head tilt | −13° | +2° | +1° | +4° |
+
+Both timings increased the eyelid closure signal in all three pairs. In the middle row the mouth barely changed. Giving the instruction throughout brought the shoulder turn within three degrees of the input in all three frames. The similarity score to the six other Alex portraits then dropped in every pair, with a median change from .346 to .257. The best setting for copying the turn could make the likeness less recognisable, and the measurement itself is sensitive to pose. The source self-portraits lack sufficient body landmarks for either tracker. Keep them out of body-error statistics. This tests repeatability across different noise with the same three pictures. It gives no success rate on new scenes.
+
 ### How long should the portrait stay active?
 
 For XC the request stayed empty. Instead of the usual portrait over the **last five** steps, two versions supplied it only in steps 4–5 or 7–8. The scene image and depth guide filled the other steps. [IdGlow](https://arxiv.org/abs/2603.00607) motivated a timing check, with an important qualification. Their intervention changes training. This one changes which image the model sees during generation.

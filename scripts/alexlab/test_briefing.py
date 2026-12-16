@@ -25,10 +25,14 @@ class FieldNotes(unittest.TestCase):
         self.assertEqual([x["key"] for x in chapters],
                          ["take", "camera", "moment", "focus", "hair",
                           "depth", "edits", "expression", "decoder", "shadow"])
-        self.assertEqual([len(x["groups"]) for x in chapters], [3, 6, 6, 12, 6, 3, 3, 3, 9, 1])
+        self.assertEqual([len(x["groups"]) for x in chapters], [3, 6, 6, 12, 6, 3, 3, 9, 9, 1])
         self.assertEqual([r["stage"] for r in chapters[0]["groups"][1]["items"]],
                          ["source", "scene", "scene"])
         named={p["key"]:p for p in chapters}
+        for i,group in enumerate(named["expression"]["groups"]):
+            self.assertEqual(len(group["items"]),4)
+            self.assertEqual({i["seed"] for i in group["items"][1:]},
+                             {("900127","900253","900437")[i%3]})
         for group in named["decoder"]["groups"]:
             self.assertEqual([r["sha"] for r in group["items"]],
                              ["scene_digest", "hd_digest", "fix_digest"])
