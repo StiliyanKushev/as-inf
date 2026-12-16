@@ -131,6 +131,21 @@ Remove `--dry-run` to submit **one** batch to the local foreground server. After
 
 In OE and OH the 2 × 2 comparison varies only the information in the two scene pictures. The early path sees up to 1145 or 256 pixels on the long side. Later, the other encoder already limits area to 384² at input. A second 256-pixel cap reduces this further. Depth, portrait, timing and seed stay fixed. A 128-pixel control tests more reduction in OE. The final diagnostic that drops the late scene picture also changes the wording to avoid a dangling picture number. OH holds the request empty and includes two more explicit hair instructions. OW tests instructions for the foreground garment or visible eyes. None of these experiments changes the saved defaults.
 
+### Compare partial predictions before decoding
+
+These are controlled tests using the browser exports above. The three region layouts in [region_trial.py](region_trial.py) refer to those crops only. They are coarse unions of boxes on a 136 × 170 latent grid. Use the same input crops, seed and 1088 × 1360 output dimensions. ComfyUI's [LatentCompositeMasked](https://github.com/Comfy-Org/ComfyUI/blob/v0.43.0/comfy_extras/nodes_mask.py) combines two branches once, before the final five steps. Both branches share the seed, Euler schedule, size and depth calculation. The grid stays put. There is one final decode and no reference pixels are pasted over it.
+
+~~~sh
+python3 scripts/alexlab/region_trial.py "${one[@]}" --batch LM --suite change --dry-run
+python3 scripts/alexlab/region_trial.py "${one[@]}" --batch LPK --suite keep --dry-run
+python3 scripts/alexlab/region_trial.py "${one[@]}" --batch LH --suite face --dry-run
+~~~
+
+* **LM and LPK** combine a blank request with a complete photo and an edit request with a smaller photo for the first three steps. The region chooses the latter. In LM the final five steps get the edit instruction. In LPK they get the original preservation instruction. Check LM all against OE early, LPK zero against OH full, and the same settings across LM and LPK. Delay shares the first step before branching.
+* **LH** holds the first two steps fixed and varies only where Alex enters at the third. Compare zero to RZ both3 and all to RZ both2, allowing for the extra sampler boundary. Reverse applies the earlier Alex step to the surroundings. The half control averages the branches everywhere. Small and room select a positional head window with zero or five percentage points of margin.
+
+The [PersonaHOI paper](https://openaccess.thecvf.com/content/CVPR2025/papers/Hu_PersonaHOI_Effortlessly_Improving_Face_Personalization_in_Human-Object_Interaction_Generation_CVPR_2025_paper.pdf) motivates separating identity and action during generation. [DiffEdit](https://arxiv.org/abs/2210.11427) uses differences between two conditioned predictions to find a region. Our masks are fixed before the test. This is a separate experiment on Krea. Inspect the mask boundary, clothing length, other people and original lighting before calling an edit local.
+
 ## Open New Take
 
 The [separate research graph](new-take.json) has a 4∶5 photo crop, a request box, two seeds, a first-take preview, two optional finishing steps and an image comparison. It is an experiment on ComfyUI 0.43.0. It has no dependency on Ollama. The earlier saved workflow is unchanged.

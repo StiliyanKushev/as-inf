@@ -3538,5 +3538,83 @@
     "level": "Research paper, trained colourisation model",
     "finding": "Their Table 4 has only a small CLIP gain from the mask on top of instance guidance, while omitting instance guidance hurts more. FID favours one ablation. The task is colouring grayscale images.",
     "test": "Test targeting the specific foreground object separately from confining a change in space. Check background instances manually. A CLIP gain alone cannot establish that the right garment changed."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1vqcf1l/found_a_neat_workaround_using_krea_2_to_recreate/",
+    "level": "Practitioner workflow and dissenting replies",
+    "finding": "The poster used Krea image to image with automatic scene words to reproduce composition. Commenters objected to excessive similarity. The author suggested 0.6 or higher denoise in place of 0.5.",
+    "test": "Use both starting levels in a direct img2img control. Check for retained background people, exact high-contrast elements, and screenshot glyphs. No inference about rights or acceptable similarity."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1uv699p/what_is_your_solution_for_taking_plasticfake_skin/",
+    "level": "Discussion with conflicting judgements",
+    "finding": "A Krea and Ideogram discussion proposed a matched VAE and lower-noise pass with a realism adapter for texture. Several commenters thought the resulting texture already looked artificial. No labelled controlled comparison was provided.",
+    "test": "Inspect at post size and at native pixels. Separate skin sharpness from colour continuity, shadows, expression and compatibility with other people."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qzncrz/zimage_base_simple_workflow_for_high_quality/",
+    "level": "Community Z-Image Base recipe",
+    "finding": "The author uses base with shift one and CFG four. Their res_2s first stage runs beta for 22 steps and the final pass uses normal for three at .15 denoise. Their stated aim is sharpness. They mention resolution can change framing.",
+    "test": "If testing this base model, keep the first stage output alongside the refined one. Base and Turbo need separate controls."
+  },
+  {
+    "url": "https://deepseek.csdn.net/6a87babc10ee7a33f29d5dd2.html",
+    "level": "Single-prompt comparative report in Chinese",
+    "finding": "The writer tested a constrained facial expression. They judged Krea 2 Turbo too neutral, Z-Image Turbo closer, and Qwen-Image-2512 exaggerated. The post does not isolate a sampler or a seed effect.",
+    "test": "Use visible cues such as the upper teeth, parted lips and open jaw for a matched expression check. A single cinematic prompt cannot settle the ordering for snapshots."
+  },
+  {
+    "url": "https://www.microsoft.com/en-us/research/publication/how-good-are-humans-at-detecting-ai-generated-images-learnings-from-an-experiment/",
+    "level": "Primary research summary",
+    "finding": "In the online Real or Not Quiz, participants averaged 62% across about 287,000 ratings, with human portraits easier than urban and natural views.",
+    "test": "Review people at similar apparent size and compare the entire picture too. A mixed scene score cannot tell us whether Alex looks convincing."
+  },
+  {
+    "url": "https://www.mdpi.com/2076-3417/16/21/10788",
+    "level": "Cross-sectional perception study",
+    "finding": "The authors describe corresponding tests of portraits, logos and nature photos with Midjourney imagery in two years. They still find separation on portrait ratings in the later test. The task is a seven-level response on a small image set.",
+    "test": "Use the same crop and identify the visual reason for a preference. Do not equate ratings on these images with an accuracy estimate for another model."
+  },
+  {
+    "url": "https://journals.sagepub.com/doi/10.1177/10711813251363209",
+    "level": "Perception, paired nonportrait study",
+    "finding": "The paired car and building study reports large differences in judgement with the ordinary and futuristic categories exchanged. An unusual real example could look artificial to observers.",
+    "test": "Present two plausible variants of the same situation with settings hidden. An exotic setting can confound an effect of lighting or texture."
+  },
+  {
+    "url": "https://comfylab.dev/blog/guides-pro/conditioning-comfyui-prompt-reference-mask-krea2/",
+    "level": "Independent ComfyUI experiment with a negative control",
+    "finding": "The author reports a zero pixel difference after adding an unrelated ReferenceLatent to regular Krea 2 Turbo and a window edit with the standard VAEEncodeForInpaint, a growth value of six and .85 denoise. The examples share the 8-step Euler simple path.",
+    "test": "Our six ordinary on/off pairs also matched. Do not extrapolate to patched Krea2Edit. Test the mask alternative on generated clothing, preserving a blank baseline for off-target edits."
+  },
+  {
+    "url": "https://huggingface.co/Cierpliwy/krea2-inpaint-edit/blob/main/README.md",
+    "level": "Krea-specific adapter creator",
+    "finding": "The author compares masked prompts on blacked-out regions against Anypaint. The RAW adapter uses the Ostris nodes with KV caching enabled. The recommended v2 was trained at 512, and the guide flags a threshold above one megapixel.",
+    "test": "Treat the trained RAW recipe separately from native denoising or latent blending. Inspect high-res behaviour, context and uninterrupted areas."
+  },
+  {
+    "url": "https://arxiv.org/abs/2210.11427",
+    "level": "Primary method",
+    "finding": "DiffEdit estimates a change region from the difference between denoising predictions for two descriptions and also encodes the input photo. The published technique uses diffusion models with different conditioning.",
+    "test": "Compare two paths sharing a noise draw. A hand-drawn positional mask and a fixed blank render avoid guessing the region from the response. This is a separate intervention."
+  },
+  {
+    "url": "https://huggingface.co/datasets/CTU-OU/PairCams",
+    "level": "Paired camera benchmark",
+    "finding": "The card describes 730 pairs of the same subject across smartphones and older digital cameras. This separates devices and subject matter better than a gallery from unrelated scenes.",
+    "test": "A photograph-looking texture can still suggest the wrong camera. Compare the same framing at native and posting resolution and retain the actual source."
+  },
+  {
+    "url": "https://hello-jinwoo.github.io/pps/",
+    "level": "Photo preference research",
+    "finding": "The PPSD authors report pair decisions from 767 people including pairs with different device processing and photographic adjustments. The project includes user-dependent colour preferences.",
+    "test": "Record individual judgments with display size and source. No claim follows that the whole audience shares one photographer's colour preference."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4141658/",
+    "level": "Physical light measurements and perception",
+    "finding": "Measurements with an omnidirectional light probe vary between urban sun, urban shade and indoor settings. The authors distinguish observed task difficulty from assumed lighting distributions.",
+    "test": "Compare the actual light of each source, including cast shadows and the shaded side of the subject. Avoid assigning the same portrait contrast to every scene. Their diffuseness measure is not a two-pixel boundary width."
   }
 ]

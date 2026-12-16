@@ -180,6 +180,29 @@ The short requests still failed. The fixed-seed sheet `OU-replay.jpg` shows inpu
 
 The different outcomes in [another multi-model editing test](https://note.com/mattariyukkuri/n/na16b13810840) make the case for checking multiple samples per instruction. [LOCI](https://arxiv.org/abs/2610.31950) separates target response from unrelated changes. [Reference K/V guidance](https://arxiv.org/abs/2612.19179) measures background preservation alongside edit fidelity. Those studies use other models. For this project a different background is intentional when making a new take. A further request to change one thing should be evaluated against that **new** image as well as against the original.
 
+#### Can One Take be rebuilt?
+
+I repeated the blank-request cases on an isolated checkout with only [the One Take installer](setup_one.py)'s six node packages, eight model and configuration files, the portrait and fresh output and user folders. The three private test photographs were copied to the input folder separately. I reused the local Python environment, the checked archives and reflinked model files on this machine. All eight remote asset endpoints returned the expected initial bytes. This tests the install layout and hash verification, including offline verification. A clean operating system, a complete network download and RunPod were outside this test.
+
+A fresh browser imported the saved workflow, verified its exported API graph and queued the **actual** graph including both file outputs and the viewer. Beach, plaza, stairs and the no-photo bakery at seed 13042024 all completed. All eight saved files matched the corresponding OU render pixel for pixel. All four A previews matched their post file. With no photo the other preview repeated it. With a photo the B preview was the reference resized to the same 1080 × 1350 frame. The first-launch Templates window covered the first check on the beach. Dismissing it exposed the generated image first and the moving split in the plaza and stairs tests. The GPU process still used the lab's protective temperature pauses and its 24 GiB RAM limit. There were no server swap or OOM events.
+
+#### Which part of the render resists the change?
+
+OE kept the depth input and Alex portrait fixed. Only the scene image seen by the vision encoder changed. Here “opening” means three steps and “later” means the other five. The higher-detail opening has a 1145 px long-edge cap. The later encoder has its own area ceiling of 384², even if supplied the entire photo. The smaller input in these four conditions has a 256 px long edge. All three full controls reproduced the earlier OU edit exactly.
+
+| Smaller scene input | Beach dress | Stairs dress | Plaza glasses |
+|---|---|---|---|
+| Neither phase | Green | Blue top, black skirt | Stayed |
+| Later only | Green | Blue top, black skirt | Stayed |
+| Opening only | Red, extends below frame | Blue down to hem | Stayed |
+| Both | Red, extends below frame | Blue down to hem | Stayed |
+
+Two additional conditions kept the glasses too. With both caps at 128 px, the beach bar was largely lost and the restaurant became a different carpeted staircase with a second woman in blue. Dropping the second scene image after the opening also changed the wording, so that comparison is descriptive only.
+
+At the 256 px opening, the beach upper and lower garment patches both exceeded 98% red-dominant pixels. On the stairs the clothes parser included tights under the skirt in its lower sample. Both pose trackers instead found a blue margin of at least 77 levels in the four fixed garment samples in the opening-only case. The lower two samples were at zero for the full input. Both pose tracks were unavailable in three of the six beach outputs. Their missing scores stay missing.
+
+OH adds the important blank-request controls at the same seed. The long hem already appeared at the smaller opening size before asking for red. An orange dress on a bystander becomes red in the requested scene. On the stairs, asking for blue also replaces a bright decorative wall with a dark red one. This request changes the entire instruction from preservation to editing, so these are net effects of using the request field. [ColorCtrl](https://arxiv.org/abs/2508.09131) includes similar target selection failures on other models. The practical check is to compare changed and unchanged renders at the **same settings**, then inspect the person, the crowd, the clothing boundaries and the lighting separately. One seed cannot establish how often any outcome occurs.
+
 ### What was in the Alex training data?
 
 The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.
