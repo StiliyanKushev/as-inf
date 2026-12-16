@@ -16,6 +16,45 @@ HERE=Path(__file__).parent
 
 
 class OneTake(unittest.TestCase):
+    def test_portrait_path_interventions(self):
+        from one_trial import portrait_paths, CHANNELS, SHOTS
+        from runner import prune
+        from portrait_order import cases
+        from gallery import label
+        original=one_take.graph(request="An over-the-shoulder view.")
+        initial=json.dumps(original,sort_keys=True)
+        for batch,suite in (("OC","paths"),("OI","paths_other")):
+            self.assertEqual(len(cases(batch)),18)
+            self.assertEqual(len({label(shot+"_"+v,batch)
+                                  for shot in SHOTS for v in CHANNELS[suite]}),6)
+            for name in CHANNELS[suite]:
+                job=portrait_paths(original,name)
+                self.assertEqual(job["2"],original["2"])
+                self.assertEqual(job["56"],original["56"])
+                if name=="bare":
+                    self.assertFalse(job["4"]["inputs"]["value"])
+                    self.assertNotIn("25",prune(job,["53"]))
+                    continue
+                graph=prune(job,["56"])
+                vl=name in ("standard","direct","vision")
+                vae=name in ("standard","direct","latent")
+                self.assertEqual("25" in graph,vl or vae)
+                self.assertTrue(graph["43"]["inputs"]["kv_cache"])
+                self.assertEqual(graph["54"]["inputs"]["prompt"],["2",int(name=="standard")])
+                for n,i in (("54","55"),("35","24")):
+                    self.assertEqual("image1" in graph[n]["inputs"],vl)
+                    self.assertEqual("vae" in graph[n]["inputs"],vl and vae)
+                    c=graph[i]["inputs"]["conditioning"]
+                    if name=="latent":
+                        self.assertEqual(graph[c[0]]["class_type"],"ReferenceLatent")
+                        self.assertEqual(graph[c[0]]["inputs"],dict(conditioning=[n,0],latent=["44",0]))
+                        self.assertEqual(graph["44"]["inputs"]["pixels"],["28",0])
+                    else:
+                        self.assertEqual(c,[n,0])
+        self.assertEqual(initial,json.dumps(original,sort_keys=True))
+        self.assertRaises(ValueError,portrait_paths,one_take.graph(image="ref.png"),"latent")
+        self.assertRaises(ValueError,portrait_paths,original,"unexpected")
+
     def test_selfie_portrait_switch(self):
         from one_trial import portrait_after, PERSPECTIVE, SHOTS
         from runner import prune

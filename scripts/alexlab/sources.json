@@ -4006,5 +4006,47 @@
     "level": "Perspective benchmark",
     "finding": "FlipSet distinguishes a visible scene from the view after rotating 180 degrees to another person's position. Models show bias toward the presented viewpoint.",
     "test": "Test a mirrored frame and screen left/right separately. Direction of a nose, subject-relative left and gaze are distinct labels."
+  },
+  {
+    "url": "https://arxiv.org/abs/2505.15313",
+    "level": "Different generator · controlled trial",
+    "finding": "FaceCrafter Table 1 evaluates 2,000 face pairs. The emotion module raises emotion accuracy from 52.4 to 61.2% while pose error and identity similarity both worsen slightly. Its separate user test has 21 participants.",
+    "test": "Keep Alex resemblance, emotion and head direction as independent answers. A single similarity score could reward the loss of a laugh."
+  },
+  {
+    "url": "https://huggingface.co/yijunwang2/krea2-reid/blob/main/pipeline.py",
+    "level": "Released inference code",
+    "finding": "The encode_reference_in_prompt option controls Qwen vision separately from the VAE reference sequence. With reference images present, the code still packs the VAE tokens when the prompt contains only words.",
+    "test": "Test Qwen without the portrait while holding the same VAE input and adapter, without adding a sampler split."
+  },
+  {
+    "url": "https://huggingface.co/yijunwang2/krea2-reid/discussions/1",
+    "level": "Author clarification",
+    "finding": "The author reports testing INT8 ConvRot Turbo with the 384 square portrait, adapter weight 1, isolated reference attention, eight Euler steps on simple and CFG 1.",
+    "test": "Keep reference caching within the edit model on. Distinguish the FP8 backend adaptation and the experiment with no image tokens from the author recipe."
+  },
+  {
+    "url": "https://github.com/ostris/ComfyUI-Krea2-Ostris-Edit/blob/main/nodes.py",
+    "level": "ComfyUI implementation",
+    "finding": "The text node sends a capped image with Picture markers to Qwen. When supplied with a VAE, it appends a separately encoded latent. Without reference latents the patched model calls its original forward path.",
+    "test": "The vision-only case also loses the cached attention branch. With one 384 square portrait, direct VAEEncode should produce an equivalent input for the latent-only ablation."
+  },
+  {
+    "url": "https://github.com/phareworks/ComfyUI-Photoshoot/blob/main/CHANGELOG.md",
+    "level": "Workflow author's version history",
+    "finding": "The source records testing over-the-shoulder framing as a distinct selfie recipe. The prompt changes and pose axes depend on the version.",
+    "test": "Retain the six actual camera prompts and show back visibility as well as head angle across all three seeds."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ygjkau/use_panorama_character_sheet_pose_instead_of_loras/",
+    "level": "Community example · different editor",
+    "finding": "A user projects a generated panoramic room into new views, then adds a character and pose. They report the compound request lost pose control in one example.",
+    "test": "Test a short pose instruction after the layout has formed. Panoramas could help a future series in one place but the demonstrated editor is different."
+  },
+  {
+    "url": "https://note.com/fuyumi_ai_lab/n/n4c0158e43fbf",
+    "level": "Independent illustration experiment",
+    "finding": "A single reviewer records camera criteria ahead of time. A low view held for one of three local SD examples. Four successful overhead PixAI examples all acquired an unrequested blue scarf.",
+    "test": "List expected geometry and accidental additions separately. The model, illustration style and tiny sample preclude a Krea estimate."
   }
 ]

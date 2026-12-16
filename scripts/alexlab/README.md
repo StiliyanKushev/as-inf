@@ -221,6 +221,28 @@ python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OP
 
 Use the original six prompts for both OS and OT, and remove the three preview flags to execute the new batches after verification. OX compares all eight portrait steps against starting after two or four text steps. OP compares a text-only control against starting after one or three. Each control includes the step-two split with one noise draw. Compare the same split at the same seed first. Inspect the neck and shoulders, a visible second phone, the crop, ceiling location, upper body twist and background writing. A projected nose point measures apparent geometry. It cannot certify the capture position. See a [Krea user's low-angle tests](https://note.com/veluna/n/nfe0d08c5d929) and [reports of identity and angle conflicts](https://www.reddit.com/r/StableDiffusion/comments/1tdi287/which_model_is_best_for_image_editing_maintaining/).
 
+#### Which portrait input pulls the camera around?
+
+The [ReID inference code](https://huggingface.co/yijunwang2/krea2-reid/blob/main/pipeline.py) has a switch named `encode_reference_in_prompt`. The two relevant inputs in [the ComfyUI implementation](https://github.com/ostris/ComfyUI-Krea2-Ostris-Edit/blob/7756566160c4a1b24bb1bd9f0ff3ced1a83d7547/nodes.py) are the portrait in the vision prompt and the VAE reference latent. Test the same two angles over three seeds, eight steps with no sampler split. None of the runs uses an inspiration image. The sole photograph is the fictional Alex portrait, except where omitted.
+
+~~~sh
+python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OC --suite paths --dry-run
+python3 scripts/alexlab/one_trial.py "${one[@]}" --batch OI --suite paths_other --dry-run
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OC --suite paths --compare OS --out "$lab/one-OC.csv"
+python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch OI --suite paths_other --compare OT --out "$lab/one-OI.csv"
+~~~
+
+| Route | Request prefix | Portrait in vision prompt | Portrait in VAE | ReID |
+|---|---|---|---|---|
+| OC standard, expected OS | Yes | Yes | Yes | Yes |
+| OC direct | No | Yes | Yes | Yes |
+| OC latent | No | No | Yes | Yes |
+| OI vision | No | Yes | No | Yes |
+| OI patch | No | No | No | Yes |
+| OI bare, expected OT | No | No | No | No |
+
+Use the direct version against standard for the prefix. Compare direct with latent for the contribution of the vision input including its Picture marker. Adding the VAE portrait also activates the cached reference attention path. Without it, the edit patch calls the model's original forward function. The last two controls have no Alex image and are excluded from likeness measurements. The two middle OI conditions are diagnostic. Only the standard route follows the [author's two-input convention](https://huggingface.co/yijunwang2/krea2-reid/discussions/1) with the identity instruction used in One Take. The author's ComfyUI backbone is INT8 ConvRot. The experiments here use FP8-scaled Turbo throughout.
+
 ### Expression generalization
 
 The [source-free set](moments.py) uses three new everyday settings, each with a short action description and a version spelling out visible features. All six repeat seeds 27012026, 13042024 and 31102025. All are fictional adults. The camera, clothing and light words stay fixed within a pair. This is separate from the 180-question audit. In the diner look for the open jaw, teeth, cheek lift and squeezed eyelids. On the platform look for a small round opening while speaking. On the steps check the smile and sunglasses together. In all three review mouth shape, eye asymmetry, duplicated teeth and any distant people. Label the actual rendered state before evaluating a caption. A requested state is never a reference label.

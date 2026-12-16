@@ -12,7 +12,7 @@ from pathlib import Path
 from measure import Portrait, ROOT, cv, pixels, read, stages
 from adapter_parts import SCHEDULE, SCENES as TEXT_SCENES
 from bridge_trial import PARTS as BRIDGE, plan
-from one_trial import SKIN, SEED as DETAIL_SEED, SHOTS, PERSPECTIVE
+from one_trial import SKIN, SEED as DETAIL_SEED, SHOTS, PERSPECTIVE, CHANNELS
 from moments import SCENES as MOMENTS,STYLES as MOMENT_STYLES
 from recipes import camera_words
 from region_trial import OPTIONS
@@ -30,6 +30,8 @@ STYLE={"SK":tuple(k for k,_,_ in SKIN)}
 STYLE["SKB"]=STYLE["SK"]
 SHUTTER={b:tuple(shot+"_"+key for shot in SHOTS for key,_ in PERSPECTIVE[suite])
          for b,suite in (("OX","split"),("OP","timing"))}
+SHUTTER.update({b:tuple(shot+"_"+key for shot in SHOTS for key in CHANNELS[suite])
+                for b,suite in (("OC","paths"),("OI","paths_other"))})
 POST=(*STRESS,*STYLE,"OS","MA",*SHUTTER)
 BATCHES=("LT","LD","LN","VX","VY","RI","RX","RY","RZ",*PARTS,*DETAIL,*POST)
 LABELS=("single","duplicate","overlay","grid","absent","uncertain","control")
@@ -87,6 +89,8 @@ def labels(batch,source):
     for case,label in marks.items():
         control=case.split("-",2)[-1] in ("no_photo","photo","repeat","scene")
         if batch=="OP" and case.endswith("_text"):
+            control=True
+        if batch=="OI" and case.endswith(("_bare","_patch")):
             control=True
         if label not in LABELS or control!=(label=="control"):
             raise ValueError(f"Check appearance in {case}")

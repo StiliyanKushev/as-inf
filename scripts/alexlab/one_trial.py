@@ -94,6 +94,58 @@ PERSPECTIVE={
     "timing":(("text",2),("one",1),("three",3)),
 }
 SHOTS=("ceiling","twist")
+# Compare the two separately controllable portrait inputs with an unchanged
+# adapter and the user's exact words, plus the two ordinary control panel paths.
+CHANNELS={"paths":("standard","direct","latent"),"paths_other":("vision","patch","bare")}
+
+
+def portrait_paths(graph,route):
+    """Keep the one-sampler route constant, intervening only on its inputs.
+
+    The ReID release embeds the portrait in the prompt AND precomputes the
+    portrait keys/values. Their public pipeline supports omitting the former.
+    The vision-only and neither conditions are experimental ablations.
+    """
+    if route not in CHANNELS["paths"]+CHANNELS["paths_other"]:
+        raise ValueError("Check portrait path")
+    if (graph["1"]["inputs"]["image"]!=one_take.EMPTY or not graph["4"]["inputs"]["value"]
+        or graph["43"]["inputs"]!={"model":["42",0],"kv_cache":True}
+        or graph["54"]["inputs"]!={"prompt":["2",1],"image1":["28",0],
+                                   "clip":["11",0],"vae":["12",0]}):
+        raise ValueError("Use the checked ReID settings and no scene photo")
+    g=deepcopy(graph)
+    if route=="bare":
+        g["4"]["inputs"]["value"]=False
+    elif route!="standard":
+        # Both CLIPTextEncode and the Ostris node use the same Krea template.
+        g["54"]["inputs"]["prompt"]=["2",0]
+        if route in ("vision","patch","latent"):
+            for idx in ("35","54"):
+                del g[idx]["inputs"]["vae"]
+        if route in ("latent","patch"):
+            for idx in ("35","54"):
+                del g[idx]["inputs"]["image1"]
+        if route=="latent":
+            # Inject the very same single 384 px VAE representation after
+            # encoding the words alone. Do the same for the empty prompt.
+            for idx,src,target in (("111","54","55"),("112","35","24")):
+                g[idx]=dict(class_type="ReferenceLatent",
+                            inputs=dict(conditioning=[src,0],latent=["44",0]))
+                g[target]["inputs"]["conditioning"]=[idx,0]
+    return g
+
+
+def channels(root,lab,suite):
+    for _,g,outputs,base in selfies(root,lab,True):
+        shot=base["variant"].removeprefix("selfie_")
+        if shot not in SHOTS:
+            continue
+        for route in CHANNELS[suite]:
+            v=shot+"_"+route
+            args=dict(base,suite="perspective_"+suite,variant=v,route=route)
+            if route in ("patch","bare"):
+                args["portrait_sha256"]=None
+            yield f'bakery-{base["seed"]}-{v}',portrait_paths(g,route),outputs,args
 
 
 def portrait_after(graph,steps,route="delay"):
@@ -192,7 +244,7 @@ def main():
     parser.add_argument("--lab",type=Path,required=True)
     parser.add_argument("--base-url",default="http://127.0.0.1:18319")
     parser.add_argument("--batch",required=True)
-    parser.add_argument("--suite",choices=["replay","selfie","control","skin","skin_beta",*PERSPECTIVE],
+    parser.add_argument("--suite",choices=["replay","selfie","control","skin","skin_beta",*PERSPECTIVE,*CHANNELS],
                         default="replay")
     parser.add_argument("--cooldown",type=int,default=35)
     parser.add_argument("--dry-run",action="store_true")
@@ -203,6 +255,8 @@ def main():
     limit=12 if args.suite=="replay" else 18
     if args.suite in PERSPECTIVE:
         jobs=list(perspectives(args.root,lab,args.suite))
+    elif args.suite in CHANNELS:
+        jobs=list(channels(args.root,lab,args.suite))
     elif args.suite in ("skin","skin_beta"):
         jobs=list(skin(args.root,lab,args.suite))
     else:

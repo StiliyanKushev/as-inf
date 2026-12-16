@@ -9,6 +9,13 @@ import tempfile
 # and stage. Batches that aren't available produce no pairs. No image
 # metrics, outcome ratings or selections by seed enter the assignment.
 CONTRASTS = (
+    *((label+" · "+shot,"scene",a,shot+"_"+v,b,shot+"_"+other)
+      for shot in ("ceiling","twist") for label,a,v,b,other in (
+          ("Omit the identity instruction","OC","standard","OC","direct"),
+          ("Omit the portrait from the prompt","OC","direct","OC","latent"),
+          ("Omit the VAE representation","OC","direct","OI","vision"),
+          ("Adapter without portrait","OI","bare","OI","patch"),
+          ("Two ways to supply a portrait","OC","latent","OI","vision"))),
     *((label+" · expression wording","scene",b,"named",b,"visible")
       for label,b in (("Krea","MK"),("Z-Image","MZ"),("Krea with Alex","MA"))),
     ("Same expression and wording on Krea or Z", "scene", "MK", "visible", "MZ", "visible"),
