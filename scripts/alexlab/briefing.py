@@ -129,6 +129,18 @@ def catalogue():
             [photo(c,"VD",scene,seed,"text4" if scene=="stairs" else "text5",stage)
              for c,stage in (("Qwen","scene"),("HD","hd"),("Texture Fix","fix"))])
          for scene,name in reversed(PLACES) for i,seed in enumerate(SEEDS)])
+    yield chapter("daylight","Daylight","What changed the colour of the plaza?",
+        "Look at the far arch, the sky and the dark patch under the shoes. In the first three sets "
+        "Alex is off. Only the depth control changes. In the last three sets, depth guides the opening. "
+        "The second column brings in Alex for the last five steps.",
+        "With depth, the median pose error fell from 16.5% to 2.5% of the width. The near-black area "
+        "rose from 1.55% to 6.92% of the picture. Switching to Alex brought it down to 4.31% and "
+        "warmed the picture. These are three seeds at one location. Try the slider under the shoes.",
+        [(name+" · "+str(i+1),[photo(t,"UE","plaza",seed,v,"post") for t,v in labels])
+         for name,labels in (
+             ("Depth",(("Off","colour"),("Half","half"),("Full","scene"))),
+             ("Alex",(("Keep depth","break3"),("Switch to Alex","alex"),("Add shadow words","direction"))))
+         for i,seed in enumerate(SEEDS)],focus="50% 93%")
     yield chapter("shadow","Light","Look at the shadow between her feet",
         "The dark edge was already present before the identity pass. Changing the exposure alone "
         "reduced the contrast but left the transition unusually abrupt. The third picture also softens isolated edges.",

@@ -398,6 +398,8 @@ At 25%, all six pictures showed a back and a head turned toward the camera. The 
 
 The three seeds repeat across both settings. A clock becomes a sign at the stop and illegible markings remain around ticket machines. The 25% setting is a useful candidate for a look-back shot, with no universal transition at 50%. This first-step fraction applies to these **prompt-only** tests. It does not specify how closely a scene should resemble an uploaded photograph.
 
+The human reviewer picked two of the nine tram frames for their natural pose. The two were the first row at 0% and the second row at 50%. One shows the shoulder from behind and the other has an arm toward the camera. The reviewer felt they looked like a picture taken by somebody else or a selfie. Both won despite a single instruction for an over-the-shoulder selfie. This is feedback on plausibility, distinct from the tests of maintaining a written pose or resemblance to the other portraits. The viewer had seen the labels.
+
 #### Is everything too sharply focused?
 
 This varies by image and by distance. In the bakery shoulder views the median visible face width was almost identical with and without Alex, **388 vs 389 pixels**. Distant edges were narrower in every Alex version, with a median of **3.17 vs 4.34 pixels**. Restricting contrast to 64–119 levels gave 2.87 vs 4.35. The composition and the pose still changed. Subject-to-camera distance is only one possible explanation.
@@ -1138,6 +1140,26 @@ On the middle courtyard seed the measured ground edge broadened from 0.69 to 0.7
 | JPEG then 675 | 1.66 (5) | 0.63 (3) | 0.66 (1) | 1.03 |
 
 These are medians of per-photo medians. The [viewing test](shadow_display.py) reports coverage alongside the widths. A value below one pixel comes from interpolating between pixel centres. The phone set contains older camera models and much larger projected silhouettes than many TS frames. All four marked lines in the iPhone 14 Pro street image failed. Selection favours clean surfaces. The remaining difference after compression warrants a local test. It cannot establish how often viewers would detect it.
+
+### Where do the deep shadows and warm colours enter?
+
+UE compares 18 takes of the same tiled plaza with a blank request, across three seeds. In the first four rows below, Alex is off throughout. The only change in the first three is the depth path. At full strength the stance is much closer to the source. It also brings nearly black recesses, stronger contrast and a dark area behind the shoes. Without depth all three women cross their ankles or bring their feet together. With the half setting one turns the other way. The same direction shows up with both pose measuring tools.
+
+| What the model sees | Full pose error | Heavy pose error | Near black | Contrast | Sky L* | Sky a* | Sky b* | Change in mean b* |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Original 4∶5 crop | — | — | 0.45% | 54.46 | 69.72 | −5.48 | −27.42 | 0.00 |
+| Photo alone | 16.47 | 16.70 | 1.55% | 57.44 | 68.35 | +0.53 | −26.22 | +0.99 |
+| Photo and 0.5 depth | 9.86 | 9.94 | 3.92% | 63.83 | 57.26 | −0.98 | −29.50 | −1.27 |
+| Photo and 1.0 depth | 2.50 | 2.63 | 6.92% | 70.15 | 58.69 | −2.88 | −29.06 | −0.01 |
+| Same settings, separate sampler after step 3 | 1.99 | 2.51 | 6.92% | 70.16 | 58.64 | −2.94 | −29.02 | 0.00 |
+| Switch to Alex instead after step 3 | 2.62 | 2.73 | 4.31% | 66.42 | 63.34 | +0.34 | −29.06 | +1.96 |
+| Also specify the shadow direction in both phases | 2.60 | 3.29 | 4.86% | 65.84 | 64.53 | −1.94 | −26.73 | +1.45 |
+
+These are medians, with one observation for the source. [Measurements](plaza_compare.py) use native landmark displacements as a percentage of frame width. Colour comes from the 1080 × 1350 files. The [whole-frame estimates](take_colour.py) shrink those files to 640 × 800 before counting pixels below L* 5 and measuring the gap from the 10th to 90th lightness percentiles. Sky values are median pixels from two 270 × 94 corner windows. Blue pixels with b* below −5 occupy 70% to 93% of those windows. The remaining area can include a roof or lamp. Near-black area describes the entire picture. It cannot tell us the width of one shadow edge.
+
+The [pinned depth loader](https://github.com/facok/comfyui-krea2-controlnet/blob/79ebfd3bd80d2180b334dd7ce57f3c9ddaa0848f/nodes.py#L584-L605) applies the strength multiplier to the block patches. It also replaces the input projection, and that part is the same at 0.5 and 1.0. The photo baseline bypasses both. Treat 0.5 as the adapter setting, never as half the original composition.
+
+Adding a sampler boundary by itself changes pixels by an average of 1.52–1.70 levels out of 255 per channel on these native files. The scene-to-Alex change at that boundary moves them by 27.00–28.94 levels. The two earlier matching Alex frames reproduced exactly. The change in [mean b*](blocks.py) from the split scene to Alex was +1.73, +2.08 and +1.91 toward yellow. Part of the frame warmed while the sky stayed blue and became less cyan. This change replaces the prompts, model patches and reference image together. The test cannot attribute the colour shift to the portrait alone. Telling the model which way to cast the shadow helps with the second seed in particular. A dark patch remains between the shoes, and the watch, wrist, clothing and rail can all move.
 
 ## Does precision explain the colour problem?
 

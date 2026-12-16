@@ -332,6 +332,13 @@ python3 scripts/alexlab/check_one.py --root "$lab/local" --lab "$lab" --batch UV
 
 Remove `--dry-run` from a trial command to render it. For UE, mark scene, colour, half and break3 as controls. Review other results before including a face comparison. A portrait similarity score is only a comparison to the other synthetic candidates.
 
+Generate a pose CSV in the MediaPipe environment for each batch, then join the native landmarks to the posting-size colour measurements. The original plaza crop is a fixed control. Inspect the two upper corners and lower band and check that each still contains the expected material. Small objects, railings and dark shoes contribute to these measurements.
+
+~~~sh
+python3 scripts/alexlab/pose_check.py "$lab" UE --out "$lab/pose-UE.csv"
+python3 scripts/alexlab/plaza_compare.py "$lab" UE --out "$lab/plaza-UE.csv"
+~~~
+
 #### Compare a generated face with its same-seed control
 
 [Camera change](camera_change.py) covers only those two synthetic bakery requests. Run `face_view.py` with `--out "$lab/view-BATCH.csv"` for each input batch. Inspect each frame before recording `labels-BATCH.csv` in the [manual portrait check](portrait_order.py) format. Use `control` for OP text, OQ plain, OI patch and OI bare. OT instead needs only the independent control check below. Never substitute someone else's photo.
