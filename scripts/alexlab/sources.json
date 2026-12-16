@@ -3382,5 +3382,47 @@
     "level": "Advice from memory, disputed",
     "finding": "A commenter recalls stronger guidance for the first 4–6 steps and returning to 1 later. Another questions the effect on short Turbo runs. The referenced workflow and ratings were not supplied.",
     "test": "Compare flat, early and late guidance with identical steps, prompt, seed and sampler. Keep time and check for overexposure or changed skin."
+  },
+  {
+    "url": "https://github.com/Atlas3DSS/ComfyUI-Krea2-Steer/blob/main/README.md",
+    "level": "Krea Turbo author experiment",
+    "finding": "The two image directions use eight noise levels and 28 blocks. Tests use seed 101, BF16, four prompts and two close faces for numbers. Pushing detail can darken skin, increase contrast and alter apparent age.",
+    "test": "Check the opposite blur direction separately from detail. Compare early and late steering at the same seed and control, recording background edges, face shade, lighting and grain."
+  },
+  {
+    "url": "https://github.com/fblissjr/krea-explorations/blob/main/docs/krea2_inference.md",
+    "level": "Community comparison",
+    "finding": "After correcting an earlier sampler mismatch, the toolkit author reports different framing with res_2s and res_3s and no clear advantage over DPM++ 2M SDE in three scenes. Reports unresolved grain at eight steps and eta one.",
+    "test": "Compare deterministic and stochastic runs with explicit eta and paired seeds. Measure how much the layout moves before interpreting fine detail."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Hu_PersonaHOI_Effortlessly_Improving_Face_Personalization_in_Human-Object_Interaction_Generation_CVPR_2025_paper.pdf#page=2",
+    "level": "CVPR 2025 experiment",
+    "finding": "PersonaHOI Table 1 improves its interaction alignment measure from 49.83 to 68.30 on IP-Adapter while the identity score drops from 62.86 to 55.74. The gain pattern differs on FastComposer and PhotoMaker.",
+    "test": "Check hand contact with props as a separate outcome before and after the identity change. Timing alone need not solve it."
+  },
+  {
+    "url": "https://arxiv.org/abs/2607.07173",
+    "level": "Preprint on candidate selection",
+    "finding": "A fixed four-image pool for each prompt across 30 DreamBooth subjects gives different tradeoffs under text, identity and novelty-based selection. Version two concerns selection even though the bibliographic title suggests adaptation.",
+    "test": "Fix the candidate set before judging. Keep every failure visible and hold out the next seeds from any choice of settings."
+  },
+  {
+    "url": "https://note.com/aijikkilog/n/n57d5727d5a7a",
+    "level": "Independent desktop report",
+    "finding": "One 4070 Ti SUPER comparison uses the same English prompts at 2 MP, Euler and CFG 1, with Krea Turbo eight steps and Qwen 2.1 INT8 twenty-five. The author describes smoothness on Krea and richer pores on Qwen, and also an extra leg in a seated Qwen shot.",
+    "test": "Include a seated and a contact pose together with skin detail. Match the engine settings before applying any portrait adapter."
+  },
+  {
+    "url": "https://github.com/fblissjr/krea-explorations/blob/main/docs/two_sampler_split.md",
+    "level": "Community comparison with correction",
+    "finding": "The second experiment distinguishes an open landscape and street from a densely constrained prompt. The author reports distinct compositions with an early Raw or partly distilled stage, possible borders with higher early CFG and no reliable mug removal via negatives.",
+    "test": "Pair a Turbo control with Raw for only the first two or three steps, with fixed scheduler and source. Test scene retention, small facial cues and borders across seeds."
+  },
+  {
+    "url": "https://github.com/januspluto/ComfyUI-Krea2-Regional/blob/main/README.md",
+    "level": "Implementation notes",
+    "finding": "The editor canvas is a drawing aid. It does not provide image conditioning. The node compensates for an observed AIMDO host buffer issue during restaging. This is separate from the observed local crash with DynamicVRAM disabled.",
+    "test": "Check the actual graph edges and memory footprint of a regional version. Separate the photo input from the region selector."
   }
 ]

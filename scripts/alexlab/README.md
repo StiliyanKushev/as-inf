@@ -584,6 +584,20 @@ RS compares the VE short instruction with Euler and LCM on simple, then res_mult
 python3 scripts/alexlab/experiment.py --base-url "$url" --output "$(dirname "$lab")" --batch RS --suite res_samplers --scenes beach stairs plaza --seeds 27012026 --width 1088 --limit 18 --seconds 4800 --cooldown 35 --dry-run
 ~~~
 
+### Noise in the solver and direction of image features
+
+ET tests the [dpmpp_2m_sde comparison](https://github.com/fblissjr/krea-explorations/blob/main/docs/krea2_inference.md). Each setting reuses the same scene, instruction, schedule and seed as RS. The four midpoint trials vary eta from 0 to 1. The Heun trial matches the 0.5 midpoint arm. CPU Brownian noise is explicit, with s_noise 1. Compare framing as well as texture. The Euler control uses the standard KSampler node.
+
+ST checks the [Krea 2 Steer image directions](https://github.com/Atlas3DSS/ComfyUI-Krea2-Steer/tree/5710e6267926bb6a92cd5db525aa2fb781283a91). Both were fitted on BF16. The experiment asks if they transfer to the FP8 photo encoder setup. No text bias, LoRA or chaining. Each of the two published directions is applied separately at ±0.30 across the 28 blocks. One extra negative blur trial is restricted to sigma ≤ 0.6. With eight Euler steps, simple and shift 1.15 that selects steps 7 and 8. Positive detail can increase noise and make faces darker. Inspect the same eyes, skin, edges on either side of the person, dark walls and phone-size view.
+
+The [optional adapter](steer_probe/__init__.py) loads only the two measured files. [Preparation](prepare_steer.py) verifies the four upstream SHA-256 digests, including Python and the MIT licence. Supply a checked local copy with `--local /path/to/ComfyUI-Krea2-Steer` to avoid network access. Set `core` to the isolated research installation, add `alexlab_steer` to its node whitelist and restart it before running ST.
+
+~~~sh
+python3 scripts/alexlab/prepare_steer.py --core "$core"
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$(dirname "$lab")" --batch ET --suite eta --scenes beach stairs plaza --seeds 27012026 --width 1088 --limit 18 --seconds 4800 --cooldown 35 --dry-run
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$(dirname "$lab")" --batch ST --suite steer --scenes beach stairs plaza --seeds 27012026 --width 1088 --limit 18 --seconds 4800 --cooldown 35 --dry-run
+~~~
+
 ### Krea 2 Omni on generated scenes
 
 These are separate experiments. Use the independent study environment. The base is the J2 beach and plaza at five and the staircase at four, each with scene seed 27012026. This lets you inspect the first generated frame before comparing the identity edits. Use the three 1024 px synthetic portraits from `assets/persona_refs` in the input directory under their original names.

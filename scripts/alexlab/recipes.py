@@ -779,6 +779,44 @@ def snapshots(template,old,scene,seed):
         yield scene_only(label,g)
 
 
+def steer(template,old,scene,seed):
+    """Keep the original FP8 Krea photo encoder path and the seed fixed."""
+    for label, direction, weight, window in (
+        ("plain","blur",0.,"all"),
+        ("clear","blur",-.3,"all"),
+        ("soft","blur",.3,"all"),
+        ("texture","detail",.3,"all"),
+        ("quiet","detail",-.3,"all"),
+        ("late","blur",-.3,"last_two"),
+    ):
+        g=vision_graph(template,scene,seed,VISION_BRIEF)
+        if weight:
+            g["842"]=node("AlexLabKreaSteer",model=["10",0],direction=direction,
+                          strength=weight,window=window)
+            change(g,36,model=["842",0])
+        yield scene_only(label,g)
+
+
+def eta_test(template,old,scene,seed):
+    """Paired DPM++ 2M SDE with the same CPU Brownian noise source."""
+    for name,eta,method in (
+        ("euler",None,None),("zero",0.,"midpoint"),("quarter",.25,"midpoint"),
+        ("half",.5,"midpoint"),("one",1.,"midpoint"),("heun_half",.5,"heun"),
+    ):
+        g=vision_graph(template,scene,seed,VISION_BRIEF)
+        if eta is not None:
+            a=g["36"]["inputs"]
+            g["843"]=node("SamplerDPMPP_2M_SDE",solver_type=method,eta=eta,
+                          s_noise=1.,noise_device="cpu")
+            g["844"]=node("BasicScheduler",model=a["model"],steps=a["steps"],
+                         denoise=a["denoise"],scheduler=a["scheduler"])
+            g["36"]=node("SamplerCustom",model=a["model"],positive=a["positive"],
+                        negative=a["negative"],latent_image=a["latent_image"],
+                        noise_seed=a["seed"],add_noise=True,cfg=a["cfg"],
+                        sampler=["843",0],sigmas=["844",0])
+        yield scene_only(name,g)
+
+
 def res_samplers(template,old,scene,seed):
     """One graph, one prompt. Retain the photograph but no aligned patch."""
     for label,sampler,scheduler in (
@@ -996,6 +1034,7 @@ SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit, "a
           "contact": contact, "selfie":selfie,
           "unposed":unposed,"diversity":diversity,
           "snapshots":snapshots,"res_samplers":res_samplers,
+          "steer":steer,"eta":eta_test,
           "ancestral": ancestral,
           "observer": observer, "reference_words": reference_words, "edit_focus": edit_focus,
           "repeat_controls": repeat_controls, "adjacent":adjacent, "singular":singular, "timing":timing,

@@ -98,6 +98,7 @@ TITLES={
     "RI":"Alex and a written scene · Krea 2 ReID with isolated reference attention",
     "RX":"Scene and Alex in one render · change early guidance",
     "RY":"Scene and Alex · no manual caption, vary the handoff",
+    "RZ":"Scene and Alex · two more seeds and an intermediate timing",
     "LP":"Alex adapter · attention, text fusion and feed-forward layers",
     "LQ":"Alex adapter · add the same written appearance on three scenes",
     "LSS":"Alex adapter · vary strength",
@@ -110,6 +111,8 @@ TITLES={
     "RK":"Reproducibility · run the original size sweep in order",
     "RL":"Reproducibility · only the full photographs in order",
     "RS":"Sampler comparison · RES, LCM and Euler with the photo encoder",
+    "ET":"Eight steps · DPM++ 2M SDE noise and solver choice",
+    "ST":"Steering Krea · separate blur from texture",
     "VW":"Krea · image conditioning controls on fresh seeds",
     "VE":"Krea · how much of a photo comes through the vision encoder alone?",
     "VR":"Krea · initial photo and noise with an empty prompt",
@@ -200,6 +203,19 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus"]
 
 
 def label(name,batch=None):
+    if batch in ("RY","RZ"):
+        if name.startswith("both") and name[-1] in "12346":
+            n=int(name[-1])
+            return f"Scene × {n} then Alex and scene × {8-n}"
+        return {"plain":"Drop the scene from the late prompt","repeat":"Scene throughout"}[name]
+    if batch=="ST":
+        return {"plain":"Control","clear":"Blur −0.30","soft":"Blur +0.30",
+                "texture":"Detail +0.30","quiet":"Detail −0.30",
+                "late":"Blur −0.30 · final two steps"}[name]
+    if batch=="ET":
+        return {"euler":"Euler control","zero":"Midpoint · eta 0","quarter":"Midpoint · eta 0.25",
+                "half":"Midpoint · eta 0.5","one":"Midpoint · eta 1",
+                "heun_half":"Heun · eta 0.5"}[name]
     if batch=="ZP":
         return {"text":"Text only","light":"Depth at 0.5","normal":"Depth at 1.0",
                 "touch":"Specify body position","colours":"Specify position and light",
@@ -234,7 +250,7 @@ def has_source(row):
         return row["variant"]!="text"
     if batch=="RX":
         return row["variant"] not in ("all","words")
-    if batch in ("RY","GC"):
+    if batch in ("RY","RZ","GC","ET","ST"):
         return True
     if batch in ("VX","VY","RK","RH","RL"):
         return True
