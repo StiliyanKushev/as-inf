@@ -362,6 +362,26 @@ class Trials(unittest.TestCase):
             self.assertEqual({k for k in g if control[k]!=g[k]},{"30","32"})
             self.assertEqual(g["30"]["inputs"]["text"],g["32"]["inputs"]["prompt"])
 
+    def test_setting_order(self):
+        from recipes import PLACE
+        for scene,(who,where,objects) in PLACE.items():
+            cases={v:stage_graph(g,"Trial/T/x",out)[0] for v,g,out,_ in
+                   SUITES["setting_order"](self.base,DEFAULT_OLD,scene,SEEDS[0])}
+            control=cases["subject"]
+            self.assertEqual(len(cases),4)
+            for name,g in cases.items():
+                self.assertEqual({k for k in g if control[k]!=g[k]},
+                                 set() if name=="subject" else {"30","32"})
+                text=g["30"]["inputs"]["text"]
+                self.assertEqual(g["32"]["inputs"]["prompt"],text)
+                self.assertEqual(text.index(who)<text.index(where),name.startswith("subject"))
+                self.assertEqual(objects in text,name.endswith("detail"))
+                self.assertEqual(g["721"]["inputs"]["end_at_step"],5)
+                partner=cases[name.replace("subject","place")]["30"]["inputs"]["text"]
+                self.assertEqual(sorted(text.split()),sorted(partner.split()))
+                self.assertEqual(text.replace(" "+objects,""),
+                                 cases[name.split("_")[0]]["30"]["inputs"]["text"])
+
     def test_one_caption_clause(self):
         from recipes import AUTOCAP,NEXT
         for scene in PHRASES:
@@ -722,6 +742,39 @@ class Trials(unittest.TestCase):
             special={"alexlab/selfie_multiclass_256x256.onnx":".onnx",
                      "alexlab/dpt/config.json":".json","alexlab/dpt/preprocessor_config.json":".json"}
             self.assertEqual(path.suffix,special.get(spec["destination"],".safetensors"))
+
+    def test_adapter_stages(self):
+        from adapter_trial import make,SUITES,PORTRAIT
+        from runner import stage_graph
+        for suite,variants in SUITES.items():
+            self.assertEqual(len(set(variants)),6)
+            for name in variants:
+                g,stages=make("plaza",Path("generated.png"),42,suite,name)
+                g,_=stage_graph(g,"example",stages)
+                self.assertEqual(set(stages),{"scene","mask","identity","final","post"})
+                self.assertEqual(g["93"]["inputs"]["scene"],stages["scene"])
+                self.assertEqual(g["93"]["inputs"]["edited"],stages["identity"])
+                self.assertEqual(g["100"]["inputs"]["image"],"generated.png")
+                self.assertEqual(g["105"]["inputs"]["image"],PORTRAIT)
+                if suite=="qwen":
+                    self.assertEqual(g["30"]["inputs"]["images.image_1"],["101",0])
+                    self.assertEqual(g["35"]["inputs"]["sampler_name"],"deis")
+                    self.assertEqual(g["35"]["inputs"]["latent_image"],["30",2])
+                    self.assertEqual(g["60"]["inputs"]["image"],["38",0])
+                    self.assertEqual(g["13"]["inputs"]["lora_name"],
+                                     Path(TABLE["q21_p"]["destination"]).name)
+                    self.assertEqual("14" in g,name!="off")
+                if suite=="krea":
+                    self.assertEqual(g["30"]["inputs"]["image"],["100",0])
+                    self.assertEqual(g["30"]["inputs"]["image_b"],g["16"]["inputs"]["source_image_b"])
+                    self.assertEqual(g["35"]["inputs"]["sampler_name"],"euler")
+                    self.assertEqual(g["30"]["inputs"]["prompt"].startswith("head_swap:"),name!="general")
+                if suite=="klein":
+                    self.assertEqual(g["31"]["inputs"]["sampler_name"],"lcm")
+                    self.assertEqual(g["32"]["inputs"]["steps"],4)
+                    self.assertEqual("15" in g,name!="off")
+                    self.assertEqual(g["11"]["inputs"]["clip_name"].endswith("fp4mixed.safetensors"),
+                                     name=="r64_te4")
 
     def test_depth_conditioning(self):
         from depth_trial import make,MODES

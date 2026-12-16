@@ -233,6 +233,24 @@ The JD automatic captions changed several details at once. JF pins three actual 
 python3 scripts/alexlab/experiment.py --output "$lab/.." --batch JF --base-url "$url" --cooldown 30 --seconds 4800 --suite scene_clauses --scenes beach stairs plaza --seeds 27012026 13042024 --width 1024 --dry-run
 ~~~
 
+### Is extra scene detail changing focus or composition?
+
+[MISA's ImageFX comparisons](https://note.com/ai_banana/n/n832e87dd7e84) and a [Z-Image discussion](https://www.reddit.com/r/StableDiffusion/comments/1qcnfbj/z_image_turbo_any_way_to_fix_blurry_bokeh/) supplied two testable ideas. Give the surroundings more words, or put the location before the person. The [order study](https://arxiv.org/abs/2603.03714) suggests a spatial side effect. For each scene make four renders, crossing mention order with extra setting detail. Keep the two blocks intact within each order pair. Hold the crop, seed, first five guided steps, last three text steps and the fixed request constant. The extra sentences have concrete content specific to the place. They can change layout in addition to conditioning length.
+
+~~~sh
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$lab/.." --limit 18 --seconds 4800 --suite setting_order --batch JO --scenes beach stairs plaza --seeds 27012026 --width 1088 --cooldown 35 --dry-run
+python3 scripts/alexlab/experiment.py --base-url "$url" --output "$lab/.." --limit 18 --seconds 4800 --suite setting_order --batch JP --scenes beach plaza --seeds 13042024 31102025 --width 1088 --cooldown 35 --dry-run
+~~~
+
+Remove the dry-run flag to collect the cases. Inspect changes to people in the distance, the scale of the main face, clothing and overall layout. The stairs are an interior control with few distinct objects on one side. For the phone directory use the separate download instructions under the camera check.
+
+~~~sh
+python scripts/alexlab/edge_width.py "$lab" A J2 J3 JA JD JV TB --phones "$phones" --out "$lab/edges-take.csv"
+python scripts/alexlab/edge_width.py "$lab" JO JP --stages scene --out "$lab/edges-order.csv"
+~~~
+
+Use the median 15–85% width of sufficiently isolated transitions on the two outer strips of a 960 × 1200 area-reduced image. The CSV separates the left and right sides, contrast ranges, and near-horizontal and near-vertical normals. The 12-pixel sampling window omits very broad transitions. Less than 40 edge samples or four occupied 32-pixel squares gives a blank value. Counts refer to pixels, so adjacent samples on the same line are dependent. Treat an image as one observation. Compare similar content, count changes in subject size separately, and inspect contact sheets at the same scale. See [Marziliano and colleagues](https://malea.winkler.site/Publications/icip2002.pdf) for edge spread and [Narvekar and Karam](https://pubmed.ncbi.nlm.nih.gov/21447451/) for contrast dependence. Our screen implements neither paper's full perceptual metric.
+
 ### Duplicate subjects
 
 The last plaza seed in J3 produced a second foreground woman under three different cutoffs. The JN controls repeat the exact five-step path, modify the text alone, then change which references influence the last three steps. They use the failing seed and one seed that previously gave a single subject.
@@ -355,6 +373,28 @@ python scripts/alexlab/turn_trial.py --root "$root" --lab "$lab" --base-url "$ur
 ~~~
 
 The [hook](../../custom_nodes/as_inf_scene_lock/odds.py) adds the logarithm of the selected ratio to the second reference's key logits for all queries in the test blocks. It does not scale K or V directly. An odds ratio of two means twice the pre-normalisation weight for that group given the same queries and keys. It does not double overall reference influence. Four nonzero conditions apply it on all four steps, the first only or the last three, or weaken it on the first step only. A 1 × 1 × 1 × key-count mask broadcasts over heads and queries. Use standard ComfyUI PyTorch attention and the two-reference Klein 9B path without a reference cache. Restart after adding the new study node.
+
+### Compare optional head adapters
+
+The [Krea](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/blob/main/docs/krea-2.md), [Klein](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/blob/main/docs/flux-2-klein.md) and [Qwen](https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap/blob/main/docs/qwen-image-2.1.md) studies are adaptations of the author's workflows. Review the [Qwen Image 2.1 licence](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE) before considering any use beyond a personal research comparison.
+
+Use the first, generated TH-equivalent scenes from TB and a fictional adult portrait. The generation inputs are the TB scene, then the Alex reference. Each case saves the unmodified synthetic scene, the complete edit for drift checks, the local mask, the composite and the posting PNG. No raw inspiration photo reaches the identity editor. A fresh run on different reference frames cannot claim the same baseline.
+
+| Study | Conditions and deviations |
+|---|---|
+| BK | Krea Turbo FP8 in place of INT8, 1088 × 1360. Compare General Edit as a separate recipe, BFS 1.1 at weight 1 or .75, cropped or whole portrait and optional visible detail cue. Eight Euler steps, simple schedule. |
+| BF | Klein 9B distilled, 1088 × 1360, four LCM steps and Flux2Scheduler. Compare rank 64 and 128, detail wording and portrait area, the two Qwen3 8B text encoder quantisations and no adapter. Skip automatic background removal and automatic expression captions. |
+| BQ | Qwen Image 2.1 with the eight-step accelerator in every case. Compare no head adapter, V1, V1.1, V1.1 alternative, detail words and full portrait. Keep the 4∶5 scene at 1024 × 1280 for native multiples of 32. Follow the generated reference latent size, then match the original frame for compositing. The local 0.43 KSampler offers `deis` and lacks `deis_2m`. We use `deis` with the simple schedule throughout this family. |
+
+Each study has one seed per location. Visually check the entire frame as well as the head and mask. Review camera direction, expression, visible glasses, hair, lighting on the neck and hand, changes to other people, and seams at the mask. Only comparisons within a family can isolate individual changes. A full portrait affects context and pixel count together.
+
+~~~sh
+python3 scripts/alexlab/assets.py --models "$models" bfs_krea klein_te8 bfs64 bfs128
+python3 scripts/alexlab/assets.py --models "$models" bfq_10 bfq_11 bfq_11alt q21 q21_te q21_vae q21_p
+python3 scripts/alexlab/adapter_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch BK --suite krea --dry-run
+python3 scripts/alexlab/adapter_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch BF --suite klein --dry-run
+python3 scripts/alexlab/adapter_trial.py --root "$lab/local" --lab "$lab" --base-url "$url" --batch BQ --suite qwen --dry-run
+~~~
 
 ### Action in an ordinary picture
 

@@ -133,6 +133,40 @@ Estimated rotation drift decreased in all nine pairs, including the opposite tur
 
 The measured change comes from the added sentence on the three fixed first pictures. The short description of the outfit was written by hand. This does not establish that an automatic caption will choose the same words or that every shot should use a side cue.
 
+#### Can a mouth cue recover the expression?
+
+TN used those same three first frames and three edit seeds. First we added a short description of the visible mouth, including whether the lips parted and whether teeth were visible. Then we kept that text and switched from the neutral portrait to a smiling portrait. That last comparison changes **the whole portrait**, including its lighting and angle. We cannot isolate its smile.
+
+| Median absolute mouth-corner difference | Direction alone (TG) | Mouth description too | Plus smiling portrait |
+|---|---:|---:|---:|
+| Bakery | .233 | .020 | .556 |
+| Plaza | .206 | .206 | .182 |
+| Bus | .074 | .092 | .101 |
+| Across nine | .204 | .139 | .188 |
+| Absolute horizontal turn difference across nine | 5.58° | 7.04° | 8.49° |
+
+The mouth cue improved the mouth-corner score in just four of nine pairs. The median of the **paired changes** was within .001 of zero. The apparent benefit from comparing column medians depends heavily on the bakery. Switching portraits helped four of nine pairs. The two measurements use different scales. Neither measures whether a smile looks spontaneous.
+
+At the bakery the slight opening of the mouth returned with the neutral portrait. Substituting the smiling portrait revealed teeth in all three. Two of three bus edits with the direction cue lost the glance back at the camera. The plaza expression changed little. All 12 applicable TN edits retained glasses. No stored pixel changed outside each head mask in all 18 edits. See `TN-bakery.jpg`, `TN-bus.jpg` and `TN-plaza.jpg` in the local study folder. Keep the expression instruction optional.
+
+#### Does weighting the portrait help?
+
+OA tested the same bakery, plaza and bus first takes, one edit seed per place. The normal four-step Klein edit exactly replayed TG's direction-only edit on all three. We ran a second control with a zero attention bias because this changes the attention kernel. That alone shifted average channel values in the head area by .46–.85 levels in absolute terms. All comparisons below use that second control.
+
+| Portrait-key odds in the latter 16 blocks | Bakery rotation drift | Plaza drift | Bus drift | Bus mouth opening error |
+|---|---:|---:|---:|---:|
+| Unchanged | 7.29° | 13.21° | 7.37° | .358 |
+| Doubled, all four steps | 6.51° | 13.13° | 7.50° | .275 |
+| Doubled, first step | 6.84° | 12.74° | 6.73° | .220 |
+| Doubled, final three | 7.19° | 13.77° | 7.54° | .355 |
+| Halved, first step | 7.31° | 13.71° | 6.87° | .365 |
+
+Doubling the odds throughout moved the held-out portrait similarity by +.014, +.024 and +.002. These are small changes and include sensitivity to angle and glasses. In the corresponding raw edits, mean absolute differences inside the control's head area were 5.24, 5.48 and 6.28 levels. Here the head area means the control mask above half opacity, sampled on the raw edit grid. Outside the saved output mask, all 18 final images kept the first frame's pixels exactly.
+
+The largest angle gain from doubling on the first step was .64°. The mouth was still closed at the bakery. The bus subject kept looking away and laughing with her mouth open. At the plaza she held her chin too high. All the glasses stayed on. The follow-up should test the first-step signal on more seeds before treating these differences as useful. See `OA-bakery.jpg`, `OA-plaza.jpg` and `OA-bus.jpg`.
+
+This is a low-memory experiment inspired by [RefGAP](https://arxiv.org/abs/2609.35708). It applies a fixed multiplier to the portrait's attention odds for every query. RefGAP measures attention mass and adjusts specific regions. Its paper's performance does not transfer to this test.
+
 ### Three portraits and two photographic adapters
 
 The Omni node reported one 768 × 768 portrait or three 624 × 624 portraits per 1024 × 1280 scene. OM used manual grid placement, FP8 Krea 2 Turbo and eight Euler steps at CFG 1.0. These are the medians against the same six held-out synthetic views per generated subject. Higher scores indicate resemblance under this measurement. They cannot establish photographic realism.
@@ -187,6 +221,20 @@ IC used the [April 2026 LCS adapter](https://www.reddit.com/r/StableDiffusion/co
 | Beach, similarity to six reserve portraits, short | .479 | .477 | .429 |
 
 The original stair render's cheek was 60.6. On the first plaza render the white shirt measured +3.2 and the sky −30.1. Positive b* is yellower and negative b* bluer. At full strength the stair lighting was close, but the woman lifted her chin. In the plaza she turned further from the camera. The similarity diagnostic can be affected by those changes. The same-direction decline at full strength on all three short prompts deserves a repeat. On the plaza shadow the short-prompt peak slope remained 21.8–22.8 against 16.8 in the first render. Adjusting the adapter did not restore the background or its shadows.
+
+### The backgrounds need different amounts of softness
+
+The two sides of each 4∶5 image contain distant people, architecture, poles and railings. We measured the width of strong, isolated brightness transitions there at the same viewing size. Larger numbers mean a wider transition. The fixed measurement regions can also contain a nearer object or a shadow. These are general sharpness checks.
+
+| Median side transition width in pixels | Reference crop | Original 017 first pass | J2 at five steps | TB first take |
+|---|---:|---:|---:|---:|
+| Beach | 2.75 | 3.37 | 2.66 | 2.66 |
+| Plaza | 4.20 | 3.33 | 3.64 | 3.87 |
+| Stairs | 2.08 | 3.47 | 1.63 | 1.48 |
+
+Seed 27012026 throughout. The original plaza generation made the two sides quite different at 2.50 and 3.67 px. The input measured 4.20 on both sides. TB gave 3.87 and 3.86. At the stairs the reference itself measured 2.02 on the left and 4.79 on the right, with very different content. For this reason, avoid any rule to force both halves equally sharp. The older 017 recipe and the two newer recipes differ in several ways, including rendering size. This comparison cannot assign a cause to one setting.
+
+As a check, Gaussian smoothing with standard deviations 0, .5, 1, 2, 3 and 5 px on each measured input increased the reported width in that order on all three. The two independent camera samples had median widths of 2.98 and 1.63. One of the 37 phone photos had insufficient edges. This variability is another reason to use the actual inspiration for comparison and avoid chasing a universal blur setting.
 
 ## What happened with MOSS
 
@@ -356,6 +404,12 @@ LU holds each TH posting PNG fixed. The 18 outputs cover three scenes at just on
 On the staircase, the weaker light-dependent setting moved the one-, two- and four-pixel measures to 1.25, 1.40 and 1.45. They are close to the high ISO medians in the first phone sample. The later set had more variation. The 4.5 setting visibly stippled the wall and cheek here, and remained high even after the quality 82 encode (2.755). In the plaza the dark-only reduction still moved the overall measurement above both daylight medians. Keep the node off as a starting point. Direct flash, dim light and daylight should be judged separately.
 
 The PNG export revealed another effect. The saver in [ComfyUI 0.43](https://github.com/Comfy-Org/ComfyUI/blob/4845e7a3ffc48a6961f15824239e9042cc7d4ad1/nodes.py#L1708) truncates fractional code values. The unrounded light-dependent treatment reduced the mean on the three reloaded files by .46–.50 levels. That small bias can become disproportionately important when testing almost-zero amounts.
+
+#### Removing the half-level darkening
+
+LW repeats the same 18 cases. The fix rounds each requested brightness increment once, then limits it to the common headroom in all three channels. All three clean PNGs matched exactly. In every edited PNG the integer increments in R, G and B were equal at every pixel. The largest absolute mean shift across all treatments, scenes and measured brightness bands was .0046 levels before JPEG encoding. This check is specific to the stored eight-bit inputs.
+
+The 1.25-level shadow setting gave one-pixel luma variation of 1.25 on the stairs, .86 at the plaza and 1.16 in the bakery. After local quality-90 JPEG these fell to .80, .55 and .71. Adding texture to every scene can overshoot the low-ISO reference range in daylight. Leave it off by default. Local recompression is a sensitivity test. Instagram delivery can differ.
 
 ### Colour controls on the final edit
 

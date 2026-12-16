@@ -414,6 +414,42 @@ def scene_clauses(template,old,scene,seed):
         yield scene_only(label,g)
 
 
+# Omit depth-of-field adjectives, visitors injected by the suffix and camera
+# movement jargon. Keep the two sentences intact when swapping their order.
+# Extra details describe the place, without changing the subject's instructions.
+PLACE={
+    "beach": (
+        "An adult woman in a sage green gathered dress with long sleeves and dark sunglasses "
+        "rests one hand on her hip and gives the camera a slight smile.",
+        "Afternoon sun falls on a lively outdoor beach bar.",
+        "Adults talk across the counter under a thatch roof. Rope loops around the palm "
+        "trunks. The legs of the wooden stools cast thin shadows on the sand."),
+    "plaza": (
+        "Full length, an adult woman wearing dark sunglasses, a white high-neck top, "
+        "white belted trousers and trainers looks down, one hand raised near her shoulder.",
+        "A blue ceramic railing overlooks a sunny city square at noon.",
+        "Brick arches line the far side of the water. Small groups cross the footbridge "
+        "between iron lamps. White clouds break up the blue sky over the roof tiles."),
+    "stairs": (
+        "An adult woman in a short black dress with long sleeves, dark tights and ankle boots "
+        "looks back at the camera with one hand on the rail and one knee bent.",
+        "Direct flash in a dim restaurant stairwell.",
+        "Thin chains suspend brass discs beside a dark railing. A bright rectangular window "
+        "glows above the landing. Metal strips run along the dark steps on the right."),
+}
+
+
+def setting_order(template,old,scene,seed):
+    who,where,objects=PLACE[scene]
+    for label,lines in (("subject",(who,where)),("place",(where,who)),
+                        ("subject_detail",(who,where,objects)),("place_detail",(where,objects,who))):
+        p=" ".join(("A phone picture a moment later.",*lines,
+                    "Keep her pose, the framing and the light."))
+        g=compact_edit(first(template,scene,seed,mode=ALIGNED,boost=2.,prompt=p))
+        split_euler(g,5,"text")
+        yield scene_only(label,g)
+
+
 def decoder_test(template,old,scene,seed):
     """Branch five ways at the last sampled tensor. Leave reference encoding alone."""
     split=4 if scene=="stairs" else 5
@@ -807,6 +843,7 @@ SUITES = {"sample": sampler_pairs, "camera": camera, "cam_edit": camera_edit, "a
           "doubling":doubling,"plaza_sun":plaza_sun,
           "decode":decoder_test,
           "scene_clauses":scene_clauses,
+          "setting_order":setting_order,
           "native_styles": native_styles, "quant": quant,
           "styles": phone_style, "verify": verify_017, "adapters": adapters,
           "single": single, "raw": raw, "glasses": glasses}

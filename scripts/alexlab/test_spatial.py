@@ -12,6 +12,27 @@ class Spatial(unittest.TestCase):
     def setUp(self):
         self.base=np.random.default_rng(42).integers(0,256,(800,640),np.uint8)
 
+    def test_transition_width(self):
+        from edge_width import sample,summary,diagnostic
+        a=np.zeros((240,240),np.uint8)
+        a[:,120:]=156
+        for edge in (a,a.T,cv2.flip(a,1),np.triu(np.full_like(a,156))):
+            estimates=[]
+            for sigma in (0.,.9,1.8,2.4):
+                samples=sample(cv2.GaussianBlur(edge,(0,0),sigma) if sigma else edge)
+                self.assertGreater(len(samples),100)
+                estimates.append(float(np.median(samples[:,4])))
+            np.testing.assert_allclose(estimates,[.7,2.,3.8,4.8],atol=.12)
+        clear=sample(a)
+        self.assertAlmostEqual(summary(clear,"left","high")["width"],.7,places=2)
+        self.assertEqual(summary(clear,"right","all")["width"],"")
+        self.assertEqual(summary(clear,"both","low")["count"],0)
+        self.assertEqual(len(sample(np.zeros_like(a))),0)
+        self.assertEqual(len(sample(a//6)),0)
+        self.assertEqual(len(sample(np.tile([0,154],(96,128)).astype("uint8"))),0)
+        with self.assertRaises(ValueError):
+            diagnostic(np.zeros((64,64,3),np.uint8))
+
     def test_direction(self):
         from direction import offset,direction
         from turn_trial import cue

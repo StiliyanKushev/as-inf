@@ -54,6 +54,8 @@ TITLES={
     "J5":"Alex · the five-step reference selected for the beach and plaza",
     "JD":"Krea · captioning and scene detail",
     "JF":"Krea · omit only the focus or visitor clause",
+    "JO":"Krea · subject or location first, with or without extra detail",
+    "JP":"Krea · repeat the sentence comparison on other seeds",
     "VD":"Krea · five decoders from one sample",
     "TA":"New take · workflow from the browser",
     "TB":"New take · 24 GiB host RAM cap",
@@ -76,6 +78,9 @@ TITLES={
     "LU":"Fine texture · a test at posting size",
     "LW":"Fine texture · rounded brightness at posting size",
     "DP":"Depth · remake the scene from distances and words",
+    "BK":"Character adapters · Krea on an existing take",
+    "BF":"Character adapters · FLUX.2 Klein on an existing take",
+    "BQ":"Character adapters · Qwen 2.1 on an existing take",
     "AV":"Turbo · sunny daylight with different samplers",
     "JZ":"Alex · compare less texture on a new take",
     "S":"Preserve the scene · first mask test",
@@ -174,7 +179,7 @@ def has_source(row):
         return row["variant"]!="words"
     if batch in ("TA","TB","TZ","TD","TM","TX","TP","TH","LU","LW"):
         return row["scene"]!="bakery"
-    if batch in ("JM","OM","OR","OG","OD","CG","JV","JS","JF","VD","SL","SC","SR","SX","SB","SQ"):
+    if batch in ("JM","OM","OR","OG","OD","CG","JV","JS","JF","JO","JP","VD","SL","SC","SR","SX","SB","SQ","BK","BF","BQ"):
         return True
     if batch=="K":
         return row["variant"]!="restage"

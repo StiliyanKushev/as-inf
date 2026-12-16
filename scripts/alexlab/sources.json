@@ -342,10 +342,10 @@
     "test": "Inspect smooth walls and shadows independently of bright textured areas. Avoid interpreting added uniform grain as improved detail."
   },
   {
-    "url": "https://www.research.google/blog/portrait-mode-on-the-pixel-2-and-pixel-2-xl-smartphones/",
-    "level": "Camera engineering",
-    "finding": "Portrait simulation can add depth-dependent blur as a deliberate software effect. It represents one shooting mode.",
-    "test": "Pair scenes where the phone background should remain clear with one where it is already soft. Do not sharpen everything."
+    "url": "https://research.google/blog/portrait-mode-on-the-pixel-2-and-pixel-2-xl-smartphones/",
+    "level": "Camera implementation",
+    "finding": "Google's Pixel team illustrates ordinary HDR captures alongside portrait-mode simulations and describes depth-dependent blur near object edges. These examples predate the current phone sample.",
+    "test": "Judge the depth sequence behind the subject. Background optics vary with distance and the selected camera mode. Preserve blur when the reference has it."
   },
   {
     "url": "https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2025.1707336/full",
@@ -2308,5 +2308,53 @@
     "level": "Community BFS V1 sample",
     "finding": "The contributor used 20 steps with res_multistep and beta at strength one on Qwen 2.1 and described Euler/simple as softer. This is a different schedule from the current author template.",
     "test": "Use the documented eight-step combination first. Separate the scheduler and accelerator adapter from the head adapter when interpreting an alternate run."
+  },
+  {
+    "url": "https://kawaiipromptlab.com/en/tips/amateur-selfie-prompt-test/",
+    "level": "Independent matched seeds",
+    "finding": "Prompt Lab tested nine prompt conditions over three shared seeds with Z-Image Turbo. Mirror framing moved composition on three of three, while grain, motion and focus words changed details unreliably. Clutter often replaced the desired snapshot feel.",
+    "test": "Specify camera location and who takes the photograph. Inspect clutter and framing separately from focus. Another model may respond differently."
+  },
+  {
+    "url": "https://note.com/ai_banana/n/n832e87dd7e84",
+    "level": "Illustrated community experiment",
+    "finding": "MISA varied the character count describing the environment in ImageFX. A long location description sharpened the surroundings but could shrink the subject. Short descriptions gave mixed results. Seed control was not reported.",
+    "test": "Separate order and length in Krea. Track foreground size and setting details so a distant subject cannot win on apparent sharpness."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qcnfbj/z_image_turbo_any_way_to_fix_blurry_bokeh/",
+    "level": "Community disagreement",
+    "finding": "Z-Image users reported conflicting results from prompting. Suggestions include describing specific things in the scene, moving the location first and adjusting detail during sampling. Users also report an unwanted increase in detail everywhere.",
+    "test": "Test a strict order swap with identical text and native resolution, then independently add setting detail. Avoid a global sharpening reward."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1ykcpsc/face_detailer_makes_every_character_look_like_the/",
+    "level": "Anecdotal failure",
+    "finding": "A user describes a group becoming more alike when a face detailer was run with higher denoise. The underlying model and input sizes were unspecified.",
+    "test": "Exclude any background face enhancement from the baseline. Record the position and size of each bystander, then check whether the identity stage alters it."
+  },
+  {
+    "url": "https://note.com/nox_tools/n/nc5816b34ff6a?hl=en",
+    "level": "Illustrated workflow note",
+    "finding": "A compositing example contrasts camera height with the apparent orientation of a person. A mismatch in the camera axes can make an intact subject feel pasted into the setting.",
+    "test": "Compare the horizon and visible tops of counters against the camera cues. This is a geometric check rather than a score for realism."
+  },
+  {
+    "url": "https://malea.winkler.site/Publications/icip2002.pdf#page=1",
+    "level": "Peer-reviewed blur measurement",
+    "finding": "Marziliano and colleagues measure how far intensity edges spread. They use near-vertical edges in the image and a subjective validation. Natural scene content and postprocessing change which edges survive.",
+    "test": "Estimate edge width along a fitted normal on isolated strong boundaries. Cross-check horizontal and vertical directions. This adaptation is distinct from the paper's metric."
+  },
+  {
+    "url": "https://pubmed.ncbi.nlm.nih.gov/21447451/",
+    "level": "Peer-reviewed blur measurement",
+    "finding": "Narvekar and Karam weight edge blur by the probability of detecting blur at the local contrast. The measure depends on both width and contrast.",
+    "test": "Report separate contrast ranges and sample counts so the wall texture or sky cannot determine the entire score."
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.03714",
+    "level": "Research preprint",
+    "finding": "Order Is Not Layout finds object position and role assignments can depend on mention order even in image-to-image tasks. It does not show that front-loading a location changes focus.",
+    "test": "Swap the unchanged sentences and check head positions, layout and focus as different outcomes."
   }
 ]
