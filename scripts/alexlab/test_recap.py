@@ -1,0 +1,59 @@
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from recap import resolve, write_recap, checked
+from runner import sha
+from test_briefing import fixtures
+
+
+class Recap(unittest.TestCase):
+    def test_require_all_inputs_and_evidence(self):
+        data = fixtures()
+        sample = dict(batch="LSG", scene="sunset", variant="rolloff", seed=27012026,
+                      outputs={"post": "example.png"}, digests={"post": "abc"})
+        # The crossing post and the rolloff are unique to the overview in some inventories.
+        for record in (sample, dict(sample, batch="TV", scene="crossing", variant="quarter", seed=706201)):
+            matches = [r for r in data if tuple(r[k] for k in ("batch","scene","seed","variant")) ==
+                       tuple(record[k] for k in ("batch","scene","seed","variant"))]
+            if matches:
+                matches[0]["outputs"].update(record["outputs"])
+                matches[0]["digests"].update(record["digests"])
+            else:
+                data.append(record)
+        found = resolve(data)
+        self.assertEqual(len(found), 13)
+        self.assertEqual(found["present"][1], "MGL/plaza/27012026/visitors_watch_on/post.png")
+        self.assertFalse(resolve([r for r in data if r["batch"] != "TV"]))
+        self.assertFalse(resolve([r for r in data if r["batch"] != "MHR"]))
+
+    def test_files_checked_and_report_private(self):
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name)
+            image = path / "review-persona" / "persona_front_neutral.png"
+            image.parent.mkdir()
+            image.write_bytes(b"fixture")
+            view = image.relative_to(path).as_posix()
+            sample = {k: ("<title>", view, sha(image)) for k in (
+                "portrait","crossing","noz","light","old","source","five","release",
+                "missing","present","sunlit","shade","try")}
+            self.assertFalse(write_recap(path, []))
+            with patch("recap.resolve", return_value=sample):
+                self.assertTrue(write_recap(path, []))
+                dst = path / "start.html"
+                html = dst.read_text()
+                self.assertIn("&lt;title&gt;", html)
+                self.assertNotIn("{{",html)
+                self.assertNotIn("library/index.html", html)
+                self.assertNotIn(str(path), html)
+                self.assertTrue(write_recap(path, []))
+                dst.write_text("owner's report")
+                with self.assertRaises(FileExistsError):
+                    write_recap(path, [])
+                self.assertEqual(dst.read_text(), "owner's report")
+            for bad in (str(image), "../outside.png", "review-persona/../start.html"):
+                with self.assertRaises(ValueError):
+                    checked(path, bad, sha(image))
+            with self.assertRaises(ValueError):
+                checked(path, view, "bad digest")

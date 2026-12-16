@@ -17,3 +17,8 @@ class SourceIdentity(unittest.TestCase):
         self.assertNotEqual(canonical(page + "5"), canonical(page + "6"))
         self.assertNotEqual(canonical("https://github.com/x/y/blob/main/read.md"),
                             canonical("https://github.com/x/y/blob/main/Read.md"))
+        path="/edge/mediapipe/solutions/vision/image_segmenter"
+        self.assertEqual(canonical("https://developers.google.com"+path),
+                         canonical("https://ai.google.dev"+path))
+        self.assertNotEqual(canonical("https://developers.google.com/other"),
+                            canonical("https://ai.google.dev/other"))

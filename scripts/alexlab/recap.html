@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="generator" content="alexlab-recap">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>What works for Alex · Studio notes</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ed;--ink:#17231e;--muted:#4a5950;--accent:#a13712;--rule:#c2c7bd;--forest:#163f34;--soft:#dfdfd3}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 clamp(16px,4.6vw,78px);max-width:1532px;color:var(--ink);background:var(--bg);font:clamp(16px,1.22vw,19px)/1.52 system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.2em;text-decoration-color:#8f998d}
+a:hover,a:focus-visible{color:var(--accent);text-decoration-color:currentColor}a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+header,footer,.links,nav,.kicker{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+header,footer{justify-content:space-between;font-size:14px}
+header{padding:21px 0 18px;border-bottom:1px solid var(--ink)}
+.logo,.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:780}
+.logo:before{content:'';display:inline-block;border-radius:50%;width:11px;height:11px;background:var(--accent);margin-right:9px}
+.kicker{color:var(--accent);gap:10px}
+.kicker span{color:var(--muted);font-weight:550}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:normal;text-wrap:balance;margin:0}
+h1{font-size:clamp(48px,5.6vw,89px);line-height:1;letter-spacing:-.05em;margin:.22em 0 .3em}
+h2{font-size:clamp(33px,3.8vw,57px);line-height:1.04;letter-spacing:-.036em;margin:.38em 0}
+h3{font-size:clamp(27px,2.4vw,36px);line-height:1.1;letter-spacing:-.025em}
+p{margin:.65em 0 1.08em;max-width:67ch}
+.lead{font-size:clamp(19px,1.65vw,26px);line-height:1.36;letter-spacing:-.016em;max-width:43ch}
+.hero,.study,.cards,.end{display:grid;align-items:center;gap:clamp(20px,4vw,62px)}
+.hero{grid-template-columns:1.18fr 1fr;padding-block:clamp(23px,3.1vw,46px)}
+.hero .main{width:100%;height:clamp(410px,40vw,590px);object-fit:cover;object-position:50% 40%;display:block}
+.hero figure{position:relative}
+figure{margin:0;min-width:0}
+small,figcaption,.links,.small{font-size:14px;line-height:1.45;color:var(--muted)}
+figcaption{padding:9px 0 0}
+.primary{padding:13px 20px;display:inline-block;background:var(--forest);color:white;text-decoration:none;font-size:15px;font-weight:600}
+.primary:hover,.primary:focus-visible{background:var(--accent);color:white}
+.rule{margin:0 0 18px;border:none;border-top:1px solid var(--rule)}
+.links{font-weight:630;gap:10px 20px}
+.study,.cards,.end{border-top:1px solid var(--rule);padding:clamp(29px,3.6vw,57px) 0}
+.study{grid-template-columns:2fr 3fr}
+.strip{display:grid;grid-template-columns:repeat(var(--count,3),minmax(0,1fr));align-self:center;gap:clamp(5px,.7vw,12px)}
+.strip.four{--count:4}.strip.two{--count:2}
+.strip a{display:block;position:relative;overflow:hidden;background:var(--soft);aspect-ratio:4/5}
+.strip img{display:block;width:100%;height:100%;object-fit:cover}
+.detail a{aspect-ratio:1/1}
+.detail img{position:absolute;object-fit:unset;width:var(--width,294%);height:auto;max-width:none;transform:translate(-50%,-50%);left:var(--posx,64%);top:var(--posy,94%)}
+.leaves{--width:328%;--posx:67%;--posy:95%}
+#alex{--width:158%;--posx:50%;--posy:66%}
+.plaza{--width:367%;--posx:113%;--posy:205%}
+.hat{--width:321%;--posx:33%;--posy:75%}
+figcaption em{font-style:normal;color:var(--accent)}
+.cards{grid-template-columns:1fr 1fr;align-items:start}
+.cards .strip{margin:20px 0 18px}
+.cards h3{margin-top:9px}
+.cards p{max-width:58ch}
+.end{grid-template-columns:1fr 1.42fr;align-items:start}
+.end h2{max-width:12ch}.end h3{font-size:26px;margin:0 0 5px}
+.end p{margin:0 0 1.3em}
+.last{background:var(--forest);color:#fff;padding:clamp(21px,3vw,42px)}
+.last .kicker{color:#d0d7b8}
+.last p{max-width:50ch}
+.last a:hover,.last a:focus-visible{color:#ffe0a6}
+footer{padding:19px 0 45px;border-top:1px solid var(--ink)}
+@media(max-width:1020px){
+ .study{grid-template-columns:1fr;gap:22px}
+ .study .strip{max-width:850px}
+ .study p{max-width:81ch}
+ .hero{grid-template-columns:1fr .87fr}
+ .hero .main{height:470px}
+ .end{grid-template-columns:1fr 1.08fr}
+}
+@media(max-width:760px){
+ header{gap:9px;padding-top:16px}nav{gap:6px 17px;font-size:13px}
+ .hero,.cards,.end{grid-template-columns:1fr}
+ .hero .main{height:clamp(310px,91vw,500px);object-position:50% 37%}
+ h1{font-size:clamp(44px,9vw,67px)}
+ .end h2{max-width:none}.end{gap:26px}
+ .cards{gap:32px}.cards .strip{max-width:490px}
+}
+@media(max-width:540px){
+ .strip.four{--count:2;row-gap:15px}
+ .primary{padding:12px 14px}
+ .strip figcaption{font-size:12px}
+ .cards p{margin:.6em 0}
+}
+@media print{body{padding:0 2mm;font-size:11pt}nav,.primary,footer{display:none}.hero,.cards,.study,.end{break-inside:avoid}a{text-decoration:none}.hero .main{height:330px}.last{background:#eee;color:#222}.last .kicker{color:#444}}
+</style>
+</head>
+<body>
+<header><div class="logo">Alex Lab &nbsp; / &nbsp; Field report</div><nav><a href="findings.html">Comparisons</a><a href="index.html">All runs</a><a href="likeness.html">Check likeness</a></nav></header>
+<main>
+<section class="hero">
+<div>
+<div class="kicker">17 Dec 2026 <span>· Private study</span></div>
+<h1>What makes a photo feel like Alex?</h1>
+<p class="lead">The same last step that made her face look more photographic also made it look less like her.</p>
+<p>Keep the original scene, the portrait and the lighter finish. Compare them before changing the prompt. The pose, the face and the quality of the light can each go wrong at a different stage.</p>
+<div class="links"><a class="primary" href="#start">How to start</a><a href="findings.html#finish">Inspect the faces ↗</a></div>
+</div>
+<figure><a href="{{crossing}}"><img class="main" src="{{crossing}}" alt="Generated close photograph of Alex glancing over her shoulder at a street crossing"></a>
+<figcaption><em>A separate experiment.</em> This street photo used one Alex portrait and a written scene. <a href="findings.html#street">See the camera test</a>.</figcaption></figure>
+</section>
+<section class="study">
+<div><div class="kicker">01 <span>· Likeness</span></div><h2>Save the face before the redraw.</h2>
+<p>Z-Image Turbo redraws part of the face. You preferred the lighter setting of 0.15 as a compromise. Even that reduced the similarity measurement in all 36 comparisons across six scenes. The score measures resemblance to six other Alex portraits. It cannot tell us which photo you prefer.</p>
+<div class="links"><a href="findings.html#finish">Compare all three finishes</a><a href="findings.html#repeat">Why the LoRA stays optional</a></div></div>
+<div class="strip four detail leaves">
+<figure><a href="{{portrait}}" id="alex"><img src="{{portrait}}" alt="Front portrait used for Alex"></a><figcaption>{{portrait_title}}</figcaption></figure>
+<figure><a href="{{noz}}"><img src="{{noz}}" alt="Generated face in the original identity edit"></a><figcaption>{{noz_title}}</figcaption></figure>
+<figure><a href="{{light}}"><img src="{{light}}" alt="Same edit after a Light redraw"></a><figcaption>{{light_title}}</figcaption></figure>
+<figure><a href="{{old}}"><img src="{{old}}" alt="Same edit after a stronger redraw"></a><figcaption>{{old_title}}</figcaption></figure>
+</div>
+</section>
+<section class="study"><div>
+<div class="kicker">02 <span>· Scene</span></div>
+<h2>Let the crowd move first.</h2>
+<p>When the whole frame follows the photo for five of eight steps, even people at the bar can repeat. Giving the crowd just three steps changed who stood by the counter. The green dress and hand on hip stayed close.</p>
+<p class="small">Early experiment. The areas were marked by hand. Watch the roof on the beach and the bent rail on the stairs.</p>
+<div class="links"><a href="findings.html#survival">Compare three locations</a><a href="findings.html#neighbour">See the hair mask issue</a></div></div>
+<div class="strip">
+<figure><a href="{{source}}"><img src="{{source}}" alt="Original inspiration photo at the beach bar"></a><figcaption>{{source_title}}</figcaption></figure>
+<figure><a href="{{five}}"><img src="{{five}}" alt="Alex Light with similar visitors at the bar"></a><figcaption>{{five_title}}</figcaption></figure>
+<figure><a href="{{release}}"><img src="{{release}}" alt="New arrangement of people at the same bar"></a><figcaption>{{release_title}}</figcaption></figure>
+</div></section>
+<div class="cards">
+<section><div class="kicker">03 <span>· Details</span></div>
+<h3>Two words brought the glasses back.</h3>
+<div class="strip two detail plaza">
+<figure><a href="{{missing}}"><img src="{{missing}}" alt="Alex without sunglasses in the plaza"></a><figcaption>Clothing description only</figcaption></figure>
+<figure><a href="{{present}}"><img src="{{present}}" alt="Alex with sunglasses on the same plaza render"></a><figcaption>Added “and sunglasses”</figcaption></figure></div>
+<p>Both first renders had sunglasses. When the caption named them, 8 of 8 edits kept them. When it didn’t, 2 of 8 did. All pairs came from one plaza photo. The frames still change shape.</p>
+<a href="findings.html#sunglasses">Inspect the eight pairs</a></section>
+<section><div class="kicker">04 <span>· Light</span></div>
+<h3>A hat should cast a shadow.</h3>
+<div class="strip detail hat">
+<figure><a href="{{sunlit}}"><img src="{{sunlit}}" alt="First take at sunset with the face under a hat in shadow"></a><figcaption>{{sunlit_title}}</figcaption></figure>
+<figure><a href="{{shade}}"><img src="{{shade}}" alt="The artificially brightened face after adding Alex"></a><figcaption>{{shade_title}}</figcaption></figure>
+<figure><a href="{{try}}"><img src="{{try}}" alt="Local experimental correction under the brim"></a><figcaption>{{try_title}}</figcaption></figure>
+</div>
+<p>The identity edit brightened the face before the final redraw. A local correction brought back some shade. On a sofa the stronger correction made the face too dark, so this stays experimental.</p>
+<a href="findings.html#brim">Compare shadows on six edits</a></section>
+</div>
+<section class="end" id="start">
+<div class="last"><div class="kicker">Working setup</div><h2>Start with Alex Light.</h2>
+<p>Use the 4∶5 crop. Leave the scene request empty for a new take. Start with four guided steps out of eight. Try five if the pose drifts. Use a fixed seed so you can see what changed.</p>
+<p>Keep both 1080 × 1350 posts. If an accessory disappears, copy the clothing notes into <strong>Keep these details</strong> and add the missing item. This field replaces the notes.</p>
+<a href="findings.html#near">See the early examples</a></div>
+<div><h3>What still gives it away</h3>
+<p>First check the hands, the shadows and the people behind her. If the first scene already has a plastic dog, adjusting Alex’s face leaves you with the same <a href="findings.html#room">plastic dog</a>. A single blur setting can soften a sharp background and also erase hair. <a href="findings.html#focus">Inspect focus separately</a>.</p>
+<h3>What we ruled out for now</h3>
+<p>The <a href="findings.html#take">depth experiment</a> could hold the pose and still fail on light and appearance. The old face adapter helped on one group and hurt on another. Both remain optional research paths.</p>
+<h3>What this evidence means</h3>
+<p>These are selected examples and repeated trials on a fictional adult persona. A face score or a successful edit does not establish that people will take a generated image for a real photograph.</p>
+</div>
+</section>
+</main>
+<footer><span>Alex Lab · Open any picture for its full PNG.</span><nav><a href="first-look.html">Blind comparisons</a>{{library}}<a href="index.html">All runs</a></nav></footer>
+</body></html>

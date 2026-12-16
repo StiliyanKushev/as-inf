@@ -1,5 +1,7 @@
 # AlexLab
 
+For the short version, open **Start here** in the [local gallery](gallery.py) after building the full study. It writes `start.html` beside `findings.html` with the original PNGs behind the examples. The page appears only when all illustrated runs, the verified Alex portrait and the linked comparisons are present. It contains private photos, so keep it with the local study files. The [full notes](FINDINGS.md) and [Alex Light instructions](#open-alex-light) are available directly from the repository.
+
 Start with [Alex Light](#open-alex-light) to compare the same photo of Alex before and after the lighter Z finish. See the [experiment findings](FINDINGS.md) for what went wrong as well as what worked.
 
 The starting point is the [saved Krea graph](../../workflows/final-kurva-maker-krea2-prealex-alex-finish-feathered.json) at d71b560. Its filename predates these tests. The saved control uses a fixed quarter-width shift. The runner rejects feathered modes. Treat configuration 017 as a control, including its weaknesses.

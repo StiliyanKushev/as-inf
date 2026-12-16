@@ -15,6 +15,7 @@ from runner import sha
 from firstlook import write_review
 from likeness import write_likeness
 from briefing import write_briefing
+from recap import write_recap
 
 TITLES={
     "A":"Krea · 017 and the stages of an edit",
@@ -733,12 +734,14 @@ def main():
     print("Alex comparisons",identities)
     count=write_briefing(root,data)
     print("Field notes",count)
+    overview=write_recap(root,data)
     for row in data:
         row.pop("digests",None)
     payload=json.dumps(dict(items=data,titles=TITLES,stages=STAGES,library=(root/"library/index.html").exists()),
                        ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
     html=Path(__file__).with_name("gallery.html").read_text().replace("/*DATA*/null",payload)
     html=html.replace("<!--EVIDENCE-->",(
+        ('<a href="start.html">Start here</a>' if overview else '')+
         ('<a href="findings.html">Field notes</a>' if count else '')+
         ('<a href="likeness.html">Alex likeness</a>' if identities else '')))
     target=root/"index.html"

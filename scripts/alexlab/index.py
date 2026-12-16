@@ -42,6 +42,10 @@ def canonical(url):
     if parsed.scheme not in ("https", "http") or not host or parsed.username or parsed.password:
         raise ValueError(url)
     path = parsed.path.rstrip("/")
+    # Google serves the same segmenter guide at both names. Some open
+    # records retain the pre-redirect host and others the final host.
+    if host == "developers.google.com" and path == "/edge/mediapipe/solutions/vision/image_segmenter":
+        host = "ai.google.dev"
     params = sorted((k,v) for k,v in parse_qsl(parsed.query) if not k.startswith("utm_") and k not in TRACKING)
     if host == "techno-edge.net" and path.startswith("/article/"):
         params = [(k,v) for k,v in params if not re.fullmatch(r"pickup_list_click\d+", k)]
