@@ -491,6 +491,20 @@ The graph check permits a different text, seed, portrait filename, a 4∶5 heigh
 
 Check for an extra subject, the portrait's shirt appearing under the dress, the requested pose, eyewear and arm movement. These are all single portrait and text tests. They cannot establish that the same identity survives a photograph of the target location.
 
+### Let the scene form before introducing the portrait
+
+[Bridge](bridge_trial.py) continues the same eight-step sample when switching to ReID. It uses FP8 scaled Turbo, BF16 Qwen and the Qwen Image VAE throughout. No decoded image is fed through a second render. This combination is a local experiment. The [ReID author](https://huggingface.co/yijunwang2/krea2-reid) supplied the one-image adapter.
+
+~~~sh
+python3 scripts/alexlab/bridge_trial.py --lab "$lab" --root "$lab/local" --batch RX --base-url "$url" --suite written --dry-run
+python3 scripts/alexlab/bridge_trial.py --lab "$lab" --root "$lab/local" --batch RY --base-url "$url" --suite auto --dry-run
+~~~
+
+* **RX** keeps the written description for the last six steps. **all** repeats the RI FP8 recipe split into two samplers. **words**, **map**, **photo_first** and **both** cross depth on/off with visual input on/off in the first two steps. The visual input here is the scene image as seen by Qwen. **brief** changes the opening instruction when both are on. All six finish with the same portrait, with no scene image in the last six steps.
+* **RY** requires no written scene from the user. It begins with the short scene instruction, a scene photo and depth. **repeat** keeps those settings throughout and is a control with no Alex. **plain** switches to Alex and a short generic instruction after two steps. **both1**, **both2**, **both4** and **both6** switch at the specified step and let Qwen see the scene and Alex together. The ReID patch receives only the Alex reference latent. The new two-picture wording and the second image change together when going from plain to both2.
+
+Check which scene features survive, who is the main subject, and whether a late change still changes the face. Mark the RY repeat row for each scene as `control` in the appearance screen. Inspect crops as well as thumbnails.
+
 ### Two photos in a single visual prompt
 
 VX and VY adapt the [shared character and pose workflow](https://github.com/KonokoAz/ComfyUI-Krea2-Reference/blob/master/workflows/krea2_reference_character_pose.json). The example borrows the character's clothes. We want Alex's face and hair, with the clothes from the scene. We also want a vertical frame. Hold the BF16 Qwen3-VL text encoder, FP8 Turbo, Qwen image VAE, empty canvas, eight Euler steps, simple schedule and CFG 1 fixed. VX uses no depth. VY uses full depth for eight steps. Neither uses a second identity edit. This gives another way to check if the identity stage adds an overall colour cast.

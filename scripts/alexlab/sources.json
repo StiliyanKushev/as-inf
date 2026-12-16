@@ -3304,5 +3304,23 @@
     "level": "Author repository",
     "finding": "The authors describe distinct measurements of overall contrast, eye-area contrast and skin detail. The reviewed README announced later release of code and dataset access.",
     "test": "Record any formula implementation as an adaptation using local detectors and crops. Avoid claiming reproduction of the published calibration."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1x0imbp/ive_trained_100_krea_2_character_loras_heres_what/",
+    "level": "Trainer, also promotes commissions",
+    "finding": "A trainer recommends comparing earlier checkpoints outside the usual training poses. Commenters argue for tracking epochs relative to dataset size. No paired claim of a universal training length.",
+    "test": "Compare the same Alex adapter on the training-style pose, a side view and a task where the hands matter. Keep style changes distinct from likeness."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ug9m91/krea2_character_lora_help/",
+    "level": "Conflicting reports with some configs",
+    "finding": "The question reports artifacts at 2,000 steps. Replies range from early convergence to requiring several thousand more steps. Dataset sizes, rank, captions, LoKr, guidance and learning rates all vary.",
+    "test": "Test inference on the existing checkpoint before changing training. If retraining, save intermediate checkpoints and hold out shots with different framing."
+  },
+  {
+    "url": "https://www.reddit.com/r/generativeAI/comments/1xmlzxw/best_way_to_combine_pose_identity_clothing_and/",
+    "level": "Community suggestion without output",
+    "finding": "A contributor suggests two sequential renders, one for structure and one for appearance. Their claim of a strict two-image limit conflicts with the published Ostris node inputs.",
+    "test": "Check the actual plugin. Test one continuous trajectory as a separate intervention from a decoded second pass."
   }
 ]

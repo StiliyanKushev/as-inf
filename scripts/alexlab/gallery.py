@@ -95,6 +95,8 @@ TITLES={
     "LD":"Alex and a written scene · vary the first step that uses the portrait",
     "LN":"Alex and a written scene · remove clothing from the portrait crop",
     "RI":"Alex and a written scene · Krea 2 ReID with isolated reference attention",
+    "RX":"Scene and Alex in one render · change early guidance",
+    "RY":"Scene and Alex · no manual caption, vary the handoff",
     "LP":"Alex adapter · attention, text fusion and feed-forward layers",
     "LQ":"Alex adapter · add the same written appearance on three scenes",
     "LSS":"Alex adapter · vary strength",
@@ -229,6 +231,10 @@ def has_source(row):
     batch=row["batch"]
     if batch=="ZP":
         return row["variant"]!="text"
+    if batch=="RX":
+        return row["variant"] not in ("all","words")
+    if batch=="RY":
+        return True
     if batch in ("VX","VY","RK","RH","RL"):
         return True
     if batch in ("TG","TN","OA","OB"):

@@ -85,6 +85,28 @@ With the crop present throughout, the staircase still shows two women, both now 
 
 Alex resemblance moved in both directions. The added single-subject words no longer improved all three two-step comparisons. The two-step crop kept the intended framing better than using the crop throughout. These are three written scenes with one seed, without a scene photo. Review `Portrait-arrival.jpg` before using this as a reference-photo recipe.
 
+#### A separate reference adapter with a single portrait
+
+RI follows [Krea 2 ReID](https://huggingface.co/yijunwang2/krea2-reid) with the author's conditioning path. The graph comparison and changes are in [the run notes](README.md). Each scene uses the same description and seed as the timing trial. Alex's portrait is the only photo. Changing to this graph also changes the model and encoding recipe, so RI versus LN does not isolate a training difference.
+
+| Portrait or setting | Stairs | Plaza | Beach |
+|---|---:|---:|---:|
+| Head and hair | .301 | .372 | .089 |
+| Whole portrait | .336 | .259 | .136 |
+| Smaller crop | .302 | .381 | .128 |
+| Adapter 0.7 | .401 | .326 | .188 |
+| FP8 Turbo backbone | .387 | .386 | .121 |
+| Name the woman in picture 1 | .217 | .443 | .118 |
+
+These are median SFace cosines against the six other synthetic Alex pictures. Look across each column. The pictures with the large dark glasses obscure her eyes and the beach scores are low across the board. The highest plaza score coincides with the only head turn in the opposite direction and the only hand in a pocket. The instruction asked for a downward gaze to one side without specifying which side. No threshold here proves the likeness.
+
+* One main subject in 18/18 by inspection. There are incidental people at the beach, as requested. Both parsers and visual inspection agree about glasses in all 18. The white T-shirt is absent from both sets of dresses even with the whole portrait.
+* The beach has the small closed-mouth smile, sunglasses and hand on hip in all six. Using the full portrait raises the neckline almost to the throat and makes the thumb silhouette at the hip worth inspecting. The text asked for a green long-sleeved gathered dress, with no particular neckline.
+* All six plaza pictures kept the shoes in frame. Only the 0.7 picture shows the blue and white ceramic railing. The other five show dark metal rails.
+* Five staircase pictures show a raised foot crossed behind the supporting leg, including cropped feet. Only the explicit picture-1 version clearly plants the front boot on a step. The text asks for a bent knee and a hand on the rail, which allows the difference from the original pose.
+
+Review `RI-plaza.jpg`, `RI-beach-head.jpg`, `RI-stairs.jpg` and `RI-stairs-boots.jpg`. One seed and a scene description leave the original photo's geometry untested. This is a reason to run the scene and portrait together.
+
 ### What was in the Alex training data?
 
 The 30 image and caption pairs match the saved training manifest. All are 1024 × 1024. The captions describe ten close-ups, seven head-and-shoulders shots, three chest-up shots, eight waist-up shots and two full-body views. Three out of four detected faces span at least 27.6% of the image width. The median is 30.1%. The two full-body cases are 8.2% and 13.2%. A distant subject on a staircase therefore tests a relatively rare example in this dataset.

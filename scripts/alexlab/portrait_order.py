@@ -11,10 +11,11 @@ from pathlib import Path
 
 from measure import Portrait, ROOT, cv, pixels, read, stages
 from adapter_parts import SCHEDULE, SCENES as TEXT_SCENES
+from bridge_trial import PARTS as BRIDGE
 from runner import sha
 
 PARTS={"LP":"parts","LQ":"words","LSS":"weight","LUG":"groups"}
-BATCHES=("LT","LD","LN","VX","VY","RI",*PARTS)
+BATCHES=("LT","LD","LN","VX","VY","RI","RX","RY",*PARTS)
 LABELS=("single","duplicate","overlay","grid","absent","uncertain","control")
 EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
           "LD":set("same2 text1 text2 text4 named2 no_photo".split()),
@@ -22,6 +23,8 @@ EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
           "RI":set("whole head compact weak fp8 solo".split()),
           "VX":set("photo whole close equal finer reverse".split())}
 EXPECTED["VY"]=EXPECTED["VX"]
+EXPECTED["RX"]=set(BRIDGE["written"])
+EXPECTED["RY"]=set(BRIDGE["auto"])
 EXPECTED.update({batch:set(SCHEDULE[group]) for batch,group in PARTS.items()})
 SCENES=("stairs","plaza","beach")
 
@@ -43,7 +46,7 @@ def labels(batch,source):
     if set(marks)!=cases(batch) or len(marks)!=len(items):
         raise ValueError("Check missing or repeated observations")
     for case,label in marks.items():
-        control=case.split("-",2)[-1] in ("no_photo","photo")
+        control=case.split("-",2)[-1] in ("no_photo","photo","repeat")
         if label not in LABELS or control!=(label=="control"):
             raise ValueError(f"Check appearance in {case}")
     return marks
