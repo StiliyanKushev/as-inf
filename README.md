@@ -1,10 +1,9 @@
 # AS-INF ComfyUI / RunPod environment
 
 Portable deployment files for the current Krea 2 and FLUX.2 reference workflows.
-For the current snapshot experiments, start with [Alex Light](scripts/alexlab/README.md#open-alex-light).
-It saves the first scene, the portrait edit and the lighter finish separately.
-[Take Two](scripts/alexlab/README.md#open-alex-take-two) lets the background change sooner where you paint.
-[Alex Shade](scripts/alexlab/README.md#open-alex-shade) also saves a fourth lighting comparison and can keep General Edit active after releasing the photo.
+For the snapshot experiments, start with the [short results guide](scripts/alexlab/RESULTS.md).
+[Alex Shade](scripts/alexlab/README.md#open-alex-shade) saves the scene, portrait, lighter finish and a fourth lighting comparison. It can keep General Edit active after releasing the photo.
+[Alex Light](scripts/alexlab/README.md#open-alex-light) and [Take Two](scripts/alexlab/README.md#open-alex-take-two) remain available for comparison.
 See the [paired findings](scripts/alexlab/FINDINGS.md) and [source register](scripts/alexlab/sources.json).
 The repository contains workflows, pinned plugin revisions, integrity manifests,
 and scripts for recovering the existing RunPod network volume or provisioning a

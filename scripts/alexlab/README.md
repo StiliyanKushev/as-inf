@@ -1,5 +1,7 @@
 # AlexLab
 
+The [short results guide](RESULTS.md) covers the four images from one run, the controls to try first and the limits of each result.
+
 For the short version, open **Start here** in the [local gallery](gallery.py) after building the full study. It writes `start.html` beside `findings.html` with the original PNGs behind the examples. The page appears only when all illustrated runs, the verified Alex portrait and the linked comparisons are present. It contains private photos, so keep it with the local study files. The [full notes](FINDINGS.md) and [Alex Light instructions](#open-alex-light) are available directly from the repository.
 
 Try [Alex Shade](#open-alex-shade) for the latest controls. It keeps both face versions, adds a fourth file to check the light and lets you retain General Edit for the final steps after dropping the photo. The smaller [Alex Light](#open-alex-light) compares just the two faces and the first scene. See the [experiment findings](FINDINGS.md) for what went wrong as well as what worked.

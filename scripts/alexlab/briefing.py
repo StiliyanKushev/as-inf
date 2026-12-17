@@ -421,6 +421,22 @@ def catalogue():
         "The Alex switch adds the adapter, portrait and identity instruction together. The original "
         "FP8 recipe is a separate baseline. All six examples come from one setting.",
         camera_rows())
+    yield chapter("cameras","Camera style","Did the phone adapter move her arm?",
+        "Compare the first three frames with the last one in each phone row. At the red leaves, "
+        "look at the arm that reaches out of the picture. On the stairs, watch the landing. "
+        "The second row for each place combines the two adapters.",
+        "Same input, prompt and seed within each scene. All photographs here come before "
+        "the Alex edit. Phone uses Lenovo. Canon uses 1.0. The late phone option uses 1.6 "
+        "for the last three steps on the first three scenes or four on the rest. Both full "
+        "phone settings raised the arm by 162 pixels at the red leaves. The late option "
+        "kept it at the original height. Each image is 1,280 pixels tall.",
+        [(f"{scene} · {title}",[photo("No camera LoRA",b,s,SEEDS[0],"base")]+[
+            photo(t,b,s,SEEDS[0],v) for t,v in items])
+         for b,scenes in (("KCA",PLACES),("KCB",(("sunset","Sunset"),("leaves","Leaves"),("sofa","Sofa"))))
+         for s,scene in scenes for title,items in (
+            ("Phone",(("Phone 1.2","phone12"),("Phone 1.6","phone16"),("Phone at end","tail"))),
+            ("Both",(("Phone 1.6","phone16"),("Canon","canon"),("Both","pair"))))],
+        focus="40% 32%")
     yield chapter("moment","Step one","An over-the-shoulder shot becomes a selfie",
         "Two predictions use the same starting noise. The percentages show how much of the first "
         "step came from the Alex version. After that, all three use her portrait for seven steps. "

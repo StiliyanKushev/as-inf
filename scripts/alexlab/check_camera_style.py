@@ -25,6 +25,18 @@ def changes(a,b):
                 over32=round(float((diff.max(axis=2)>32).mean()*100),3))
 
 
+def arm_crossing(frame, cutoff):
+    """Top of the bright arm on dark material near the left edge, KCB leaves only."""
+    if frame.shape != (1280,1024,3) or frame.dtype != np.uint8 or cutoff not in (110,130):
+        raise ValueError("Check leaves scan")
+    values = cv.cvtColor(frame[640:1160,10:19],cv.COLOR_BGR2GRAY)
+    bright, = np.nonzero(np.median(values,axis=1) > cutoff)
+    if (len(bright) < 20 or len(bright) > 85 or bright[0] == 0
+            or bright[-1] == len(values)-1 or np.any(np.diff(bright) != 1)):
+        return ""
+    return int(640 + bright[0])
+
+
 def stats(frame,detector):
     edge=summary(diagnostic(frame),"both","all")
     return dict(**geometry(frame,detector),**describe(frame),
@@ -69,6 +81,8 @@ def verify(lab,batch,detector):
             compare=matched[scene]
             reference=batch+"/base"
         yield dict(batch=batch,scene=scene,variant=variant,reference=reference,
+                   arm110=arm_crossing(frame,110) if scene=="leaves" else "",
+                   arm130=arm_crossing(frame,130) if scene=="leaves" else "",
                    **changes(compare,frame),**stats(frame,detector))
 
 
@@ -76,11 +90,13 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--lab",type=Path,required=True)
     p.add_argument("--batch",choices=SETS,required=True)
+    p.add_argument("--out",type=Path,help="Use a fresh CSV path when repeating the check")
     args=p.parse_args()
     cv.setNumThreads(2)
     rows=list(verify(args.lab.resolve(),args.batch,Locations(args.lab/"tools")))
     fields=list(dict.fromkeys(k for row in rows for k in row))
-    with (args.lab/("camera-"+args.batch+".csv")).open("x",newline="") as out:
+    target=args.out or args.lab/("camera-"+args.batch+".csv")
+    with target.open("x",newline="") as out:
         writer=csv.DictWriter(out,fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)

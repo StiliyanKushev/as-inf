@@ -115,11 +115,23 @@ def write_recap(root, data, review=0):
     live = live_results(root, chapters)
     html = html.replace("{{live}}", live)
     html = html.replace("{{jump}}", '<a href="#live">Two new controls ↗</a>' if live else "")
-    if '"key":"shade"' in chapters:
-        link+=('<p><a href="findings.html#shade">Try Alex Shade</a> for a fourth output '
-               'when a face looks too evenly lit. For a small explicit request, try '
-               '<strong>manual</strong> with <strong>Keep General Edit after photo release</strong> on. '
-               'Both plaza runs asked to remove the glasses.</p>')
+    html = html.replace("{{workflow}}","Alex Shade" if live else "Alex Light")
+    html = html.replace("{{steps}}",
+        "Leave guidance at five steps out of eight. For more variation, try four." if live else
+        "Start with four guided steps out of eight. Try five if the pose drifts.")
+    html = html.replace("{{brush}}",
+        "The eyewear check and brush work in this version too." if live else
+        "Use <strong>Take Two</strong> for the eyewear check and brush.")
+    if live:
+        link=('<p><a href="findings.html#shade">Compare Shade with Light</a> when a face looks '
+              'too evenly lit. For a specific change, try <strong>manual</strong> with '
+              '<strong>Keep General Edit after photo release</strong> on.</p>') + link
+    camera = ""
+    if all('"key":"' + key + '"' in chapters for key in ("cameras", "landing2")):
+        camera = ('<p>The <a href="findings.html#cameras">phone adapter</a> sometimes moved her arm. '
+                  'A <a href="findings.html#landing2">sentence about visitors</a> brought people '
+                  'onto an empty landing. Check the first caption before adjusting the face.</p>')
+    html = html.replace("{{camera}}", camera)
     html = html.replace("{{proof}}",link)
     compare=""
     if '"key":"compare"' in chapters:

@@ -5,12 +5,24 @@ from unittest.mock import patch
 
 import numpy as np
 from camera_style import OPTIONS, SETS, STAGES, SEED, jobs, make, control
-from check_camera_style import changes
+from check_camera_style import arm_crossing, changes
 from pose_check import inventory
 from runner import stage_graph
 
 
 class CameraStyle(unittest.TestCase):
+    def test_leaves_bright_band_is_expected_to_be_unique(self):
+        f=np.zeros((1280,1024,3),np.uint8)
+        self.assertEqual(arm_crossing(f,110),"")
+        f[810:852,:28]=120
+        f[819:852,:28]=177
+        self.assertEqual(arm_crossing(f,110),810)
+        self.assertEqual(arm_crossing(f,130),819)
+        f[900:945,:28]=188
+        self.assertEqual(arm_crossing(f,110),"")
+        self.assertRaises(ValueError,arm_crossing,f[::2],110)
+        self.assertRaises(ValueError,arm_crossing,f,100)
+
     def test_strict_change_cut(self):
         x=np.zeros((1,2,3),np.uint8)
         y=np.array([[[0,32,0],[0,0,33]]],np.uint8)

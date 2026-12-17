@@ -6586,5 +6586,23 @@
     "level": "Human detection and localisation experiment",
     "finding": "Two studies of real scenes found that observers who detected a manipulation often could not locate it correctly.",
     "test": "Ask first for an unprompted impression, and only then where the questionable detail was. A written explanation does not establish a cause."
+  },
+  {
+    "url": "https://arxiv.org/abs/2611.16630",
+    "level": "Preprint · eight generators",
+    "finding": "OverReal probes cases in which something mentioned should remain outside the picture. Several common scoring methods can reward including it. Some prompts were selected for difficulty.",
+    "test": "Read the two actual prompts at fixed seed and check who appeared. The sunset prompt is ambiguous, which differs from an explicitly hidden target."
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.22461",
+    "level": "Preprint · six models",
+    "finding": "AuxBench found that adding artist names to a prompt can introduce a person into a scene. Delaying the extra words reduced this effect in several models while also weakening some style cues.",
+    "test": "Separate a mention of another person from the effects of a camera adapter and when it enters. The paper tests delayed text rather than delayed adapter weights."
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.21854",
+    "level": "Preprint · model and evaluator comparison",
+    "finding": "SITUATE+ tests spatial counts on known scenes. Krea 2 performed strongly on one table arrangement and weakly on some board games. The researchers also found errors in the automatic judges.",
+    "test": "Check figures by eye in matched scenes and retain the images. These object-count tests cannot tell us whether Alex seems photographic or even how often Krea will duplicate her."
   }
 ]

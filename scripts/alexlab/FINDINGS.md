@@ -4,6 +4,8 @@ These were exploratory tests on a fictional adult persona. Three original scenes
 
 ## Practical starting point
 
+For the current four-output experiment, start with the [short results guide](RESULTS.md) and [Alex Shade](README.md#open-alex-shade). The early three-output version below remains available for comparison.
+
 **Keep the output before Z as the likeness baseline.** The current working compromise is **Light**, a separate five-step Z finish at .15. The reviewer accepted this provisionally after comparing the three newer faces side by side. With the input portrait visible the reviewer recognised Alex before Z, while the older .33 Z finish made the face look more photographic and more like somebody else. Several of those finished images had been preferred when the question was whether the scene looked photographic. The two questions need separate reviews. See the [likeness check](#where-did-the-likeness-go) below.
 
 Start with [Alex Light](alex-light.json) and its [setup instructions](README.md#open-alex-light). One run saves the scene and both face versions. Four of eight steps use the aligned reference by default. In the three earlier shots the reviewer kept coming back to, we used four on the staircase and five on the plaza and beach. Those examples used written scene descriptions, followed by an identity edit and the older .33 Z finish. Background people can still resemble those in the original, especially on the beach. The older [New Take](new-take.json) graph is useful for switching the entire identity edit off.
@@ -491,6 +493,27 @@ The [18 repeat cases](camera_visitors.py) start with the same staircase and use 
 With the sentence, the phone LoRA across all steps occupied the landing on three of three seeds. Without it, the landing stayed empty across all nine conditions. The three overlaps with the first camera test repeated the occupancy pattern. Their mean absolute channel differences were .29–.49 out of 255. This is a prompt interaction on one scene. Small groups emerged from an instruction meant to rearrange people already present. The original visitor at the window could still be seen when the landing was empty. A small mark on that visitor can help, with risks to the rail.
 
 The [scene caption code](../../custom_nodes/as_inf_scene_lock/brief.py) already keeps this phrase out of **new take**. The **move visitors** option adds it. Check the first caption for mentions of people as well. If a location should stay empty, going back to **new take** is the least invasive starting point.
+
+### What changed on a different set of photos?
+
+The other 18 comparisons use four guided steps, the same seed as above and the same five adapter conditions. The last row uses the phone adapter on steps five to eight. Each first row compares an earlier render with a fresh control. Each later row uses the fresh control for that place. Numbers are the median paired change per cell, then the median across cells, measured in pixels at 960 × 1200. Parentheses give the share of the control edges we could match.
+
+| What changed | Sunset | Red leaves | Sofa |
+|---|---:|---:|---:|
+| Old control to new control | +0.032 (65%) | +0.005 (63%) | −0.007 (91%) |
+| Phone 1.2 | +0.249 (28%) | +0.154 (11%) | +0.134 (61%) |
+| Phone 1.6 | −1.237 (27%) | +0.285 (8%) | +0.505 (49%) |
+| Canon | −0.235 (32%) | +0.024 (16%) | +0.208 (45%) |
+| Both together | −0.211 (26%) | +0.307 (5%) | +0.393 (42%) |
+| Phone at the end | −0.029 (58%) | +0.397 (12%) | +0.436 (55%) |
+
+All 15 directions held with a six-pixel search instead of three. **The largest change is easy to misread.** On the sunset at 1.6, 175 of the 180 matched edges were on the right, with just eight cells total. In the control the left side contains a second woman in almost the same outfit. She disappears in all four full-duration adapter conditions. An edge measurement cannot account for this difference.
+
+In the sofa scene all five variants widened surviving edges. Measuring all edges separately can even give the opposite impression. For example, phone 1.2 reduced the unpaired summary from 3.49 to 2.79 while the paired measurement increased by .134. The dog, cushion and furniture change. The two statistics describe different samples.
+
+The red leaves make a clearer test of pose. Look at where the extended arm crosses the left border. At native height 1,280, the [upper edge of the arm](check_camera_style.py) rose by **162 pixels** with either phone weight, and 177 with both adapters. It moved one pixel down with Canon alone and stayed at the original height with the late phone condition. The scan uses the first bright row in columns 10 to 18 against a dark background. Increasing the cutoff from 110 to 130 moved the combined result by six pixels and left the others unchanged. I chose this strip after inspecting this image. It measures that crossing alone and cannot replace looking at the pose.
+
+Across all six settings the main face centre stays near 45% of the width here. A check limited to face position would miss the arm. Keeping a style adapter off for the first four steps helped on this one example. It also kept the second woman at sunset. The evidence supports keeping these adapters optional.
 
 ## Does saying “phone” make a snapshot?
 
