@@ -13,7 +13,8 @@ from runner import sha
 
 N = SEEDS[0]
 LINKS = ("near", "survival", "street", "finish", "brim", "sunglasses",
-         "room", "repeat", "take", "focus", "neighbour")
+         "room", "repeat", "take", "focus", "neighbour", "lenses",
+         "changes", "contact", "ordinary", "landing")
 VIEWS_TO_SHOW = {
     "crossing": photo("Street crossing", "TV", "crossing", 706201, "quarter", "post"),
     "source": ref("beach"),
@@ -27,6 +28,10 @@ VIEWS_TO_SHOW = {
     "sunlit": photo("Before Alex", "LS", "sunset", N, "off", "source"),
     "shade": photo("After Alex", "LS", "sunset", N, "off", "post"),
     "try": photo("Adjusted", "LSG", "sunset", N, "rolloff", "post"),
+    "profile": photo("Original pose", "GZ", "bookshop", 162, "full", "source"),
+    "direct": photo("Words alone", "GZ", "bookshop", 162, "direct"),
+    "target": photo("Eye guide", "GZ", "bookshop", 162, "full"),
+    "dress": photo("Direct request", "MI", "beach", N, "instruction"),
 }
 
 

@@ -47,6 +47,7 @@ figcaption{padding:9px 0 0}
 #alex{--width:158%;--posx:50%;--posy:66%}
 .plaza{--width:367%;--posx:113%;--posy:205%}
 .hat{--width:321%;--posx:33%;--posy:75%}
+.crop a{aspect-ratio:1/1}
 figcaption em{font-style:normal;color:var(--accent)}
 .cards{grid-template-columns:1fr 1fr;align-items:start}
 .cards .strip{margin:20px 0 18px}
@@ -114,7 +115,7 @@ footer{padding:19px 0 45px;border-top:1px solid var(--ink)}
 <div class="kicker">02 <span>· Scene</span></div>
 <h2>Let the crowd move first.</h2>
 <p>When the whole frame follows the photo for five of eight steps, even people at the bar can repeat. Giving the crowd just three steps changed who stood by the counter. The green dress and hand on hip stayed close.</p>
-<p class="small">Early experiment. The areas were marked by hand. Watch the roof on the beach and the bent rail on the stairs.</p>
+<p class="small">I marked these areas by hand. Watch the roof on the beach and the bent rail on the stairs. A general request to move visitors <a href="findings.html#landing">added three people to an empty landing</a> on one seed.</p>
 <div class="links"><a href="findings.html#survival">Compare three locations</a><a href="findings.html#neighbour">See the hair mask issue</a></div></div>
 <div class="strip">
 <figure><a href="{{source}}"><img src="{{source}}" alt="Original inspiration photo at the beach bar"></a><figcaption>{{source_title}}</figcaption></figure>
@@ -128,7 +129,7 @@ footer{padding:19px 0 45px;border-top:1px solid var(--ink)}
 <figure><a href="{{missing}}"><img src="{{missing}}" alt="Alex without sunglasses in the plaza"></a><figcaption>Clothing description only</figcaption></figure>
 <figure><a href="{{present}}"><img src="{{present}}" alt="Alex with sunglasses on the same plaza render"></a><figcaption>Added “and sunglasses”</figcaption></figure></div>
 <p>Both first renders had sunglasses. When the caption named them, 8 of 8 edits kept them. When it didn’t, 2 of 8 did. All pairs came from one plaza photo. The frames still change shape.</p>
-<a href="findings.html#sunglasses">Inspect the eight pairs</a></section>
+<div class="links"><a href="findings.html#sunglasses">Inspect the eight pairs</a><a href="findings.html#lenses">Check for invented glasses</a></div></section>
 <section><div class="kicker">04 <span>· Light</span></div>
 <h3>A hat should cast a shadow.</h3>
 <div class="strip detail hat">
@@ -139,14 +140,36 @@ footer{padding:19px 0 45px;border-top:1px solid var(--ink)}
 <p>The identity edit brightened the face before the final redraw. A local correction brought back some shade. On a sofa the stronger correction made the face too dark, so this stays experimental.</p>
 <a href="findings.html#brim">Compare shadows on six edits</a></section>
 </div>
+<div class="cards">
+<section><div class="kicker">05 <span>· Expression</span></div>
+<h3>A glance turned her whole head.</h3>
+<div class="strip crop">
+<figure><a href="{{profile}}"><img src="{{profile}}" alt="Alex looking to the right past the bookshop"></a><figcaption>{{profile_title}}</figcaption></figure>
+<figure><a href="{{direct}}"><img src="{{direct}}" alt="Alex now facing straight ahead"></a><figcaption>{{direct_title}}</figcaption></figure>
+<figure><a href="{{target}}"><img src="{{target}}" alt="Alex glancing toward the camera with her head still turned"></a><figcaption>{{target_title}}</figcaption></figure>
+</div>
+<p>“Look at the camera” changed the head angle in all three trials. An eye-direction LoRA kept the angle within about two degrees. It barely changed the crossing photo. These are experimental crops before blending.</p>
+<a href="findings.html#contact">Check all three glances</a></section>
+<section><div class="kicker">06 <span>· Dressing the scene</span></div>
+<h3>Both sleeves changed colour.</h3>
+<div class="strip two">
+<figure><a href="{{source}}"><img src="{{source}}" alt="The inspiration photo with a green dress"></a><figcaption>{{source_title}}</figcaption></figure>
+<figure><a href="{{dress}}"><img src="{{dress}}" alt="A new Krea frame with a dark red dress beside the same beach counter"></a><figcaption>{{dress_title}}</figcaption></figure>
+</div>
+<p>“Her entire dress is deep red, including both long sleeves. Keep everything else as in the photo.” The first Krea pass got the colour in six variants at one seed. Look closely at the straps. The one change can still affect other details.</p>
+<a href="findings.html#changes">Compare all three requests</a></section>
+</div>
 <section class="end" id="start">
 <div class="last"><div class="kicker">Working setup</div><h2>Start with Alex Light.</h2>
 <p>Use the 4∶5 crop. Leave the scene request empty for a new take. Start with four guided steps out of eight. Try five if the pose drifts. Use a fixed seed so you can see what changed.</p>
 <p>Keep both 1080 × 1350 posts. If an accessory disappears, copy the clothing notes into <strong>Keep these details</strong> and add the missing item. This field replaces the notes.</p>
+<p>Try <strong>Take Two</strong> for an automatic eyewear check or a repeated background visitor. It starts at five guided steps. Brush the visitor in Mask Editor and set <strong>earlier_by</strong> to 2. Compare the first scenes before judging the faces.</p>
 {{proof}}
 <a href="findings.html#near">See the early examples</a></div>
 <div><h3>What still gives it away</h3>
 <p>First check the hands, the shadows and the people behind her. If the first scene already has a plastic dog, adjusting Alex’s face leaves you with the same <a href="findings.html#room">plastic dog</a>. A single blur setting can soften a sharp background and also erase hair. <a href="findings.html#focus">Inspect focus separately</a>.</p>
+<h3>For a phone snapshot</h3>
+<p>Describe what the person taking the photo could see. Try a used cup and a crumpled napkin on the table. The words “a slight clockwise tilt” produced an obvious lean, sometimes in the opposite direction. <a href="findings.html#ordinary">Compare the 36 phone tests</a>.</p>
 <h3>What we ruled out for now</h3>
 <p>The <a href="findings.html#take">depth experiment</a> could hold the pose and still fail on light and appearance. The old face adapter helped on one group and hurt on another. Both remain optional research paths.</p>
 <h3>What this evidence means</h3>

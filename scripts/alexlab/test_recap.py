@@ -23,7 +23,10 @@ class Recap(unittest.TestCase):
             else:
                 data.append(record)
         found = resolve(data)
-        self.assertEqual(len(found), 13)
+        self.assertEqual(len(found), 17)
+        self.assertEqual(found["target"][1], "GZ/bookshop/162/full/scene.png")
+        self.assertEqual(found["dress"][1], "MI/beach/27012026/instruction/scene.png")
+        self.assertFalse(resolve([r for r in data if r["batch"] != "GB"]))
         self.assertEqual(found["present"][1], "MGL/plaza/27012026/visitors_watch_on/post.png")
         self.assertFalse(resolve([r for r in data if r["batch"] != "TV"]))
         self.assertFalse(resolve([r for r in data if r["batch"] != "MHR"]))
@@ -37,7 +40,7 @@ class Recap(unittest.TestCase):
             view = image.relative_to(path).as_posix()
             sample = {k: ("<title>", view, sha(image)) for k in (
                 "portrait","crossing","noz","light","old","source","five","release",
-                "missing","present","sunlit","shade","try")}
+                "missing","present","sunlit","shade","try","profile","direct","target","dress")}
             self.assertFalse(write_recap(path, []))
             with patch("recap.resolve", return_value=sample):
                 self.assertTrue(write_recap(path, []))
