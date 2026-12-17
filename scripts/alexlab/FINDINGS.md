@@ -369,6 +369,25 @@ The sunglasses supplied a better failure test. We found black regions where ther
 
 Easing through shadows preserves the most near-black detail on these shots. Both protected settings retained a similar change in median face lightness. Neither guarantees smooth transitions. Even with easing, the largest adjacent step in the applied luma adjustment was 13.3 levels. Eyelids, hair and mouth can still change. The setting is experimental and separate from Alex Light.
 
+## Does saying “phone” make a snapshot?
+
+PA and PB use three text-only scenes, two seeds and six versions of each request. The only image input is Alex. The portrait contributes a quarter of the first prediction and all of the subsequent predictions. Each scene gets a basic description. The five alternatives add just a phone label, specific light sources, used objects, a framing request, or the three visible cues together. The phone label appears only in its own condition. All 36 first renders and posting conversions passed verification.
+
+The [48-picture MotuArt comparison](https://motuart.com/guides/ai-photo-realism) used a different model and an AI judge. It grouped props and camera angle together. We tested the parts separately and measured what changed. A resemblance score compares only the face with six other synthetic Alex pictures. An increased score cannot tell us whether the image looks like a phone photograph.
+
+| Words added | Head right of centre | Typical absolute line lean | Likeness increased vs base |
+|---|---:|---:|---:|
+| None | 4/6 | 0.12° | — |
+| A casual smartphone photo | 3/6 | 0.64° | 2/6 |
+| Light sources | 1/6 | 0.08° | 2/6 |
+| Used objects | 3/6 | 1.04° | 5/6 |
+| A little to the right, slight clockwise tilt | 6/6 | 8.65° on five readable views | 4/6 |
+| Light, objects and framing | 6/6 | 1.20° | 4/6 |
+
+Two of the five measurable framing-only views leaned anticlockwise. Another had too few qualifying segments. The head changed sides even when only the light was specified. The two cafés with light alone both acquired the orange lamp and wet window. In the second one she switched from looking towards the camera against a bright window at left to looking away with the window at right. A change in cheek brightness would mix a pose change with a lighting change. A [creator's light test](https://note.com/sakurano723/n/n8386915c2281) reports a similar difficulty.
+
+**A small object can be a better starting request than an exaggerated camera flaw.** The umbrella, striped towel and crumpled napkin survived in both seeds in the objects-only scenes. Their precise positions and neighbours vary. The two hallway views put the umbrella under the door handle rather than clearly leaning against a door. The framing repeatedly included shoes despite a knees-up request. The tests show control over some content. Deciding which pictures feel ordinary still needs a viewer.
+
 ### How tilted are the actual phone shots?
 
 I checked 98 distinct, licensed Wikimedia Commons images across the existing people, places, exposure and shadow groups. [The measurement](phone_roll.py) reads only the acceleration vector from the Apple maker note, following the [ExifTool field definition](https://github.com/exiftool/exiftool/blob/master/lib/Image/ExifTool/Apple.pm). It computes the angular distance from the nearest 90° orientation in the plane of the screen. I exclude missing fields, acceleration magnitudes outside 0.95–1.05 g and projections below 0.7 g. These are exploratory thresholds. Camera motion can still affect an accepted reading.

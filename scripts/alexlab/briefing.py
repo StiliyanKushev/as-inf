@@ -325,6 +325,22 @@ def catalogue():
           for label,v in (("0%","zero"),("25%","quarter"),("50%","half"))])
          for scene,name in (("platformside","Tram"),("crossing","Street"))
          for i,seed in enumerate((706134,706201,706239))],focus="48% 58%")
+    yield chapter("ordinary","Phone photos","Does saying “phone” make a snapshot?",
+        "Everything here starts with the same Alex portrait. The location, words and seed "
+        "stay fixed within each row except for the single listed change. Compare the room, "
+        "her pose and the face separately. A phone label moves the door, table or chair too.",
+        "The framing sentence put her head right of centre in all six trials. The request "
+        "for a slight tilt gave a median 8.65° lean in the five measurable frames. Two "
+        "leaned the opposite way. The smaller details survived more consistently than "
+        "the exact request for where the object should be.",
+        [(f"{place} · {seed} · {part}",[
+             photo(title,b,s,seed,v,"post") for title,v in examples])
+         for s,place in (("booth","Café"),("laundry","Laundry"),("hallway","Hallway"))
+         for b,seed in (("PA",706201),("PB",706134))
+         for part,examples in [
+             ("Scene",[("Base","bare"),("Phone","mobile"),("Light","light")]),
+             ("Details",[("Objects","marks"),("Framing","tilt"),("All three","all")])
+         ]])
     yield chapter("indoors","Low angles","Does the first step affect a view from below?",
         "A record shop and a parking garage replace the bakery. All three images in a row use "
         "the same seed, words and portrait. Only Alex’s contribution to the first step changes.",
