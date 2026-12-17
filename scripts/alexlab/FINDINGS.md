@@ -392,6 +392,25 @@ The [shade check](check_shade.py) measures median skin L* minus a small fixed pa
 
 Most of that loss is already present after Klein. Both the face and the shoulder move in brightness before recomposition. At posting size, naming the shade under the hat changed the two control gaps from −1.6 and −1.4 to −3.6 and −3.9, averaged across parsers. Asking to preserve lighting in general reached −2.1 and −1.3. In the sofa example the first render also had a left-right skin difference of 16.6 points. Naming the light on the hands moved the controls from 5.0 and 9.6 to 3.3 and 8.7. Prompting can change exposure but did not reliably restore the pattern.
 
+### Does a darker Alex input keep the face in the same shade?
+
+In the [18 portrait exposure tests](portrait_exposure.py) I changed only the light level of the 640-pixel square identity input to Klein. The scene, text, portrait crop and Light settings stayed fixed. Half and quarter here mean multiplying linear RGB by .50 and .25, then converting back to sRGB inside ComfyUI. All six normal controls exactly reproduced WQ at each saved stage. The first scenes are identical for the two identity seeds in each location.
+
+The [lightness check](check_shade.py) measures face minus shoulder at sunset, face minus arm in the flash scene and face minus hand on the sofa. Numbers are L* points averaged over two ways of finding skin. A negative value means a darker face. The first column measures the original Krea frame. The others measure saved Light posts.
+
+| Scene and identity seed | Scene | Original input | Half light | Quarter light |
+|---|---:|---:|---:|---:|
+| Sunset 27012026 | −14.11 | −1.56 | −2.15 | −2.71 |
+| Sunset 13042024 | −14.11 | −1.44 | −1.98 | −2.58 |
+| Flash 27012026 | +0.50 | +1.21 | +0.93 | +0.83 |
+| Flash 13042024 | +0.50 | +0.94 | +0.72 | +0.78 |
+| Sofa 27012026 | −17.43 | −14.01 | −14.20 | −14.52 |
+| Sofa 13042024 | −17.43 | −18.15 | −18.11 | −18.15 |
+
+At sunset the quarter setting restored about **one eleventh** of the lost difference on both seeds. The shoulder itself barely moved in brightness. Even before Z, the quarter-light version still put the face only 2.4 and 2.9 points below the shoulder. In the second sofa trial the two skin estimates disagree on the direction of a very small change.
+
+The similarity measure with fresh landmarks fell on five of six posts when the portrait had a quarter of its original light. With fixed landmarks it fell on two of six. Neither supports a general likeness improvement. This is a small comparison without a separate colour conversion control. It does not explain the training data or internal cause of bright faces. Keep the original Alex input. For stronger shadow recovery compare Light and Shade on the same saved scene.
+
 ### Can a broad correction recover the missing shade?
 
 The [PixlStash node](https://github.com/Pikselkroken/ComfyUI-PixlStash/blob/main/nodes/local_lightness_match.py) smooths a difference in lightness and applies it to the edited image. Our [experiment](../../custom_nodes/as_inf_skin_response/local_shade.py) uses a tenth of the detected face width, caps the adjustment and limits it to a soft area around the face. The three versions estimate differences at the same pixels, after five-point registration, or just on overlapping skin after registration. In the last version, local estimates with few samples shrink toward the median. No reference photograph is used in this step.

@@ -417,6 +417,19 @@ def catalogue():
             ("First render","LS","off","source"),("Alex Light","LS","off","post"),
             ("60%","LS","shared","post"),("Full","LSF","shared","post"))])
          for s,name,_ in changes for seed in SEEDS[:2]])
+    yield chapter("exposure","Portrait light","Would a darker Alex input keep the shadow?",
+        "Look at the gap between the brightness of her cheek and her shoulder. Only the "
+        "portrait supplied to Klein changed. The three posts use the same scene, request, "
+        "identity seed and Light settings. Each scene repeats at another identity seed.",
+        "On both sunsets, reducing the portrait to one quarter of its original light recovered "
+        "only about one of the twelve lost lightness points. In the room with the green "
+        "sweater the seed made a bigger difference. These trials use the same three first "
+        "renders throughout. No Shade adjustment was applied.",
+        [(f"{label} · {n}",[photo("First scene","XP",s,n,"native","scene")]+[
+            photo(title,"XP",s,n,v,"post") for title,v in (
+            ("Normal input","native"),("Half light","half"),("Quarter light","quarter"))])
+         for s,label in (("sunset","Sunset"),("leaves","Flash"),("sofa","Sofa")) for n in SEEDS[:2]],
+        focus="52% 38%")
     yield chapter("take","One Take","Can one render keep the original gesture?",
         "Three of eight steps use the photograph and its depth map. The remaining five bring in Alex. "
         "The request was blank. Look for differences in the people, background and camera position.",
