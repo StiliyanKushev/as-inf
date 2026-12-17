@@ -6514,5 +6514,29 @@
     "level": "Perceptual similarity under misalignment",
     "finding": "The ECCV paper tests the effect of small positional shifts on perceptual image distances and develops a more tolerant metric.",
     "test": "Match local features before comparing their widths. Also retain unaligned geometry measurements to expose changes in framing."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1u13lev/i_split_a_flux_2_lora_into_composition_and_style/",
+    "level": "Practitioner experiment on FLUX.2 Dev",
+    "finding": "One photographer trained two grayscale adapters with different training timestep biases, switched after step 7 of 20 and still saw changes to the chairs in a theatre. They separated overall illumination from the tonal rendering of individual edges.",
+    "test": "The Krea adapters are different weights. Count changes to the people and objects as well as shifts in colour. Test late-only use on the same scenes."
+  },
+  {
+    "url": "https://arxiv.org/abs/2606.03792",
+    "level": "Preprint on multi-concept LoRA outputs",
+    "finding": "Proposes combining adapter outputs using prompt token importance and evaluating concepts inside segmented regions.",
+    "test": "Keep local accessory, clothing and person checks distinct from a scene score. A flat merge need not respect the intended scope."
+  },
+  {
+    "url": "https://arxiv.org/abs/2402.16843",
+    "level": "Multi-LoRA composition benchmark",
+    "finding": "Contrasts alternating adapter selection at denoising steps with simultaneously guiding generation. Their comparisons used a GPT-4V-based evaluator.",
+    "test": "Compare timing before assuming one adapter weight balance works for all prompt and pose combinations. The trials here use schedules, not their evaluation metric."
+  },
+  {
+    "url": "https://arxiv.org/abs/2511.01355",
+    "level": "Style versus content study",
+    "finding": "Investigates how well content holds as style intensity varies, using comparisons over more than one selected weight.",
+    "test": "Retain the same scene at several strengths and also test zero. Keep the mechanism separate from the human decision about style."
   }
 ]

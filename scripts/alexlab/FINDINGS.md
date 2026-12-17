@@ -442,6 +442,22 @@ In the fresh browser run at seed 27012026, the hat was shading the face before t
 
 Most of the change happens on the first face edit. The lighting adjustment partly restored the darker face. Compared with Light, 13,628 posted pixels changed, inside a 124 × 153 rectangle. No new fully black pixels appeared, although two individual channels did reach zero after resizing. This comparison checks the broad brightness relationship. It cannot verify the physical directions of the shadows, judge the expression or tell us how convincing the face looks to a person.
 
+## Does a camera LoRA act like a filter?
+
+### What we are testing
+
+The [Sogni example](https://blog.sogni.ai/blogs/krea2-film-loras/) compares two adapters on Krea, each alone and both together. Our [test](camera_style.py) uses the same camera weights on a different task. One fixed seed and prompt per scene, Krea 2 Turbo FP8, eight Euler steps, CFG 1, an aligned image with General Edit for five steps on the first three subjects and four on the other three. All results in this comparison precede Alex. The prompt stays fixed within each scene. There is no trigger word, face edit or extra finish.
+
+Both adapters address the same 256 pairs of low-rank weights at rank 16. The [file check](camera_weights.py) gives raw update lengths of 55.69 for Lenovo and 83.92 for Canon. Their Frobenius cosine across those weights is .00554. These are measurements of the stored matrices. They do not predict how strongly either will affect a picture, or whether the weights will interfere. The combined experiment multiplies the phone weight by 1.6 and the Canon weight by 1.0.
+
+We also tested the phone weight only after the reference phase. [A creator on FLUX.2](https://www.reddit.com/r/StableDiffusion/comments/1u13lev/i_split_a_flux_2_lora_into_composition_and_style/) found that even later style guidance could change objects. [ComposLoRA](https://arxiv.org/abs/2402.16843) tested alternating and simultaneous composition. These are different methods. Both gave us reasons to inspect people and objects when varying camera style.
+
+### Which edges did the measurement see?
+
+[Depth perception experiments](https://pubmed.ncbi.nlm.nih.gov/23550366/) show that local blur can change how deep the scene seems relative to its width. [Contrast also matters](https://pubmed.ncbi.nlm.nih.gov/32579675/). A broader edge can signal blur, a different object, or a shadow. [Independent tests of an edge-based blur measure](https://github.com/NTIA/NRMetricFramework/blob/master/documentation/ReportCPBD.md) found limited correlation with image quality across datasets.
+
+Our [check](camera_edges.py) compares surviving edges at a fixed size of 960 × 1200, and separately counts how many edges each picture supplies. It uses [mutual nearest matching](https://docs.opencv.org/3.4.20/d3/da1/classcv_1_1BFMatcher.html) within small spatial, direction and contrast limits, followed by a neighbourhood check. A two-pixel shift of the calibration pattern left its median width unchanged. Applying a Gaussian with a 1.25 pixel standard deviation increased it by 1.96 pixels. A flat image, inverted contrast and half contrast all yielded too few matches to report a width. These [instrument checks](test_camera_edges.py) cannot establish what differences people will see.
+
 ## Does saying “phone” make a snapshot?
 
 PA and PB use three text-only scenes, two seeds and six versions of each request. The only image input is Alex. The portrait contributes a quarter of the first prediction and all of the subsequent predictions. Each scene gets a basic description. The five alternatives add just a phone label, specific light sources, used objects, a framing request, or the three visible cues together. The phone label appears only in its own condition. All 36 first renders and posting conversions passed verification.
