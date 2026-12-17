@@ -6604,5 +6604,29 @@
     "level": "Preprint · model and evaluator comparison",
     "finding": "SITUATE+ tests spatial counts on known scenes. Krea 2 performed strongly on one table arrangement and weakly on some board games. The researchers also found errors in the automatic judges.",
     "test": "Check figures by eye in matched scenes and retain the images. These object-count tests cannot tell us whether Alex seems photographic or even how often Krea will duplicate her."
+  },
+  {
+    "url": "https://arxiv.org/abs/2610.11023",
+    "level": "Preprint · expression and identity",
+    "finding": "In fixed-camera portraits and real video, similarity to a neutral portrait fell as facial expression increased. The authors also measure the closest of a gallery of expressions.",
+    "test": "Report both the nearest withheld picture and the original median. Check per-picture directions on the same six synthetic views. The reserve mixes pose with expression."
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.21299",
+    "level": "Preprint · generated video",
+    "finding": "The authors vary head angle and separately assess identity and motion with a trained multi-view system. They address a tendency to rely too heavily on one input.",
+    "test": "When adding a side view to a front view, compare with two copies of the front. Check whether she loses her smile or turns away."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1tnftvn/this_flux_klein_node_helps_with_face_consistency/",
+    "level": "Discussion of a Klein identity demonstration",
+    "finding": "A commenter challenges whether a demonstration at one viewpoint can show that a model keeps a character across different angles. A user reports that the transfer preset affects their results.",
+    "test": "Keep the input scene unchanged while varying the persona angles and check each pose separately."
+  },
+  {
+    "url": "https://www.reddit.com/r/FluxAI/comments/1xn0f7o/notes_from_multishot_character_continuity_in/",
+    "level": "Creator storyboard example",
+    "finding": "One creator reports keeping the description of the subject and outfit fixed across three takes while varying the camera description, light and action. This was an informal example across systems.",
+    "test": "Keep the face cue separate from viewpoint and clothing in a check of composition drift. No general accuracy follows from three shots."
   }
 ]

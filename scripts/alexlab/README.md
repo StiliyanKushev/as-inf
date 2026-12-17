@@ -1096,6 +1096,16 @@ python3 scripts/alexlab/finish_adapter.py --lab "$lab" --root "$lab/local" --bat
 
 The gallery also builds `likeness.html` when a relevant pair is available. It includes a controlled set of four synthetic Alex portraits under `review-persona` with verified file digests. Both photos show the same pixel window from the stored posts. The choices live in browser storage and can be exported as JSON. Choose likeness separately from the photographic impression in `first-look.html`. Toggling settings reveals the batch, variant, stage and seed. Pair keys include frame hashes, order and portrait setup. The viewer itself sends no requests outside the local files.
 
+### Compare the nearest and median likeness scores
+
+The [reserve check](reserve_check.py) uses the WTH and WTO files, the six withheld synthetic Alex portraits and the two earlier control sets WLH and WLO. Keep the `motion-BATCH.csv` readings for all four batches at posting size. Generate each stage table separately with `stage_faces.py` above, naming them `stage-faces-wth.csv` and `stage-faces-wto.csv`. The command below checks paired pixel identity and reproduces the earlier medians before reporting alternative scores. It exports no faces or embeddings.
+
+~~~sh
+python3 scripts/alexlab/reserve_check.py "$lab" WTH WTO --reserve "$reserve" --out "$lab/reserve_motion.csv"
+~~~
+
+All motion columns give absolute changes between posts. The span for each signal is the larger of the two within-image ranges from repeated face crops. Use the same alignment throughout a summary and count each pair once. See [the results](FINDINGS.md#did-the-way-we-chose-the-reference-create-that-result) for the limits of this comparison.
+
 ### Hold the pose and give distant people room to move
 
 The [regional scene experiment](scene_release.py) starts from the same three approved, clothed scene references used by WA. The first run uses the precise WA wording, including the phrase about a second photograph. MX and MN use the shorter ending on two other seeds. MR, MX and MN release the reference after three steps on the short branch. MS releases it after two.

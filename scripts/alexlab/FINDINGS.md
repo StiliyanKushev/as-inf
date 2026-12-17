@@ -162,6 +162,28 @@ These are fixed-landmark reserve cosines after posting. At the beach the small g
 
 On the newer and older scenes together, all 36 edits scored lower after Light than their own version without Z. This holds under both alignments. Median paired changes with fixed alignment were −.097 in WTH and −.071 in WTO. These are **six variants on each of six scenes**, all at one identity seed. A decrease in this diagnostic can accompany a photo the reviewer prefers.
 
+### Did the way we chose the reference create that result?
+
+[Expression-Diverse References](https://arxiv.org/abs/2610.11023) reports a problem with measuring identity against one neutral image. Even real subjects can score lower when their expression changes. Their method also compares against the closest of several different expressions. Our six withheld Alex images mix pose and expression. These are four turned views and two frontal smiles. We can't separate pose from expression in these reference portraits.
+
+The [repeat calculation](reserve_check.py) starts with the same 36 pairs as above. Each image contains one prominent generated subject. **Fixed** uses the five Klein landmarks for both outputs. **Free** finds new landmarks on each. All earlier medians were reproduced within .000011. Each number counts decreases from the portrait before Z to Light.
+
+| How we combine the references | Fixed | Free |
+|---|---:|---:|
+| Median over six | 36 / 36 | 36 / 36 |
+| Mean over six | 36 / 36 | 36 / 36 |
+| Closest of six for each image | 34 / 36 | 34 / 36 |
+| Use the portrait's closest match for both | 34 / 36 | 34 / 36 |
+| Every one of the six declined | 24 / 36 | 24 / 36 |
+| Compare the six separately | 198 / 216 | 193 / 216 |
+| Omit each reference once and take the median | 213 / 216 | 206 / 216 |
+
+With the closest of six the median change was −.057 fixed and −.050 free. Two **plaza** cases improved with both alignments. Both had the adapter's trigger word and used the .35 or .70 identity weight. The closest reference changed during the redraw in 16 of 36 fixed comparisons and 20 of 36 free. Taking the maximum can mask some of the change.
+
+To check for expression drift, we reused the [motion readings](motion.py) only after confirming that all 36 outputs without Z exactly matched the earlier portrait pixels. In 14 pairs from five scenes the change in each of four signals (smile, jaw opening, blinking and squint) was no larger than the larger within-image range across crops. In **all 14**, the nearest and median scores still fell under both alignments. The other pairs include a beach case with a .25 change in the smile estimate. This retrospective screen cannot establish that the expressions stayed identical. The signals themselves are sensitive to image quality.
+
+The extra tests reuse one set of renders. They show that a few particular reference portraits or the median alone are unlikely to explain the whole pattern. They give no new human votes. Keep the unredrawn portrait available.
+
 ### Is it the VAE or the redraw?
 
 WL starts with those same three Klein edits saved as PNGs. The codec row goes through the Z autoencoder with no diffusion. All other rows use Z-Image Turbo BF16, prompt `realism`, DPM++ 2M SDE, CFG 1, beta, shift 3 and seed 27012026. Compare the posted results made from the same head selection and palette correction. Below are the fixed-landmark changes in reserve cosine from no Z.
