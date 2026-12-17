@@ -1253,6 +1253,8 @@ OPENBLAS_NUM_THREADS=1 python3 scripts/alexlab/camera_weights.py "$lab/scratch/m
 
 The [staircase repeat](camera_visitors.py) varies only the last sentence, the seed and whether the same phone adapter is applied throughout, at the end or never. This tests the interaction between words about visitors and the presence of people on the right landing. Hold the sentence about a second photograph fixed. Run after KCA to compare its three controls.
 
+Substitute KCD for KCC to run the sunset test after KCB. That repeat replaces “with her back to her friend” with “with her back to the camera”. Both versions specify an empty beach and keep the original guidance for four steps. Only the phone model at 1.6 is in the timing test. Record how many other people appear and whether clothing repeats. A facial landmark detector can miss a second person who faces away.
+
 ~~~sh
 python3 scripts/alexlab/camera_visitors.py --lab "$lab" --root "$lab/local" --batch KCC --base-url "$url" --dry-run
 ~~~

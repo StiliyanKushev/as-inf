@@ -112,7 +112,7 @@ def compare(a,b):
 def inventory(lab,batches):
     originals={}
     study=("XA","XB","XC","XD")
-    included=("KCA","KCB","KCC")
+    included=("KCA","KCB","KCC","KCD")
     if any(b not in study+included for b in batches):
         originals={r["scene"]:p for p,r in stages(lab,"A")
                    if r["variant"]=="control" and r["stage"]=="source"}

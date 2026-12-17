@@ -5,12 +5,28 @@ from pathlib import Path
 import numpy as np
 
 from camera_style import make
-from camera_visitors import MODES, SEEDS, VISITORS, jobs, choice
+from camera_visitors import MODES, SEEDS, VISITORS, FRIEND, DIRECTION, jobs, choice
 from camera_weights import inner
 from gallery import label
 
 
 class Visitors(unittest.TestCase):
+    def test_sunset_control(self):
+        for seed in SEEDS:
+            for mode in MODES:
+                first=choice(seed,mode,True,"KCD")
+                other=choice(seed,mode,False,"KCD")
+                self.assertEqual({k for k in first if first[k]!=other[k]},{"202"})
+                prompt=other["202"]["inputs"]
+                self.assertIn(DIRECTION,prompt["request"])
+                self.assertNotIn("friend",prompt["request"])
+                self.assertNotIn(VISITORS,prompt["request"])
+                prompt["request"]=prompt["request"].replace(DIRECTION,FRIEND)
+                self.assertEqual(first,other)
+                self.assertEqual(first["204"]["inputs"]["value"],seed)
+                first["204"]["inputs"]["value"]=SEEDS[0]
+                self.assertEqual(first,make("sunset",mode))
+
     def test_paired_prompts(self):
         for seed in SEEDS:
             for variant in MODES:
