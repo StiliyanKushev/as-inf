@@ -1,10 +1,12 @@
 import json
 import unittest
+import struct
+import zlib
 
 import cv2 as cv
 import numpy as np
 
-from gaze_trial import INPUTS, STAGES, TRIGGER, VARIANTS, asset, make, target
+from gaze_trial import INPUTS, STAGES, TRIGGER, VARIANTS, asset, make, same_target, target
 from check_gaze import readings
 from runner import stage_graph
 
@@ -34,6 +36,17 @@ class GazeTrial(unittest.TestCase):
             np.testing.assert_array_equal(img,check)
         for x in (0,-1,None,512.0,1024):
             self.assertRaises(ValueError,target,x)
+
+    def test_recompressed_target(self):
+        x=target(512)
+        payload=zlib.compress(zlib.decompress(x[41:-16]),level=1)
+        def png(body):
+            return (x[:33]+struct.pack(">I",len(body))+b"IDAT"+body
+                    +struct.pack(">I",zlib.crc32(b"IDAT"+body))+x[-12:])
+        self.assertTrue(same_target(png(payload),x))
+        for bad in (png(payload+b"!"),png(payload[:-1]),png(b"x"),target(384),
+                    x[:-1],x+b"\0",x[:52]+b"0"+x[53:],b""):
+            self.assertFalse(same_target(bad,x))
 
     def test_author_graph(self):
         g=make("bookshop",162,"full")

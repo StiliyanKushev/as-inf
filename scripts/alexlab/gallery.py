@@ -154,6 +154,8 @@ TITLES={
     "MIP":"Sunglasses · separate the words from the timing",
     "GZ":"Eye direction · point at the camera or to either side",
     "GZ2":"Eye direction · second seed",
+    "GB":"Eye area · full frame after the edit",
+    "GB2":"Eye area · full frame on another seed",
     "MI2":"Change one detail · second seed",
     "MI3":"Change one detail · third seed",
     "MU":"New moment · return to the photo",
@@ -392,8 +394,8 @@ def label(name,batch=None):
         wording,place=name.split("_")
         return ({"short":"Short request","long":"Full description"}[wording]+" · "+
                 {"all":"All eight","pause":"Skip step 3","stop":"First five"}[place])
-    if batch in ("GZ","GZ2"):
-        return {"direct":"Ask for eye contact", "target":"Centre dot alone",
+    if batch in ("GZ","GZ2","GB","GB2"):
+        return {"roundtrip":"Resize only", "direct":"Ask for eye contact", "target":"Centre dot alone",
                 "soft":"Centre · 0.5", "full":"Centre · 1.0",
                 "left":"Screen left · 1.0", "right":"Screen right · 1.0"}[name]
     if batch in ("MI","MI2","MI3","MU","MU2","MU3"):
@@ -755,6 +757,9 @@ def assemble(root,batches,size=350):
                             "leaves":["Remove red light","Also remove warm flash"],
                             "sofa":["Soft room light","Hair and eyelid shadow"]
                             }[r["scene"]][int(r["variant"]=="two")]
+        elif r["batch"] in ("GB","GB2"):
+            r["original"]=r["outputs"]["source"]
+            r["default"]="post"
         elif r["batch"] in ("GZ","GZ2"):
             r["original"]=r["outputs"]["source"]
             r["default"]="scene"

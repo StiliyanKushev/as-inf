@@ -139,6 +139,29 @@ def catalogue():
              (("No request","open"),("Clear","clear"),("Dark","dark"))])
          for s,place in (("shop","Bookshop"),("cart","Food cart"),("seat","Bus"))
          for seed in SEEDS[:2]],focus="50% 20%")
+    faces=(("bakery","Bakery"),("bookshop","Bookshop"),("crossing","Crossing"))
+    yield chapter("contact","Eye contact","Can she glance at the camera without turning?",
+        "Open the bookshop crop first. The plain request turns her whole head. Two weights "
+        "use a direction guide. Check the same face at posting size and compare the side targets. "
+        "The last column of each target test shows what happens with the guide alone.",
+        "On two profiles the eye edit changes where she seems to look. It does little at the "
+        "crossing. The plain request moved every head too far to paste the eyes back. The red "
+        "dots came from sending the guide without the matching adapter. These three photos "
+        "use one edit seed. A centre target cannot guarantee eye contact.",
+        [(name+" · crop",[
+             photo("Before","GZ",s,162,"full","source"),
+             photo("Plain request","GZ",s,162,"direct"),
+             photo("Eyes · 0.5","GZ",s,162,"soft"),
+             photo("Eyes · 1","GZ",s,162,"full")]) for s,name in faces]+
+        [(name+" · post",[
+             photo("Before","GB",s,162,"full","source"),
+             photo("Eyes · 0.5","GB",s,162,"soft","post"),
+             photo("Eyes · 1","GB",s,162,"full","post"),
+             photo("Selected area","GB",s,162,"full","mask")]) for s,name in faces]+
+        [(name+" · targets",[
+             photo("Left","GZ",s,162,"left"),photo("Centre","GZ",s,162,"full"),
+             photo("Right","GZ",s,162,"right"),photo("Guide alone","GZ",s,162,"target")])
+         for s,name in faces],focus="50% 45%")
     yield chapter("fresh","New places","What changed on three other photographs?",
         "Each row starts with a different reference and the same seed. The new frame used the "
         "photograph for four of eight steps, then its description alone. The sunset request was blank. "

@@ -306,6 +306,24 @@ I reviewed 192 distinct generated face crops in hash order, hiding the measureme
 
 The gap alone flagged five of twelve ambiguous cases on the development set. The combined rule missed a smiling subject in warm side light in the check set. A talking mouth or a dark space between the lips could break the gap rule. This is a reason to run more difficult controls before letting the workflow write an automatic instruction. [Code and thresholds](lip_rules.py) include a check against accidental relabelling of a different image set.
 
+### Can Alex look at the camera without turning her head?
+
+On two generated profiles, a plain request for eye contact turned her head to face us. The [Eyes Direction adapter](https://huggingface.co/eric-venti-seeds/Eyes_Direction_Lora_Flux2Klein9B) could redirect the eyes while leaving the pose close. On the street crossing she already seemed to be looking towards the camera. The edit had little visible benefit there.
+
+GZ used the [author’s sample workflow](https://huggingface.co/eric-venti-seeds/Eyes_Direction_Lora_Flux2Klein9B/blob/main/workflow/Eyes_direction_flux_2_klein_9b.json) with four Klein steps, seed 162 and fixed 1024-pixel squares. We measured head turn from the median of several landmark fits per image. Angles below are estimates in degrees. The last column counts pixels in the final 1080 × 1350 picture with a change over 32 in any channel after transferring just the eyes at full weight.
+
+| Scene | Before | Plain request | Centre at .5 | Centre at 1 | Pixels over 32 |
+|---|---:|---:|---:|---:|---:|
+| Bakery | −43.9 | −8.3 | −43.3 | −41.8 | 24 |
+| Bookshop | 41.7 | 12.0 | 41.2 | 41.1 | 257 |
+| Crossing | 35.2 | 12.9 | 35.5 | 35.1 | 74 |
+
+The direct request changes the instruction, adapter and second input together. For a second control we kept the trigger and guide but removed the adapter. That made literal red marks on the eyes in all three pictures. The guide and the adapter work together here. Moving the guide to either side at full strength moved the larger visible iris on both profiles in the expected direction between the endpoints. On the crossing, the difference was tiny. The two eyes do not necessarily track the guide equally.
+
+GB sent the results through [the existing eye mask](gaze_post.py) in a second, CPU-only job. All three direct edits exceeded the geometry limit, so the node left the original pictures unchanged. All twelve adapter edits passed. The other three controls put an unedited square through the same resize. None of those changed any pixel by more than 32. The [audit](check_gaze_post.py) compared all 18 original files with the final RGB values outside the saved masks and found zero changed pixels there. An unchanged exterior still leaves room for unnatural eyelids or reflections inside.
+
+One target and one seed per position cannot establish how often this works. The [landmarks do not estimate gaze](https://chuoling.github.io/mediapipe/solutions/iris.html), and the partially hidden bakery eye yielded an iris coordinate outside its estimated corners. [Head direction also changes what viewers perceive](https://pmc.ncbi.nlm.nih.gov/articles/PMC6124122/). Use the bookshop and bakery at their final sizes to judge the result. A face looking away can be just right for a candid shot. The experiment is optional and separate from Take Two.
+
 ## Can a local light adjustment keep the rest of the picture?
 
 [FH, FR and FW](face_light_trial.py) used 18 pairs. One input is a generated Krea scene and the other is its finished Alex edit. The original photograph stays out of this comparison. [The experimental control](../../custom_nodes/as_inf_scene_lock/face_light.py) compares overlapping skin after aligning five points on the lead face. Even mode uses a single robust adjustment. Directional mode fits a limited slope in addition. Exposure and chroma are independent. Off is the safe default.

@@ -9,6 +9,11 @@ import tempfile
 # and stage. Batches that aren't available produce no pairs. No image
 # metrics, outcome ratings or selections by seed enter the assignment.
 CONTRASTS = (
+    *((label,"post",group,a,group,b)
+      for group in ("GB","GB2")
+      for label,a,b in (
+          ("Eye contact · full photo","roundtrip","full"),
+          ("Eye contact · subtle change","soft","full"))),
     *((label,"scene",group,a,group,b)
       for group in ("GZ","GZ2")
       for label,a,b in (

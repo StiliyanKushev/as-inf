@@ -1143,6 +1143,21 @@ python3 scripts/alexlab/gaze_trial.py --lab "$lab" --root "$lab/local" --batch G
 
 Omit both final flags to run. The first six cases compare a direct request, a centre target with no adapter, that target at weights 0.5 and 1, and left and right targets at 1. Repeat on the other two heads. The centre and side versions at weight 1 differ only in the second reference. The direct request changes both wording and inputs. The square output stays separate from the input photo. See the [perceptual caveat](https://pmc.ncbi.nlm.nih.gov/articles/PMC6124122/) before interpreting iris coordinates as eye contact.
 
+Verify the saved prompts, control PNGs and crops before any transfer. The motion environment needs the existing Face Landmarker and YuNet checks. The PNG validator also accepts different zlib encodings of identical scan lines and checks the actual file digest against each recorded job. Keep the CPU server isolated with the feature study nodes and use the exact same lab directory.
+
+~~~sh
+"$motion_python" scripts/alexlab/check_gaze.py "$lab" GZ --out "$lab/gaze-GZ.csv"
+python3 scripts/alexlab/gaze_post.py --lab "$lab" --root "$cpu_root" --batch GB --base-url http://127.0.0.1:18323 --dry-run
+~~~
+
+The dry run stages verified copies of the input and intermediate images. Remove the final flag to queue 18 CPU jobs. Each saves the whole input, the selected region and the result. Three controls test resampling. The guide without its adapter produced red eye marks and is excluded from transfer. Check the direction both in the crop and at normal viewing size.
+
+~~~sh
+python3 scripts/alexlab/check_gaze_post.py --lab "$lab" --root "$cpu_root" --batch GB --out "$lab/gaze-post-GB.csv"
+~~~
+
+The [results](FINDINGS.md#can-alex-look-at-the-camera-without-turning-her-head) include all unchanged cases. GZ2 and GB2 reserve another edit seed on the same three pictures.
+
 ### The mouth, the light and the edit
 
 WQ, WQE and WQS reuse the three generated WJ scenes and both WP identity seeds. Each has one unmodified prompt per combination. The Z finish remains at .15. WQ compares a general instruction with a description of a specific shadow. WQE names a visible feature, either alone or with that shadow. WQS names two areas and their relative brightness. Use WZM for the existing sampler comparison at Light's .15 setting.

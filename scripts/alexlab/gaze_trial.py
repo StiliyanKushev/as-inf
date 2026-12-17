@@ -70,6 +70,23 @@ def target(x):
             +chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b""))
 
 
+def same_target(data,expected):
+    """Keep the one-IDAT RGB format, accepting other zlib compression levels."""
+    if len(data)>65536 or len(data)<57 or data[:33]!=expected[:33]:
+        return False
+    size=struct.unpack_from(">I",data,33)[0]
+    if len(data)!=57+size or data[37:41]!=b"IDAT" or data[-12:]!=expected[-12:]:
+        return False
+    if zlib.crc32(data[37:-16])!=struct.unpack_from(">I",data,len(data)-16)[0]:
+        return False
+    try:
+        reader=zlib.decompressobj()
+        raw=reader.decompress(data[41:-16],1024*(1+3*1024)+1)
+        return reader.eof and not reader.unused_data and raw==zlib.decompress(expected[41:-16])
+    except zlib.error:
+        return False
+
+
 def filename(name):
     return "alexlab_gaze_"+str(name)+".png"
 
@@ -118,8 +135,14 @@ def inputs(root,lab,prepare=False):
                 else:
                     with source.open("rb") as src:
                         shutil.copyfileobj(src,f)
-        if p.is_symlink() or not p.is_file() or sha(p)!=expected:
-            raise ValueError("Missing or different input. Stage with --prepare in an isolated root.")
+        if p.is_symlink() or not p.is_file():
+            raise ValueError("Missing input. Stage with --prepare in an isolated root.")
+        actual=sha(p)
+        if actual!=expected:
+            if not isinstance(source,bytes) or p.stat().st_size>65536 or not same_target(p.read_bytes(),source):
+                raise ValueError("Different input. Check "+p.name)
+            # Preserve the SHA of the actual staged file in every replay.
+            assets[name]=(actual,source)
     return {k:v[0] for k,v in assets.items()}
 
 

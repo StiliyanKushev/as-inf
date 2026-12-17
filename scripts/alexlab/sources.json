@@ -6226,5 +6226,29 @@
     "level": "Reference implementation",
     "finding": "The face mesh with attention places iris centres at indices 468 and 473. The two eye contours use opposite ordering.",
     "test": "Project both centres on axes pointing to screen right before comparing changes between conditions. Check the visible eyes too."
+  },
+  {
+    "url": "https://note.com/goma_koubou/n/nec6b07b60a37",
+    "level": "Creator's logged outcomes",
+    "finding": "Across six attempts at replacing a character, the creator rejected even the highest scoring image by eye. A narrow street face drifted from their rounder character. The shape explanation is identified as a working theory.",
+    "test": "Record face size, head angle, shadows and the starting shape in failures. Do not copy this creator's score threshold to other metrics."
+  },
+  {
+    "url": "https://note.com/korun_ai/n/ncd1d83c5e973",
+    "level": "Creator comparison, partial access",
+    "finding": "The author contrasts even skin with an edit reversing excessive cosmetic smoothing and reports a modest reduction of the synthetic look. They discourage immediately adding many pores. The accessible section covers only the beginning of their six steps.",
+    "test": "Evaluate cheek shape, light and the finished expression before adding texture. Different tool and no randomized comparisons."
+  },
+  {
+    "url": "https://www.reddit.com/r/ImagineAiArt/comments/1ueo4js/trying_to_make_ai_generated_selfies_look/",
+    "level": "Community reactions",
+    "finding": "Replies to several generated selfies disagree on credibility. Some flag the backgrounds and smooth complexion while others find an example plausible on a phone.",
+    "test": "Keep environment and skin as separate review items. View at post size and enlarge for specific defects. No controlled listener sample."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12672458/",
+    "level": "Human study, 104 participants",
+    "finding": "In a 50-image landscape, architecture and interior classification task the authors analysed 511 optional explanations. Geometry and lighting problems recurred along with general impressions of excessive perfection on newer outputs.",
+    "test": "This directly motivates checking the buildings and light in a separate pass. No portrait generalization or model rankings across studies."
   }
 ]
