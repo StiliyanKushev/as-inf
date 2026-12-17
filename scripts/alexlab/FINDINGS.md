@@ -458,6 +458,23 @@ We also tested the phone weight only after the reference phase. [A creator on FL
 
 Our [check](camera_edges.py) compares surviving edges at a fixed size of 960 × 1200, and separately counts how many edges each picture supplies. It uses [mutual nearest matching](https://docs.opencv.org/3.4.20/d3/da1/classcv_1_1BFMatcher.html) within small spatial, direction and contrast limits, followed by a neighbourhood check. A two-pixel shift of the calibration pattern left its median width unchanged. Applying a Gaussian with a 1.25 pixel standard deviation increased it by 1.96 pixels. A flat image, inverted contrast and half contrast all yielded too few matches to report a width. These [instrument checks](test_camera_edges.py) cannot establish what differences people will see.
 
+### The camera also changed what was there
+
+The first 18 [camera tests](camera_style.py) use the same camera adapters as the Sogni comparison above. The three photos here use **five** guided steps and three more steps without the reference. Each first take uses the same seed, 27012026. Numbers are changes in the widths of surviving edges in viewing pixels, with the percentage of the baseline edges that survived in parentheses. Positive means broader. The labels 1.2 and 1.6 set the strength of the Lenovo adapter. Canon is 1.0. The last row uses Lenovo 1.6 for only the last three steps.
+
+| What changed | Stairs | Plaza | Beach |
+|---|---:|---:|---:|
+| Old control to new control | −0.001 (94%) | −0.003 (88%) | −0.003 (86%) |
+| Phone 1.2 | +0.024 (58%) | −0.412 (40%) | −0.072 (36%) |
+| Phone 1.6 | +0.164 (53%) | −0.274 (32%) | +0.120 (26%) |
+| Canon | −0.109 (63%) | +0.237 (53%) | +0.023 (41%) |
+| Both together | +0.134 (36%) | −0.164 (32%) | +0.216 (19%) |
+| Phone at the end | +0.085 (59%) | −0.037 (45%) | −0.006 (32%) |
+
+On the plaza both full phone settings narrowed the measured edges. On the stairs both broadened them. All 15 signs held with the looser search. Some shifts are tiny. The two-adapter beach pair retained just 484 of 2,570 baseline edges across 67 cells. It also changed the material around the tree, added green foliage and changed the background group. Only the matching parts of the picture contribute to the width change.
+
+The first staircase render has one visitor in the bright opening upstairs, with nobody on the landing to the right of the woman. All four full-duration camera combinations put two people on that landing. The last-steps phone adapter left it empty. The prompt mentions visitors, so the [next comparison](camera_visitors.py) varies that sentence independently. The whole-frame measurements show why this is easy to miss. The estimated centre of the main face stayed near 51% of frame width in all six.
+
 ## Does saying “phone” make a snapshot?
 
 PA and PB use three text-only scenes, two seeds and six versions of each request. The only image input is Alex. The portrait contributes a quarter of the first prediction and all of the subsequent predictions. Each scene gets a basic description. The five alternatives add just a phone label, specific light sources, used objects, a framing request, or the three visible cues together. The phone label appears only in its own condition. All 36 first renders and posting conversions passed verification.

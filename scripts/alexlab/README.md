@@ -1236,9 +1236,10 @@ Remove the dry-run flag for one batch at a time. KCA starts with the three MR sc
 python3 scripts/alexlab/check_camera_style.py --lab "$lab" --batch KCA
 "$motion_python" scripts/alexlab/pose_check.py "$lab" KCA --out "$lab/pose-KCA.csv"
 python3 scripts/alexlab/camera_edges.py "$lab" KCA --out "$lab/camera-edges-KCA.csv"
+python3 scripts/alexlab/camera_edges.py "$lab" KCA --repeat --out "$lab/camera-repeat-KCA.csv"
 ~~~
 
-Substitute KCB in all three commands for the second batch. The [audit](check_camera_style.py) compares base pixels with the old control and each alternative with its own new baseline. Check the lead's apparent size, wrists, garment, background people, exposure and surviving shadow detail before interpreting differences in whole-frame tone or edge width. A wider shot can appear sharper just by changing how much of the room is visible.
+Substitute KCB in all four commands for the second batch. The [audit](check_camera_style.py) compares base pixels with the old control and each alternative with its own new baseline. The repeat uses the same scene and seed from MR or WJ and checks the matched edges from the earlier take to the new baseline. Check the lead's apparent size, wrists, garment, background people, exposure and surviving shadow detail before interpreting differences in whole-frame tone or edge width. A wider shot can appear sharper just by changing how much of the room is visible.
 
 The [paired edge check](camera_edges.py) uses the 960 × 1200 viewing size on native renders. It compares isolated transitions at the sides of each picture with similar direction, contrast and 15 × 15 surroundings. Two transitions must be each other's closest eligible match. The stricter comparison accepts a three-pixel radius and a 1.4× contrast ratio. The sensitivity check allows six pixels and 1.65×. Both use a 20° direction tolerance and neighbourhood correlation of at least .90.
 

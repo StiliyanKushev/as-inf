@@ -1,13 +1,32 @@
 """Exercise the edge comparison on a deterministic calibration pattern."""
 import unittest
+from unittest.mock import patch
 
 import cv2 as cv
 import numpy as np
 
-from camera_edges import frame_features, pairs, report
+from camera_edges import frame_features, pairs, report, audit, OPTIONS, SETS, SEED
 
 
 class CameraEdges(unittest.TestCase):
+    def test_control_files_in_the_right_direction(self):
+        for batch, prior, label in (("KCA","MR","close"),("KCB","WJ","written4")):
+            def rows(_,b):
+                for s in SETS[batch]:
+                    for v in OPTIONS if b==batch else (label,):
+                        yield b+s+v, dict(scene=s,stage="scene",seed=SEED,variant=v)
+            with patch("camera_edges.stages",side_effect=rows), patch(
+                    "camera_edges.frame_features",side_effect=lambda x:x), patch(
+                    "camera_edges.read",side_effect=lambda x:x), patch(
+                    "camera_edges.report",side_effect=lambda a,b,r,k:dict(old=a,new=b,radius=r)):
+                records=list(audit(None,batch,repeat=True))
+                self.assertEqual(len(records),6)
+                self.assertEqual({r["radius"] for r in records},{3,6})
+                for r in records:
+                    self.assertEqual(r["old"],prior+r["scene"]+label)
+                    self.assertEqual(r["new"],batch+r["scene"]+"base")
+                self.assertEqual(len(list(audit(None,batch))),30)
+
     @classmethod
     def setUpClass(cls):
         panel = np.full((1200, 960, 3), 28, np.uint8)

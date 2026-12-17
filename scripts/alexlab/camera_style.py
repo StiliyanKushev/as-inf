@@ -1,8 +1,8 @@
 """Adapt Sogni's two-camera comparison to the Krea Turbo reference stage.
 
 Six settings per photograph. Only model weights change, with no trigger or
-caption change. The three-step late variant changes the model connection on
-the text-only part. All output stages and original references are retained.
+caption change. The late variant changes the model connection on the final
+three or four text-only steps. Save both output stages and the original crops.
 """
 from __future__ import annotations
 

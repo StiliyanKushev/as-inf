@@ -13,7 +13,7 @@ from pathlib import Path
 import cv2 as cv
 import numpy as np
 
-from camera_style import OPTIONS, SETS
+from camera_style import OPTIONS, SETS, SEED
 from edge_width import sample
 from measure import read, stages
 
@@ -113,7 +113,7 @@ def report(before, after, radius=3, ratio=1.4):
     return dict(row, status="ok", **{k: round(float(v), 4) for k, v in fields.items()})
 
 
-def audit(lab, batch):
+def audit(lab, batch, *, repeat=False):
     paths = {}
     for path, meta in stages(lab, batch):
         if meta["stage"] != "scene":
@@ -124,8 +124,20 @@ def audit(lab, batch):
         paths[key] = path
     if set(paths) != {(s,v) for s in SETS[batch] for v in OPTIONS}:
         raise ValueError("Need one complete camera batch")
+    if repeat:
+        prior,variant = ("MR","close") if batch=="KCA" else ("WJ","written4")
+        earlier = {m["scene"]:p for p,m in stages(lab,prior) if m["stage"]=="scene"
+                   and m["variant"]==variant and m["seed"]==SEED}
+        if set(earlier)!=set(SETS[batch]):
+            raise ValueError("Need every prior baseline")
     for scene in SETS[batch]:
         base = frame_features(read(paths[scene, "base"]))
+        if repeat:
+            baseline = frame_features(read(earlier[scene]))
+            for r,k in ((3,1.4),(6,1.65)):
+                yield dict(batch=batch, scene=scene, variant="base", prior=prior+"/"+variant,
+                           **report(baseline,base,r,k))
+            continue
         for v in OPTIONS:
             if v == "base":
                 continue
@@ -139,9 +151,10 @@ if __name__ == "__main__":
     p.add_argument("lab", type=Path)
     p.add_argument("batch", choices=SETS)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--repeat", action="store_true", help="Compare the control with the earlier run")
     args = p.parse_args()
     cv.setNumThreads(2)
-    rows = list(audit(args.lab, args.batch))
+    rows = list(audit(args.lab, args.batch, repeat=args.repeat))
     with args.out.open("x", newline="") as out:
         fields = list(dict.fromkeys(k for row in rows for k in row))
         writer = csv.DictWriter(out, fieldnames=fields)
