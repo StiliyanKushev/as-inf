@@ -1,0 +1,148 @@
+{
+  "ASInfGuardHead": {
+    "inputs": {
+      "scene": [
+        "IMAGE",
+        false
+      ],
+      "edited": [
+        "IMAGE",
+        false
+      ],
+      "method": [
+        "COMBO",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "head_mask",
+        "MASK"
+      ]
+    ]
+  },
+  "ASInfSceneRegions": {
+    "inputs": {
+      "painted": [
+        "MASK",
+        false
+      ],
+      "has_reference": [
+        "BOOLEAN",
+        false
+      ],
+      "release_step": [
+        "INT",
+        false
+      ],
+      "width": [
+        "INT",
+        false
+      ],
+      "height": [
+        "INT",
+        false
+      ],
+      "earlier_by": [
+        "INT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "use_selection",
+        "BOOLEAN"
+      ],
+      [
+        "early_step",
+        "INT"
+      ],
+      [
+        "keep_longer",
+        "MASK"
+      ],
+      [
+        "note",
+        "STRING"
+      ]
+    ]
+  },
+  "ASInfSubjectPrompt": {
+    "inputs": {
+      "caption": [
+        "STRING",
+        false
+      ],
+      "eyewear": [
+        "STRING",
+        false
+      ],
+      "head": [
+        "STRING",
+        false
+      ],
+      "read_scene": [
+        "COMBO",
+        false
+      ],
+      "details": [
+        "STRING",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "identity_text",
+        "STRING"
+      ]
+    ]
+  },
+  "ASInfSubjectView": {
+    "inputs": {
+      "image": [
+        "IMAGE",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "head_view",
+        "IMAGE"
+      ]
+    ]
+  },
+  "LatentCompositeMasked": {
+    "inputs": {
+      "destination": [
+        "LATENT",
+        false
+      ],
+      "source": [
+        "LATENT",
+        false
+      ],
+      "x": [
+        "INT",
+        false
+      ],
+      "y": [
+        "INT",
+        false
+      ],
+      "resize_source": [
+        "BOOLEAN",
+        false
+      ],
+      "mask": [
+        "MASK",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "LATENT",
+        "LATENT"
+      ]
+    ]
+  }
+}

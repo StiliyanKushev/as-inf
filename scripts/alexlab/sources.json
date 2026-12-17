@@ -5830,5 +5830,101 @@
     "level": "Pinned upstream implementation",
     "finding": "This revision declares the Mask R-CNN ResNet50 FPN V2 checkpoint with hash prefix 73cbd019. The trial uses this local Torchvision build with inference on CPU.",
     "test": "Verify the full checkpoint digest, disable backbone downloads, record the crop coordinates and treat the candidate regions as proposals."
+  },
+  {
+    "url": "https://huggingface.co/docs/diffusers/using-diffusers/reusing_seeds",
+    "level": "Library documentation",
+    "finding": "The Diffusers guide describes CPU noise generation, generator state consumption and deterministic algorithm switches with a speed tradeoff.",
+    "test": "Compare uncached outputs and log the implementation. A seed alone is insufficient for a pixel identity claim."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/pull/4518",
+    "level": "Proposed ComfyUI change",
+    "finding": "The author reproduced variation using an ancestral sampler with initial noise disabled. That recipe still draws randomness during sampling.",
+    "test": "Our staircase continuation uses plain Euler. Do not assign its small replay differences to the cause in this pull request."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1ylygct/same_seed_and_prompt_gave_a_different_image_after/",
+    "level": "User report and reply",
+    "finding": "A user saw differences across restarts. One reply cautions that a rerun in a warm session may just read a cached answer and suggests controlling precision.",
+    "test": "Read the cache record. The local MC control runs show an empty cache list."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1s32un8/zimage_turbo_how_do_you_replaceedit_a_subject/",
+    "level": "Workflow discussion",
+    "finding": "The author saw a cutout effect after relighting. A reply suggests blending back an isolated subject for exact protection of the background.",
+    "test": "Separately measure unchanged scene pixels and head lighting. The first can succeed while the second fails."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI_frontend/issues/13713",
+    "level": "Closed frontend issue",
+    "finding": "An older mask editor could destroy the RGB values behind transparent marks. The report distinguishes the versions and a separate mask-file workaround.",
+    "test": "Test a real browser save. On the study install the mask changed alpha and left all RGB bytes intact. Cropping drift was a distinct failure."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1qwvb56/flux2_klein_aio_edit_inpaint_place_replace_remove/",
+    "level": "Workflow author's account",
+    "finding": "A Klein user describes driving an editor with either no mask, a single region or individually processed regions, with expansion and box controls.",
+    "test": "The scene-only experiment uses chosen regions for timing. No extra edit per person or automatic detection is necessary."
+  },
+  {
+    "url": "https://docs.pytorch.org/docs/2.10/notes/randomness.html",
+    "level": "PyTorch 2.10 documentation",
+    "finding": "The library documents sources of nondeterminism beyond random initialization and the cost of the available deterministic switches.",
+    "test": "Record repeated controls under the deployment flags. Never equate a fixed seed alone with exact pixels."
+  },
+  {
+    "url": "https://docs.pytorch.org/docs/2.10/notes/numerical_accuracy.html",
+    "level": "PyTorch 2.10 documentation",
+    "finding": "Floating-point operations need not be bitwise equivalent with different reduction order. Batched and individual operations can use different implementations.",
+    "test": "Report equality separately from image-level differences. This general mechanism does not diagnose the MC variation."
+  },
+  {
+    "url": "https://docs.comfy.org/interface/maskeditor",
+    "level": "ComfyUI documentation",
+    "finding": "The Mask Editor has different layers for a selection and painting. It offers controls for opacity and brush radius.",
+    "test": "Use only the mask layer. Preserve the colour channels and inspect which part of the selection falls inside the crop."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI_frontend/commit/2749487",
+    "level": "Frontend fix and regression example",
+    "finding": "The patch preserves RGB behind transparent selections by encoding the original RGBA bytes directly. It includes a comparison of the masked pixels before and after the fix.",
+    "test": "Check both alpha and RGB after the real editor saves. Keep the crop box fixed across the temporary and persisted previews."
+  },
+  {
+    "url": "https://github.com/Comfy-Org/ComfyUI/issues/16490",
+    "level": "Distinct ComfyUI bug report",
+    "finding": "The author reports a ModelSamplingDiscrete patch persisting into a later run on the same checkpoint under dynamic loading, including black pictures in their reproduction.",
+    "test": "MC has no such patch. Examine active nodes before attributing slight image variation to this issue."
+  },
+  {
+    "url": "https://note.com/planetdive/n/n6dd2bb7bfddc",
+    "level": "Creator's informal diary",
+    "finding": "The author had two failures before specifying a separate time for each of nine shots. They liked a mundane train expression and an imperfectly framed selfie.",
+    "test": "Compare separate moments with plausible camera holders. The author judged their own pictures and changed multiple cues together."
+  },
+  {
+    "url": "https://note.com/nuance_ai_lab/n/n9372d6700a93",
+    "level": "Salon practitioner's critique",
+    "finding": "The author suggests judging how groups of hair reflect light and whether flyaways look drawn, and reports that strong blur looked unlike their real iPhone salon shots.",
+    "test": "Inspect hair surfaces around the light and check mixed sources and the distance to the wall. The observation concerns one salon and styling context."
+  },
+  {
+    "url": "https://note.com/mio_portrait_ai/n/n03a3e4c9037e",
+    "level": "Persona creator's account",
+    "finding": "An author describing 45 volumes about a fictional adult identifies a separate failure after establishing identity. Even convincing features can look detached in light of a different colour.",
+    "test": "Keep the identity, face shadow and location questions separate. The published material is a creator's recommendation."
+  },
+  {
+    "url": "https://note.com/aibeauty_prompt/n/n9ae567b25889",
+    "level": "Creator guide",
+    "finding": "The author lists overly smooth skin, light and posed gestures, then gives five everyday scene prompts with conditions kept or changed in a series.",
+    "test": "Use a shared identity test with fresh ordinary settings and different body positions. Avoid treating the recipes as validated."
+  },
+  {
+    "url": "https://note.com/facadetheory/n/na86b9fbfd300",
+    "level": "Creator comparison with limitations",
+    "finding": "A five-variant illustration-to-photo exercise explicitly separates a phone model as a text cue from its actual optics. The author discloses a mix of changes between trials.",
+    "test": "Pair a phone label with the same base scene, and give concrete light and composition their own controls."
   }
 ]

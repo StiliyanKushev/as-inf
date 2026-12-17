@@ -1,0 +1,113 @@
+from pathlib import Path
+import importlib.util
+import json
+import unittest
+
+from take_two import graph, workflow, HERE, WORKFLOW
+from runner import graph_from_ui
+from setup_light import local
+from scene_release import make as release
+
+
+class TakeTwo(unittest.TestCase):
+    def test_round_trip(self):
+        for compare in (True,False):
+            files = local(compare,take_two=True)
+            file = WORKFLOW if compare else WORKFLOW.replace(".json","-plain.json")
+            ui = json.loads(files[Path("user/default/workflows") / file])
+            g = graph(comparer=compare)
+            self.assertEqual(graph_from_ui(ui),g)
+            self.assertEqual(ui,workflow(g))
+            if compare:
+                self.assertEqual(ui,json.loads((HERE/WORKFLOW).read_text()))
+            self.assertEqual("237" in g,compare)
+            for name in ("as_inf_hair_boundary","as_inf_scene_regions"):
+                self.assertIn(Path("custom_nodes")/name/"__init__.py",files)
+            for i,n in enumerate(ui["nodes"]):
+                x,y = n["pos"]
+                w,h = n["size"]
+                self.assertTrue(any(x>=a and y>=b and x+w<=a+d and y+h<=b+e
+                                     for a,b,d,e in (g["bounding"] for g in ui["groups"])),n["id"])
+                for later in ui["nodes"][i+1:]:
+                    a,b = later["pos"]
+                    c,d = later["size"]
+                    self.assertTrue(x+w<=a or a+c<=x or y+h+28<=b or b+d+28<=y,(n["id"],later["id"]))
+
+    def test_no_drift_from_study(self):
+        g = graph(earlier=2)
+        r = release("MR","beach","visitors")
+        for k in ("210","213","214","215","216","217","218","219","220","221","223"):
+            self.assertEqual(g[k], r[k], k)
+        for k,change in (("740",{"end_at_step":3}), ("741",{"start_at_step":3,"end_at_step":5})):
+            self.assertEqual({**g[k]["inputs"],**change},r[k]["inputs"])
+        self.assertEqual(g["742"]["inputs"]["mask"], ["739",2])
+        self.assertEqual(g["742"]["inputs"]["source"],["223",0])
+        self.assertEqual(g["742"]["inputs"]["destination"],["741",0])
+        self.assertEqual(g["743"]["inputs"],dict(switch=["739",0],on_true=["742",0],on_false=["223",0]))
+        self.assertEqual(g["224"]["inputs"]["latent_image"],["743",0])
+        self.assertEqual(g["226"]["inputs"],dict(switch=["200",2],on_true=["224",0],on_false=["225",0]))
+        self.assertEqual(g["232"]["inputs"]["read_scene"],"check eyewear")
+        self.assertEqual(g["202"]["inputs"]["mode"],"new take")
+        for k,editor in (("319","745"),("93","746")):
+            self.assertEqual(g[k]["inputs"]["manual_mask"], [editor,0])
+            self.assertEqual(g[editor]["inputs"]["method"],"guard")
+            for name in ("scene","edited"):
+                self.assertEqual(g[editor]["inputs"][name],g[k]["inputs"][name])
+        self.assertEqual(graph()["739"]["inputs"]["earlier_by"],0)
+        self.assertEqual(g["69"]["inputs"]["denoise"],.15)
+
+    def test_fallbacks(self):
+        for n in (1,3,7):
+            g=graph(width=1152,steps=n,earlier=2)
+            records={str(r["id"]):r["widgets_values_named"] for r in workflow(g)["nodes"]}
+            self.assertEqual(records["740"]["end_at_step"],max(1,n-2))
+            self.assertEqual(records["741"]["end_at_step"],n)
+            self.assertFalse(records["743"]["switch"])
+        for bad in (-1,3,True):
+            with self.assertRaises(ValueError):
+                graph(earlier=bad)
+
+
+class Region(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import torch
+        except ModuleNotFoundError:
+            raise unittest.SkipTest("Run mask checks with ComfyUI's torch installation")
+        spec=importlib.util.spec_from_file_location("regions",
+             HERE.parents[1]/"custom_nodes/as_inf_scene_regions/__init__.py")
+        module=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        cls.torch=torch
+        cls.prepare=module.SceneRegions().prepare
+
+    def test_cells(self):
+        for w in (1024,1088,1152,1280):
+            h=w*5//4
+            marks=self.torch.zeros((1,h//4,w//4))
+            marks[:,16:30,4:20]=1.
+            use,step,keep,note=self.prepare(marks,True,5,w,h,2)
+            self.assertTrue(use)
+            self.assertEqual(step,3)
+            self.assertIn("3/8",note)
+            self.assertEqual(tuple(keep.shape),(1,h//8,w//8))
+            self.assertEqual(int((keep==0).sum()),7*8)
+            self.assertEqual(int((keep[:,8:15,2:10]>0).sum()),0)
+            self.assertTrue(((keep==0)|(keep==1)).all().item())
+            self.assertEqual(int(marks.sum()),14*16)
+
+    def test_inactive_and_invalid(self):
+        m=self.torch.zeros((1,64,64))
+        self.assertFalse(self.prepare(m,True,5,1024,1280,2)[0])
+        m[:,:8]=1.
+        for has,n,earlier in [(False,5,2),(True,1,1),(True,5,0)]:
+            use,step,keep,_=self.prepare(m,has,n,1024,1280,earlier)
+            self.assertFalse(use)
+            self.assertTrue((keep==1).all().item())
+        self.assertEqual(self.prepare(m,True,2,1024,1280,2)[1],1)
+        for bad in (m.expand(2,-1,-1),m[0],m+float("nan"),m-.1,m+1,self.torch.ones_like(m)):
+            with self.assertRaises(ValueError):
+                self.prepare(bad,True,5,1024,1280,2)
+        with self.assertRaises(ValueError):
+            self.prepare(m,True,5,1024,1024,2)

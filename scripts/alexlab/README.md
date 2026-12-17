@@ -80,6 +80,31 @@ The default location is /workspace/ComfyUI/output/AlexLab-2026-12-14. The runner
 
 The six paths in klein.py are standalone native FLUX.2 Klein tests. Copy the source and first-pass stages of the A control as alexlab_source_SCENE_SEED.png and alexlab_scene_SCENE_SEED.png respectively. Use the actual scene name and decimal seed. The local server default for this script is 127.0.0.1 port 18319. Use --only to select individual cases, and check the trained adapter against staging.py before running the trained variant.
 
+## Open Alex Take Two
+
+[Take Two](alex-take-two.json) is a separate experiment that combines three promising changes. The first render can let go of selected details two steps early. The identity pass can ask a separate question about eyewear and check whether it reached a neighbour's hair. You still get the first scene, Alex before Z, and Light. The last two are 1080 × 1350 posts. Leave the older workflow installed in its own checkout for an independent comparison.
+
+1. Pick a scene and frame it with the fixed crop. Leave the request empty for a related shot. Start with **new take**. **Move visitors** asks the model to move bystanders and can add people where there were none. With no photo, describe a full scene. A blank request without a photo opens a bakery example.
+2. Leave **earlier_by** at zero on your first run. If it repeats a visitor, right-click the scene, open [Mask Editor](https://docs.comfy.org/interface/maskeditor) and brush over the visitor on **Mask Layer**. Save, check the crop and set **earlier_by** to 2. Try 1 for less change. Avoid crossing railings or heads you want to keep. Leave the paint layer empty.
+3. Keep the scene seed fixed while you compare. At the default 5 of 8 steps, a setting of 2 uses the reference for three steps in the marks and five elsewhere. All remaining steps use the same text. This runs two extra short samplers when the selection is active. It can change nearby pixels and lines. For a strict comparison, look at the first saved scenes too. The automatic caption for Alex can change when a part of the background moves.
+4. **Check eyewear** looks at the generated take. If the scene already lost the sunglasses, change the scene request. If Alex lost them, edit the details field. That field replaces the automatic description. **Outfit only** reads clothing without the separate question. **Head and eyewear** adds a cropped view for the caption only. **Manual** leaves the details to you.
+5. Inspect both sliders. The first compares Light with the inspiration or the first render. The second shows the effect of Z on Alex. The **Guidance used** preview below the controls reports the two cutoffs and the selected percentage. A transparent PNG can also contain a mask. Zero disables it. With zero marks inside the crop, the second scene branch is skipped.
+
+The selection is a binary mask on the latent grid. There is no shifted grid, feathering of the reference or added background blur. Hair checking is a heuristic for a single main face. It can cut long hair or miss a neighbour. If two people have similar prominence the edit can stop. Check the original scene. Hands, smile, shadow and a coherent room still need review.
+
+### Restore Take Two
+
+Use the clean ComfyUI checkout, portrait and dependencies in [Restore Alex Light](#restore-alex-light). Run these commands from the repository. Add `--plain` to both commands to omit rgthree. It stores a separate workflow with the output images in place of the sliders.
+
+~~~sh
+python3 scripts/alexlab/setup_light.py "$COMFY" --take-two
+python3 scripts/alexlab/setup_light.py "$COMFY" --take-two --verify-only
+~~~
+
+The installer shares the same eleven model files and one detector as Light. It keeps existing matching files and refuses to replace different ones. On start, open **alex-take-two**. The private references and any files made by Mask Editor stay under the selected ComfyUI input directory. Back those up separately if you want to reopen an edited workflow elsewhere. Empty inputs work with the bundled Alex portrait.
+
+Use a frontend with the [masked colour fix](https://github.com/Comfy-Org/ComfyUI_frontend/commit/2749487). A saved mask creates a new file. The crop helper keeps the frame for the editor preview and saved file. Selecting a different photograph should reset it. Recheck the selection if the frontend changes. The [browser checks](check_light_browser.cjs) compare exported controls with [the builder](take_two.py). The [replay check](take_replay.py) tests that only alpha changed on a marked screenshot. The [pixel check](check_take_two.py) reads saved files and both sides of the two sliders before the server exits.
+
 ## Open Alex Light
 
 [Alex Light](alex-light.json) saves the first take, Alex before Z, and Alex after a small redraw. It lives alongside the older experiments. Use the same first render to decide whether the last step improved the picture and whether you still recognise Alex.
@@ -135,6 +160,8 @@ Remove `--dry-run` to execute. The gallery names the conditions. Before looking 
 * In the hallway, look for the shoulder turn, lit hair edge and left cheek, the slipper on its side and the umbrella. In the laundry, check the washer door reflection, under-chin shadow, towel and sock. At the cafe, compare the light on the face with the light on the table and look for the tea string and napkin.
 * Record what is clearly pictured, obscured or ambiguous. Compare the location of the head and the lean of fixed vertical objects. Flag malformed hands, repeated people, text and objects that appear to float. Using the same seed cannot freeze the composition.
 * Decide separately whether the shot feels like an ordinary snapshot. A detectable cue or a change to the face score cannot settle that question.
+
+Run `python scripts/alexlab/check_ordinary.py --lab "$LAB" --batch PA` after a full batch. It checks all saved files, prompts, model controls and posting conversions. It measures the horizontal centre of the face box as a fraction of width, the median tilt of long near-vertical lines by length, and two small patches under the eyes where the view allows. A positive angle means the top of a line is further right. These measurements also respond to perspective, occlusion and head pose. The CSV includes sample locations for review. A blank reading means there was insufficient support for that measurement.
 
 ## Inspect changed areas around visitors
 

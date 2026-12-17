@@ -9,7 +9,7 @@ import tempfile
 from assets import TABLE as SHARED,fetch
 from light_ui import HERE,WORKFLOW,workflow,graph
 from measure import CV_TOOLS,models
-from setup_one import (check_installed,external,local_nodes,sha,target,verify_files)
+from setup_one import (REPO,check_installed,external,local_nodes,sha,target,verify_files)
 from staging import MODELS_EXTRA
 
 DETECTOR="face_detection_yunet/face_detection_yunet_2023mar.onnx"
@@ -32,21 +32,29 @@ for key,(repo,revision,path,size) in KLEIN.items():
 MODEL_KEYS=tuple(TABLE)
 
 
-def local(comparer=True):
+def local(comparer=True,*,take_two=False):
     files=local_nodes()
-    ui=workflow(graph(comparer=comparer))
-    if comparer and ui!=json.loads((HERE/WORKFLOW).read_text()):
+    if take_two:
+        from take_two import graph as build, workflow as render, WORKFLOW as name
+        for module in ("as_inf_scene_regions","as_inf_hair_boundary"):
+            path=Path("custom_nodes")/module/"__init__.py"
+            files[path]=(REPO/path).read_bytes()
+    else:
+        build,render,name=graph,workflow,WORKFLOW
+    ui=render(build(comparer=comparer))
+    if comparer and ui!=json.loads((HERE/name).read_text()):
         raise ValueError("Check the generated workflow against the graph builder")
-    name=WORKFLOW if comparer else "alex-light-plain.json"
+    if not comparer:
+        name=name.replace(".json","-plain.json")
     files[Path("user/default/workflows")/name]=(json.dumps(ui,indent=2,ensure_ascii=False)+"\n").encode()
     return files
 
 
-def setup(folder,archives=None,*,comparer=True,verify_only=False):
+def setup(folder,archives=None,*,comparer=True,verify_only=False,take_two=False):
     root=folder.resolve()
     if not (root/"main.py").is_file() or not (root/"custom_nodes").is_dir():
         raise ValueError("Choose the ComfyUI checkout")
-    files=local(comparer)
+    files=local(comparer,take_two=take_two)
     verify_files(root,files,verify_only,allow_project_patch=False)
     models_dir=target(root,Path("models"))
     det=target(root,Path("models/alexlab")/Path(DETECTOR).name)
@@ -94,7 +102,8 @@ def setup(folder,archives=None,*,comparer=True,verify_only=False):
             check_installed(root,package,allow_project_patch=False)
         if sha(det)!=CV_TOOLS[DETECTOR]:
             raise ValueError("Detector failed verification")
-    print("Alex Light verified",len(packages),"external nodes,",len(TABLE)+1,"models,",root)
+    print("Alex Take Two" if take_two else "Alex Light","verified",len(packages),
+          "external nodes,",len(TABLE)+1,"models,",root)
 
 
 if __name__=="__main__":
@@ -103,5 +112,7 @@ if __name__=="__main__":
     p.add_argument("--archives",type=Path)
     p.add_argument("--verify-only",action="store_true",help="Verify all required files offline")
     p.add_argument("--plain",action="store_true",help="Use Save Image nodes without rgthree")
+    p.add_argument("--take-two",action="store_true",help="Use the optional mask and eyewear workflow")
     args=p.parse_args()
-    setup(args.comfy,args.archives,comparer=not args.plain,verify_only=args.verify_only)
+    setup(args.comfy,args.archives,comparer=not args.plain,verify_only=args.verify_only,
+          take_two=args.take_two)

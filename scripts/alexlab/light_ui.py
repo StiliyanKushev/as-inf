@@ -70,9 +70,7 @@ def layout(comparer):
     return boxes
 
 
-def workflow(g,spec=None):
-    spec=spec or json.loads((HERE/"take_nodes.json").read_text())
-    compare="236" in g
+def controls(g,compare):
     x=g["203"]["inputs"]
     n=x["reference_steps"]
     width,height=map(int,x["size"].split(" × "))
@@ -85,15 +83,24 @@ def workflow(g,spec=None):
     for k in ("213","215"):
         conv[k,"width"]=width
         conv[k,"height"]=height
-    panels=[
+    return conv
+
+
+def groups():
+    return [
         ("01    /    ALEX LIGHT    •    SCENE AND PORTRAIT",[0,0,2810,897],"#326780"),
         ("02    /    SCENE    •    CAPTIONS AND REFERENCE",[0,915,2810,887],"#535f80"),
         ("03    /    KREA    •    EIGHT STEPS TOTAL",[0,1824,2810,673],"#4b6986"),
         ("04    /    KLEIN    •    FULL PHOTO AND ALEX PORTRAIT",[0,2518,2810,838],"#685075"),
         ("05    /    Z-IMAGE    •    LIGHT FINISH",[0,3380,2810,785],"#685075"),
         ("06    /    OUTPUT    •    ALEX LAB LIGHT",[0,4192,2810,910],"#3e6e62")]
+
+
+def workflow(g,spec=None):
+    spec=spec or json.loads((HERE/"take_nodes.json").read_text())
+    compare="236" in g
     out=make(g,spec,"sliders" if compare else "plain",layout=layout(compare),
-             panels=panels,family="alexlab-light",converted=conv)
+             panels=groups(),family="alexlab-light",converted=controls(g,compare))
     out["extra"]["ds"]=dict(scale=.56,offset=[115,198])
     return out
 

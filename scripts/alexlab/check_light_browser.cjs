@@ -6,12 +6,14 @@ const fs=require("node:fs");
 const path=require("node:path");
 const equal=require("node:util").isDeepStrictEqual;
 const [folder,name,flag]=process.argv.slice(2);
-if(!folder || !/^(default|plain|sunset|smile|leaves|sofa)$/.test(name) ||
+if(!folder || !/^(default|plain|sunset|smile|leaves|sofa|take|empty|marked|unmarked|stairs|plaza|beach|skip|alone)$/.test(name) ||
    (flag!==undefined && flag!=="--run") || process.argv.length>5){
     throw Error("Usage: node check_light_browser.cjs REPLAY_FOLDER CASE [--run]");
 }
 process.umask(0o077);
-const origin="http://127.0.0.1:18319";
+const port=process.env.ALEX_CHECK_PORT||"18319";
+if(!["18319","18323"].includes(port))throw Error("Check the local test port");
+const origin="http://127.0.0.1:"+port;
 const base=path.join(path.resolve(folder),name);
 const run=flag==="--run";
 const stem=base+(run?".run":".inspect");
@@ -140,6 +142,10 @@ async function live(browser){
     const o=row.outputs;
     const review={name,job,scene:o["228"]?.images,portrait:o["322"]?.images,light:o["99"]?.images,
         text:[o["222"],o["321"]],compare:{}};
+    if(expected["739"]){
+        if(!o["744"]?.text?.[0])throw Error("Missing schedule description");
+        review.steps=o["744"].text[0];
+    }
     for(const field of ["scene","portrait","light"]){
         if(review[field]?.length!==1)throw Error("Missing "+field);
     }

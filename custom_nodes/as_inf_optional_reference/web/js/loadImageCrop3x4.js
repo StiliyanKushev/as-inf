@@ -206,6 +206,27 @@ function cropImageKey(img) {
   return `${base}|${img.naturalWidth || img.width}x${img.naturalHeight || img.height}`;
 }
 
+// ComfyUI's Mask Editor first previews an in-memory PNG, then replaces it
+// with a new input file. Both previews show the same original canvas. Only
+// preserve the crop across an actual editor save, never an old file picked
+// from the upload menu (even when it has exactly the same dimensions).
+let editorClick = 0;
+function editedPreview(st, img) {
+  if (!st.crop || !st.lastSrc || !editorClick) return false;
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (!st.lastSrc.endsWith("|" + w + "x" + h)) return false;
+  const src = img.src || "";
+  if (src.startsWith("data:image/png")) return Date.now() - editorClick < 15000;
+  try {
+    const url = new URL(src, document.baseURI);
+    if (!url.pathname.endsWith("/view")) return false;
+    const name = url.searchParams.get("filename") || "";
+    const saved = /^clipspace-(?:painted-masked|mask)-(\d+)\.png$/.exec(name);
+    return !!saved && Math.abs(Number(saved[1]) - editorClick) < 15000 &&
+      Date.now() - editorClick < 60000;
+  } catch { return false; }
+}
+
 /** Largest rect (normalized) with the given aspect ratio fitting the image. */
 function maxFitRatio(ratio, imgW, imgH) {
   if (ratio <= imgW / imgH) return { w: (ratio * imgH) / imgW, h: 1 };
@@ -440,11 +461,12 @@ function scheduleOverlay(node, ctx, widget, width, imgsArg) {
   const src = cropImageKey(img);
   const key = `${src}|${ratioOf(node)}`;
   if (st.lastKey !== key) {
+    const preserve = st.cropFromWorkflow || editedPreview(st, img);
     st.lastKey = key;
     // a Free crop starts full-frame on a new image
     if (ratioOf(node) === "free" && st.lastSrc !== src) st.crop = null;
     st.lastSrc = src;
-    if (!st.cropFromWorkflow) {
+    if (!preserve) {
       resetCrop(node);
       // write the crop into the (hidden) widgets so a run without mouse
       // interaction crops exactly what the overlay shows
@@ -857,6 +879,7 @@ function layoutVueOverlay(node) {
   const src = cropImageKey(parts.img);
   const key = `${src}|${ratioOf(node)}`;
   if (st.lastKey !== key) {
+    const preserve = st.cropFromWorkflow || editedPreview(st, parts.img);
     st.lastKey = key;
     const r = ratioOf(node);
     if (r == null) {
@@ -869,7 +892,7 @@ function layoutVueOverlay(node) {
       st.crop.h = Math.min(Math.max(st.crop.h, 0.02), 1);
       st.crop.x = Math.min(Math.max(0, st.crop.x), Math.max(0, 1 - st.crop.w));
       st.crop.y = Math.min(Math.max(0, st.crop.y), Math.max(0, 1 - st.crop.h));
-    } else if (!st.cropFromWorkflow) {
+    } else if (!preserve) {
       const fr = maxFitRatio(r, vw, vh);
       st.crop = { x: (1 - fr.w) / 2, y: (1 - fr.h) / 2, w: fr.w, h: fr.h };
     } else if (st.crop) {
@@ -1308,6 +1331,9 @@ async function pasteFromClipboard(node) {
 
 function register(app) {
   lircApp = app;
+  document.addEventListener("click", event => {
+    if (event.target?.closest?.("#global-mask-editor button")) editorClick = Date.now();
+  }, true);
   app.registerExtension({
     name: "ASInf.FixedReferenceCrop",
     nodeCreated: (node) => initNode(node),
