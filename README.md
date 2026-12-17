@@ -3,6 +3,8 @@
 Portable deployment files for the current Krea 2 and FLUX.2 reference workflows.
 For the current snapshot experiments, start with [Alex Light](scripts/alexlab/README.md#open-alex-light).
 It saves the first scene, the portrait edit and the lighter finish separately.
+[Take Two](scripts/alexlab/README.md#open-alex-take-two) lets the background change sooner where you paint.
+[Alex Shade](scripts/alexlab/README.md#open-alex-shade) also saves a fourth lighting comparison and can keep General Edit active after releasing the photo.
 See the [paired findings](scripts/alexlab/FINDINGS.md) and [source register](scripts/alexlab/sources.json).
 The repository contains workflows, pinned plugin revisions, integrity manifests,
 and scripts for recovering the existing RunPod network volume or provisioning a

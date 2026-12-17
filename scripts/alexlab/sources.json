@@ -6436,5 +6436,29 @@
     "level": "Perception and neural response study",
     "finding": "The observers’ group-level behaviour was close to chance, but real and generated labels were not applied in equivalent ways. The study also measured neural responses.",
     "test": "Report false positives on photographs separately from generated pictures judged plausible. One accuracy rate can disguise a directional bias."
+  },
+  {
+    "url": "https://www.sciencedirect.com/science/article/pii/S0141938226004130",
+    "level": "Two university preference studies, 21 people per group",
+    "finding": "In 54 subjects matched across PixArt-Sigma and real photos, the unfiltered version led the generated set. Clarendon led the real one. Preferences for filters were spread more evenly over synthetic pictures.",
+    "test": "Separate preference from recognition. Preserve the unmodified post before treating a phone preset or saturation boost as a universal improvement."
+  },
+  {
+    "url": "https://www.researchgate.net/publication/397086802_Which_Visual_Features_Influence_Perceived_Authenticity_in_AI-Generated_Portrait_Photography_A_Mixed-Methods_Study",
+    "level": "IEEE Access portrait survey, 508 respondents",
+    "finding": "Natural expression, facial proportions and skin texture stood out among eight rated properties. The portraits used for the survey had limited diversity, and ratings are correlated observations.",
+    "test": "Add an expression check alongside face similarity and scene consistency. The survey measured perceived authenticity of synthetic portraits, so it cannot estimate this workflow’s real versus generated recognition rate."
+  },
+  {
+    "url": "https://github.com/RedNodeAI/forge-neo-krea2-toolkit/blob/main/legacy/extensions/sd-forge-krea2-edit/README.md",
+    "level": "Forge implementation notes for community identity adapter",
+    "finding": "The guide distinguishes fitting a source to the output, changing vision resolution and boosting reference attention. It suggests Raw with longer sampling for a deletion.",
+    "test": "The version and sampler differ. Test the edit LoRA and source paths directly before switching models on a small accessory request."
+  },
+  {
+    "url": "https://huggingface.co/spaces/conradlocke/krea2-identity-edit/blob/main/README.md",
+    "level": "Community identity editing demo, model card",
+    "finding": "Documents clean source latent tokens and separate grounding resolution, with higher values intended to protect likeness.",
+    "test": "The same file can influence editing in two ways. Keep the aligned latent and the visual instruction separate in the last-step comparison."
   }
 ]

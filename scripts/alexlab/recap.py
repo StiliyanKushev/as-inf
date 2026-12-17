@@ -84,8 +84,14 @@ def write_recap(root, data, review=0):
     corrected=root/"take-two-frames.html"
     if corrected.is_file() and not corrected.is_symlink() and 'content="alexlab-take-two"' in corrected.read_text():
         link+='<p><a href="take-two-frames.html">See the eyewear fix</a> on the same scenes.</p>'
-    html = html.replace("{{proof}}",link)
     findings=root/"findings.html"
+    if (findings.is_file() and not findings.is_symlink() and
+            '"key":"shade"' in findings.read_text()):
+        link+=('<p><a href="findings.html#shade">Try Alex Shade</a> for a fourth output '
+               'when a face looks too evenly lit. For a small explicit request, try '
+               '<strong>manual</strong> with <strong>Keep General Edit after photo release</strong> on. '
+               'Both plaza runs asked to remove the glasses.</p>')
+    html = html.replace("{{proof}}",link)
     compare=""
     if (findings.is_file() and not findings.is_symlink() and
             '"key":"compare"' in findings.read_text()):

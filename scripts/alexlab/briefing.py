@@ -55,6 +55,25 @@ def catalogue():
                  photo("Light · unmarked","Browser",s,SEEDS[0],"normal","light"),
                  photo("Light · visitors marked","Browser",s,SEEDS[0],"marked","light")]))],
         focus="50% 35%")
+    yield chapter("shade","Alex Shade","Which pass changed the shot?",
+        "Read each row from left to right. At the plaza, both requests ask for the glasses "
+        "to come off. Only one switch changes. At sunset, compare her face and shoulder "
+        "under the brim. Look closely at the hands on the stairs and the people at the beach.",
+        "Actual browser runs at seed 27012026. On the first two rows, Shade skips the "
+        "lighting change because the head moved. At sunset the shoulder was 14.3 lightness "
+        "points brighter than the face, then 2.1 after the face edit, 1.9 after Light and "
+        "10.3 after Shade. The last two examples use no photo. The last also has no request.",
+        [(title,[photo(t,"Shade",scene,SEEDS[0],name,k) for k,t in (
+            ("scene","Scene"),("portrait","With Alex"),("light","Light"),("shade","Shade"))])
+         for scene,name,title in (
+             ("plaza","follow","Release the photo and edit LoRA"),
+             ("plaza","edit","Release the photo and keep the edit LoRA"),
+             ("sunset","sunset","Sunset · automatic light correction"),
+             ("stairs","marked","Stairs · earlier change inside the marks"),
+             ("beach","beach","Beach · no written request"),
+             ("prompt","empty","Bookshop · text only, Shade off"),
+             ("fallback","take","Default example · no photo or request"))],
+        focus="50% 34%")
     yield chapter("visitors","Background people","Can we change the crowd without losing the pose?",
         "Check the white shirt and the bar on the beach, then the visitor upstairs. "
         "Five steps keeps the photo longer. The next version lets go two steps sooner in a few "
@@ -645,7 +664,8 @@ def collect(data):
 
 
 def write_briefing(root,data):
-    pages=collect([*data,*browser_examples(root)])
+    from shade_gallery import shade_examples
+    pages=collect([*data,*browser_examples(root),*shade_examples(root,SEEDS[0])])
     if not pages:
         return 0
     values=dict(pages=pages,library=(root/"library/index.html").is_file())

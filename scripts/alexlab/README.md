@@ -122,6 +122,14 @@ done
 python3 scripts/alexlab/check_shade_ui.py --core "$COMFY" --lab "$lab" --out "$lab/shade-bounds.csv" --run
 ~~~
 
+For the complete local **Alex Shade** chapter, export and run `follow edit sunset empty marked beach take` in the same way, using a fresh replay folder. The `marked` export also needs `--mask` with the name of the privately painted stairs image in the input folder. The bookshop sample (`empty`) checks the plain layout and bypass. The unedited default (`take`) has an empty scene request and no source. Keep all seven browser records. The [gallery check](shade_gallery.py) verifies the four saved stages and ensures that only one node changed between the two plaza runs. If you have the original lab captures, run the following check on the posted files.
+
+~~~sh
+python3 scripts/alexlab/check_shade_posts.py "$lab" --out "$lab/shade-posts.csv"
+~~~
+
+The shoulder measurement belongs to a specific sunset frame. If its pixels differ on a new run, check the shoulder location in the new frame before using those coordinates. The [results](FINDINGS.md#which-stage-lost-the-shadow-in-the-live-test) list the measurements from the verified run.
+
 ## Open Alex Take Two
 
 [Take Two](alex-take-two.json) is a separate experiment that combines three promising changes. The first render can let go of selected details two steps early. The identity pass can ask a separate question about eyewear and check whether it reached a neighbour's hair. You still get the first scene, Alex before Z, and Light. The last two are 1080 × 1350 posts. Leave the older workflow installed in its own checkout for an independent comparison.

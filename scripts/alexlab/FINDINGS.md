@@ -8,6 +8,12 @@ These were exploratory tests on a fictional adult persona. Three original scenes
 
 Start with [Alex Light](alex-light.json) and its [setup instructions](README.md#open-alex-light). One run saves the scene and both face versions. Four of eight steps use the aligned reference by default. In the three earlier shots the reviewer kept coming back to, we used four on the staircase and five on the plaza and beach. Those examples used written scene descriptions, followed by an identity edit and the older .33 Z finish. Background people can still resemble those in the original, especially on the beach. The older [New Take](new-take.json) graph is useful for switching the entire identity edit off.
 
+### The two controls worth testing first
+
+The [Alex Shade workflow](README.md#open-alex-shade) is a separate experiment that saves the earlier outputs. For a requested change such as removing glasses, try **manual** with **Keep General Edit after photo release** switched on. For a variation with minimal direction, start with **new take** and leave it off. If the scene already has uneven light and the face looks evenly filled in, compare **Light** with **Shade**. The private **Alex Shade** chapter shows these in actual browser runs.
+
+The two plaza replays both asked to remove the sunglasses and kept the outfit explicit. In the first render, the default left the sunglasses in place. The automatic face instructions then described them as a feature to preserve. Enabling only switch 751 removed them in the first render. The later instructions dropped the sunglasses and they stayed off. The two embedded graphs differ only at that switch. Both lighting adjustments skipped because the head moved. The [controlled trials](late_paths.py) test three seeds in the same scene. Neither the browser pair nor those trials prove this will work for all edits.
+
 ### Where to see the whole workflow change
 
 The private **Then and now** comparison pairs the earlier 017 settings with saved ComfyUI exports from [Take Two](README.md#open-alex-take-two). The first row in each location uses the same scene seed, 27012026. Compare eyewear and head angle on the plaza, the background group on the beach, and the step edges on the stairs. The earlier beach request specified red. The later requests were empty. The input resampling, guidance, model stack and instructions differ between the workflows. The last two columns, on the other hand, show the same portrait before and after the Z finish.
@@ -406,6 +412,35 @@ Easing through shadows preserves the most near-black detail on these shots. Both
 The [CPU replay](check_shade_ui.py) takes the exact branch of the workflow from the two input pictures through the head guard, compositing, light adjustment and both posting resizes. It uses 18 saved scene and edit pairs, including three cases with identity alone as the edited input. These repeat the earlier light study, so count them as a verification of the graph. The original and adjusted photos matched earlier tests exactly on 17 pairs. Both differed on the remaining beach pair because the new hair guard already changed the baseline. Its light correction skipped.
 
 Seven corrections ran. In those seven a total of 99,386 native pixels changed. No changes were outside the guarded head or the adjustment area, no new individual channels reached 0 or 255 at native size, and no new completely black pixels appeared in the resized images. The extra mask excluded no changed pixels in this set. In all eleven skipped cases the native and posting outputs were identical to the respective Light outputs. This verifies the support and bypass on these inputs. It cannot certify the shape of the mask itself or tell us how a viewer perceives the lighting.
+
+### Did the new controls survive a real browser run?
+
+I loaded 12 workflow exports in Chromium and ran seven from the ComfyUI frontend. The [live check](check_shade_ui.py) matched all 36 layers on the three sliders in six of those runs. The seventh used the plain layout. All seven saved the scene at 1024 × 1280 and three posts at 1080 × 1350. The [gallery check](shade_gallery.py) verifies the PNG hashes, embedded graphs, crop equality in the plaza pair and settings. These UI replays are kept separate from the experiment counts.
+
+| Input | Lighting decision | Changed pixels in the final post | Largest channel difference, out of 255 |
+|---|---|---:|---:|
+| Plaza, edit LoRA released | Head position or direction changed too far | 0 | 0 |
+| Plaza, edit LoRA retained | Same guard | 0 | 0 |
+| Sunset | Amount reduced to .741 | 13,628 | 27 |
+| Painted stairs | Amount reduced to .026 | 0 | 0 |
+| Beach | Amount reduced to .131 | 10,240 | 3 |
+| Written bookshop request, plain export | Amount deliberately set to zero | 0 | 0 |
+| No image and no request | Face too small | 0 | 0 |
+
+The stairs adjustment was too slight to survive the saved 8-bit output. The mask changed the scene before this step. It still guided the early 3/8 steps inside a 2.4% selection and 5/8 elsewhere. The default produced a distant street scene with awkward shop lettering. No newly black pixels appeared in any of the seven post comparisons. Elapsed times were 131–275 seconds per submission on this 3090 Ti with the local cooling pauses and caching disabled. The guarded process group peaked at 18.0 GiB with no swap.
+
+### Which stage lost the shadow in the live test?
+
+In the fresh browser run at seed 27012026, the hat was shading the face before the identity edit. I checked the small patch on the upper arm in this particular frame. The [measurement](check_shade_posts.py) uses the same patch relative to the frame at each output size and checks the first scene's pixels before applying those coordinates. Both face parsers sample skin in the resulting image. Values below zero mean the face is darker than the shoulder in the displayed image.
+
+| Version | Shoulder L* | Face minus shoulder, ResNet | Face minus shoulder, SegFormer |
+|---|---:|---:|---:|
+| Krea scene | 45.46 | −14.29 | −14.29 |
+| With Alex | 45.45 | −2.07 | −2.09 |
+| Light | 45.45 | −1.90 | −1.93 |
+| Shade | 45.45 | −10.34 | −10.37 |
+
+Most of the change happens on the first face edit. The lighting adjustment partly restored the darker face. Compared with Light, 13,628 posted pixels changed, inside a 124 × 153 rectangle. No new fully black pixels appeared, although two individual channels did reach zero after resizing. This comparison checks the broad brightness relationship. It cannot verify the physical directions of the shadows, judge the expression or tell us how convincing the face looks to a person.
 
 ## Does saying “phone” make a snapshot?
 
@@ -1078,6 +1113,8 @@ The first take still matters. For instance, the darker stair treads and the hand
 The staircase comparison in review 20 showed the initial photo, the generated four-step reference take and two finishes of that take. The reviewer preferred JA with the short instruction and Z at .33 over the three-portrait Omni result. The latter also changes texture in the dark wall. This compares whole workflows. It cannot isolate the effect of the portrait count, the model or the local compositing.
 
 ## Interpreting the human comparisons
+
+Two studies make it useful to ask different questions. [Huang and colleagues](https://doi.org/10.1109/ACCESS.2025.3626978) report that expression, facial proportions and skin texture tracked authenticity ratings for generated portraits. The 508 survey respondents saw a limited range of portrait types. Treat those cues as prompts for inspection. In a separate [filter preference experiment](https://www.sciencedirect.com/science/article/pii/S0141938226004130), the unfiltered version ranked first for generated pictures and Clarendon ranked first for real ones. Each test had 21 participants and the generated pictures used PixArt-Sigma. This is a reason to keep the untreated comparison. A preferred filter gives no evidence that viewers will classify an Alex picture as a real photograph.
 
 We have **preferences among generated pictures**. We have no measured real-photo recognition rate for Alex. First impressions, a choice between two variants, confidence in the person's identity and a defect noticed while zooming are different observations.
 
