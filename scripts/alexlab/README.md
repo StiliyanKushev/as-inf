@@ -1125,11 +1125,32 @@ python3 scripts/alexlab/return_photo.py --lab "$lab" --root "$lab/local" --batch
 
 Remove `--dry-run` for one 18-case batch. Use a fresh name from the trial list for a different seed or task. Each saved prompt describes the complete schedule.
 
-The [plaza follow-up](plaza_timing.py) keeps the text fixed during every step. MI's switch variant changed the wording as well as the reference on step three. Here the two text choices are crossed with all eight steps, skip only step three, or finish without the photo after step five. Each combination uses the same three seeds. Inspect the hand and background even if the sunglasses vanish.
+The [plaza follow-up](plaza_timing.py) keeps the text fixed during every step. The MIP pilot stopped after one seed when the short edit changed the outfit on a pause. Its jobs remain available for auditing. Only MIF is runnable from the command line. It fixes a description of her outfit, hand and visible eyes, then adds a direct request to remove her sunglasses. Cross both prompts with three schedules. Use the photo for all eight steps, skip only step three, or finish without the photo after step five. Each combination uses the same three seeds. Inspect the hand and background even if the sunglasses vanish.
 
 ~~~sh
-python3 scripts/alexlab/plaza_timing.py --lab "$lab" --root "$lab/local" --batch MIP --base-url "$url" --dry-run
+python3 scripts/alexlab/plaza_timing.py --lab "$lab" --root "$lab/local" --batch MIF --base-url "$url" --dry-run
 ~~~
+
+#### Compare a phone camera adapter with a DSLR adapter
+
+The [Sogni camera comparison](https://blog.sogni.ai/blogs/krea2-film-loras/) pairs Lenovo UltraReal at 1.6 with Canon UltraReal at 1.0, separately and together. Its [catalogue](https://staging.sogni.ai/loras/krea2-lenovo-ultrareal) also suggests starting the phone model at 1.2. The [Canon author's own example](https://huggingface.co/Danrisi/Canon_UltraReal/blob/main/Krea2.json) uses RAW, extra adapters and a trigger. We hold the text fixed without triggers in the eight-step Turbo stage. This tests transfer to our workflow. The original, unmultiplied adapters match the Civitai version hashes for [3075606](https://civitai.com/api/v1/model-versions/3075606) and [3134717](https://civitai.com/api/v1/model-versions/3134717).
+
+Use the isolated study instance with the model directory registered, caching off and six original input aliases in place. The command for the adapters below only checks local files. Without the verification flag it can also retrieve the two pinned files. Use the same verified first-frame files for the comparison with previous batches.
+
+~~~sh
+python3 scripts/alexlab/assets.py --models "$lab/scratch/models" --verify-only krea_lenovo krea_canon
+python3 scripts/alexlab/camera_style.py --lab "$lab" --root "$lab/local" --batch KCA --base-url "$url" --dry-run
+python3 scripts/alexlab/camera_style.py --lab "$lab" --root "$lab/local" --batch KCB --base-url "$url" --dry-run
+~~~
+
+Remove the dry-run flag for one batch at a time. KCA starts with the three MR scenes under five guided steps. KCB uses four as in WJ written4. For each scene, compare the untreated version, phone at 1.2, phone at 1.6, Canon at 1.0, both at the blog settings and phone at 1.6 only after photo guidance ends. The last condition changes three of eight predictions in KCA and four in KCB. Keep comparisons within a scene. All of these end before adding Alex.
+
+~~~sh
+python3 scripts/alexlab/check_camera_style.py --lab "$lab" --batch KCA
+"$motion_python" scripts/alexlab/pose_check.py "$lab" KCA --out "$lab/pose-KCA.csv"
+~~~
+
+Substitute KCB in both commands for the second batch. The [audit](check_camera_style.py) compares base pixels with the old control and each alternative with its own new baseline. Check the lead's apparent size, wrists, garment, background people, exposure and surviving shadow detail before interpreting differences in whole-frame tone or edge width. A wider shot can appear sharper just by changing how much of the room is visible.
 
 #### Test eye contact on existing synthetic heads
 

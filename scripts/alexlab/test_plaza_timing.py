@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from plaza_timing import PATTERNS, PHOTOS, REPLAY, SEEDS, TEXT, jobs
+from plaza_timing import FIXED, KEEP, PATTERNS, PHOTOS, REPLAY, SEEDS, TEXT, jobs
 from return_photo import make, schedule
 
 
@@ -54,9 +54,17 @@ class PlazaTiming(unittest.TestCase):
             root=Path(tmp)
             (root/"input").mkdir()
             (root/"input"/PHOTOS["plaza"]).write_bytes(b"fixture")
-            tasks=list(jobs(root,"MIP"))
+            self.assertEqual(len(list(jobs(root,"MIP"))),6)
+            tasks=list(jobs(root,"MIF"))
             self.assertEqual(len({t[0] for t in tasks}),18)
             self.assertEqual(Counter(t[3]["seed"] for t in tasks),{n:6 for n in SEEDS[:3]})
+            for name,g,_,q in tasks:
+                label,mode=q["variant"].split("_")
+                self.assertEqual(q["pattern"],PATTERNS[mode])
+                self.assertEqual(g["202"]["inputs"]["value"],FIXED[label])
+                self.assertIn(KEEP,FIXED[label])
+                self.assertIn("opaque white",FIXED[label])
+            self.assertEqual(FIXED["remove"],"Remove only her sunglasses. "+FIXED["visible"])
 
     def test_patterns(self):
         for invalid in ("","TTX","AABB","TTTTT"):

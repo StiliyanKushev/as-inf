@@ -1,4 +1,20 @@
 {
+  "krea_lenovo": {
+    "repo": "nobodyatalliguess/lenovo-ultrareal-lora",
+    "revision": "d39406a150ddd84460c71dfed94055e223e0187c",
+    "path": "lenovo_krea2.safetensors",
+    "bytes": 114324736,
+    "sha256": "6967840059e54d0ca6771ae00acdc5979266f761175a8c9380f23f1a3723e9a2",
+    "destination": "loras/lenovo_krea2.safetensors"
+  },
+  "krea_canon": {
+    "repo": "Danrisi/Canon_UltraReal",
+    "revision": "d382ea4ca59e85e5021a05e0eaacd1262e09278d",
+    "path": "canon_krea2.safetensors",
+    "bytes": 114324728,
+    "sha256": "3295dec59ab1195631fe9b3dd3493ba9c1546056da86179cc3119c4b029420ce",
+    "destination": "loras/canon_krea2.safetensors"
+  },
   "klein_eyes": {
     "repo": "eric-venti-seeds/Eyes_Direction_Lora_Flux2Klein9B",
     "revision": "1d60331399de7f7a17f0c94413e2723422d5abe6",

@@ -9,6 +9,14 @@ import tempfile
 # and stage. Batches that aren't available produce no pairs. No image
 # metrics, outcome ratings or selections by seed enter the assignment.
 CONTRASTS = (
+    *((label,"scene",group,a,group,b)
+      for group in ("KCA","KCB")
+      for label,a,b in (
+          ("Camera · phone adapter","base","phone16"),
+          ("Camera · with or without the stronger setting","phone12","phone16"),
+          ("Camera · after the reference only","phone16","tail"),
+          ("Camera · phone or DSLR","phone16","canon"),
+          ("Camera · both adapters or none","base","pair"))),
     *((label,"post",group,a,group,b)
       for group in ("GB","GB2")
       for label,a,b in (
@@ -21,10 +29,10 @@ CONTRASTS = (
           ("Eye contact · centre target with and without the adapter","target","full"),
           ("Eye contact · strength","soft","full"),
           ("Iris direction · opposite controls","left","right"))),
-    *((label,"scene","MIP",a,"MIP",b) for label,a,b in (
-          ("Sunglasses · request or description","short_all","long_all"),
-          ("Sunglasses · skip one step","short_all","short_pause"),
-          ("Sunglasses · release after five steps","short_all","short_stop"))),
+    *((label,"scene","MIF",a,"MIF",b) for label,a,b in (
+          ("Sunglasses · name the edit","visible_all","remove_all"),
+          ("Sunglasses · skip one step","remove_all","remove_pause"),
+          ("Sunglasses · release after five steps","remove_all","remove_stop"))),
     *((label,"post","XP","native","XP",b) for label,b in (
           ("Exposure of the Alex portrait · one stop","half"),
           ("Exposure of the Alex portrait · two stops","quarter"))),

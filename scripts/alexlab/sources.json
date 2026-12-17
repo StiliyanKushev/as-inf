@@ -6250,5 +6250,77 @@
     "level": "Human study, 104 participants",
     "finding": "In a 50-image landscape, architecture and interior classification task the authors analysed 511 optional explanations. Geometry and lighting problems recurred along with general impressions of excessive perfection on newer outputs.",
     "test": "This directly motivates checking the buildings and light in a separate pass. No portrait generalization or model rankings across studies."
+  },
+  {
+    "url": "https://note.com/kataochi_ailab/n/n9ca7f228fd5b?hl=en",
+    "level": "Independent creator test, 26 examples",
+    "finding": "Reference pictures pulled Krea toward the standing, neutral pose. Action requests, a short description of the face and a sheet of multiple views were then introduced together. The author reports the two action prompts worked on all eight tries.",
+    "test": "Separate action wording from portrait layout. A sheet with the whole outfit can preserve the wrong clothes for a new frame."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1sl643p/anyone_have_a_decent_workflow_for_pose_transfer/",
+    "level": "Community troubleshooting",
+    "finding": "A two-image Klein edit transferred clothing along with pose. Reversing the inputs helped the requester, who continued to report inaccurate results.",
+    "test": "Keep the scene and identity inputs ordered. Track clothing changes separately from pose and appearance."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wo4ko1/krea_2_anygles_controllable_360_human_camera/",
+    "level": "Author example and user reply",
+    "finding": "The author recommends one clear person for a view change. One user still reported losing their appearance in a rotation even when the pose survived.",
+    "test": "Camera experiments also need a check against the original portrait. An angle alone can succeed."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1mjdh7l/my_thoughts_on_qwen_great_model_but_lacks_realism/",
+    "level": "Community disagreement",
+    "finding": "A Qwen user reports accurate expression and chair structure alongside smooth skin and idealized lighting. Other readers discuss blur and detail.",
+    "test": "Review furniture, skin and focus separately at equal size before diagnosing a texture problem. This is a different image model."
+  },
+  {
+    "url": "https://note.com/ai_workflow/n/nd4b019640ff3",
+    "level": "Independent count on Klein",
+    "finding": "Tracing the hand, handle, shaft and canopy in words raised the reported grip pass count from one to four in four illustrated umbrella cases. Two still failed the requested hand choice. Other rewrites only improved object visibility.",
+    "test": "Count continuity, physical contact and which hand separately. Four examples in illustration do not establish the rate for casual photographs."
+  },
+  {
+    "url": "https://note.com/kaede_kun/n/na8e5d2543b31",
+    "level": "Portrait creator, one paired example",
+    "finding": "An account of moving a fictional portrait from a window to softbox light found the desired change in light direction unclear even after detailing the cheeks. Both scene and lighting changed.",
+    "test": "Check direction at the cheek and garment, separately from average face brightness. Reuse an identical first scene."
+  },
+  {
+    "url": "https://www.frontiersin.org/journals/communication/articles/10.3389/fcomm.2026.1981401/full",
+    "level": "Exploratory film relighting study",
+    "finding": "A practitioner assessed 40 outputs across five moving shots in three different workflows. The authors distinguish plausible light, texture retention and consistency over time and caution about asymmetrical conditions.",
+    "test": "Evaluate light and texture separately. Their video pipeline scores are not evidence about our still-image models."
+  },
+  {
+    "url": "https://blog.sogni.ai/blogs/krea2-film-loras/",
+    "level": "Hosted comparison, matched prompt and seed",
+    "finding": "Sogni shows one window portrait at four settings. Lenovo UltraReal at 1.6 moved the camera. Canon UltraReal at 1.0 softened the treatment. A separate example shows that a film adapter can change props.",
+    "test": "Replicate the two individual strengths and their combination with reference guidance. Check the original position, lighting and clothing before choosing a strength."
+  },
+  {
+    "url": "https://staging.sogni.ai/loras/krea2-lenovo-ultrareal",
+    "level": "Hosted catalogue",
+    "finding": "Sogni lists a 1.2 starting point for the phone style with a range extending to 2. The associated blog shows a stronger example.",
+    "test": "Separate the catalogue setting from the higher blog setting. Do not mix the doubled and original weight files."
+  },
+  {
+    "url": "https://huggingface.co/nobodyatalliguess/lenovo-ultrareal-lora",
+    "level": "Mirror card, verified against original",
+    "finding": "The card identifies variant 3075606. The original SafeTensors file matched the SHA-256 from the Civitai version record. Additional files use already multiplied adapter weights.",
+    "test": "Use only the original. The mirror suggests starting at one and lists no trigger."
+  },
+  {
+    "url": "https://huggingface.co/Danrisi/Canon_UltraReal/blob/main/README.md",
+    "level": "Original model card",
+    "finding": "Danrisi describes Canon 1Ds images with four focal lengths and a RAW checkpoint. Published examples include a trigger and a detailed camera description.",
+    "test": "Keep the trigger and longer camera prompt separate in Turbo tests. Different training and inference settings may change the result."
+  },
+  {
+    "url": "https://huggingface.co/Danrisi/Canon_UltraReal/blob/main/Krea2.json",
+    "level": "Original workflow, inspected graph",
+    "finding": "The published graph loads a RAW checkpoint, a 50-step beta setup, Canon at 0.8, multiple other adapters and an explicit trigger. Its Lenovo slot is disabled.",
+    "test": "The gallery recipe and the training author’s demo differ. A single-adapter Turbo test is an adaptation."
   }
 ]

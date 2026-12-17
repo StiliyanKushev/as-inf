@@ -112,7 +112,8 @@ def compare(a,b):
 def inventory(lab,batches):
     originals={}
     study=("XA","XB","XC","XD")
-    if any(b not in study for b in batches):
+    included=("KCA","KCB")
+    if any(b not in study+included for b in batches):
         originals={r["scene"]:p for p,r in stages(lab,"A")
                    if r["variant"]=="control" and r["stage"]=="source"}
         if set(originals)!={"beach","plaza","stairs"}:
@@ -131,6 +132,12 @@ def inventory(lab,batches):
     for batch in batches:
         check_name(batch)
         views=generated if batch in study else originals
+        if batch in included:
+            for_scene={r["case"]:p for p,r in stages(lab,batch) if r["stage"]=="source"}
+            for p,row in stages(lab,batch):
+                if row["stage"]=="scene":
+                    yield row,for_scene[row["case"]],p
+            continue
         for p,row in stages(lab,batch):
             if row["stage"]!="scene" or row["scene"] not in views:
                 continue
