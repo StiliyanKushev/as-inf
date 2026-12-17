@@ -109,6 +109,18 @@ def catalogue():
              photo("Drop visitor sentence","MC","stairs",s,k+"_quiet")])
          for s in (SEEDS[1],SEEDS[0],SEEDS[2]) for k,label in
          (("close","Five steps"),("visitors","Upstairs changes sooner"))],focus="68% 23%")
+    yield chapter("landing2","Visitors and camera","Did the phone style add those people?",
+        "Look at the landing to the right of her head. Compare two consecutive rows "
+        "for each seed. The second drops the sentence “Other visitors stand in new "
+        "positions.” The original person upstairs at the bright window is a separate issue.",
+        "With that sentence the landing filled in five of nine takes, including all three "
+        "with the phone adapter on for the entire shot. Without the sentence it stayed "
+        "empty in all nine. All used one staircase, five steps of photo guidance and "
+        "three steps of text only. Both phone variants use Lenovo at 1.6.",
+        [(f"{n} · {title}",[photo(t,"KCC","stairs",n,v+"_"+q) for t,v in (
+            ("No camera LoRA","base"),("Phone throughout","phone16"),("Phone at end","tail"))])
+         for n in SEEDS for q,title in (("with","Ask to move visitors"),("without","No visitor sentence"))],
+        focus="81% 38%")
     yield chapter("remove","Removing glasses","How does one instruction change her arms?",
         "Look for three arms in the middle experiment on the first row. The arm near her "
         "face and the one on the rail start on the same side. The first and last renders "

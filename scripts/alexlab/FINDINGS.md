@@ -475,6 +475,23 @@ On the plaza both full phone settings narrowed the measured edges. On the stairs
 
 The first staircase render has one visitor in the bright opening upstairs, with nobody on the landing to the right of the woman. All four full-duration camera combinations put two people on that landing. The last-steps phone adapter left it empty. The prompt mentions visitors, so the [next comparison](camera_visitors.py) varies that sentence independently. The whole-frame measurements show why this is easy to miss. The estimated centre of the main face stayed near 51% of frame width in all six.
 
+### What put visitors on the right landing?
+
+The [18 repeat cases](camera_visitors.py) start with the same staircase and use “A second photograph a moment later” throughout. Each set of three uses no camera LoRA, Lenovo at 1.6 throughout, or Lenovo at 1.6 only after photo guidance stops. Both rows of a pair use the same seed. The only other difference is whether the ending includes “Other visitors stand in new positions.” Counts below are visual readings of figures on the right landing, including a partial person at the edge on the last seed.
+
+| Seed | Sentence | No camera LoRA | Phone throughout | Phone at end |
+|---|---|---:|---:|---:|
+| 27012026 | With | 0 | 2 | 0 |
+| 27012026 | Without | 0 | 0 | 0 |
+| 13042024 | With | 3 | 3 | 3 |
+| 13042024 | Without | 0 | 0 | 0 |
+| 31102025 | With | 0 | 3 | 0 |
+| 31102025 | Without | 0 | 0 | 0 |
+
+With the sentence, the phone LoRA across all steps occupied the landing on three of three seeds. Without it, the landing stayed empty across all nine conditions. The three overlaps with the first camera test repeated the occupancy pattern. Their mean absolute channel differences were .29–.49 out of 255. This is a prompt interaction on one scene. Small groups emerged from an instruction meant to rearrange people already present. The original visitor at the window could still be seen when the landing was empty. A small mark on that visitor can help, with risks to the rail.
+
+The [scene caption code](../../custom_nodes/as_inf_scene_lock/brief.py) already keeps this phrase out of **new take**. The **move visitors** option adds it. Check the first caption for mentions of people as well. If a location should stay empty, going back to **new take** is the least invasive starting point.
+
 ## Does saying “phone” make a snapshot?
 
 PA and PB use three text-only scenes, two seeds and six versions of each request. The only image input is Alex. The portrait contributes a quarter of the first prediction and all of the subsequent predictions. Each scene gets a basic description. The five alternatives add just a phone label, specific light sources, used objects, a framing request, or the three visible cues together. The phone label appears only in its own condition. All 36 first renders and posting conversions passed verification.
