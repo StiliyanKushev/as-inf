@@ -23,9 +23,9 @@ class FieldNotes(unittest.TestCase):
         items = fixtures()
         chapters = collect([{"batch": "archive"}, *reversed(items)])
         self.assertEqual([x["key"] for x in chapters],
-                         ["near", "compare","visitors","repeatvisit","landing","remove","changes","survival","neighbour","sunglasses","lenses","contact","fresh","drift","finish","blank","skin","adapter","repeat","room","hint","gesture","features","smile","light","brim","take", "camera", "moment", "street","ordinary", "indoors", "focus", "hair",
+                         ["near", "compare","visitors","repeatvisit","landing","remove","tail","changes","survival","neighbour","sunglasses","lenses","contact","fresh","drift","finish","blank","skin","adapter","repeat","room","hint","gesture","features","smile","light","brim","take", "camera", "moment", "street","ordinary", "indoors", "focus", "hair",
                           "depth", "edits", "expression", "decoder", "daylight", "shadow", "ground", "shoes"])
-        self.assertEqual([len(x["groups"]) for x in chapters], [3, 6, 3, 3, 6, 6, 6, 3, 4, 8, 6, 9, 3, 6, 3, 3, 3, 3, 3, 3, 6, 6, 9, 6, 3, 6, 3, 6, 6, 6, 12, 6, 12, 6, 3, 3, 9, 9, 6, 1, 2, 9])
+        self.assertEqual([len(x["groups"]) for x in chapters], [3, 6, 3, 3, 6, 6, 6, 6, 3, 4, 8, 6, 9, 3, 6, 3, 3, 3, 3, 3, 3, 6, 6, 9, 6, 3, 6, 3, 6, 6, 6, 12, 6, 12, 6, 3, 3, 9, 9, 6, 1, 2, 9])
         ordinary=next(p for p in chapters if p["key"]=="ordinary")
         for g in ordinary["groups"]:
             self.assertEqual(len({(p["batch"],p["scene"],p["seed"]) for p in g["items"]}),1)
@@ -34,6 +34,9 @@ class FieldNotes(unittest.TestCase):
         self.assertEqual([r["stage"] for r in chapters[0]["groups"][1]["items"]],
                          ["source", "scene", "post"])
         named={p["key"]:p for p in chapters}
+        for g in named["tail"]["groups"]:
+            self.assertEqual([p["batch"] for p in g["items"]],["A","MFX","MFX","MFX"])
+            self.assertEqual(len({p["seed"] for p in g["items"][1:]}),1)
         for g in named["remove"]["groups"]:
             self.assertEqual([p["batch"] for p in g["items"]],["A","MIF","MIF","MIF"])
             self.assertEqual(len({p["seed"] for p in g["items"][1:]}),1)

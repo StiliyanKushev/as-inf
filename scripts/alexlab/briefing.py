@@ -104,6 +104,23 @@ def catalogue():
             for n in (SEEDS[2],SEEDS[0],SEEDS[1])
             for label,title in (("remove","Remove sunglasses"),("visible","Describe eyes"))],
         focus="40% 32%")
+    yield chapter("tail","Last three steps","Can we keep the edit and let the scene change?",
+        "Compare the sunglasses, raised hand and the people across the bridge. On the first "
+        "row, the last two removed the glasses. The middle one gave the buildings and "
+        "bystanders more room to change. Check the shoes and the chain of the bag too.",
+        "Same instruction and first five steps. In the last three, keeping the General Edit "
+        "LoRA removed the sunglasses in all twelve trials that used it. They stayed on in "
+        "all six without it. Vision means an instruction that also sees the photo. Layout "
+        "feeds an aligned version of the photo to the sampler. One plaza, three seeds, before Alex.",
+        [(f"{n} · {title}",[ref("plaza")]+[
+            photo(t,"MFX","plaza",n,v) for t,v in items])
+            for n in (SEEDS[0],SEEDS[1],SEEDS[2])
+            for title,items in (
+                ("With text after five",(("Text only","stop"),("Edit LoRA","adapter"),
+                                         ("Edit with both","all"))),
+                ("With one photo path",(("Vision only","vision"),("Edit + vision","grounded"),
+                                        ("Edit + layout","latent"))))],
+        focus="40% 32%")
     yield chapter("changes","One change","What if I only want a different colour?",
         "One Krea seed, before the Alex edit. The short and long requests both changed "
         "the dresses. Only the short request directly said to remove the sunglasses. "

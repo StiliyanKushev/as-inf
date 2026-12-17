@@ -1210,6 +1210,23 @@ Seed 31102025 makes the problem obvious. Pausing for just step three puts two ar
 
 Treat this as a test of the wording **and** schedule in one photo. Each switch changes the edit weights, aligned reference and image-conditioned instruction together. The [next test](late_paths.py) separates those paths in the last three steps. Keeping all eight guided is an experimental setting for small edits, outside the existing Take Two control range. It can also keep background faces that should change.
 
+### Can I keep an edit after I let the photograph go?
+
+Yes, in the plaza test. [MFX](late_paths.py) holds the same request, seed and first five steps constant within each row of comparisons. It changes three inputs to the last three steps. **Edit** keeps the General Edit V2 LoRA on Krea 2 Turbo. **Vision** lets the instruction encoder see the photograph. **Layout** supplies the aligned photo to the sampler. Every variant still receives the written request. See the [underlying implementation](https://github.com/lbouaraba/comfyui-krea2edit/blob/13ef60f20828949becada815d3cbc371eb5ccaab/__init__.py) and the **Last three steps** chapter.
+
+| Last three steps | Glasses removed | Side patches that closely match the photo, by seed |
+|---|---:|---|
+| Plain text | 0/3 | 7, 7, 7 |
+| Vision | 0/3 | 15, 9, 12 |
+| Edit | 3/3 | 11, 5, 8 |
+| Edit + vision | 3/3 | 12, 10, 13 |
+| Edit + layout | 3/3 | 95, 95, 95 |
+| Edit + vision + layout | 3/3 | 95, 95, 95 |
+
+Seed order is 27012026, 31102025, 13042024. The [side check](scene_match.py) finds 93 to 95 textured patches per render and counts those with a strong edge match within four pixels on each axis. A tiled rail can match repeatedly. A change of viewpoint can lower the count. It cannot say whether a person's face was copied. The raised hand stayed on the correct side in all 18 renders. The largest estimated wrist shift was below 2% of the width in both pose checks.
+
+This explains why the old switch was frustrating. Disabling the reference also disabled the edit LoRA. [Alex Shade](README.md#open-alex-shade) lets you keep the LoRA after releasing the photo. Try this for a small literal edit, and inspect jewellery, shoes, hands and bystanders. These trials test one request in one scene before the identity pass. The six repeats of the earlier all-on and all-off cases had the same glasses outcome, with mean absolute pixel differences of 0.21–1.60 on the 0–255 scale. None was an exact replay. The research runs also use more sampler boundaries than the production control.
+
 ### Do the changes stay near the selected visitors?
 
 MX repeats the six layouts at seed 13042024. Both the seed and the opening of the last instruction changed from MR. This second trial tests whether the pattern holds in another condition. Compare variants within each trial.
