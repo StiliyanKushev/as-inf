@@ -136,6 +136,23 @@ WI uses one fixed generated frame per scene, the WP wording (one for red leaves 
 
 Two angles exceeded the repeated front in all three. Yet in the sunset photo the woman almost stopped smiling. The smiling front portrait kept the teeth visible in that frame. On the sofa she kept her eyes closed with all six inputs. Her head turned farther to the side with a single side portrait. These results suggest testing the expression and head direction as well as which person is depicted. The route with the closest score can lose the moment.
 
+### Did the second angle help again?
+
+WN repeats WI at Klein seed 13042024. Everything else stays the same, including the three Krea pictures and their seed. Both batches reproduce the earlier WP neutral controls at the first scene, the raw identity edit and the posted size. All posts here precede Z.
+
+| Scene | Front | Side | Smiling front | Front twice | Front plus tighter crop | Front plus side |
+|---|---:|---:|---:|---:|---:|---:|
+| Red leaves | .414 | .450 | .377 | .403 | .412 | .477 |
+| Sunset | .532 | .590 | .528 | .564 | .537 | .571 |
+| Sofa | .607 | .545 | .564 | .576 | .591 | .597 |
+
+Across both batches, compare **front plus side** with **front twice**. The second input is a three-quarter view pointing left for leaves and sunset, right for sofa. The [pair check](angle_check.py) verifies the same text, seed, first image, input count and second crop size. It allows a different horizontal centre for the new head and ignores output filenames.
+
+* With a fresh face alignment per photo, the median, mean and nearest scores were higher in all six posted pairs. Among the 36 individual reference comparisons, 32 increased. The change in the paired median ranged from +.007 to +.073. Each trial used the same six withheld Alex portraits.
+* Holding the landmarks of the duplicate fixed gave five higher medians and one small decrease (−.003 on the second sofa). Using the landmarks of the two-angle edit gave six increases. Before compositing, the raw edits gave six higher medians with all three alignments.
+* Grouped by withheld views, all six pairs improved on the two profiles and the two three-quarter views when averaged within each group. Four improved on the two frontal smiles. Against the simpler **one front** approach the second angle helped five of six. The single front reference at .607 on the second sofa exceeded the combination at .597.
+* The sunset mouth-smile estimate changed from .080 to .025 and from .305 to .154. The smiling front alone retained visible teeth at both seeds. Her eyes stayed closed on the sofa. This comparison uses only three poses and says nothing about a new setting. The two-angle control is worth a separate test for likeness. A neutral portrait can also be the wrong cue for a smile.
+
 ### Reintroduce the old Alex adapter at the end
 
 WLH changes the Klein identity stage only. Each of the same three new scenes has the neutral front portrait and the WP text, with or without the prefix `vexa_person, ` and model weights 0, .35 and .70. WTH replays the resulting PNGs through Light. The 54 matching stages (scene, raw identity and posting copy without Z) were pixel-identical and all three bypass cases exactly reproduced the WL Light posting copy. Here are the fixed-landmark similarities to the six reserved faces after Light.

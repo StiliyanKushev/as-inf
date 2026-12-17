@@ -23,6 +23,10 @@ Krea 2 Turbo starts at 1024 × 1280. FLUX.2 Klein edits the portrait. Z-Image Tu
 * **Let particular people change sooner.** For a person who keeps reappearing, mark that area in Mask Editor and set **earlier_by** to 2. The photo guides that patch for three steps and the rest for five. On [one staircase](FINDINGS.md#where-do-the-local-changes-stop) the person disappeared and the handrail bent. A request to move visitors can itself populate [an empty landing](FINDINGS.md#what-put-visitors-on-the-right-landing).
 * **Inspect the first render after changing camera style.** A [camera adapter](FINDINGS.md#does-a-camera-lora-act-like-a-filter) altered the people on the stairs and affected matching edge widths in opposite directions on two scenes. We have no general solution for excessive blur.
 
+## A promising change for likeness
+
+We tested one front and one three-quarter portrait against sending the same front twice. Keeping everything else fixed, the [two angles](FINDINGS.md#did-the-second-angle-help-again) improved the median face score in six of six posts, but also weakened the smile in both sunset shots. Against a single front portrait the result was five of six. These are three scenes at two edit seeds. The Alex Shade workflow above still uses one front portrait.
+
 ## How to inspect the evidence
 
 The private study folder has a visual summary in `start.html`, matched sliders in `findings.html`, a likeness comparison in `likeness.html` and a blind background exercise in `details.html`. The latter mixes small areas from real phone shots and generated photos. Check for lighting, colour and focus differences before revealing their origin. That exercise cannot validate the face or whole image.

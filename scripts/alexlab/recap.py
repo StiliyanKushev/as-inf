@@ -135,6 +135,11 @@ def write_recap(root, data, review=0):
         camera += ('<p>Specifying <a href="findings.html#friend">who stood behind the camera</a> '
                    'can put them in the picture. The sunset test repeated the same hat and shirt '
                    'on a second woman in two takes at one seed.</p>')
+    if all('"key":"' + key + '"' in chapters for key in ("angletest","exposure")):
+        camera += ('<h3>One face, two angles</h3><p>Compared with a second copy of the front '
+                   'portrait, a <a href="findings.html#angletest">three-quarter view</a> improved '
+                   'the median likeness score on all six tries. At sunset the smile faded both times. '
+                   'A <a href="findings.html#exposure">darker portrait</a> barely changed the shade.</p>')
     html = html.replace("{{camera}}", camera)
     html = html.replace("{{proof}}",link)
     compare=""

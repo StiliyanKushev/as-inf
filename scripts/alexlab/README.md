@@ -1096,6 +1096,16 @@ python3 scripts/alexlab/finish_adapter.py --lab "$lab" --root "$lab/local" --bat
 
 The gallery also builds `likeness.html` when a relevant pair is available. It includes a controlled set of four synthetic Alex portraits under `review-persona` with verified file digests. Both photos show the same pixel window from the stored posts. The choices live in browser storage and can be exported as JSON. Choose likeness separately from the photographic impression in `first-look.html`. Toggling settings reveals the batch, variant, stage and seed. Pair keys include frame hashes, order and portrait setup. The viewer itself sends no requests outside the local files.
 
+### Check one extra angle
+
+Run both WI and WN as described above. Keep the 18 WP controls and generate the motion tables for WI and WN with the `post` stage included. With the verified six held-out Alex PNG files and their matching caption files, run the following. All measurements concern generated subjects.
+
+~~~sh
+python3 scripts/alexlab/angle_check.py "$lab" --reserve "$reserve" --out "$lab/angle-check.csv"
+~~~
+
+The [angle comparison](FINDINGS.md#did-the-second-angle-help-again) checks that only the second input and its horizontal crop offset changed for the main pairs. The six cases repeat for three alignment choices on the raw edit and the post. Summarise each of these separately.
+
 ### Compare the nearest and median likeness scores
 
 The [reserve check](reserve_check.py) uses the WTH and WTO files, the six withheld synthetic Alex portraits and the two earlier control sets WLH and WLO. Keep the `motion-BATCH.csv` readings for all four batches at posting size. Generate each stage table separately with `stage_faces.py` above, naming them `stage-faces-wth.csv` and `stage-faces-wto.csv`. The command below checks paired pixel identity and reproduces the earlier medians before reporting alternative scores. It exports no faces or embeddings.

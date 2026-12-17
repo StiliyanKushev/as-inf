@@ -279,6 +279,23 @@ def catalogue():
         [(name+" · "+str(seed),[photo(label,"WP",s,seed,v,stage) for stage,label in
             (("scene","Before Alex"),("off","Alex without Z"),("post","With Z"))])
          for s,name,v in changes for seed in SEEDS[:2]])
+    yield chapter("angletest","Alex from two angles","Can a second portrait keep the smile?",
+        "Compare the middle pictures on each first row. Both supply two photos to Klein. "
+        "Only the second one changes, from another copy of the front to a three-quarter view. "
+        "The next row shows the first scene and three single-portrait alternatives.",
+        "On three scenes and two identity seeds, the second angle beat the duplicate on "
+        "the median similarity to six withheld views. On both sunsets the smile faded. "
+        "A single smiling reference brought the teeth back. Each post stops before Z.",
+        [(f"{label} · {seed} · {kind}",items)
+         for s,label in (("sunset","Sunset"),("leaves","Flash"),("sofa","Sofa"))
+         for b,seed in (("WI",SEEDS[0]),("WN",SEEDS[1]))
+         for kind,items in (
+            ("Second input",[photo(title,b,s,seed,v,"post") for title,v in (
+                ("Front","front"),("Front twice","repeat"),("Front + side","second"),("Front + crop","close"))]),
+            ("One input",[photo("First scene",b,s,seed,"front","scene")]+[
+                 photo(title,b,s,seed,v,"post") for title,v in (
+                     ("Front","front"),("Smile","smile"),("Side","angle"))]))],
+        focus="52% 38%")
     yield chapter("finish","Light finish","How much of Alex survives the redraw?",
         "Same photo and same Klein edit across each row. Left keeps that edit. The other two "
         "run Z-Image Turbo for five steps at different strengths. Inspect her eyes, the corners "
