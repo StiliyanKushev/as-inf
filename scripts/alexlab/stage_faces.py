@@ -22,7 +22,7 @@ from measure import Portrait, ROOT, comparable_faces, read, stages
 VIEWS = ("scene","identity","texture","off","final","post")
 BATCHES = ("WP", "WJ", "WG", "WL", "WZ", "WZR", "WZS",
            "WTH", "WTO", "WTN", "WTI", "WTR", "WQ", "WQE", "WQS", "WQM",
-           "WZP", "WZN", "WZM", "MHR", "MHX", "MHN", "MHS", "MGL")
+           "WZP", "WZN", "WZM", "MHR", "MHX", "MHN", "MHS", "MGL", "XP", "XPC")
 
 
 def on_grid(box, original, target):

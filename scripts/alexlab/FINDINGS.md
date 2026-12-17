@@ -1145,6 +1145,23 @@ One important control failed to reproduce exactly. Splitting the same three-step
 
 The [ComfyUI example](https://comfyanonymous.github.io/ComfyUI_examples/noisy_latent_composition/) gives a useful comparison. It joins partially rendered independent subjects and a background before a shared finish. [Bradbury and Zhong](https://openaccess.thecvf.com/content/CVPR2026/papers/Bradbury_Your_Latent_Mask_is_Wrong_Pixel-Equivalent_Latent_Compositing_for_Diffusion_CVPR_2026_paper.pdf) show why a mask in a compressed representation need not preserve its edges in the decoded picture. Their measured decoder was a Flux VAE. Here the Krea model uses a different VAE and three further sampling steps. We use both region measurements and visual checks.
 
+### How much of the reference do we need for a simple colour change?
+
+MI contains 18 Krea Turbo first renders. The [experiment](return_photo.py) adapts a [published study of switching conditioning](https://arxiv.org/abs/2610.01681) to eight steps, with fixed sampler boundaries. We changed both the source image conditioning and the General Edit adapter together. [The original examples](https://github.com/pbnc5r6/conditioning-switching/tree/main/examples) use different models and schedules. There was no Alex edit, Z finish, spatial shift or mask. Each scene has one seed. The request names only the change and asks to keep everything else. The description instead states the desired appearance in a longer account of the photograph.
+
+| What the model receives | Beach dress | Stair dress | Plaza glasses | Raised hand |
+|---|---|---|---|---|
+| Request for all eight | Red | Blue | Removed | Visible |
+| Description for all eight | Red | Blue | Remain | Visible |
+| Description, photo for first five | Red | Blue | Remain | Visible |
+| Description, skip photo on step 3 | Red | Blue | Remain | Visible |
+| Request, description alone on step 3 | Red | Blue | Removed | Gone from view |
+| Description, skip photo on steps 3–5 | Red | Blue | Removed | Visible, moved |
+
+This dress check asks whether the garment changed colour. It doesn't count colour fidelity in dark folds or the integrity of each sleeve. The [clothing check](garment.py) found the requested channel dominant on at least 99% of the upper sample across the twelve dress edits. The lower stair sample includes black tights. On the beach, the long break also changed the neckline, the bar and the crowd. The close versions retained people and even small screenshot controls. Use the short edit as a starting point for changing one thing in a photo. Test a new scene separately. This trial differs from the original multi-pass graph in several ways, so it cannot identify the original point of failure.
+
+Both glasses detectors agreed with the six plaza observations. Both pose estimators found **zero common wrists** for the request that switched on step 3. Their 90th percentile pose differences on the joints they could still see were only 1.17% and 1.10% of image width. The small error hides the failure. Inspect missing joints before reading any summary of the detected ones. That particular version changed both the source and the prompt on step 3. The [plaza follow-up](plaza_timing.py) holds each prompt fixed across timings.
+
 ### Do the changes stay near the selected visitors?
 
 MX repeats the six layouts at seed 13042024. Both the seed and the opening of the last instruction changed from MR. This second trial tests whether the pattern holds in another condition. Compare variants within each trial.

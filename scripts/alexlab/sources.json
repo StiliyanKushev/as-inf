@@ -6208,5 +6208,23 @@
     "level": "Community workflow comparison",
     "finding": "Qwen Image Edit users describe changes in framing when routing source conditioning differently and differences in style adherence. One reply reports improved preservation with an empty target latent and explicit reference latent.",
     "test": "Reference encoding is part of the treatment. Record target shape and reference connections. Qwen observations do not establish an effect in Krea."
+  },
+  {
+    "url": "https://journals.sagepub.com/doi/full/10.1177/20416695211046975",
+    "level": "Human perception study",
+    "finding": "Holding some facial evidence fixed and varying gaze in drawings and an avatar also shifted how far observers thought the head was turned. The two judgments interact.",
+    "test": "Check changes to nose and jaw geometry separately. A photograph can look like another pose when an eye edit is local."
+  },
+  {
+    "url": "https://link.springer.com/article/10.1007/s44267-025-00103-z",
+    "level": "Peer-reviewed editing benchmark",
+    "finding": "In an evaluation of three point-based editors, large requested eyeball rotations tended to produce less movement than requested. The authors explore fixes for that failure.",
+    "test": "Look for unequal or vanishing displacement to either side. A different task and method from the Klein dot adapter."
+  },
+  {
+    "url": "https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/modules/face_landmark/tensors_to_face_landmarks_with_attention.pbtxt",
+    "level": "Reference implementation",
+    "finding": "The face mesh with attention places iris centres at indices 468 and 473. The two eye contours use opposite ordering.",
+    "test": "Project both centres on axes pointing to screen right before comparing changes between conditions. Check the visible eyes too."
   }
 ]

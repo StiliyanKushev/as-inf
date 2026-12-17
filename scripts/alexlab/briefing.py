@@ -70,6 +70,20 @@ def catalogue():
              photo("Drop visitor sentence","MC","stairs",s,k+"_quiet")])
          for s in (SEEDS[1],SEEDS[0],SEEDS[2]) for k,label in
          (("close","Five steps"),("visitors","Upstairs changes sooner"))],focus="68% 23%")
+    yield chapter("changes","One change","What if I only want a different colour?",
+        "One Krea seed, before the Alex edit. The short and long requests both changed "
+        "the dresses. Only the short request directly said to remove the sunglasses. "
+        "Watch the raised hand on the plaza, the shoulder straps at the beach, and the rail.",
+        "On step three, the short request switches to the longer description as it lets go "
+        "of the photo. The hand disappears in this version. All the other breaks keep the "
+        "words fixed. A longer break changes the location and clothing. The last three "
+        "steps alone change people's faces. Neither dress test establishes the cause of the "
+        "earlier workflow's failure.",
+        [(name+" · "+label,[ref(s)]+[photo(t,"MI",s,SEEDS[0],v) for t,v in values])
+         for s,name in PLACES for label,values in (
+             ("Requests",[("Short","instruction"),("Long","caption"),("Pause and switch","switch")]),
+             ("One description",[("Skip step 3","return"),("Skip 3 to 5","long"),
+                                 ("Finish without photo","stop")]))],focus="40% 28%")
     yield chapter("survival","Alex in a crowd","What stays after adding Alex?",
         "Compare the people on either side of Alex. These are finished posts with the same "
         "identity instructions, seed and Light setting. Only the first render changes. "

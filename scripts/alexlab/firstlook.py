@@ -9,6 +9,27 @@ import tempfile
 # and stage. Batches that aren't available produce no pairs. No image
 # metrics, outcome ratings or selections by seed enter the assignment.
 CONTRASTS = (
+    *((label,"scene",group,a,group,b)
+      for group in ("GZ","GZ2")
+      for label,a,b in (
+          ("Eye contact · plain request or direction control","direct","full"),
+          ("Eye contact · centre target with and without the adapter","target","full"),
+          ("Eye contact · strength","soft","full"),
+          ("Iris direction · opposite controls","left","right"))),
+    *((label,"scene","MIP",a,"MIP",b) for label,a,b in (
+          ("Sunglasses · request or description","short_all","long_all"),
+          ("Sunglasses · skip one step","short_all","short_pause"),
+          ("Sunglasses · release after five steps","short_all","short_stop"))),
+    *((label,"post","XP","native","XP",b) for label,b in (
+          ("Exposure of the Alex portrait · one stop","half"),
+          ("Exposure of the Alex portrait · two stops","quarter"))),
+    *((label,"scene",batch,a,batch,b)
+      for batch in ("MI","MU","MI2","MU2","MI3","MU3")
+      for label,a,b in (
+          ("Reference · request or description","instruction","caption"),
+          ("Reference · skip one step","caption","return"),
+          ("Reference · skip three steps","caption","long"),
+          ("Reference · early or late break","stop","long"))),
     *((label,"scene",a,v,b,w) for label,a,v,b,w in (
           ("Light and depth","UE","colour","UE","scene"),
           ("Depth strength","UE","half","UE","scene"),

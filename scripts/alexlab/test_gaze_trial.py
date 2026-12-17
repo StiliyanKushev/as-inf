@@ -5,10 +5,21 @@ import cv2 as cv
 import numpy as np
 
 from gaze_trial import INPUTS, STAGES, TRIGGER, VARIANTS, asset, make, target
+from check_gaze import readings
 from runner import stage_graph
 
 
 class GazeTrial(unittest.TestCase):
+    def test_equal_axes(self):
+        p=np.zeros((478,2))
+        p[[33,133,362,263,468,473],0]=[0.,2.,6.,10.,.5,9.]
+        for points in (p,p+29,p@np.array([[.6,.8],[-.8,.6]])*7+1):
+            np.testing.assert_allclose(readings(points),[.25,.75])
+        self.assertRaises(ValueError,readings,p[:468])
+        self.assertRaises(ValueError,readings,p*0.)
+        p[468,1]=np.nan
+        self.assertRaises(ValueError,readings,p)
+
     def test_exact_coordinates(self):
         for x in (384,512,640):
             # Reconstruct the binary geometry of the original ComfyUI control.
