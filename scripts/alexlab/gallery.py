@@ -156,6 +156,7 @@ TITLES={
     "MFX":"Sunglasses · last three steps",
     "KCA":"Camera LoRAs · travel scenes",
     "KCB":"Camera LoRAs · sunset, flash and room light",
+    "KCC":"Staircase · visitors sentence and phone LoRA",
     "GZ":"Eye direction · point at the camera or to either side",
     "GZ2":"Eye direction · second seed",
     "GB":"Eye area · full frame after the edit",
@@ -394,6 +395,10 @@ def label(name,batch=None):
         return " · ".join([{"close":"Five steps","visitors":"New visitors"}[frame],
                           {"bag":"Bag caption","watch":"Watch caption"}[caption],
                           {"off":"Unspecified","on":"Name sunglasses"}[cue]])
+    if batch=="KCC":
+        model, cue = name.split("_")
+        return ({"base":"No camera LoRA", "phone16":"Phone · 1.6", "tail":"Phone at end"}[model]
+                + (" · visitors sentence" if cue=="with" else " · no visitors sentence"))
     if batch in ("KCA","KCB"):
         return {"base":"No camera LoRA", "phone12":"Phone · 1.2",
                 "phone16":"Phone · 1.6", "canon":"Canon · 1.0",
@@ -607,7 +612,7 @@ def has_source(row):
     if batch in ("VX","VY","RK","RH","RL","WA","WB","MR","MS","MX","MN",
                  "MHR","MHX","MHN","MHS","MGL","MI","MI2","MI3","MU","MU2","MU3",
                  "HB","HBT","HBK","HBC","HBX","HBN","MC","ML","MP","GZ","GZ2","MIP","MIF",
-                 "KCA","KCB","MFX"):
+                 "KCA","KCB","KCC","MFX"):
         return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"

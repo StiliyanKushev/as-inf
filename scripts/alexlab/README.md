@@ -1232,6 +1232,20 @@ The [paired edge check](camera_edges.py) uses the 960 × 1200 viewing size on na
 
 Read **delta** as the median change in 15–85% transition width in pixels, keeping one median per 32 × 32 cell. Positive means broader. Read both coverage fractions, the count on each side and the number of cells. Fewer than 40 points or four cells yields no width comparison. Changing the object, enlarging it or blurring away an edge can make it unmatchable. A repeated rail can match by chance. The side bands can include a person. None of these statistics ranks photographs by realism.
 
+To compare the two pinned LoRAs, [camera_weights.py](camera_weights.py) computes the Frobenius inner product between their raw low-rank updates, without expanding large dense weights. Use an environment with NumPy and safetensors. No checkpoint is changed.
+
+~~~sh
+OPENBLAS_NUM_THREADS=1 python3 scripts/alexlab/camera_weights.py "$lab/scratch/models"
+~~~
+
+The [staircase repeat](camera_visitors.py) varies only the last sentence, the seed and whether the same phone adapter is applied throughout, at the end or never. This tests the interaction between words about visitors and the presence of people on the right landing. Hold the sentence about a second photograph fixed. Run after KCA to compare its three controls.
+
+~~~sh
+python3 scripts/alexlab/camera_visitors.py --lab "$lab" --root "$lab/local" --batch KCC --base-url "$url" --dry-run
+~~~
+
+Remove `--dry-run` for one 18-frame batch. Use `--verify` to check the graphs and controls offline with OpenCV and NumPy. Compare the upper window, right landing, handrail and screenshot arrow separately. A pose detector can miss distant people in shadow.
+
 #### Test eye contact on existing synthetic heads
 
 The [gaze trial](gaze_trial.py) uses three Alex outputs from earlier runs and checks their exact file hashes. It is an experiment on private saved crops. The [author's workflow](https://huggingface.co/eric-venti-seeds/Eyes_Direction_Lora_Flux2Klein9B/blob/main/workflow/Eyes_direction_flux_2_klein_9b.json) supplies the encoder, sampler, seed and conditioning order. This experiment takes a fixed square around each head and uses a 1024 × 1024 canvas. The three targets have the same red disc and black frame as the [author's control](https://github.com/eric-venti-seeds/Eyes_Direction_Lora_Control/blob/main/nodes.py). They are supplied as PNGs so no additional plugin is needed.
