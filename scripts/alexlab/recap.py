@@ -56,7 +56,7 @@ def checked(root, path, digest):
     return escape(quote(str(path), safe="/-._"), quote=True)
 
 
-def write_recap(root, data):
+def write_recap(root, data, review=0):
     pages = resolve(data)
     if not pages or not (root / "review-persona/persona_front_neutral.png").is_file():
         return False
@@ -77,6 +77,8 @@ def write_recap(root, data):
     if proof.is_file() and not proof.is_symlink() and 'content="alexlab-take-two"' in proof.read_text():
         link = '<p><a href="take-two.html">Open the Take Two test photos</a> to compare the brush, eyewear check and both face edits.</p>'
     html = html.replace("{{proof}}",link)
+    impression = f'<a href="impressions.html">Rate {review} photos</a>' if review else ''
+    html = html.replace("{{impression}}",impression)
     if "{{" in html or any(f'href="findings.html#{k}"' not in html for k in LINKS):
         raise ValueError("Check recap placeholders and chapter links")
     out = root / "start.html"

@@ -5992,5 +5992,53 @@
     "level": "ACL 2026 · misleading questions",
     "finding": "The experiment supplies inflated counts in prompts and tests if visual models repeat those counts. The tendency to follow the suggested number depends on how crowded the picture is.",
     "test": "Our question does not supply a count. Test the order of options separately from cropping before attributing the glasses error to wording."
+  },
+  {
+    "url": "https://www.sciencedirect.com/science/article/pii/S0160791X24002537",
+    "level": "Instagram accounts · 43 participants",
+    "finding": "In this task participants had difficulty distinguishing account types. AI and influencer accounts received higher attractiveness ratings than the public account.",
+    "test": "Photos, profiles, attractiveness and detection are separate outcomes. No claim follows for one Alex photo."
+  },
+  {
+    "url": "https://www.sciencedirect.com/science/article/pii/S0747563217305411",
+    "level": "Fashion brand study · Instagram",
+    "finding": "After following a fashion brand for a week the snapshot group reported higher brand attitudes and recommendation intent. It compared two photographic approaches.",
+    "test": "Ask separately about everyday plausibility and preferred appearance. Neither rating demonstrates that a generated image is a photograph."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1pxhaje/first_three_hours_with_zimage_turbo_as_a_fashion/",
+    "level": "Fashion photographer · initial impression",
+    "finding": "The writer praises Z-Image Turbo’s subtle highlights and transitions from shadow to skin. Several other adapters were active.",
+    "test": "Keep the two face versions labelled in the review. Their judgement does not isolate a Z-only effect."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1fe7d7o",
+    "level": "Amateur Photography v4 · original author",
+    "finding": "The author mixed two older photo sets with sharper phone shots for a Flux Dev adapter and reports both uneven skin quality and excess HDR in poorly specified dim scenes.",
+    "test": "Test a practical lamp or window alone and measure which side actually lights the face. Avoid transferring the strength between models."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/181wanj",
+    "level": "SDXL casual style · creator and critics",
+    "finding": "A creator used a photography adapter trained on high-quality pictures. Commenters singled out direct gaze and surprisingly broad dynamic range.",
+    "test": "Ordinary photos need a plausible moment and exposure. Old sensor quality is a separate aesthetic."
+  },
+  {
+    "url": "https://www.reddit.com/r/photocritique/comments/1ltppr6",
+    "level": "Photography critique · conflicting reactions",
+    "finding": "One commenter attributed a synthetic impression to clarity and contrast on the body while liking the head. Other people differed on the value of the edit.",
+    "test": "Check whether the face and the surrounding clothes have coherent local contrast before adjusting the whole image."
+  },
+  {
+    "url": "https://huggingface.co/SEEDRAAI/SEEDRA-2010-Digicam-Photography-Krea2",
+    "level": "Krea 2 Turbo · digicam style card",
+    "finding": "The author targets the late 2000s and early 2010s with direct flash and washed colours. Suggested weight .7 to 1 with sdraai10.",
+    "test": "Only a candidate for an explicitly older-camera test. Avoid treating this as evidence on contemporary phone pictures."
+  },
+  {
+    "url": "https://huggingface.co/Badnerle/FLUX.2-Klein-iPhoneStyle",
+    "level": "Klein · first-generation phone style",
+    "finding": "The creator targets a specific older camera with compression and fixed focus. The trigger alone sounds much broader.",
+    "test": "Read the target epoch and look at example photos before treating a phone-like adapter as a match to a modern upload."
   }
 ]

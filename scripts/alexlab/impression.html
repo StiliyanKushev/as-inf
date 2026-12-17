@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="generator" content="alexlab-impression">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>First impressions · Alex Lab</title>
+<style>
+:root{color-scheme:light;--text:#172720;--green:#123e34;--muted:#52605b;--stroke:#bfc7bf;--bg:#f4f3ed;--rust:#a33810}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(100%,1290px);background:var(--bg);color:var(--text);font:16px/1.44 system-ui,sans-serif;padding:0 clamp(14px,4vw,55px) 25px}
+a{color:inherit;text-underline-offset:.2em}
+header,.row,.tags,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:20px;border-bottom:1px solid var(--stroke);padding:16px 0;font-size:14px}
+small,.small{font-size:13px;color:var(--muted)}
+main{display:grid;grid-template-columns:1.02fr 1fr;align-items:center;gap:clamp(23px,5vw,71px)}
+.over{font-size:12px;font-weight:720;letter-spacing:.13em;color:var(--rust);text-transform:uppercase}
+h1,h2{font:normal clamp(35px,3.8vw,60px)/1.02 Georgia,serif;letter-spacing:-.043em;margin:.22em 0}
+h2{font-size:30px}
+p{margin:.5em 0 .85em;max-width:62ch}
+button,textarea{font:inherit;color:inherit;cursor:pointer;border:1px solid #87978c;background:transparent;padding:10px 15px;border-radius:6px;min-height:44px}
+button:disabled{opacity:.42;cursor:default}
+button:not(:disabled):hover{background:#e2ebe2;border-color:var(--green)}
+button:focus-visible,summary:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+button[aria-pressed=true],.action{color:white;background:var(--green);border-color:var(--green)}
+button[aria-pressed=true]:hover,.action:not(:disabled):hover{background:#175548}
+button[aria-pressed=true]::before{content:"✓ "}
+textarea{cursor:text;resize:vertical;display:block;width:100%;margin-top:8px;min-height:72px}
+fieldset{border:none;margin:17px 0 0;padding:0}
+legend{font-weight:620;padding:0 0 8px}
+.options{display:flex;gap:8px}
+.options button{flex:1}
+input[type=checkbox]{accent-color:var(--green);height:18px;width:18px;margin:0 8px 0 0;vertical-align:-4px}
+label,summary{cursor:pointer}
+.seen{display:block;margin:18px 0 10px}
+details{margin:.8em 0}
+summary{font-size:15px}
+.tags{justify-content:flex-start;gap:8px;margin-top:8px}
+.tags button{font-size:14px;padding:7px 12px}
+#progress{height:4px;background:#d9dfd7;margin:18px 0}
+#bar{height:100%;background:var(--rust);width:0}
+#card{width:100%;height:auto;max-height:calc(100svh - 141px);object-fit:contain;display:block}
+#alert{color:var(--rust)}
+footer{margin-top:15px;border-top:1px solid var(--stroke);padding-top:12px}
+footer p{margin:0}
+#report{padding:10px 0}
+#choices{display:grid;gap:16px;margin-top:20px;grid-template-columns:repeat(2,1fr)}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.4;margin-top:6px}
+#tally{margin:20px 0;padding:15px 20px;background:#e4e9e2}
+[hidden]{display:none!important}
+@media(max-width:780px){
+ main{display:block}header{margin-bottom:12px;padding:12px 0}
+ #card{max-height:min(55svh,575px);margin-bottom:14px}
+ h1{font-size:36px}
+ .options{gap:6px}.options button{padding:9px 5px}
+ fieldset{margin-top:12px}#progress{margin:12px 0}
+ .row{gap:7px}.row button{padding:8px 11px}footer{margin-top:23px}
+}
+</style></head>
+<body>
+<header><span>Alex Lab &nbsp;/&nbsp; Synthetic photos</span><a href="start.html">Field report</a></header>
+<main id="viewer">
+<div><img id="card" width="1080" height="1350" alt="One synthetic photograph for review"></div>
+<section>
+<div class="over" id="counter"></div>
+<h1>First impressions</h1>
+<p class="small">One photo per location. Settings stay hidden until the end. Judge each photo on its own.</p>
+<fieldset id="feel"><legend>Could this be an ordinary phone photo?</legend><div class="options"></div></fieldset>
+<fieldset id="keep"><legend>Would you keep it?</legend><div class="options"></div></fieldset>
+<label class="seen"><input type="checkbox" id="seen">I remember this picture</label>
+<details id="more"><summary>Add a note or mark a problem</summary>
+<div class="tags" id="tags"></div>
+<label><textarea id="note" rows="2" maxlength="1600" placeholder="What caught your eye?" aria-label="Optional private note"></textarea></label>
+</details>
+<div id="progress"><div id="bar"></div></div>
+<div class="row"><button id="prev">Back</button><span id="rated" class="small" role="status"></span><button class="action" id="next">Next</button></div>
+<p id="alert" role="alert"></p>
+</section>
+</main>
+<section id="report" hidden><div class="over">Results · local review</div>
+<h1>Your impressions</h1><p id="tally"></p>
+<p>The first column shows what you rated. The second shows the alternative for the same place and seed. Open either to see the full PNG. You saw only one version of each scene before the reveal. These votes describe a personal preference across different scenes. They cannot establish which setting wins.</p>
+<div class="row"><button id="before">Previous</button><strong id="topic"></strong><button id="after">Next</button></div>
+<div id="choices"></div>
+<p id="answer"></p><p id="comments"></p>
+</section>
+<footer><p id="state" class="small">Your notes stay in this browser. Export them to keep a copy.</p>
+<button id="export" disabled>Export notes</button></footer>
+<script>
+"use strict";
+const deck=/*DECK*/[];
+const $=id=>document.getElementById(id);
+const word=["Yes","Unsure","No"];
+const options=["Light","Focus","Face","Skin or hair","Pose","Hands","Surroundings","Camera angle","Other"];
+const key="alexlab-first-impressions-v1-"+deck.map(c=>c.id+c.choice).join(".");
+const response=new Map();
+let notes={i:0,rated:{},revealed:false},local=true,page=0,loaded=false;
+const valid=x=>x&&word.includes(x.feel)&&word.includes(x.keep);
+try{
+ const v=JSON.parse(localStorage.getItem(key));
+ if(v&&Number.isInteger(v.i)&&v.i>=0&&v.i<deck.length&&v.rated&&typeof v.rated==="object"&&!Array.isArray(v.rated)){
+  notes.i=v.i;
+  for(const item of deck){let r=v.rated[item.id];
+   if(r&&typeof r==="object") notes.rated[item.id]={seen:!!r.seen,
+     tags:options.filter(x=>Array.isArray(r.tags)&&r.tags.includes(x)),
+     feel:word.includes(r.feel)?r.feel:null,keep:word.includes(r.keep)?r.keep:null,
+     note:typeof r.note==="string"?r.note.slice(0,1600):""}
+  }
+  notes.revealed=v.revealed===true&&deck.every(c=>valid(notes.rated[c.id]));
+ }
+ localStorage.setItem(key,JSON.stringify(notes));
+}catch{local=false;}
+const entry=()=>notes.rated[deck[notes.i].id]??={seen:false,tags:[],feel:null,keep:null,note:""};
+const total=()=>deck.filter(c=>valid(notes.rated[c.id])).length;
+function refresh(){
+ const r=entry(),n=total();
+ for(const [k,buttons] of response) for(const [v,b] of buttons){
+   b.setAttribute("aria-pressed",k==="tags"?String(r.tags.includes(v)):String(r[k]===v));
+   b.disabled=!loaded;
+ }
+ $("next").disabled=!valid(r)||!loaded;
+ $("prev").disabled=!notes.i;
+ $("next").textContent=notes.i===deck.length-1?"Reveal settings":"Next";
+ $("rated").textContent=n+" / "+deck.length+" rated";
+ $("bar").style.width=(n*100/deck.length)+"%";
+ $("export").disabled=Object.values(notes.rated).every(r=>!(r.keep||r.feel||r.note||r.tags.length||r.seen));
+ if(local)try{localStorage.setItem(key,JSON.stringify(notes));}catch{local=false;}
+ if(!local)$("state").textContent="Browser storage unavailable. Export notes before leaving.";
+}
+function group(k,values,el){
+ const buttons=new Map();
+ for(const v of values){const b=document.createElement("button");b.textContent=v;
+  b.onclick=()=>{const r=entry();
+   if(k==="tags")r.tags=r.tags.includes(v)?r.tags.filter(x=>x!==v):[...r.tags,v];
+   else r[k]=v;
+   refresh();
+  };el.append(b);buttons.set(v,b);
+ }
+ response.set(k,buttons);
+}
+function display(){
+ loaded=false;const c=deck[notes.i],r=entry(),img=$("card");
+ $("counter").textContent="Photo "+(notes.i+1)+" of "+deck.length;
+ $("more").open=!!(r.note||r.tags.length);$("note").value=r.note;$("seen").checked=r.seen;
+ $("alert").textContent="";
+ img.onload=()=>{loaded=true;refresh()};
+ img.onerror=()=>{$("alert").textContent="Could not open this photo. Keep the results folder beside this page."};
+ img.src=c.frames[c.choice].path;
+ refresh();window.scrollTo(0,0);
+}
+function reveal(){
+ const c=deck[page],a=notes.rated[c.id],choices=$("choices");
+ $("viewer").hidden=true;$("report").hidden=false;
+ const fresh=deck.map(x=>notes.rated[x.id]).filter(x=>!x.seen);
+ const yn=k=>fresh.filter(v=>v[k]==="Yes").length;
+ $("tally").textContent=deck.length+" scenes reviewed. "+fresh.length+" marked as new to you. "+
+     (fresh.length?"Of these, "+yn("feel")+" felt like an ordinary snapshot and "+yn("keep")+" were keepers. "+
+       fresh.filter(r=>r.feel!==r.keep).length+" received different answers to the two questions.":"All marked as familiar.");
+ $("topic").textContent=(page+1)+" / "+deck.length+" · "+c.topic;
+ choices.replaceChildren();
+ for(const i of [c.choice,1-c.choice]){
+  const frame=c.frames[i],f=document.createElement("figure"),link=document.createElement("a");
+  const img=document.createElement("img");img.width=1080;img.height=1350;
+  img.src=frame.path;img.alt=frame.label;link.href=frame.path;
+  const label=document.createElement("figcaption");label.textContent=(i===c.choice?"Rated · ":"Alternative · ")+frame.label;
+  link.append(img);f.append(link,label);choices.append(f);
+ }
+ $("answer").textContent="Phone photo · "+a.feel+"     /     Keep · "+a.keep+(a.seen?"     /     Seen before":"");
+ $("comments").textContent=[...a.tags,a.note].filter(Boolean).join(" · ");
+ $("before").disabled=page===0;$("after").disabled=page===deck.length-1;
+}
+group("feel",word,$("feel").querySelector("div"));group("keep",word,$("keep").querySelector("div"));group("tags",options,$("tags"));
+$("seen").onchange=()=>{entry().seen=$("seen").checked;refresh()};
+$("note").oninput=()=>{entry().note=$("note").value;refresh()};
+$("prev").onclick=()=>{if(notes.i>0){notes.i--;display();}};
+$("next").onclick=()=>{
+ if(!valid(entry())||!loaded)return;
+ if(notes.i+1<deck.length){notes.i++;display();}
+ else if(total()===deck.length){notes.revealed=true;refresh();reveal();window.scrollTo(0,0);}
+ else{notes.i=deck.findIndex(c=>!valid(notes.rated[c.id]));display();}
+};
+$("before").onclick=()=>{if(page>0){page--;reveal()}};
+$("after").onclick=()=>{if(page<deck.length-1){page++;reveal()}};
+$("export").onclick=()=>{
+ const items=deck.map((c,index)=>({id:c.id,number:index+1,response:notes.rated[c.id]||null,...(notes.revealed?{choice:c.choice,frames:c.frames,scene:c.scene,batch:c.batch,seed:c.seed}:{})}));
+ const a=document.createElement("a"),out={format:"alexlab-impressions-1",revealed:notes.revealed,items};
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:"application/json"}));
+ a.download="Alex-first-impressions.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+if(notes.revealed){refresh();reveal();}else display();
+</script></body></html>

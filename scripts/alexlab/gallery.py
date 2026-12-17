@@ -16,6 +16,7 @@ from firstlook import write_review
 from likeness import write_likeness
 from briefing import write_briefing
 from recap import write_recap
+from impression import write_impressions
 
 TITLES={
     "A":"Krea · 017 and the stages of an edit",
@@ -757,7 +758,9 @@ def main():
     print("Alex comparisons",identities)
     count=write_briefing(root,data)
     print("Field notes",count)
-    overview=write_recap(root,data)
+    review=write_impressions(root,data)
+    print("First impressions",review)
+    overview=write_recap(root,data,review)
     for row in data:
         row.pop("digests",None)
     payload=json.dumps(dict(items=data,titles=TITLES,stages=STAGES,library=(root/"library/index.html").exists()),

@@ -80,6 +80,12 @@ The default location is /workspace/ComfyUI/output/AlexLab-2026-12-14. The runner
 
 The six paths in klein.py are standalone native FLUX.2 Klein tests. Copy the source and first-pass stages of the A control as alexlab_source_SCENE_SEED.png and alexlab_scene_SCENE_SEED.png respectively. Use the actual scene name and decimal seed. The local server default for this script is 127.0.0.1 port 18319. Use --only to select individual cases, and check the trained adapter against staging.py before running the trained variant.
 
+## Review single photographs
+
+The local gallery also builds **impressions.html** with all six of WTO, WTH, TV, TW, TS and PA present. Sixteen scenes each appear once. The assignment is fixed before scoring and hides settings. Rate everyday phone plausibility and whether you would keep the frame separately. Mark familiar scenes, especially the dog. After rating all 16, inspect each matched alternative, including the version before or after Light. Export the local notes if you want to keep them across browsers. No ratings are transmitted.
+
+These are synthetic pictures. There are no real-photo controls or hidden human test subjects. Neither [ratings of Instagram accounts](https://www.sciencedirect.com/science/article/pii/S0160791X24002537) nor [brand attitudes in a snapshot experiment](https://www.sciencedirect.com/science/article/pii/S0747563217305411) establish how an individual picture will look to you. Only one version per location gets a first impression, so the review is a way to find the next defect to test. Use **first-look.html** to compare more settings on the same scenes.
+
 ## Open Alex Take Two
 
 [Take Two](alex-take-two.json) is a separate experiment that combines three promising changes. The first render can let go of selected details two steps early. The identity pass can ask a separate question about eyewear and check whether it reached a neighbour's hair. You still get the first scene, Alex before Z, and Light. The last two are 1080 × 1350 posts. Leave the older workflow installed in its own checkout for an independent comparison.
