@@ -1223,9 +1223,14 @@ Remove the dry-run flag for one batch at a time. KCA starts with the three MR sc
 ~~~sh
 python3 scripts/alexlab/check_camera_style.py --lab "$lab" --batch KCA
 "$motion_python" scripts/alexlab/pose_check.py "$lab" KCA --out "$lab/pose-KCA.csv"
+python3 scripts/alexlab/camera_edges.py "$lab" KCA --out "$lab/camera-edges-KCA.csv"
 ~~~
 
-Substitute KCB in both commands for the second batch. The [audit](check_camera_style.py) compares base pixels with the old control and each alternative with its own new baseline. Check the lead's apparent size, wrists, garment, background people, exposure and surviving shadow detail before interpreting differences in whole-frame tone or edge width. A wider shot can appear sharper just by changing how much of the room is visible.
+Substitute KCB in all three commands for the second batch. The [audit](check_camera_style.py) compares base pixels with the old control and each alternative with its own new baseline. Check the lead's apparent size, wrists, garment, background people, exposure and surviving shadow detail before interpreting differences in whole-frame tone or edge width. A wider shot can appear sharper just by changing how much of the room is visible.
+
+The [paired edge check](camera_edges.py) uses the 960 × 1200 viewing size on native renders. It compares isolated transitions at the sides of each picture with similar direction, contrast and 15 × 15 surroundings. Two transitions must be each other's closest eligible match. The stricter comparison accepts a three-pixel radius and a 1.4× contrast ratio. The sensitivity check allows six pixels and 1.65×. Both use a 20° direction tolerance and neighbourhood correlation of at least .90.
+
+Read **delta** as the median change in 15–85% transition width in pixels, keeping one median per 32 × 32 cell. Positive means broader. Read both coverage fractions, the count on each side and the number of cells. Fewer than 40 points or four cells yields no width comparison. Changing the object, enlarging it or blurring away an edge can make it unmatchable. A repeated rail can match by chance. The side bands can include a person. None of these statistics ranks photographs by realism.
 
 #### Test eye contact on existing synthetic heads
 
