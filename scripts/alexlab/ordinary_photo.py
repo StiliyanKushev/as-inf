@@ -2,6 +2,7 @@
 
 A, B and C each cross three new settings with six prompts at one seed. D adds
 the remaining nonempty subsets of the three observable cues for seeds A and B.
+E separates body placement from camera roll with the same two seeds.
 """
 import argparse
 from pathlib import Path
@@ -11,7 +12,7 @@ from one_trial import first_step
 from runner import check_name, Session, prune, sha
 
 SEEDS={"PA":706201,"PB":706134,"PC":706239}
-BATCHES=tuple(SEEDS)+("PD",)
+BATCHES=tuple(SEEDS)+("PD","PE")
 BASE={
     "hallway":(
         "An adult woman in a grey jacket and dark trousers in her apartment hallway, "
@@ -52,11 +53,18 @@ COMBINATIONS={
 }
 VARIANTS=tuple(COMBINATIONS)[:6]
 EXTRA=tuple(COMBINATIONS)[6:]
+POSITION="She is a little to the right of centre."
+ROLL="There is a slight clockwise tilt to the frame."
+ANCHORS={"hallway":"door frame", "booth":"window frame", "laundry":"edge of the washing machine"}
+FRAMES=("position","roll","upright")
 OUTPUTS={"scene":["60",0],"post":["62",0]}
 
 
 def words(place,v):
     base,light,marks=BASE[place]
+    if v in FRAMES:
+        edge=f"The vertical {ANCHORS[place]} is almost straight up, leaning just a little to the right at the top."
+        return " ".join((base,{"position":POSITION,"roll":ROLL,"upright":edge}[v]))
     choices=dict(phone=PHONE,light=light,objects=marks,framing=FRAMING)
     return " ".join([base]+[choices[k] for k in COMBINATIONS[v]])
 
@@ -69,20 +77,27 @@ def build(place,seed,variant):
     return prune(g,["62"])
 
 
+def variants(batch):
+    return {"PD":EXTRA,"PE":FRAMES}.get(batch,VARIANTS)
+
+
+def seeds_for(batch):
+    return (SEEDS["PA"],SEEDS["PB"]) if batch in ("PD","PE") else (SEEDS[batch],)
+
+
 def jobs(root,batch):
     if batch not in BATCHES:
         raise ValueError("Check batch")
-    seeds=(SEEDS["PA"],SEEDS["PB"]) if batch=="PD" else (SEEDS[batch],)
     for place in BASE:
-        for seed in seeds:
-            for v in (EXTRA if batch=="PD" else VARIANTS):
+        for seed in seeds_for(batch):
+            for v in variants(batch):
                 g=build(place,seed,v)
                 ref=root/"input"/g["25"]["inputs"]["image"]
                 if ref.is_symlink() or not ref.is_file():
                     raise ValueError("Check the portrait")
                 params=dict(scene=place,seed=seed,variant=v,suite="ordinary_photo",
                             portrait_sha256=sha(ref),request=words(place,v),width=1088,
-                            portrait_fraction=.25,cues=list(COMBINATIONS[v]))
+                            portrait_fraction=.25,cues=list(COMBINATIONS.get(v,(v,))))
                 yield f"{place}-{seed}-{v}",g,OUTPUTS.copy(),params
 
 

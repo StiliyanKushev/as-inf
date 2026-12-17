@@ -174,6 +174,8 @@ Run `python scripts/alexlab/check_ordinary.py --lab "$LAB" --batch PA` after a f
 
 Compare with the [phone controls](FINDINGS.md#how-tilted-are-the-actual-phone-shots) by running `python scripts/alexlab/phone_roll.py --lab "$LAB"` after fetching all four [documented collections](phone_files.py) in `$LAB/library/comparisons`. This checks the 98 unique files against the public hashes and writes a CSV of absolute device angles and line angles. A missing value means the estimate was unavailable or excluded.
 
+PE revisits the first two seeds. The earlier framing sentence mixes placing a person and leaning the camera. PE asks for each on its own. Its third condition describes a nearly upright door, window or machine edge, inspired by a [creator's camera angle example](https://note.com/hayami_ai/n/neeeeda8483c7). Compare all three with PA and PB at the same seed. A positive angle fits a clockwise lean. A moved head alone can also mean a different pose. For light, log turns separately, since [another creator's two-scene comparison](https://note.com/sakurano723/n/n8386915c2281) found clearer facial shading after a turn.
+
 ### Does the face reference bring its own light?
 
 The [portrait exposure trial](portrait_exposure.py) uses the same Krea scenes, text, Alex crop, seeds and Light finish as the WQ plain controls. Change only the 640-pixel square Alex input to Klein. The stock ComfyUI colour-space node converts the input to linear light. Blending with black scales all three channels equally before the conversion back to sRGB. XP uses the original, half and a quarter. XPC separates a round trip with no exposure shift from a half-light treatment. These are input perturbations to test sensitivity, not a way to estimate scene illumination.

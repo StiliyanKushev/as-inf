@@ -54,8 +54,7 @@ EXPECTED.update({**STRESS,**DETAIL,**STYLE,**SHUTTER})
 EXPECTED["MA"]=MOMENT_STYLES
 EXPECTED.update({batch:street_variants(trial) for batch,trial in STREET.items()})
 EXPECTED.update({batch:SUN[trial] for batch,trial in DAY.items()})
-EXPECTED.update({batch:ordinary.VARIANTS for batch in ordinary.SEEDS})
-EXPECTED["PD"]=ordinary.EXTRA
+EXPECTED.update({batch:ordinary.variants(batch) for batch in ordinary.BATCHES})
 SCENES=("stairs","plaza","beach")
 
 
@@ -83,7 +82,7 @@ def cases(batch):
     if batch not in BATCHES:
         raise ValueError(f"Unknown preset {batch}")
     if batch in ordinary.BATCHES:
-        seeds=(ordinary.SEEDS["PA"],ordinary.SEEDS["PB"]) if batch=="PD" else (ordinary.SEEDS[batch],)
+        seeds=ordinary.seeds_for(batch)
         return {f"{s}-{seed}-{v}" for s in scenes(batch) for seed in seeds for v in EXPECTED[batch]}
     if batch in DAY:
         return {f"{s}-{seed}-{v}" for s,seed,v in day_cases(DAY[batch])}

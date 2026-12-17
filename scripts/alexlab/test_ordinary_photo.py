@@ -43,8 +43,23 @@ class Everyday(unittest.TestCase):
                     self.assertFalse(has_source({"batch":b,**q}))
                     self.assertTrue(label(q["variant"],b))
                     self.assertEqual(g["2"]["inputs"]["request"],q["request"])
-            self.assertEqual(len(cases),72)
+            self.assertEqual(len(cases),90)
             self.assertEqual(len({tuple(c) for c in op.COMBINATIONS.values() if
                                   "phone" not in c}),8)
             with self.assertRaises(ValueError):
                 list(op.jobs(root,"PX"))
+
+    def test_isolate_tilt(self):
+        self.assertEqual(op.seeds_for("PE"),op.seeds_for("PD"))
+        for place in op.BASE:
+            for seed in op.seeds_for("PE"):
+                base=op.build(place,seed,"bare")
+                for v in op.FRAMES:
+                    case=op.build(place,seed,v)
+                    line=case["2"]["inputs"]["request"]
+                    self.assertTrue(line.startswith(op.BASE[place][0]))
+                    self.assertEqual("centre" in line,v=="position")
+                    self.assertEqual("clockwise" in line,v=="roll")
+                    self.assertEqual("leaning" in line,v=="upright")
+                    case["2"]["inputs"]["request"]=op.BASE[place][0]
+                    self.assertEqual(base,case)

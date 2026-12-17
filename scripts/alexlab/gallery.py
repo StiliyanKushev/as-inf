@@ -137,6 +137,7 @@ TITLES={
     "XPC":"Portrait light · checking the colour conversion",
     "PC":"Everyday scenes · third seed",
     "PD":"Everyday scenes · lighting, objects and framing in pairs",
+    "PE":"Everyday scenes · separate camera angle from position",
     "MHR":"Crowd · Alex Light on the first three frames",
     "MHX":"Crowd · Alex Light on a second set",
     "MHN":"Crowd · Alex Light on a third set",
@@ -360,6 +361,9 @@ def label(name,batch=None):
                 "protect":"Protect the two rail sections"}[name]
     if batch=="MP":
         return {"narrow":"Add 1 cell","normal":"Add 3 cells","wide":"Add 7 cells"}[name]
+    if batch=="PE":
+        return {"position":"Put her right of centre","roll":"Tilt slightly",
+                "upright":"Describe a nearly vertical edge"}[name]
     if batch in ("PA","PB","PC","PD"):
         return {"bare":"Scene alone","mobile":"Smartphone","light":"Lighting",
                 "marks":"Used objects","tilt":"Framing","all":"Light, objects and framing",
