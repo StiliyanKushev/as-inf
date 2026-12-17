@@ -6106,5 +6106,53 @@
     "level": "Metadata reader source",
     "finding": "ExifTool documents Apple tag 0x0008 as three signed rationals giving the components of device acceleration in units of g.",
     "test": "Read the magnitude of the in-plane tilt relative to the nearest quarter-turn. Ignore direction and reject weak projections. This does not measure final composition."
+  },
+  {
+    "url": "https://www.reddit.com/r/PromptEngineering/comments/1ug6ayf/update_the_gazedirection_problem_from_thursday/",
+    "level": "Creator report · different model",
+    "finding": "A creator using a style reference reports twelve asymmetric gazes across three batches after pairing an elevated chin with a ceiling target. This changes pose as well as eye direction.",
+    "test": "Test a physical cue against a camera target and judge the angle and eye direction independently. A large turn can solve one and spoil the other."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1xit3ff/minimaxh3_works_great_except_for_some_reason_my/",
+    "level": "User follow-up",
+    "finding": "An H3 user confirmed a suggestion to name the specific focus of the subject’s attention, with no count or paired settings. No model files were used.",
+    "test": "Try a visible target in a Klein instruction on fixed images. Count both eye contact and unwanted prop changes."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1rrusm7/one_of_the_most_surprisingly_difficult_things_to/",
+    "level": "Community disagreement",
+    "finding": "A discussion reports mixed results after repositioning the pupils, including replacement during a weak redraw. One user also reports blur after editing the expression.",
+    "test": "Check left and right eyes individually at full size. Avoid assuming that a small denoise setting will lock a detailed feature."
+  },
+  {
+    "url": "https://note.com/reo_ai_1999/n/n17f9d77d917e",
+    "level": "Creator diary",
+    "finding": "A creator describes front bias when requesting profiles and wardrobe changes when trying to show a character from behind.",
+    "test": "Measure head turn, coat and pose separately. A side-facing portrait can influence far more than the geometry of the face."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4120707/",
+    "level": "Perception experiment",
+    "finding": "The authors reported a directional bias away from the head turn that became stronger in the eye-region-only condition. The full head provides other directional cues.",
+    "test": "Label eye contact on intact heads first, then inspect both eyes in the crop for specific defects. Keep the two measurements separate."
+  },
+  {
+    "url": "https://huggingface.co/eric-venti-seeds/Eyes_Direction_Lora_Flux2Klein9B",
+    "level": "Adapter creator",
+    "finding": "The author of a Klein 9B adapter for gaze describes a second image containing a red target. A centred target asks for camera contact. The author suggests weights from 0.5 to 1 and reports failure at extreme positions.",
+    "test": "Try words, target alone, and two adapter strengths on the same saved Alex edits. Look for red marks outside the iris, leakage into other faces and changes to expression."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1wbfptw/precise_control_of_the_eyes_direction_with_this/",
+    "level": "Creator announcement",
+    "finding": "The demonstration links the red target to the gaze direction. This is the same author as the model card and offers no independent success rate.",
+    "test": "Inspect bare eyes on a new set instead of inferring success from a demonstration. Do not apply a camera target to all scenes."
+  },
+  {
+    "url": "https://github.com/eric-venti-seeds/Eyes_Direction_Lora_Control/blob/main/nodes.py",
+    "level": "Reference implementation",
+    "finding": "The reference node draws a 1024-square target with a 580-pixel centre region and a coloured circle with radius 85. Both position coordinates default to the midpoint.",
+    "test": "Match the original geometry and colours before attributing a failure to the adapter. Keep ancillary eyes and scene detail out of the selected crop."
   }
 ]

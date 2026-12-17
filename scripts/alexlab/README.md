@@ -114,6 +114,21 @@ The installer shares the same eleven model files and one detector as Light. It k
 
 Use a frontend with the [masked colour fix](https://github.com/Comfy-Org/ComfyUI_frontend/commit/2749487). A saved mask creates a new file. The crop helper keeps the frame for the editor preview and saved file. Selecting a different photograph should reset it. Recheck the selection if the frontend changes. The [browser checks](check_light_browser.cjs) compare exported controls with [the builder](take_two.py). The [replay check](take_replay.py) tests that only alpha changed on a marked screenshot. The [pixel check](check_take_two.py) reads saved files and both sides of the two sliders before the server exits.
 
+### Replay the two eyewear failures
+
+The [before and after comparison](FINDINGS.md#did-the-reading-actually-change-the-final-eyes) uses six browser jobs. Start the isolated test server with the cache enabled and the original private plaza file in its input directory. Use a fresh replay folder. Keep the same server running until the files behind the comparisons have been archived.
+
+~~~sh
+set -- takeold take aloneold alone clear plaza
+python scripts/alexlab/take_replay.py --core "$COMFY" --out "$REPLAY" --case "$@"
+for case_name do
+  node scripts/alexlab/check_light_browser.cjs "$REPLAY" "$case_name" --run || exit 1
+done
+python scripts/alexlab/take_proof.py --root "$LAB" --core "$COMFY" --replay "$REPLAY" --case "$@" --frames --write
+~~~
+
+The [earlier classification test](lens_check.py) separately reads the 18 scenes produced by [lenses.py](lenses.py). Run with `--lab "$LAB" --action list` for the order, then assign visible eyewear in a private JSON object keyed by the image pixel digest. Choose `DARK`, `CLEAR`, `NONE` or `UNSURE` without inspecting the model answers. Use `--labels "$LABELS" --core "$COMFY" --action ask` and then `--labels "$LABELS" --action score`, retaining the same lab argument.
+
 ## Open Alex Light
 
 [Alex Light](alex-light.json) saves the first take, Alex before Z, and Alex after a small redraw. It lives alongside the older experiments. Use the same first render to decide whether the last step improved the picture and whether you still recognise Alex.

@@ -1,4 +1,12 @@
 {
+  "klein_eyes": {
+    "repo": "eric-venti-seeds/Eyes_Direction_Lora_Flux2Klein9B",
+    "revision": "1d60331399de7f7a17f0c94413e2723422d5abe6",
+    "path": "Eyes_direction_Lora_Flux2Klein_9B_v1.safetensors",
+    "bytes": 82866888,
+    "sha256": "c15422126ac1664dd03d788b6d822d67dbdd80fa8777781f57127558654641e5",
+    "destination": "loras/Eyes_direction_Lora_Flux2Klein_9B_v1.safetensors"
+  },
   "realvisxl5": {
     "repo": "SG161222/RealVisXL_V5.0",
     "revision": "ac93e0dda1f6d448cae19bbfab8c5e720a5e48bc",

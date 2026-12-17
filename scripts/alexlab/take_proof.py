@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 import tempfile
 
+from PIL import Image
+
 from check_take_two import check
 from check_take_regions import measure
 from take_replay import CASES
@@ -78,8 +80,30 @@ def read(folder,name):
     return data
 
 
-def write(root,names):
-    folder=root/"take-two"
+FRAME_CASES=("takeold","take","aloneold","alone","clear","plaza")
+
+
+def verify_frames(folder,names):
+    if tuple(names)!=FRAME_CASES:
+        raise ValueError("Check expected pairs and both positive controls")
+    for case in ("take","alone"):
+        old=read(folder,case+"old")
+        current=read(folder,case)
+        with Image.open(folder/(case+"old-scene.png")) as a, Image.open(folder/(case+"-scene.png")) as b:
+            if a.size!=b.size or a.convert("RGB").tobytes()!=b.convert("RGB").tobytes():
+                raise ValueError("Scene pixels changed")
+        if old["text"][0]!=current["text"][0] or old["steps"]!=current["steps"]:
+            raise ValueError("Scene instructions changed")
+        suffix=" Keep the clear eyeglasses and frames in place as in image 1."
+        if old["text"][1]!=current["text"][1]+suffix:
+            raise ValueError("Inspect identity instructions before comparing")
+
+
+def write(root,names,*,frames=False):
+    collection="take-two-frames" if frames else "take-two"
+    folder=root/collection
+    if frames:
+        verify_frames(folder,names)
     rows=[]
     for name in names:
         data=read(folder,name)
@@ -87,7 +111,7 @@ def write(root,names):
         for key,label in COLUMNS.items():
             if key not in data["files"]:
                 continue
-            url="take-two/"+name+"-"+key+".png"
+            url=collection+"/"+name+"-"+key+".png"
             figures.append(f'<figure><a href="{url}"><img width="432" height="540" '
                            f'src="{url}" alt="{escape(TITLES[name])}, {label}"></a>'
                            f'<figcaption>{label}</figcaption></figure>')
@@ -99,8 +123,17 @@ def write(root,names):
                     f'<div class="strip c{len(figures)}">{"".join(figures)}</div>{details}</section>')
     menu="".join(f'<a href="#{n}">{TITLES[n]}</a>' for n in names)
     template=Path(__file__).with_suffix(".html").read_text()
-    content=template.replace("{{nav}}",menu).replace("{{panels}}","\n".join(rows))
-    file=root/"take-two.html"
+    if frames:
+        lead="Compare the original and revised eyewear questions. The first scenes match within each pair. The last two examples check whether wanted glasses survive."
+        guide="In the bakery and bookshop, compare the eyes in the Alex and Light versions. Open the prompts to see the sentence that changed. The woman at the bakery still turns away. All Alex and Light outputs are 1080 × 1350. Open any frame for its original PNG."
+        title="Checking glasses"
+    else:
+        lead="Follow a photo from the crop to the first scene, then through the two face edits. Open any frame for its original PNG."
+        guide="The same seed runs throughout. On the stairs, compare the upper window, the rail and the small icon at the right edge. The two Alex outputs are 1080 × 1350. Light adds a gentle Z-Image redraw to the face and hair. Look at her features before choosing one."
+        title="Alex Take Two"
+    content=(template.replace("{{title}}",title).replace("{{lead}}",lead)
+             .replace("{{guide}}",guide).replace("{{nav}}",menu).replace("{{panels}}","\n".join(rows)))
+    file=root/(collection+".html")
     if file.is_symlink() or (file.exists() and 'content="alexlab-take-two"' not in file.read_text()):
         raise FileExistsError(file)
     with tempfile.NamedTemporaryFile("w",encoding="utf-8",dir=root,delete=False) as t:
@@ -115,14 +148,15 @@ if __name__=="__main__":
     p.add_argument("--replay",type=Path)
     p.add_argument("--case",nargs="+",choices=CASES,required=True)
     p.add_argument("--write",action="store_true",help="Rebuild the page from verified proof files")
+    p.add_argument("--frames",action="store_true",help="Separate proof for the eyewear change")
     args=p.parse_args()
     if args.replay and args.core:
         for case in args.case:
-            export(args.root/"take-two",args.core,args.replay,case)
+            export(args.root/("take-two-frames" if args.frames else "take-two"),args.core,args.replay,case)
         if {"marked","skip","unmarked"}.issubset(args.case):
             data=measure(args.core,args.replay)
             store(args.root/"take-two","regions.json",json.dumps(data,indent=2).encode())
     elif not args.write:
         p.error("Supply --core and --replay to archive the PNGs")
     if args.write:
-        write(args.root,args.case)
+        write(args.root,args.case,frames=args.frames)

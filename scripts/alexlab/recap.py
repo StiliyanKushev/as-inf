@@ -76,6 +76,9 @@ def write_recap(root, data, review=0):
     link = ""
     if proof.is_file() and not proof.is_symlink() and 'content="alexlab-take-two"' in proof.read_text():
         link = '<p><a href="take-two.html">Open the Take Two test photos</a> to compare the brush, eyewear check and both face edits.</p>'
+    corrected=root/"take-two-frames.html"
+    if corrected.is_file() and not corrected.is_symlink() and 'content="alexlab-take-two"' in corrected.read_text():
+        link+='<p><a href="take-two-frames.html">See the eyewear fix</a> on the same scenes.</p>'
     html = html.replace("{{proof}}",link)
     impression = f'<a href="impressions.html">Rate {review} photos</a>' if review else ''
     html = html.replace("{{impression}}",impression)

@@ -70,6 +70,38 @@ class TakeTwo(unittest.TestCase):
         self.assertEqual(examine(previous,"example.png"),(g,outputs))
         self.assertEqual(len(outputs),5)
 
+    def test_only_matched_eyewear_pairs(self):
+        from tempfile import TemporaryDirectory
+        from PIL import Image
+        from io import BytesIO
+        from take_proof import store,write,FRAME_CASES
+        stream=BytesIO()
+        Image.new("RGB",(2,2),(4,5,6)).save(stream,"PNG")
+        with TemporaryDirectory() as td:
+            root=Path(td)
+            area=root/"take-two-frames"
+            for name in FRAME_CASES:
+                keys=["scene","portrait","light"]
+                if name=="plaza":
+                    keys.append("crop")
+                files={k:store(area,name+"-"+k+".png",stream.getvalue()) for k in keys}
+                text="Edit."
+                if name.endswith("old"):
+                    text+=" Keep the clear eyeglasses and frames in place as in image 1."
+                d=dict(name=name,text=["Scene",text],steps="Text",files=files)
+                store(area,name+".json",json.dumps(d).encode())
+            write(root,FRAME_CASES,frames=True)
+            html=(root/"take-two-frames.html").read_text()
+            self.assertIn("take-two-frames/take-scene.png",html)
+            self.assertEqual(html.count("<img "),19)
+            self.assertNotIn("{{",html)
+            p=area/"take.json"
+            r=json.loads(p.read_text())
+            r["text"][1]="Other request"
+            p.write_text(json.dumps(r))
+            with self.assertRaises(ValueError):
+                write(root,FRAME_CASES,frames=True)
+
     def test_browser_control_wording(self):
         from take_replay import build
         from lenses import LENSES
