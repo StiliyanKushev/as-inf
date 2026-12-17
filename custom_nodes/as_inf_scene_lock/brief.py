@@ -112,6 +112,23 @@ GLASSES={
     "CLEAR":"Keep the clear eyeglasses and frames in place as in image 1.",
 }
 EYEWORD=re.compile(r"\b(?:sun\s?glasses|eyeglasses|glasses|eyewear|spectacles|shades)\b",re.I)
+NEGATIVE_EYEWORD=re.compile(
+    r"(?:^|,\s*(?:and\s+|with\s+)?|\s+(?:and\s+|with\s+)?)"
+    r"(?:no|without)(?:\s+any)?(?:\s+(?:visible|dark|black|clear))?\s+"
+    +EYEWORD.pattern+r"(?:\s+(?:visible|in sight|on))?(?=\s*[,.;!?]|$)",re.I)
+
+
+def remove_eyewear(text, absent):
+    """Keep the other observations when the caption says 'no sunglasses visible'."""
+    if not EYEWORD.search(text):
+        return text
+    kept=[]
+    for line in re.split(r"(?<=[.!?])\s+",text):
+        line=NEGATIVE_EYEWORD.sub("",line).lstrip(" ,;.!?")
+        # If a sentence still contradicts a clear NONE, omit just that sentence.
+        if line and not (absent and EYEWORD.search(line)):
+            kept.append(line)
+    return sentences(*kept)
 
 
 def answer(value):
@@ -156,12 +173,8 @@ class SubjectPrompt:
         observed=answer(eyewear)
         face=(head or "").strip() if read_scene=="head and eyewear" else ""
         outfit=(caption or "").strip()
-        # A sentence about absent glasses can introduce a pair. With a clear
-        # NONE response, discard contradictory sentences instead of negating.
-        if observed=="NONE":
-            if EYEWORD.search(face):
-                face=""
-            if EYEWORD.search(outfit):
-                outfit=""
+        if observed!="UNSURE":
+            face=remove_eyewear(face,observed=="NONE")
+            outfit=remove_eyewear(outfit,observed=="NONE")
         cue=GLASSES.get(observed,"") if not EYEWORD.search(face) else ""
         return (sentences(BASE,outfit,face,cue),)

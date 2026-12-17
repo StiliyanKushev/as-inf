@@ -212,6 +212,23 @@ class Brief(unittest.TestCase):
         with self.assertRaises(ValueError):
             f.compose("invalid")
 
+    def test_staircase_eyewear_negative(self):
+        f=self.b.SubjectPrompt()
+        line=("She wears a black off-shoulder dress, black stockings, and black boots, "
+              "facing forward with a neutral expression")
+        for suffix in (", no sunglasses visible.",", and no glasses.", " without eyewear.",
+                       ". No eyeglasses.", ". Round sunglasses."):
+            result=f.compose("check eyewear",caption=line+suffix,eyewear="NONE")
+            self.assertEqual(result,(self.b.BASE+" "+line+".",))
+        c=line+", no sunglasses visible."
+        self.assertIn(c,f.compose("outfit only",caption=c,eyewear="NONE")[0])
+        self.assertIn(c,f.compose("check eyewear",caption=c,eyewear="unsure")[0])
+        self.assertIn(c,f.compose("check eyewear",details=c,eyewear="NONE")[0])
+        cue=f.compose("head and eyewear",caption=c,head="Smiling, with no eyewear.",eyewear="DARK")[0]
+        self.assertEqual(cue,self.b.BASE+" "+line+". Smiling. "+self.b.GLASSES["DARK"])
+        self.assertEqual(f.compose("check eyewear",caption="No glasses, wearing blue.",eyewear="NONE"),
+                         (self.b.BASE+" wearing blue.",))
+
 
 class TakeGraph(unittest.TestCase):
     def setUp(self):

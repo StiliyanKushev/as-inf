@@ -82,6 +82,25 @@ class Region(unittest.TestCase):
         cls.torch=torch
         cls.prepare=module.SceneRegions().prepare
 
+    def test_where_the_changes_go(self):
+        from check_take_regions import changes,zones
+        import numpy as np
+        from PIL import Image
+        selected=np.zeros((11,13),bool)
+        selected[4,4]=True
+        inside,ring,far=zones(selected).values()
+        self.assertEqual((inside.sum(),ring.sum(),far.sum()),(1,80,62))
+        self.assertTrue(np.all(inside.astype(int)+ring+far==1))
+        a=Image.new("RGB",(13,11),(0,0,0))
+        b=a.copy()
+        b.putpixel((4,4),(32,65,0))
+        b.putpixel((0,0),(32,32,32))
+        self.assertEqual(changes(a,b,inside),{"pixels":1,"mae":32.3333,"large":100.})
+        self.assertEqual(changes(a,b,ring)["large"],0.)
+        self.assertEqual(changes(a,b,far)["mae"],0.)
+        with self.assertRaises(ValueError):
+            changes(a,b,np.zeros_like(selected))
+
     def test_cells(self):
         for w in (1024,1088,1152,1280):
             h=w*5//4

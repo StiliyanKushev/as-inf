@@ -5944,5 +5944,35 @@
     "level": "Unofficial prompting guide",
     "finding": "The Krea guide distinguishes added control from higher quality, and suggests describing a concrete action, object and viewpoint before abstract style.",
     "test": "Use observable details as test conditions with a plain description alongside. This is writing guidance rather than a controlled comparison."
+  },
+  {
+    "url": "https://arxiv.org/abs/2501.09425",
+    "level": "CVPR 2025 · NegBench",
+    "finding": "Even large contrastively trained encoders struggled on questions designed to distinguish absence from presence. The study covers comprehension and retrieval.",
+    "test": "Try an independent short visual question. In Take Two the loss of the outfit came from our sentence filter, not evidence of a Klein training failure."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/WACV2025/papers/Zeng_Analyzing_and_Improving_the_Skin_Tone_Consistency_and_Bias_in_WACV_2025_paper.pdf",
+    "level": "WACV 2025 · light and appearance",
+    "finding": "Errors in estimated lighting in a face relighting pipeline included higher spherical harmonic bands. The proposed training correction depends on a good skin estimate.",
+    "test": "A darker input alone cannot encode shadow direction. Check both cheek differences and face to shoulder exposure."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content_ICCV_2019/papers/Zhou_Deep_Single-Image_Portrait_Relighting_ICCV_2019_paper.pdf",
+    "level": "ICCV 2019 · single portrait relighting",
+    "finding": "The authors supply target illumination and inspect the way the nose casts a shadow. An image-wide exposure comparison misses this cue.",
+    "test": "Keep a side-by-side shadow view alongside the average brightness measure. Our identity editor has no explicit illumination map."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1t2g9s4/how_to_retain_lighting_when_remastering_images/",
+    "level": "Klein user report and conflicting advice",
+    "finding": "The original poster gets detail back but the light changes. Replies suggest everything from a generic preservation cue to changing colours after the edit.",
+    "test": "Compare the before and after face using the same body as a control. The comments do not establish which treatment works."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qphtnn/multiimage_multperson_input_for_klein_9b_changes/",
+    "level": "Klein multi-subject report",
+    "finding": "An operator reports much worse faces with two people. A respondent who combined portraits specifies that angles and lighting already matched.",
+    "test": "Keep the single main person assumption explicit and vary portrait brightness separately from angle."
   }
 ]

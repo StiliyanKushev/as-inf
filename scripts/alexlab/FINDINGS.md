@@ -8,6 +8,25 @@ These were exploratory tests on a fictional adult persona. Three original scenes
 
 Start with [Alex Light](alex-light.json) and its [setup instructions](README.md#open-alex-light). One run saves the scene and both face versions. Four of eight steps use the aligned reference by default. In the three earlier shots the reviewer kept coming back to, we used four on the staircase and five on the plaza and beach. Those examples used written scene descriptions, followed by an identity edit and the older .33 Z finish. Background people can still resemble those in the original, especially on the beach. The older [New Take](new-take.json) graph is useful for switching the entire identity edit off.
 
+### Where do the local changes stop?
+
+The [Take Two workflow](README.md#open-alex-take-two) lets you paint over a visitor or screenshot control in the reference. Krea sees the full image for the first three steps. Two versions run through step five, one with the photo and one without. Only the marked cells use the shorter version at the join. The last three steps can redraw the entire scene. Compare this with the earlier [visitor test](#do-the-changes-stay-near-the-selected-visitors).
+
+I opened the staircase in ComfyUI's Mask Editor and marked the upstairs visitor and right arrow. This selected 499 of 20,480 cells. Three browser runs used the same reference RGB, crop, seeds and automatic instructions. One ignored the marks. One used them. The third used the original PNG with the earlier release enabled and nothing selected. I compared the two changes separately with the ignored version. Both sets of text matched across all three runs after the eyewear fix below.
+
+The table gives the percentage of pixels where any stored RGB channel changed by more than 32 of 255 levels. The rim is the four-cell band around the selection, up to 32 native pixels in either axis. These are [pixel measurements](check_take_regions.py). The cutoff is a diagnostic choice.
+
+| Comparison | Marked area | Rim | Farther away |
+|---|---:|---:|---:|
+| Early release, first scene | 53.64% | 15.98% | 1.22% |
+| No selection, first scene | 0.72% | 0.05% | 0.02% |
+| Early release, Light | 53.84% | 15.99% | 1.35% |
+| No selection, Light | 0.70% | 0.06% | 0.02% |
+
+The visitor and the little square at the right edge disappeared. The bright window and stair rail also changed. The rail still looks bent. A second run of this one photo and seed is evidence of repeatability on this example. We cannot infer a general success rate. There is no guarantee that unpainted areas will stay identical.
+
+An earlier comparison showed why the printed prompts matter. The caption described the outfit and expression, then added “no sunglasses visible.” The eyewear check independently returned NONE. Our text filter treated these compatible observations as conflicting and discarded the entire outfit description. We replayed four exact saved first renders through the caption and prompt nodes. The revised node recovered the missing notes twice. It kept the other staircase description and the positive plaza sunglasses description unchanged. A new render with the same seed sometimes produced a different caption, so it would have missed this bug. Check the [eyewear trial](#can-two-extra-words-bring-back-the-glasses) for the visual consequences of a missing cue.
+
 ### Can the results be restored in the browser?
 
 Six complete submissions in an isolated 0.43 checkout covered the blank default, a photo with both fields empty, the same photo with the smile cue, two written reference examples and a text-only bookshop scene in the plain graph. The smile test reused the exact cached first scene. All 20 comparison inputs in the five slider runs matched the corresponding output or comparison image pixel for pixel. At 1080 × 1350 the three Light recreations differed from WL by a mean absolute 0.61, 2.44 and 0.99 levels per channel out of 255 for sunset, leaves and sofa respectively. The original and rerun captions matched. The first render already differed by 0.49, 2.24 and 0.81. Do not mix earlier files and rerenders for fine-grained comparisons.
