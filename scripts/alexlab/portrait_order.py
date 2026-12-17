@@ -21,6 +21,7 @@ from scene_detail import GROUPS
 from scene_pairs import SEEDS
 from daylight_trial import BATCH as DAY, SINGLE, PLAIN, MODES as SUN, cases as day_cases
 from street_trial import BATCHES as STREET, SETTINGS, SEEDS as STREET_SEEDS, variants as street_variants
+import ordinary_photo as ordinary
 from stress_trial import CASES, CONTROLS, SEED as STRESS_SEED, WINDOWS, REPEAT_SCENES, REPEAT_SEEDS
 from runner import sha
 
@@ -36,7 +37,7 @@ SHUTTER={b:tuple(shot+"_"+key for shot in SHOTS for key,_ in PERSPECTIVE[suite])
                          ("OY","fraction"),("OJ","bracket"))}
 SHUTTER.update({b:tuple(shot+"_"+key for shot in SHOTS for key in CHANNELS[suite])
                 for b,suite in (("OC","paths"),("OI","paths_other"))})
-POST=(*STRESS,*STYLE,"OS","MA",*SHUTTER,*STREET,*DAY,"WA","WB")
+POST=(*STRESS,*STYLE,"OS","MA",*SHUTTER,*STREET,*DAY,"WA","WB",*ordinary.BATCHES)
 BATCHES=("LT","LD","LN","VX","VY","RI","RX","RY","RZ",*PARTS,*DETAIL,*POST)
 LABELS=("single","duplicate","overlay","grid","absent","uncertain","control")
 EXPECTED={"LT":set("vision plus index time_zero guide guide_plus".split()),
@@ -53,10 +54,14 @@ EXPECTED.update({**STRESS,**DETAIL,**STYLE,**SHUTTER})
 EXPECTED["MA"]=MOMENT_STYLES
 EXPECTED.update({batch:street_variants(trial) for batch,trial in STREET.items()})
 EXPECTED.update({batch:SUN[trial] for batch,trial in DAY.items()})
+EXPECTED.update({batch:ordinary.VARIANTS for batch in ordinary.SEEDS})
+EXPECTED["PD"]=ordinary.EXTRA
 SCENES=("stairs","plaza","beach")
 
 
 def scenes(batch):
+    if batch in ordinary.BATCHES:
+        return tuple(ordinary.BASE)
     if batch in DAY and DAY[batch] in SINGLE:
         return ("plaza",)
     if batch in STREET:
@@ -77,6 +82,9 @@ def scenes(batch):
 def cases(batch):
     if batch not in BATCHES:
         raise ValueError(f"Unknown preset {batch}")
+    if batch in ordinary.BATCHES:
+        seeds=(ordinary.SEEDS["PA"],ordinary.SEEDS["PB"]) if batch=="PD" else (ordinary.SEEDS[batch],)
+        return {f"{s}-{seed}-{v}" for s in scenes(batch) for seed in seeds for v in EXPECTED[batch]}
     if batch in DAY:
         return {f"{s}-{seed}-{v}" for s,seed,v in day_cases(DAY[batch])}
     if batch=="RZ":

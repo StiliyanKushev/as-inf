@@ -5926,5 +5926,23 @@
     "level": "Creator comparison with limitations",
     "finding": "A five-variant illustration-to-photo exercise explicitly separates a phone model as a text cue from its actual optics. The author discloses a mix of changes between trials.",
     "test": "Pair a phone label with the same base scene, and give concrete light and composition their own controls."
+  },
+  {
+    "url": "https://note.com/airi_study_life/n/nb5a83e729707",
+    "level": "Creator comparison",
+    "finding": "The same Japanese instructions for a smiling subject in three systems yielded commentary separating a polished stock look from the most convincing surface and expression. Delivered file sizes also differed.",
+    "test": "Use as a reason to compare the expression and printed dimensions separately. One person's preference across three systems does not establish a model ranking."
+  },
+  {
+    "url": "https://note.com/charm_hyena3894/n/n2fe2267b73c0",
+    "level": "Hair edit exercise",
+    "finding": "The author describes how a bun disappeared behind the head in one model, another retained the original impression, and a third changed the face or made the loose strands too deliberate.",
+    "test": "Test hair silhouette and apparent identity separately. Keep the same view to distinguish hidden features from failed editing."
+  },
+  {
+    "url": "https://github.com/tngklp/ComfyUI-Prompt-Studio/blob/main/guides/krea_2/t2i.md",
+    "level": "Unofficial prompting guide",
+    "finding": "The Krea guide distinguishes added control from higher quality, and suggests describing a concrete action, object and viewpoint before abstract style.",
+    "test": "Use observable details as test conditions with a plain description alongside. This is writing guidance rather than a controlled comparison."
   }
 ]

@@ -163,6 +163,16 @@ Remove `--dry-run` to execute. The gallery names the conditions. Before looking 
 
 Run `python scripts/alexlab/check_ordinary.py --lab "$LAB" --batch PA` after a full batch. It checks all saved files, prompts, model controls and posting conversions. It measures the horizontal centre of the face box as a fraction of width, the median tilt of long near-vertical lines by length, and two small patches under the eyes where the view allows. A positive angle means the top of a line is further right. These measurements also respond to perspective, occlusion and head pose. The CSV includes sample locations for review. A blank reading means there was insufficient support for that measurement.
 
+### Does the face reference bring its own light?
+
+The [portrait exposure trial](portrait_exposure.py) uses the same Krea scenes, text, Alex crop, seeds and Light finish as the WQ plain controls. Change only the 640-pixel square Alex input to Klein. The stock ComfyUI colour-space node converts the input to linear light. Blending with black scales all three channels equally before the conversion back to sRGB. XP uses the original, half and a quarter. XPC separates a round trip with no exposure shift from a half-light treatment. These are input perturbations to test sensitivity, not a way to estimate scene illumination.
+
+~~~sh
+python scripts/alexlab/portrait_exposure.py --root "$LAB/local" --lab "$LAB" --batch XP --dry-run
+~~~
+
+Remove `--dry-run` to queue. Check that the hat shadow relative to the shoulder deepens in the sunset frame, that the leaves retain the warm light and that hair colour does not change more than the surrounding light suggests. Compare two seeds, before and after the Z redraw, and check if the control drifts from its earlier render.
+
 ## Inspect changed areas around visitors
 
 The [timing experiment](scene_release.py) and [wording check](stair_people.py) use the same three private PNGs as New Take. The [selection experiment](visitor_trial.py) replaces the coarse rectangles with smaller choices. The room remains guided through step five outside black areas on the grid. Black areas use the three-step opening and then text alone. The masks are binary and are supplied directly at latent resolution. All regions share the last three steps.
