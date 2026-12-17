@@ -11,6 +11,16 @@ from runner import stage_graph
 
 
 class CameraStyle(unittest.TestCase):
+    def test_followups_use_their_own_input(self):
+        from scene_match import reference_files
+        rows=[(k,{"case":"the shot","scene":"sunset","stage":k}) for k in ("source","scene","post")]
+        for batch in ("KCA","KCB","KCC","KCD","XP","XPC"):
+            with patch("scene_match.stages",return_value=rows) as read:
+                scope,files=reference_files(None,batch)
+            read.assert_called_once_with(None,batch)
+            self.assertEqual(scope,"case")
+            self.assertEqual(files,{"the shot":"scene" if batch.startswith("X") else "source"})
+
     def test_leaves_bright_band_is_expected_to_be_unique(self):
         f=np.zeros((1280,1024,3),np.uint8)
         self.assertEqual(arm_crossing(f,110),"")

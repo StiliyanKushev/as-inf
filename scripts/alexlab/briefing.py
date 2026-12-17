@@ -121,6 +121,18 @@ def catalogue():
             ("No camera LoRA","base"),("Phone throughout","phone16"),("Phone at end","tail"))])
          for n in SEEDS for q,title in (("with","Ask to move visitors"),("without","No visitor sentence"))],
         focus="81% 38%")
+    yield chapter("friend","One person","Why did a second woman appear?",
+        "Read each pair of rows in order. All 18 describe an empty beach. One version says "
+        "“with her back to her friend”. The other says “with her back to the camera”. "
+        "Only those two words change within each pair. The fixed photo has one woman.",
+        "On the first seed, two frames in the top row repeat her hat and striped shirt on "
+        "another woman. Both versions look like one person to the pose detector. No other "
+        "seed added the woman. This wording was in my manual description. The automatic "
+        "Alex Shade caption for this photo already refers to the camera.",
+        [(f"{n} · {title}",[photo(t,"KCD","sunset",n,v+"_"+q) for t,v in (
+            ("No camera LoRA","base"),("Phone throughout","phone16"),("Phone at end","tail"))])
+         for n in SEEDS for q,title in (("with","Her friend"),("without","The camera"))],
+        focus="35% 48%")
     yield chapter("remove","Removing glasses","How does one instruction change her arms?",
         "Look for three arms in the middle experiment on the first row. The arm near her "
         "face and the one on the rail start on the same side. The first and last renders "

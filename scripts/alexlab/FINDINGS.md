@@ -537,6 +537,23 @@ The red leaves make a clearer test of pose. Look at where the extended arm cross
 
 Across all six settings the main face centre stays near 45% of the width here. A check limited to face position would miss the arm. Keeping a style adapter off for the first four steps helped on this one example. It also kept the second woman at sunset. The evidence supports keeping these adapters optional.
 
+### Where did the other woman on the beach come from?
+
+The [sunset repeat](camera_visitors.py) changes just two words in the written description. Every render specifies one adult woman on an empty beach. Each uses the same source, four steps with the photo and four without. Columns below count the visible foreground women, including a back view without a visible face.
+
+| Seed | With her back to… | No camera adapter | Phone throughout | Phone at end |
+|---|---|---:|---:|---:|
+| 27012026 | her friend | 2 | 1 | 2 |
+| 27012026 | the camera | 1 | 1 | 1 |
+| 13042024 | either | 1 | 1 | 1 |
+| 31102025 | either | 1 | 1 | 1 |
+
+I inspected all 18 images. In both duplicates, two women wear very similar hats, striped shirts and green tops. Both pose estimators returned a single candidate for each of those two frames. On seed 27012026 the three overlap cases had the same counts as the earlier camera test, with mean absolute differences of .30 to 1.10 channel levels out of 255. The earlier cases helped us choose this question. The other seeds never generated the duplicate. The cautious conclusion is that this phrase can matter on this scene. The study does not measure a general risk for the word “friend”.
+
+This was **my manual caption**. The saved browser run of Alex Shade already describes the woman's back relative to the camera. The two words don't need a global replacement. A literal friend is a valid request. If somebody outside the frame only establishes a direction, describing that direction directly can be enough.
+
+The [OverReal evaluation](https://arxiv.org/abs/2611.16630) tests objects that are mentioned but should stay invisible. Our wording is more ambiguous. In [AuxBench](https://arxiv.org/abs/2612.22461), even the name of an artist could put an extra person in a picture. [SITUATE+](https://arxiv.org/abs/2612.21854) shows how the choice of automated counter changes the apparent results on objects. None of those studies tested this exact Krea editor, sentence and crop. They lend support to checking the picture directly even when a count looks correct.
+
 ## Does saying “phone” make a snapshot?
 
 PA and PB use three text-only scenes, two seeds and six versions of each request. The only image input is Alex. The portrait contributes a quarter of the first prediction and all of the subsequent predictions. Each scene gets a basic description. The five alternatives add just a phone label, specific light sources, used objects, a framing request, or the three visible cues together. The phone label appears only in its own condition. All 36 first renders and posting conversions passed verification.

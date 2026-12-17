@@ -131,6 +131,10 @@ def write_recap(root, data, review=0):
         camera = ('<p>The <a href="findings.html#cameras">phone adapter</a> sometimes moved her arm. '
                   'A <a href="findings.html#landing2">sentence about visitors</a> brought people '
                   'onto an empty landing. Check the first caption before adjusting the face.</p>')
+    if '"key":"friend"' in chapters:
+        camera += ('<p>Specifying <a href="findings.html#friend">who stood behind the camera</a> '
+                   'can put them in the picture. The sunset test repeated the same hat and shirt '
+                   'on a second woman in two takes at one seed.</p>')
     html = html.replace("{{camera}}", camera)
     html = html.replace("{{proof}}",link)
     compare=""
