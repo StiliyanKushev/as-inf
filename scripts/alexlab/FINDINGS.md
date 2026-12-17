@@ -43,6 +43,21 @@ These are individual local 3090 Ti runs including captioning, identity and Light
 
 The remaining cases test a photo with no painted area, two versions of a bookshop request and the blank bakery example. **The automatic eyewear check added clear eyeglasses twice to bare eyes**, on the bookshop and bakery. The bookshop version with automatic details disabled had identical first-scene pixels and kept the eyes bare after editing. This comparison removes all the automatic notes. It does not isolate a single word.
 
+### What made the bookshop grow glasses?
+
+The original question said “What covers the foreground woman's eyes?” It suggested sunglasses first. I tried another version with bare eyes first, asking about a frame over the nose and beside the temple. I crossed each wording with the whole first take and a 448-pixel head view. The same text encoder read the same generated people. TQ2 reused the ten browser takes above, including the two failures. The two bookshop versions share identical scene pixels. That leaves nine distinct scenes. The old question on the full frame got seven right. The other three combinations got nine right. None of the nine had real clear glasses in the scene.
+
+EY tests [three settings](lenses.py) at two seeds with and without a request for clear glasses or dark sunglasses. I labelled shuffled head views by visible eyewear before reading any predictions. All 18 results were readable. The full-frame versions of the two bus shots already cut into the sunglasses. One of the 18 repeats the original bookshop failure pixel for pixel. Treat that one as a development example. Model and image count alone overstate the variety here.
+
+| Question and view | Bare | Clear | Dark | Correct on the 17 other pictures |
+|---|---:|---:|---:|---:|
+| Old, full scene | 4/6 | 6/6 | 6/6 | 16/17 |
+| Old, cropped head | 6/6 | 6/6 | 6/6 | 17/17 |
+| Frame check, full scene | 6/6 | 6/6 | 6/6 | 17/17 |
+| Frame check, cropped head | 6/6 | 6/6 | 6/6 | 17/17 |
+
+Both errors were false clear lenses in a bookshop. A rule requiring agreement from the crop before saying clear also passed, with an extra model call. **Take Two now asks the frame question on the whole first take.** Only that text changed. It costs the same number of calls. Changing the option order and the visual instruction together leaves their individual effects open. [Research on misleading visual questions](https://aclanthology.org/2026.acl-long.1941.pdf) tests erroneous suggested counts. It motivates checking the question itself, without establishing the cause here. The original [13-scene trial](#can-a-separate-visual-question-recover-the-detail) had passed too. None of the four readings guarantees that the later editor will keep the right glasses.
+
 ### Can the results be restored in the browser?
 
 Six complete submissions in an isolated 0.43 checkout covered the blank default, a photo with both fields empty, the same photo with the smile cue, two written reference examples and a text-only bookshop scene in the plain graph. The smile test reused the exact cached first scene. All 20 comparison inputs in the five slider runs matched the corresponding output or comparison image pixel for pixel. At 1080 × 1350 the three Light recreations differed from WL by a mean absolute 0.61, 2.44 and 0.99 levels per channel out of 255 for sunset, leaves and sofa respectively. The original and rerun captions matched. The first render already differed by 0.49, 2.24 and 0.81. Do not mix earlier files and rerenders for fine-grained comparisons.
@@ -353,6 +368,20 @@ The sunglasses supplied a better failure test. We found black regions where ther
 | Individual channels reaching zero, posted | 3,547 | 21 | 49 |
 
 Easing through shadows preserves the most near-black detail on these shots. Both protected settings retained a similar change in median face lightness. Neither guarantees smooth transitions. Even with easing, the largest adjacent step in the applied luma adjustment was 13.3 levels. Eyelids, hair and mouth can still change. The setting is experimental and separate from Alex Light.
+
+### How tilted are the actual phone shots?
+
+I checked 98 distinct, licensed Wikimedia Commons images across the existing people, places, exposure and shadow groups. [The measurement](phone_roll.py) reads only the acceleration vector from the Apple maker note, following the [ExifTool field definition](https://github.com/exiftool/exiftool/blob/master/lib/Image/ExifTool/Apple.pm). It computes the angular distance from the nearest 90° orientation in the plane of the screen. I exclude missing fields, acceleration magnitudes outside 0.95–1.05 g and projections below 0.7 g. These are exploratory thresholds. Camera motion can still affect an accepted reading.
+
+| Phone sample | Usable readings | Median | Highest |
+|---|---:|---:|---:|
+| People | 26 of 27 | 0.94° | 3.81° |
+| Places | 15 of 21 | 0.73° | 2.06° |
+| Exposure | 14 of 16 | 0.67° | 2.08° |
+| Shadows | 24 of 34 | 1.29° | 4.48° |
+| Combined | 79 of 98 | 0.82° | 4.48° |
+
+On the **41** images with enough long near-vertical lines and an accepted device reading, the two magnitudes disagreed by a median 0.66° and up to 8.02°. The line estimate exceeded 5° four times even though no usable device reading did. This matters when comparing generated compositions using only lines. Perspective, slanted objects and later crops can separate the two. A Wikimedia sample is selective. These figures cannot define how much tilt counts as a realistic social photo.
 
 ## Evidence by trial
 

@@ -64,7 +64,26 @@ class TakeTwo(unittest.TestCase):
         self.assertEqual(g["800"]["inputs"]["prompt"],g["802"]["inputs"]["prompt"])
         self.assertEqual(g["804"]["inputs"]["prompt"],g["806"]["inputs"]["prompt"])
         self.assertNotEqual(g["800"]["inputs"]["prompt"],g["804"]["inputs"]["prompt"])
+        self.assertEqual(api["250"],g["804"])
+        previous=graph()
+        previous["250"]["inputs"]["prompt"]=g["800"]["inputs"]["prompt"]
+        self.assertEqual(examine(previous,"example.png"),(g,outputs))
         self.assertEqual(len(outputs),5)
+
+    def test_browser_control_wording(self):
+        from take_replay import build
+        from lenses import LENSES
+        for case in ("take","alone"):
+            new=build(case,None)
+            old=build(case+"old",None)
+            self.assertNotEqual(new["250"],old["250"])
+            old["250"]["inputs"]["prompt"]=new["250"]["inputs"]["prompt"]
+            self.assertEqual(new,old)
+        clear=build("clear",None)
+        normal=build("alone",None)
+        self.assertIn(LENSES["clear"],str(clear["202"]))
+        normal["202"]=clear["202"]
+        self.assertEqual(clear,normal)
 
     def test_round_trip(self):
         for compare in (True,False):

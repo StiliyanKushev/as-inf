@@ -95,12 +95,11 @@ These are synthetic pictures. There are no real-photo controls or hidden human t
 3. Keep the scene seed fixed while you compare. At the default 5 of 8 steps, a setting of 2 uses the reference for three steps in the marks and five elsewhere. All remaining steps use the same text. This runs two extra short samplers when the selection is active. It can change nearby pixels and lines. For a strict comparison, look at the first saved scenes too. The automatic caption for Alex can change when a part of the background moves.
 4. **Check eyewear** looks at the generated take. If the scene already lost the sunglasses, change the scene request. If Alex lost them, edit the details field. That field replaces the automatic description. **Outfit only** reads clothing without the separate question. **Head and eyewear** adds a cropped view for the caption only. **Manual** leaves the details to you.
 
-The eyewear check can clean up simple negatives such as “no sunglasses visible” without losing the pose or outfit. If a sentence still mentions glasses after a definite absence, the editor drops that sentence. Review the printed identity text when a detail matters. Both checks can be wrong.
 5. Inspect both sliders. The first compares Light with the inspiration or the first render. The second shows the effect of Z on Alex. The **Guidance used** preview below the controls reports the two cutoffs and the selected percentage. A transparent PNG can also contain a mask. Zero disables it. With zero marks inside the crop, the second scene branch is skipped.
 
 The selection is a binary mask on the latent grid. There is no shifted grid, feathering of the reference or added background blur. Hair checking is a heuristic for a single main face. It can cut long hair or miss a neighbour. If two people have similar prominence the edit can stop. Check the original scene. Hands, smile, shadow and a coherent room still need review.
 
-Before relying on the automatic details, see the [browser trial and two false positives](FINDINGS.md#how-well-did-take-two-work-in-a-clean-checkout). If the editor adds clear glasses to bare eyes, put just the outfit, pose and expression into the details field. That bypasses the extra questions.
+The [current eyewear question](FINDINGS.md#what-made-the-bookshop-grow-glasses) checks for a frame over the nose and along the temple. The caption filter can remove simple negatives such as “no sunglasses visible” without losing the pose or outfit. If a sentence still mentions glasses after a definite absence, the editor drops that sentence. Check the identity text. If the editor adds clear glasses to bare eyes, enter just the outfit, pose and expression in the details field. That bypasses the extra questions.
 
 ### Restore Take Two
 
@@ -172,6 +171,8 @@ Remove `--dry-run` to execute. The gallery names the conditions. Before looking 
 * Decide separately whether the shot feels like an ordinary snapshot. A detectable cue or a change to the face score cannot settle that question.
 
 Run `python scripts/alexlab/check_ordinary.py --lab "$LAB" --batch PA` after a full batch. It checks all saved files, prompts, model controls and posting conversions. It measures the horizontal centre of the face box as a fraction of width, the median tilt of long near-vertical lines by length, and two small patches under the eyes where the view allows. A positive angle means the top of a line is further right. These measurements also respond to perspective, occlusion and head pose. The CSV includes sample locations for review. A blank reading means there was insufficient support for that measurement.
+
+Compare with the [phone controls](FINDINGS.md#how-tilted-are-the-actual-phone-shots) by running `python scripts/alexlab/phone_roll.py --lab "$LAB"` after fetching all four [documented collections](phone_files.py) in `$LAB/library/comparisons`. This checks the 98 unique files against the public hashes and writes a CSV of absolute device angles and line angles. A missing value means the estimate was unavailable or excluded.
 
 ### Does the face reference bring its own light?
 

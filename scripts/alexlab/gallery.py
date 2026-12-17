@@ -132,6 +132,9 @@ TITLES={
     "MP":"Background · automatic visitor selection",
     "PA":"Everyday scenes · camera or a visible cue",
     "PB":"Everyday scenes · second seed",
+    "EY":"Eyewear · clear, dark and uncovered eyes",
+    "XP":"Portrait light · changing Alex before the edit",
+    "XPC":"Portrait light · checking the colour conversion",
     "PC":"Everyday scenes · third seed",
     "PD":"Everyday scenes · lighting, objects and framing in pairs",
     "MHR":"Crowd · Alex Light on the first three frames",
@@ -346,6 +349,11 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch=="EY":
+        return {"open":"No eyewear instruction","clear":"Clear lenses","dark":"Sunglasses"}[name]
+    if batch in ("XP","XPC"):
+        return {"native":"Original","half":"Half the light","quarter":"A quarter of the light",
+                "roundtrip":"Unchanged after colour conversion"}[name]
     if batch=="ML":
         return {"same":"Five steps","boxes":"Visitor boxes","tight":"Tight oval",
                 "window":"Smaller box","extended":"Larger oval",

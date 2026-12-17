@@ -112,6 +112,19 @@ def catalogue():
          for i,seed in enumerate(SEEDS[:2],1)
          for v,name in (("close","Five steps"),("visitors","New visitors"))
          for word in ("Bag","Watch") for base in [v+"_"+word.lower()]],focus="32% 16%")
+    yield chapter("lenses","False glasses","What made the bookshop different?",
+        "Check the eyes in the first shot on each row. Neither woman at the bookshop has "
+        "glasses. The original question predicted clear frames twice there. Look at the "
+        "faces at the food cart and the two bus shots where the top of the glasses is cut off.",
+        "Asking for evidence at the nose and temple got all 18 right. Keeping the old "
+        "question and cropping to the head also worked. One bookshop picture was already "
+        "known. All 18 are first renders, before editing the face. The seed stays fixed "
+        "within each row but the woman and the composition can change.",
+        [(f"{place} · {seed}",[
+             photo(label,"EY",s,seed,v) for label,v in
+             (("No request","open"),("Clear","clear"),("Dark","dark"))])
+         for s,place in (("shop","Bookshop"),("cart","Food cart"),("seat","Bus"))
+         for seed in SEEDS[:2]],focus="50% 20%")
     yield chapter("fresh","New places","What changed on three other photographs?",
         "Each row starts with a different reference and the same seed. The new frame used the "
         "photograph for four of eight steps, then its description alone. The sunset request was blank. "

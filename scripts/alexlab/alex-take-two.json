@@ -3056,7 +3056,7 @@
         }
       ],
       "widgets_values": [
-        "What covers the foreground woman's eyes? If she wears sunglasses answer DARK. For clear eyeglasses answer CLEAR. If she has no eyewear answer NONE. If you cannot tell answer UNSURE. Give just one word.",
+        "Is the main woman's face wearing glasses? Look for the frame over the nose and along the temple. Answer exactly one word. NONE for bare eyes, DARK for sun lenses, CLEAR for clear lenses, UNSURE if blocked or blurry.",
         8,
         "off",
         false,
@@ -3064,7 +3064,7 @@
         "off"
       ],
       "widgets_values_named": {
-        "prompt": "What covers the foreground woman's eyes? If she wears sunglasses answer DARK. For clear eyeglasses answer CLEAR. If she has no eyewear answer NONE. If you cannot tell answer UNSURE. Give just one word.",
+        "prompt": "Is the main woman's face wearing glasses? Look for the frame over the nose and along the temple. Answer exactly one word. NONE for bare eyes, DARK for sun lenses, CLEAR for clear lenses, UNSURE if blocked or blurry.",
         "max_length": 8,
         "sampling_mode": "off",
         "thinking": false,

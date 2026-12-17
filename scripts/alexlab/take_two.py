@@ -15,12 +15,19 @@ from take_ui import switch
 
 WORKFLOW = "alex-take-two.json"
 EXTRA = "take_two_nodes.json"
+FRAME_CHECK = ("Is the main woman's face wearing glasses? Look for the frame over the nose and "
+               "along the temple. Answer exactly one word. NONE for bare eyes, DARK for sun "
+               "lenses, CLEAR for clear lenses, UNSURE if blocked or blurry.")
 
 
 def graph(*, width=1024, steps=5, earlier=0, subject="check eyewear", comparer=True, **opts):
     if type(earlier) is not int or earlier not in (0, 1, 2):
         raise ValueError("Choose 0, 1 or 2 steps.")
     g = light(width=width, steps=steps, subject=subject, comparer=comparer, **opts)
+    if "250" in g:
+        # Leave the picture, text encoder and all sampler settings untouched.
+        # The previous question twice inferred glasses from a bookshop scene.
+        g["250"]["inputs"]["prompt"] = FRAME_CHECK
     for k, stage in FILES.items():
         g[k]["inputs"]["filename_prefix"] = "AlexTakeTwo/" + stage
     # The long path is Alex Light. ComfySwitchNode executes the extra two

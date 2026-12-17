@@ -5988,7 +5988,7 @@
     "test": "Fix the crop policy before evaluating. Keep the whole photo for the editor even when the answer comes from the head."
   },
   {
-    "url": "https://aclanthology.org/2026.acl-long.1941/",
+    "url": "https://aclanthology.org/2026.acl-long.1941.pdf",
     "level": "ACL 2026 · misleading questions",
     "finding": "The experiment supplies inflated counts in prompts and tests if visual models repeat those counts. The tendency to follow the suggested number depends on how crowded the picture is.",
     "test": "Our question does not supply a count. Test the order of options separately from cropping before attributing the glasses error to wording."
@@ -6040,5 +6040,71 @@
     "level": "Klein · first-generation phone style",
     "finding": "The creator targets a specific older camera with compression and fixed focus. The trigger alone sounds much broader.",
     "test": "Read the target epoch and look at example photos before treating a phone-like adapter as a match to a modern upload."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1qp6xkb/klein_consistency/",
+    "level": "Community report",
+    "finding": "A Klein user describes a change in relative positions and degradation of small faces during colourisation. Another asks about studio light. A question alone cannot establish relighting frequency.",
+    "test": "Inspect whether neighbouring faces move even during an explicitly colour-only request. Avoid assuming that a blend lines up."
+  },
+  {
+    "url": "https://note.com/rina_labo/n/n78c28285a66c",
+    "level": "Creator diary",
+    "finding": "A creator tried leaving the person's features to the reference and reserving text for surface, light and movement. A Google Flow clip held the face but shortened the timing. A bridge name added unintended rainbows in another test.",
+    "test": "Check both literal props and extra lighting directives when a scene caption changes. Video anecdotes suggest specific tests for stills."
+  },
+  {
+    "url": "https://note.com/humble_hornet125/n/n969a0b80ccf4",
+    "level": "Creator postmortem",
+    "finding": "An edit changed the background, and pasting back a local mask produced a rectangular boundary. The first pixel comparison used a partly edited picture as its control. A recheck against the original found much larger changes.",
+    "test": "Verify RGB differences against the true source and the actual prior stage separately. Inspect the mask boundary even if the area outside is identical."
+  },
+  {
+    "url": "https://comfyui-wiki.com/en/news/2026-10-16-krea2-edit-v2",
+    "level": "Secondary guide",
+    "finding": "The Krea Edit V2 summary separates the person's reference from a spatially aligned room. It lists eight Turbo steps and different boosts for the two inputs.",
+    "test": "Those settings concern a different job from removing reference guidance early. Keep the two comparisons separate."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/ICCV2023/papers/Ponglertnapakorn_DiFaReli_Diffusion_Face_Relighting_ICCV_2023_paper.pdf",
+    "level": "Peer-reviewed relighting",
+    "finding": "DiFaReli reports failures on cast shadows from outside objects and sometimes removes sunglasses. It explicitly discusses ambiguity between dim light and darker surface tone.",
+    "test": "Inspect the hat, glasses and the skin under the brim independently. A brighter forehead can erase real light structure."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Wang_DynamicFace_High-Quality_and_Consistent_Face_Swapping_for_Image_and_Video_ICCV_2025_paper.pdf",
+    "level": "Peer-reviewed method",
+    "finding": "DynamicFace conditions on a smoothed rendering of the target facial texture to carry the lighting while reducing identity information.",
+    "test": "A test of coarse lighting transfer must keep fine facial detail out of the correction. This is a different method from altering the exposure of a source portrait."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/CVPR2022/papers/Xu_High-Resolution_Face_Swapping_via_Latent_Semantics_Disentanglement_CVPR_2022_paper.pdf",
+    "level": "Peer-reviewed method",
+    "finding": "Xu and colleagues separate structure and appearance in identity editing and distinguish lighting transfer from pose and expression.",
+    "test": "Measure position, smile, local contrast and light direction separately instead of grouping them into one likeness score."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content/WACV2025/papers/Baliah_Realistic_and_Efficient_Face_Swapping_A_Unified_Approach_with_Diffusion_WACV_2025_paper.pdf",
+    "level": "Peer-reviewed method",
+    "finding": "REFace aims to adapt to new target lighting during identity transfer. The paper describes failures under varying background light in previous approaches.",
+    "test": "Check a subject in hard shade beside a bright background and inspect correspondence to the first scene. A purpose-built network is a different intervention from prompting Klein."
+  },
+  {
+    "url": "https://note.com/hayami_ai/n/neeeeda8483c7",
+    "level": "Creator angle tests",
+    "finding": "In a single-character example, an angle name sometimes failed. A concrete camera height, where the camera points and what should be visible worked better for the low view.",
+    "test": "Cross a small-angle request with a concrete description of a door frame. Score which side of the image actually moves."
+  },
+  {
+    "url": "https://note.com/sakurano723/n/n8386915c2281",
+    "level": "Creator lighting tests",
+    "finding": "A two-scene comparison reported stronger changes to subject placement, clothing and the background than to the cheek shadows. The author found that turning the face helped. Lighting ratings were provisional and separate from the author's assessment.",
+    "test": "Verify whether the face turned before treating a change in cheek brightness as relighting. Test visible light sources independently of head direction."
+  },
+  {
+    "url": "https://github.com/exiftool/exiftool/blob/master/lib/Image/ExifTool/Apple.pm",
+    "level": "Metadata reader source",
+    "finding": "ExifTool documents Apple tag 0x0008 as three signed rationals giving the components of device acceleration in units of g.",
+    "test": "Read the magnitude of the in-plane tilt relative to the nearest quarter-turn. Ignore direction and reject weak projections. This does not measure final composition."
   }
 ]

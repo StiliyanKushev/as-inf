@@ -17,6 +17,8 @@ TITLES={
     "skip":"Staircase · marks off", "marked":"Staircase · marks on",
     "unmarked":"Staircase · no mask","plaza":"Plaza","beach":"Beach",
     "alone":"Bookshop","empty":"Bookshop · plain graph","take":"Bakery · blank inputs",
+    "aloneold":"Bookshop · original question","takeold":"Bakery · original question",
+    "clear":"Bookshop · requested clear glasses",
     "stairs":"Staircase · default",
     "bar":"Beach · marks on","bridge":"Plaza · marks on",
 }

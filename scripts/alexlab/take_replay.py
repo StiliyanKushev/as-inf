@@ -6,18 +6,27 @@ import re
 
 from PIL import Image,ImageChops
 
+from describe import CHECK
 from light_replay import study_crop, WRITTEN
 from runner import graph_from_ui,save_json
 from scene_release import PHOTOS
 from take_two import graph,workflow,WORKFLOW
 
 MARKS={"marked":"stairs","skip":"stairs","bar":"beach","bridge":"plaza"}
-CASES=("take","empty","plaza","stairs","unmarked",*MARKS,"alone","beach")
+TEXT_CASES=("take","empty","alone","takeold","aloneold","clear")
+CASES=(*TEXT_CASES,"plaza","stairs","unmarked",*MARKS,"beach")
 
 
 def build(name,root,mask=None):
     if name not in CASES:
         raise ValueError("Check replay name")
+    if name in ("aloneold","takeold"):
+        previous=build(name.removesuffix("old"),root)
+        previous["250"]["inputs"]["prompt"]=CHECK
+        return previous
+    if name=="clear":
+        from lenses import LENSES
+        return graph(request=WRITTEN+" "+LENSES["clear"],earlier=2)
     if name=="take":
         return graph()
     if name=="empty":
@@ -46,7 +55,7 @@ def build(name,root,mask=None):
 
 def export(name,root,out,mask=None):
     g=build(name,root,mask)
-    if name not in ("take","empty","alone"):
+    if name not in TEXT_CASES:
         src=g["200"]["inputs"]
         with Image.open(root/"input"/src["image"].removesuffix(" [input]")) as im:
             src.update(study_crop(*im.size))

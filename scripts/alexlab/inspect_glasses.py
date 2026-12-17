@@ -8,13 +8,12 @@ from pathlib import Path
 import shutil
 
 from runner import Session,sha,prune
+from describe import CHECK
 from recipes import node
 from take_proof import read
 from take_replay import CASES
+from take_two import FRAME_CHECK
 
-PROMPT=("Is the main woman's face wearing glasses? Look for the frame over the nose and "
-        "along the temple. Answer exactly one word. NONE for bare eyes, DARK for sun "
-        "lenses, CLEAR for clear lenses, UNSURE if blocked or blurry.")
 CHECKS=("full","head","frame","head_frame","detail")
 INPUTS=("100","252","100","252","252")
 
@@ -27,8 +26,9 @@ def examine(api,image):
         ask,show=str(800+2*i),str(801+2*i)
         g[ask]=deepcopy(g["253" if tag=="detail" else "250"])
         g[ask]["inputs"]["image"]=[img,0]
-        if "frame" in tag:
-            g[ask]["inputs"]["prompt"]=PROMPT
+        if tag != "detail":
+            # Keep the control question even if the workflow now uses the other one.
+            g[ask]["inputs"]["prompt"]=FRAME_CHECK if "frame" in tag else CHECK
         g[show]=node("PreviewAny",source=[ask,0])
         outputs[tag]=show
     return prune(g,list(outputs.values())),outputs

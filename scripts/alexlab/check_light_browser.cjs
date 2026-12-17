@@ -6,7 +6,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const equal=require("node:util").isDeepStrictEqual;
 const [folder,name,flag]=process.argv.slice(2);
-if(!folder || !/^(default|plain|sunset|smile|leaves|sofa|take|empty|marked|unmarked|stairs|plaza|beach|skip|alone|bar|bridge)$/.test(name) ||
+if(!folder || !/^(default|plain|sunset|smile|leaves|sofa|take|takeold|empty|marked|unmarked|stairs|plaza|beach|skip|alone|aloneold|clear|bar|bridge)$/.test(name) ||
    (flag!==undefined && flag!=="--run") || process.argv.length>5){
     throw Error("Usage: node check_light_browser.cjs REPLAY_FOLDER CASE [--run]");
 }

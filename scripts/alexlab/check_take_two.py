@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image,ImageChops
 
 from check_light_pixels import saved
-from take_replay import CASES,MARKS
+from take_replay import CASES,MARKS,TEXT_CASES
 
 
 def check(core, replay, name):
@@ -23,7 +23,7 @@ def check(core, replay, name):
     note=report["steps"]
     if not all(len(t["text"])==1 and t["text"][0].strip() for t in report["text"]):
         raise ValueError("Check caption and portrait text")
-    if name in ("take","empty","alone"):
+    if name in TEXT_CASES:
         target=scene
         status="Text only."
     else:
