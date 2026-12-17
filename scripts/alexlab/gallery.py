@@ -151,6 +151,9 @@ TITLES={
     "HBC":"Hair boundary · sunset, leaves and sofa",
     "HBP":"Hair boundary · bus, bakery and plaza",
     "MI":"Change one detail · return to the photo",
+    "MIP":"Sunglasses · separate the words from the timing",
+    "GZ":"Eye direction · point at the camera or to either side",
+    "GZ2":"Eye direction · second seed",
     "MI2":"Change one detail · second seed",
     "MI3":"Change one detail · third seed",
     "MU":"New moment · return to the photo",
@@ -385,6 +388,14 @@ def label(name,batch=None):
         return " · ".join([{"close":"Five steps","visitors":"New visitors"}[frame],
                           {"bag":"Bag caption","watch":"Watch caption"}[caption],
                           {"off":"Unspecified","on":"Name sunglasses"}[cue]])
+    if batch=="MIP":
+        wording,place=name.split("_")
+        return ({"short":"Short request","long":"Full description"}[wording]+" · "+
+                {"all":"All eight","pause":"Skip step 3","stop":"First five"}[place])
+    if batch in ("GZ","GZ2"):
+        return {"direct":"Ask for eye contact", "target":"Centre dot alone",
+                "soft":"Centre · 0.5", "full":"Centre · 1.0",
+                "left":"Screen left · 1.0", "right":"Screen right · 1.0"}[name]
     if batch in ("MI","MI2","MI3","MU","MU2","MU3"):
         return {"instruction":"Photo with request throughout",
                 "caption":"Photo with description throughout",
@@ -580,7 +591,7 @@ def has_source(row):
         return True
     if batch in ("VX","VY","RK","RH","RL","WA","WB","MR","MS","MX","MN",
                  "MHR","MHX","MHN","MHS","MGL","MI","MI2","MI3","MU","MU2","MU3",
-                 "HB","HBT","HBK","HBC","HBX","HBN","MC","ML","MP"):
+                 "HB","HBT","HBK","HBC","HBX","HBN","MC","ML","MP","GZ","GZ2","MIP"):
         return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"
@@ -744,6 +755,12 @@ def assemble(root,batches,size=350):
                             "leaves":["Remove red light","Also remove warm flash"],
                             "sofa":["Soft room light","Hair and eyelid shadow"]
                             }[r["scene"]][int(r["variant"]=="two")]
+        elif r["batch"] in ("GZ","GZ2"):
+            r["original"]=r["outputs"]["source"]
+            r["default"]="scene"
+        elif r["batch"] in ("XP","XPC"):
+            r["original"]=r["outputs"]["scene"]
+            r["default"]="post"
         elif r["batch"] in ("JM","WH","WJ","WK","WC","WD"):
             r["original"]=r["outputs"]["source"]
         elif has_source(r) and r["scene"] in originals:

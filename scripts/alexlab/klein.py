@@ -14,7 +14,7 @@ def node(kind, **inputs):
 def build(text, seed, refs=(), strength=0., size=(1088,1360), steps=4, sampler="euler",
           checkpoint="flux-2-klein-9b.safetensors", clip_name="qwen_3_8b_fp4mixed.safetensors", cfg=1.):
     w, h = size
-    assert w % 16 == h % 16 == 0 and h*4 == w*5
+    assert w % 16 == h % 16 == 0 and (h*4 == w*5 or (w,h) == (1024,1024))
     g = {
         "10": node("UNETLoader", unet_name=checkpoint, weight_dtype="default"),
         "11": node("CLIPLoader", clip_name=clip_name, type="flux2", device="default"),

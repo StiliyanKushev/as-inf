@@ -6154,5 +6154,59 @@
     "level": "Reference implementation",
     "finding": "The reference node draws a 1024-square target with a 580-pixel centre region and a coloured circle with radius 85. Both position coordinates default to the midpoint.",
     "test": "Match the original geometry and colours before attributing a failure to the adapter. Keep ancillary eyes and scene detail out of the selected crop."
+  },
+  {
+    "url": "https://chuoling.github.io/mediapipe/solutions/iris.html",
+    "level": "Official documentation",
+    "finding": "The 478-point solution identifies iris positions and eye contours. Google explicitly limits what these landmarks tell us about the direction a viewer perceives.",
+    "test": "Use iris displacement to check that a target moves the eyes. Show the full head to judge eye contact."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4607583/",
+    "level": "Human perception study",
+    "finding": "Observers delineated the range of looks they accepted as eye contact. Lower-contrast stimuli made head direction more influential. Different visual manipulations had different effects.",
+    "test": "Review the head and eyes together at posting size as well as magnified. No calibration to our generated faces."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6124122/",
+    "level": "Human perception study",
+    "finding": "Distinguishes presented eye angles, angles perceived by viewers and the range they label direct. The first experiment used one rendered face with controlled eye rotations.",
+    "test": "Keep the exact eye coordinates as diagnostics. Avoid reporting a universal eye-contact threshold."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1u36ogo/how_can_i_control_eye_direction/",
+    "level": "Practitioner discussion",
+    "finding": "One creator struggled to restore an intended gaze. Replies describe an offscreen prop, masking only the eyes with retries, and a text instruction that sometimes succeeds.",
+    "test": "Test a plain text control before adding another adapter and inspect changes beyond the eyes. Anecdotal and across different models."
+  },
+  {
+    "url": "https://huggingface.co/eric-venti-seeds/Eyes_Direction_Lora_Flux2Klein9B/blob/main/workflow/Eyes_direction_flux_2_klein_9b.json",
+    "level": "Creator workflow",
+    "finding": "The downloadable graph places the encoded photograph before the direction map on both conditioning branches. Klein 9B uses four Euler steps, guidance 1, Qwen3 8B FP8 and seed 162.",
+    "test": "Keep the graph references in order. Separate the target alone, the full and half strengths and moving the target from an explicit instruction. The input here is a square crop."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1v83eir/five_krea_2_img2img_recipes_with_the_exact/",
+    "level": "Creator trials with failures",
+    "finding": "A fal.ai Krea 2 tester reports that changing the light also changed the material, and a high setting replaced the person's face when relocating the scene. The post explicitly cautions against copying that strength into ComfyUI.",
+    "test": "Score what should stay in the picture separately from whether the requested change appeared. Settings are service specific."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1x5vy46/taking_krea2_apart_one_piece_at_a_time/",
+    "level": "Exploratory community study",
+    "finding": "A Krea tester varied individual model and encoder blocks. Four of twenty encoder edits pushed the tested characters in the same direction. The suggestion that commas group prompt words is labelled speculative.",
+    "test": "Keep the exact prompt fixed when changing sampling schedules. No reason to assume that a text encoder preset generalizes to Alex."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1wyylrl/how_can_i_get_the_exact_same_identity_as_my/",
+    "level": "First-hand failure report",
+    "finding": "A user who trained an identity adapter on 131 images still reports cheek shape drift on Krea 2 Raw. The discussion does not establish a cause.",
+    "test": "Reinforces checking actual images alongside adapter strength and sample count. Different training setup."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1muiozf/pay_attention_to_qwenimageedits_workflow_to/",
+    "level": "Community workflow comparison",
+    "finding": "Qwen Image Edit users describe changes in framing when routing source conditioning differently and differences in style adherence. One reply reports improved preservation with an empty target latent and explicit reference latent.",
+    "test": "Reference encoding is part of the treatment. Record target shape and reference connections. Qwen observations do not establish an effect in Krea."
   }
 ]

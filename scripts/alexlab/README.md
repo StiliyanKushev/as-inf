@@ -1125,6 +1125,24 @@ python3 scripts/alexlab/return_photo.py --lab "$lab" --root "$lab/local" --batch
 
 Remove `--dry-run` for one 18-case batch. Use a fresh name from the trial list for a different seed or task. Each saved prompt describes the complete schedule.
 
+The [plaza follow-up](plaza_timing.py) keeps the text fixed during every step. MI's switch variant changed the wording as well as the reference on step three. Here the two text choices are crossed with all eight steps, skip only step three, or finish without the photo after step five. Each combination uses the same three seeds. Inspect the hand and background even if the sunglasses vanish.
+
+~~~sh
+python3 scripts/alexlab/plaza_timing.py --lab "$lab" --root "$lab/local" --batch MIP --base-url "$url" --dry-run
+~~~
+
+#### Test eye contact on existing synthetic heads
+
+The [gaze trial](gaze_trial.py) uses three Alex outputs from earlier runs and checks their exact file hashes. It is an experiment on private saved crops. The [author's workflow](https://huggingface.co/eric-venti-seeds/Eyes_Direction_Lora_Flux2Klein9B/blob/main/workflow/Eyes_direction_flux_2_klein_9b.json) supplies the encoder, sampler, seed and conditioning order. This experiment takes a fixed square around each head and uses a 1024 × 1024 canvas. The three targets have the same red disc and black frame as the [author's control](https://github.com/eric-venti-seeds/Eyes_Direction_Lora_Control/blob/main/nodes.py). They are supplied as PNGs so no additional plugin is needed.
+
+Use the isolated AlexLab server with caching off. The pinned `klein_eyes` adapter, `klein_te8` encoder, Klein 9B and Flux 2 VAE must already be present. The preparation command copies the three verified private files and writes the three targets only if absent. For a different data set pin new input hashes and crop coordinates first.
+
+~~~sh
+python3 scripts/alexlab/gaze_trial.py --lab "$lab" --root "$lab/local" --batch GZ --base-url "$url" --dry-run --prepare
+~~~
+
+Omit both final flags to run. The first six cases compare a direct request, a centre target with no adapter, that target at weights 0.5 and 1, and left and right targets at 1. Repeat on the other two heads. The centre and side versions at weight 1 differ only in the second reference. The direct request changes both wording and inputs. The square output stays separate from the input photo. See the [perceptual caveat](https://pmc.ncbi.nlm.nih.gov/articles/PMC6124122/) before interpreting iris coordinates as eye contact.
+
 ### The mouth, the light and the edit
 
 WQ, WQE and WQS reuse the three generated WJ scenes and both WP identity seeds. Each has one unmodified prompt per combination. The Z finish remains at .15. WQ compares a general instruction with a description of a specific shadow. WQE names a visible feature, either alone or with that shadow. WQS names two areas and their relative brightness. Use WZM for the existing sampler comparison at Light's .15 setting.

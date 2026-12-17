@@ -43,9 +43,9 @@ def words(scene,editing):
     return RETAKE,ADJACENT[scene]+MOMENT
 
 
-def make(batch,scene,variant):
-    seed,editing=TRIALS[batch]
-    instruction,caption=words(scene,editing)
+def schedule(scene,seed,instruction,caption,pattern):
+    if len(pattern)!=len(CUTS)-1 or set(pattern)-set("ICT"):
+        raise ValueError("Check conditioning schedule")
     g=graph(PHOTOS[scene],seed,5,"text",words=caption,width=1024)
     # These are literal, logged inputs. No generated description or lazy
     # switch can vary between otherwise matched cases.
@@ -55,7 +55,7 @@ def make(batch,scene,variant):
     edit,text=deepcopy(g["223"]),deepcopy(g["224"])
     del g["223"],g["224"]
     last=["215",0]
-    for i,role in enumerate(PATTERNS[variant]):
+    for i,role in enumerate(pattern):
         k=str(720+i)
         g[k]=deepcopy(text if role=="T" else edit)
         a=g[k]["inputs"]
@@ -68,6 +68,11 @@ def make(batch,scene,variant):
         last=[k,0]
     g["227"]["inputs"]["samples"]=last
     return prune(g,[n for n,_ in STAGES.values()])
+
+
+def make(batch,scene,variant):
+    seed,editing=TRIALS[batch]
+    return schedule(scene,seed,*words(scene,editing),PATTERNS[variant])
 
 
 def jobs(root,batch):
