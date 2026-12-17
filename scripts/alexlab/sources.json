@@ -6538,5 +6538,53 @@
     "level": "Style versus content study",
     "finding": "Investigates how well content holds as style intensity varies, using comparisons over more than one selected weight.",
     "test": "Retain the same scene at several strengths and also test zero. Keep the mechanism separate from the human decision about style."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1ryuoe6/advanced_face_swap_with_flux_2_klein_9b_the_best/",
+    "level": "Workflow and conflicting replications",
+    "finding": "A Klein Best Face Swap creator describes matching light. One commenter lost the original features. Another reports that ears, hair and colour changed despite instructions.",
+    "test": "Compare the face, hairline and local light separately. Record the face before any finishing pass."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1uegln2/a_forgeneo_extension_for_headface_swapping_using/",
+    "level": "User reports on a Forge extension",
+    "finding": "A Forge-Neo extension conditions on the full head. Replies report detailed results as well as an unexpected hairstyle change and an eye-colour instruction that affected the wrong view.",
+    "test": "Inspect whether requested details changed on the intended person before measuring any other improvement."
+  },
+  {
+    "url": "https://www.reddit.com/r/comfyui/comments/1vq9n9b/flux_2_klien_not_transfering_light_from_refrence/",
+    "level": "Unresolved Klein lighting transfer discussion",
+    "finding": "The poster could not carry the lighting of one image into the target. Replies share a shorter instruction and suggest changing quantisation. There is no matched retest.",
+    "test": "Isolate a change of exposure on the same portrait before substituting a new model."
+  },
+  {
+    "url": "https://note.com/yasu_shiina/n/nc2556df0506d",
+    "level": "Hands-on reference tool",
+    "finding": "A walkthrough of Klein Relight Brush shows how brush colour and position can specify where to introduce light and lets the user inspect the resulting instruction.",
+    "test": "Separate adding a new light source from recovering a lost shadow in the earlier take."
+  },
+  {
+    "url": "https://note.com/airamfart/n/nf4cf3bfd9df9",
+    "level": "Posted relighting sequence",
+    "finding": "A Draw Things user shows versions for backlight, dusk, moonlight and a bright room at night using Klein in a single-image setting.",
+    "test": "A text cue can change the whole mood. Compare that change against the light already present on a particular face."
+  },
+  {
+    "url": "https://note.com/phroniloglab/n/n945a10d9e796",
+    "level": "Example workflow",
+    "finding": "The author separates four Klein inputs into individually bypassable groups and describes their visual roles. The worked example is character design.",
+    "test": "Test whether a second angle does more than a second copy of the same view."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3554546/",
+    "level": "Human sensitivity experiment",
+    "finding": "With paired samples from older statistical models, people could learn to tell apart very small patches of natural imagery. The result depends on training and model class.",
+    "test": "Treat a first look at an isolated background as a different task to judging the whole frame. Give no trial-by-trial feedback."
+  },
+  {
+    "url": "https://link.springer.com/article/10.1186/s41235-017-0067-2",
+    "level": "Human detection and localisation experiment",
+    "finding": "Two studies of real scenes found that observers who detected a manipulation often could not locate it correctly.",
+    "test": "Ask first for an unprompted impression, and only then where the questionable detail was. A written explanation does not establish a cause."
   }
 ]

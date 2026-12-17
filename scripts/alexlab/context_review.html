@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="alexlab-context">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Outside the portrait · Alex Lab</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ed;--ink:#17231e;--sub:#47594f;--accent:#95360e;--green:#163f34;--line:#c2c7bd}
+*{box-sizing:border-box}
+body{margin:auto;max-width:970px;background:var(--bg);color:var(--ink);font:17px/1.48 system-ui,sans-serif;padding:0 clamp(14px,4vw,36px) 25px}
+a{color:inherit;text-underline-offset:.2em}
+a:hover{color:var(--accent)}
+h1,h2,h3{font:normal clamp(36px,5vw,53px)/1.04 Georgia,serif;letter-spacing:-.03em;text-wrap:balance;margin:.25em 0 .45em}
+h2{font-size:clamp(29px,4vw,40px)}
+h3{font-size:26px}
+p{margin:.5em 0 1.1em}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:clamp(20px,4vh,40px);padding:17px 0;border-bottom:1px solid var(--ink);font-size:15px}
+footer{padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+.kicker{font-size:12px;letter-spacing:.13em;color:var(--accent);font-weight:750;text-transform:uppercase}
+[hidden]{display:none!important}
+small,.small{font-size:14px;color:var(--sub)}
+button,textarea{font:inherit;color:inherit}
+button{border:1px solid #87958a;border-radius:4px;cursor:pointer;background:transparent;min-height:44px;padding:.5em .8em}
+button:not(:disabled):hover{background:#e2e8de}
+button[aria-pressed=true],button[aria-pressed=true]:hover,button.dark,button.dark:not(:disabled):hover{background:var(--green);color:white}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid #ad5421;outline-offset:3px}
+#intro,#results{max-width:700px}
+#intro{padding-bottom:26px}
+#trial{display:grid;grid-template-columns:45% 1fr;gap:clamp(20px,4vw,45px);align-items:start;padding:5px 0 28px}
+#trial>div{min-width:0}
+#frame{background:#c9cdc3;display:grid;place-items:center;min-height:398px;border-radius:5px}
+canvas{display:block;width:192px;height:192px}
+.choices{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);margin:18px 0}
+.choices button{padding:9px 5px}
+#next{width:100%;margin-top:12px}
+textarea{display:block;width:100%;margin:5px 0 10px;background:#fff9;border:1px solid #89978e;border-radius:3px;padding:8px;font-size:16px;resize:vertical}
+label{display:block;font-size:15px}
+input{width:18px;height:18px;vertical-align:middle;accent-color:var(--green)}
+progress{width:100%;accent-color:var(--green);height:6px;display:block;margin:6px 0 15px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:.6em 0}
+th:first-child{text-align:left}
+#results{margin-bottom:24px}
+#review{display:grid;grid-template-columns:repeat(2,1fr);gap:30px}
+article{border-top:1px solid var(--line);min-width:0;padding:16px 0;overflow-wrap:anywhere}
+article canvas{margin:12px 0}
+article .detail{white-space:pre-wrap}
+#notes{max-width:620px}
+#credits{margin:24px 0 15px;font-size:14px;color:var(--sub)}
+#credits li{margin-bottom:.7em}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:680px){
+ body{font-size:16px}header{margin-bottom:16px;padding:12px 0}
+ #trial{grid-template-columns:1fr;gap:15px}
+ #frame{min-height:212px}
+ .choices{margin:10px 0;gap:6px}
+ .choices button{font-size:15px}
+ #review{grid-template-columns:1fr;gap:10px}
+ table{font-size:13px}
+}
+</style></head>
+<body>
+<header><b class="kicker">Alex Lab · Details</b><a href="start.html">Field report</a></header>
+<main>
+<section id="intro">
+<h1>Outside the portrait</h1>
+<p>Could you tell a phone photo from a generated scene without seeing Alex? Look at 32 details, one at a time. Go with your first impression. You can mark any view as familiar.</p>
+<p>The samples include both kinds of picture. Each shows 192 pixels square at the same display size. There are no tips or answers until the end. Allow about three minutes.</p>
+<button id="start" class="dark" disabled>Start</button>
+<p id="prepare" class="small" role="status">Preparing the views on this device…</p>
+</section>
+<section id="trial" hidden>
+<div id="frame"><canvas width="192" height="192" aria-label="Detail without its source label"></canvas></div>
+<div>
+<div id="count" class="kicker" aria-live="polite"></div><progress id="progress" value="0" max="32"></progress>
+<h2 id="question">Which does this look like?</h2>
+<div class="choices" role="group" aria-labelledby="question">
+<button aria-pressed="false">Phone</button><button aria-pressed="false">Unsure</button><button aria-pressed="false">Generated</button>
+</div>
+<div id="optional" hidden>
+<label for="reason">What caught your eye? <span class="small">Optional</span></label>
+<textarea id="reason" maxlength="400" rows="2"></textarea>
+<label><input id="familiar" type="checkbox"> I recognise this picture</label>
+<button id="next" class="dark">Next detail</button>
+</div>
+</div>
+</section>
+<section id="results" hidden>
+<div class="kicker">Your first impressions</div>
+<h2>Which details gave it away?</h2>
+<p id="unseen"></p><div id="matrix"></div>
+<p class="small">Rows show the source. Columns show your answer. The first table excludes details you recognised. Counts include uncertain answers.</p>
+<p id="notes">These are hand-picked details from different places, cameras and lighting. Several phone uploads were resized or compressed before this test. You may recognise the location, subject or processing. Results describe your responses to these crops. They can’t tell us how convincing the whole photograph is.</p>
+<div class="row"><button id="export" class="dark">Export my answers</button><button id="clear">Clear local answers</button></div>
+</section>
+<div id="review"></div>
+</main>
+<footer><span id="storage">Answers stay on this device.</span><span>Private review · 32 views</span></footer>
+<details id="credits"><summary>Photo credits and licences · reveals sources</summary><p>Each Commons photo supplies a square detail from a centred 4∶5 crop. The crop follows the licence linked for its original. None of these phone photos was used to generate Alex. Credits link to external pages.</p><ol></ol></details>
+<script>
+"use strict";
+const cards=/*CARDS*/[];
+const $=id=>document.getElementById(id);
+const buttons=Array.from(document.querySelectorAll(".choices button"));
+const labels=buttons.map(b=>b.textContent);
+const key="alexlab-detail-v1-"+cards.map(c=>c.uid).join(".");
+const cache=[],answers=[];
+let pick=null;
+function el(tag,txt){let e=document.createElement(tag);e.textContent=txt;return e}
+function anchor(title,url){
+ const a=el("a",title);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a
+}
+function credit(){
+ const list=document.querySelector("#credits ol");
+ const phones=cards.filter(c=>c.truth==="Phone").sort((a,b)=>a.info.title.localeCompare(b.info.title));
+ for(const c of phones){
+   const f=c.info,item=el("li",f.author+" · ");
+   item.append(anchor(f.title,f.page)," · ",anchor(f.licence,f.terms));list.append(item)
+ }
+}
+function fallback(){$("storage").textContent="Browser storage unavailable. Keep this page open and export at the end."}
+function save(){try{localStorage.setItem(key,JSON.stringify(answers))}catch{fallback()}}
+function load(){
+ try{
+  let saved=JSON.parse(localStorage.getItem(key)||"[]");
+  if(Array.isArray(saved)&&saved.length<=cards.length&&saved.every((a,i)=>
+   a&&a.uid===cards[i].uid&&labels.includes(a.vote)&&typeof a.seen==="boolean"&&
+   typeof a.detail==="string"&&a.detail.length<=400))answers.push(...saved)
+ }catch{fallback()}
+}
+async function prepare(){
+ const stage=el("canvas","");stage.width=960;stage.height=1200;
+ const ctx=stage.getContext("2d",{alpha:false});ctx.imageSmoothingQuality="high";
+ for(const c of cards){
+   const photo=new Image();photo.src=c.src;await photo.decode();
+   const w=photo.naturalWidth,h=photo.naturalHeight,q=Math.floor(Math.min(w/4,h/5));
+   if(q<240)throw Error("Size");
+   ctx.drawImage(photo,Math.floor((w-q*4)/2),Math.floor((h-q*5)/2),q*4,q*5,0,0,960,1200);
+   const v=el("canvas","");v.width=v.height=192;
+   v.getContext("2d").drawImage(stage,c.x,c.y,192,192,0,0,192,192);cache.push(v);
+   photo.removeAttribute("src");
+   $("prepare").textContent="Loaded "+cache.length+" of "+cards.length;
+ }
+ stage.width=0;
+ $("prepare").textContent="Ready. Sources stay hidden until you finish.";
+ $("start").disabled=false;
+}
+function draw(){
+ if(answers.length===cards.length){finish();return}
+ $("trial").hidden=false;
+ let i=answers.length;
+ $("count").textContent="Detail "+(i+1)+" of "+cards.length;
+ $("progress").value=i;
+ $("optional").hidden=true;$("reason").value="";$("familiar").checked=false;
+ $("next").textContent=(i===cards.length-1?"See results":"Next detail");
+ pick=null;buttons.forEach(b=>b.setAttribute("aria-pressed","false"));
+ document.querySelector("#frame canvas").getContext("2d").drawImage(cache[i],0,0);
+ window.scrollTo(0,0);buttons[0].focus({preventScroll:true})
+}
+function matrix(rows,title){
+ const wrap=$("matrix");wrap.append(el("h3",title));
+ if(!rows.length){wrap.append(el("p","No views in this group."));return}
+ const t=el("table",""),head=t.insertRow();head.append(el("th","Source"));
+ for(const label of labels)head.append(el("th",label));
+ for(const src of ["Phone","Generated"]){
+  const row=t.insertRow();row.append(el("th",src));
+  for(const label of labels){
+   const n=rows.filter(a=>a.truth===src&&a.vote===label).length;
+   row.append(el("td",String(n)))
+  }
+ }
+ wrap.append(t)
+}
+function finish(){
+ $("trial").hidden=true;$("results").hidden=false;$("credits").hidden=false;
+ const rows=cards.map((c,i)=>({...answers[i],truth:c.truth}));
+ const fresh=rows.filter(r=>!r.seen);
+ $("unseen").textContent=fresh.length+" unfamiliar views. "+(rows.length-fresh.length)+" marked familiar.";
+ matrix(fresh,"Unfamiliar views");matrix(rows,"All views");
+ for(let i=0;i<rows.length;i++){
+  const c=cards[i],r=rows[i],item=el("article","");
+  item.append(el("strong",(i+1)+" · "+r.truth+" · You chose "+r.vote+(r.seen?" · familiar":"")));
+  item.append(cache[i]);
+  if(r.detail){const note=el("p",r.detail);note.className="detail";item.append(note)}
+  item.append(anchor("See the full frame",c.src));
+  const note=el("p",c.info.title);note.className="small";item.append(note);
+  if(c.truth==="Phone"){
+    item.append(c.info.model+" · "+c.info.author+" · ",anchor(c.info.licence,c.info.terms))
+  }
+  $("review").append(item)
+ }
+ window.scrollTo(0,0)
+}
+buttons.forEach(b=>b.onclick=()=>{
+ pick=b.textContent;buttons.forEach(c=>c.setAttribute("aria-pressed",String(c===b)));
+ $("optional").hidden=false
+});
+$("next").onclick=()=>{
+ if(!pick||answers.length>=cards.length)return;
+ answers.push({uid:cards[answers.length].uid,vote:pick,detail:$("reason").value.trim(),seen:$("familiar").checked});
+ save();draw()
+};
+$("start").onclick=()=>{
+ $("intro").hidden=true;$("credits").open=false;$("credits").hidden=true;draw()
+};
+$("export").onclick=()=>{
+ const data=answers.map((a,i)=>({...a,source:cards[i].truth,title:cards[i].info.title,x:cards[i].x,y:cards[i].y}));
+ const blob=new Blob([JSON.stringify({study:"alexlab-detail-v1",responses:data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=el("a","Save");
+ a.href=url;a.download="alex-background-answers.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),4000)
+};
+$("clear").onclick=()=>{
+ if(!confirm("Delete your ratings from this browser?"))return;
+ try{localStorage.removeItem(key)}catch{}location.reload()
+};
+credit();load();
+if(answers.length)$("start").textContent=answers.length===cards.length?"Review answers":"Resume at "+(answers.length+1);
+prepare().catch(()=>{$("prepare").textContent="Could not load a detail. Keep this page in the study folder with the photos."})
+</script>
+</body></html>

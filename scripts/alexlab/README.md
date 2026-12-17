@@ -2,7 +2,7 @@
 
 For the short version, open **Start here** in the [local gallery](gallery.py) after building the full study. It writes `start.html` beside `findings.html` with the original PNGs behind the examples. The page appears only when all illustrated runs, the verified Alex portrait and the linked comparisons are present. It contains private photos, so keep it with the local study files. The [full notes](FINDINGS.md) and [Alex Light instructions](#open-alex-light) are available directly from the repository.
 
-Start with [Alex Light](#open-alex-light) to compare the same photo of Alex before and after the lighter Z finish. See the [experiment findings](FINDINGS.md) for what went wrong as well as what worked.
+Try [Alex Shade](#open-alex-shade) for the latest controls. It keeps both face versions, adds a fourth file to check the light and lets you retain General Edit for the final steps after dropping the photo. The smaller [Alex Light](#open-alex-light) compares just the two faces and the first scene. See the [experiment findings](FINDINGS.md) for what went wrong as well as what worked.
 
 The starting point is the [saved Krea graph](../../workflows/final-kurva-maker-krea2-prealex-alex-finish-feathered.json) at d71b560. Its filename predates these tests. The saved control uses a fixed quarter-width shift. The runner rejects feathered modes. Treat configuration 017 as a control, including its weaknesses.
 
@@ -85,6 +85,18 @@ The six paths in klein.py are standalone native FLUX.2 Klein tests. Copy the sou
 The local gallery also builds **impressions.html** with all six of WTO, WTH, TV, TW, TS and PA present. Sixteen scenes each appear once. The assignment is fixed before scoring and hides settings. Rate everyday phone plausibility and whether you would keep the frame separately. Mark familiar scenes, especially the dog. After rating all 16, inspect each matched alternative, including the version before or after Light. Export the local notes if you want to keep them across browsers. No ratings are transmitted.
 
 These are synthetic pictures. There are no real-photo controls or hidden human test subjects. Neither [ratings of Instagram accounts](https://www.sciencedirect.com/science/article/pii/S0160791X24002537) nor [brand attitudes in a snapshot experiment](https://www.sciencedirect.com/science/article/pii/S0747563217305411) establish how an individual picture will look to you. Only one version per location gets a first impression, so the review is a way to find the next defect to test. Use **first-look.html** to compare more settings on the same scenes.
+
+### Check background details alongside phone photos
+
+Open **Phone or generated?** in the local report, or open `details.html`. The 32 views mix 16 public iPhone photos and 16 generated posts. Each source appears once. Give the first response before opening the photo credits or looking at the originals. You can mark familiar views, add a note, resume, inspect both kinds of error and export your responses locally. The trial uses a fixed order. Reloading after seeing the answers cannot reproduce a first impression.
+
+The [positions](context_views.json) were chosen by hand after viewing the posts and controls. Each 192 px square omits the main face. The browser decodes the original, centres a 4∶5 crop, scales it to 960 × 1200 and draws that detail without a separate JPEG conversion. Locations, source resolution, compression, time of day and depth of field are uncontrolled. The answers are useful for inspecting individual details. They do not measure a general success rate.
+
+For the original private study only, run the following after [fetching the public comparisons](#input-colour-and-real-camera-check), the ISO group and the shadows group. The [builder](context_review.py) checks for the exact inspected posts. Repeating an experiment with a different image requires checking the crop and recording a new digest first. Rebuild the gallery to add the link. No camera files, personal photos or ratings belong in this repository.
+
+~~~sh
+python3 scripts/alexlab/context_review.py "$lab"
+~~~
 
 ## Open Alex Shade
 

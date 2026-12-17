@@ -72,9 +72,12 @@ class Recap(unittest.TestCase):
                 self.assertNotIn("library/index.html", html)
                 self.assertNotIn(str(path), html)
                 self.assertNotIn("findings.html#compare", html)
+                self.assertNotIn('href="details.html"',html)
+                (path / "details.html").write_text('content="alexlab-context"')
                 (path / "findings.html").write_text('{"key":"compare"}')
                 self.assertTrue(write_recap(path, []))
                 self.assertIn("findings.html#compare", dst.read_text())
+                self.assertIn('href="details.html"', dst.read_text())
                 dst.write_text("owner's report")
                 with self.assertRaises(FileExistsError):
                     write_recap(path, [])

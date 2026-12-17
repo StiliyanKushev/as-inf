@@ -1,0 +1,18 @@
+[
+  {"scene":"beach","batch":"WTO","seed":27012026,"variant":"plain","x":0,"y":160,"id":"beach-02","u":20,"v":484,"digest":"072e110cd453796b56f404c81c57eb821616434b55e2e0f23d0700731b3849a0"},
+  {"scene":"plaza","batch":"WTO","seed":27012026,"variant":"plain","x":755,"y":142,"id":"plaza-03","u":205,"v":651,"digest":"47cc681d9c7af85b73445804c4291d216ec9c19be7a6ff6746dbaa6c5182e7c2"},
+  {"scene":"stairs","batch":"WTO","seed":27012026,"variant":"plain","x":0,"y":800,"id":"stairs-01","u":230,"v":685,"digest":"66e9da68d49e470c59cad7bd8730bd0d0f5227478f68ac9f9b19a6d5d9b10901"},
+  {"scene":"leaves","batch":"WTH","seed":27012026,"variant":"plain","x":0,"y":35,"id":"shade-09","u":0,"v":410,"digest":"03c589f92bcf3570b6b71cf33abfdb1a2c15009e115fb1ea6ed804aa21e789fe"},
+  {"scene":"sunset","batch":"WTH","seed":27012026,"variant":"plain","x":0,"y":515,"id":"shade-31","u":0,"v":391,"digest":"fd2192fc9abee394ec371dd254331cf2eb7399667881c4d26bb58ea2dbfae85e"},
+  {"scene":"sofa","batch":"WTH","seed":27012026,"variant":"plain","x":763,"y":511,"id":"high-03","u":60,"v":421,"digest":"2056e9d0644ca5b00b72f1dd9e9512e0e423553a5f4d4d1b29aa325b6412e25a"},
+  {"scene":"platformside","batch":"TV","seed":706239,"variant":"quarter","x":12,"y":452,"id":"high-01","u":554,"v":360,"digest":"1c9839722230603295c128cf270507af26278c64160b0fbe42d859a394985642"},
+  {"scene":"crossing","batch":"TV","seed":706239,"variant":"quarter","x":0,"y":163,"id":"shade-13","u":0,"v":599,"digest":"ed7ea48653ba16faed1877c943b228db305377078bfe23c3ce589d32bc5ceba5"},
+  {"scene":"parking","batch":"TW","seed":706239,"variant":"quarter","x":222,"y":0,"id":"high-06","u":413,"v":58,"digest":"572e2519b5c7ce7ff3f97b21674211c447a7ac40ba79685e6d6884eb039ab2cc"},
+  {"scene":"recordstore","batch":"TW","seed":706239,"variant":"quarter","x":763,"y":45,"id":"stairs-04","u":663,"v":40,"digest":"70c1761fe25b2a5db221fc60370666763fde42c3d3309cf81058c8b826beb4e5"},
+  {"scene":"marina","batch":"TS","seed":706239,"variant":"short","x":0,"y":463,"id":"beach-04","u":84,"v":630,"digest":"c99ea8dfde876f272002092f5b08045db195e013686f0dbbb4201e25afdd3c30"},
+  {"scene":"courtyard","batch":"TS","seed":706239,"variant":"short","x":0,"y":167,"id":"low-03","u":459,"v":481,"digest":"c99ef7c26645ef44c885f566a8d2ed57461d653922b45a4d1dc3eaf38b16269b"},
+  {"scene":"cafe","batch":"TS","seed":706239,"variant":"short","x":0,"y":734,"id":"beach-03","u":493,"v":524,"digest":"16d3fc9e21987db06cfb310fa914e5e0348d7380124923991cad9d5e68080dde"},
+  {"scene":"hallway","batch":"PA","seed":706201,"variant":"marks","x":0,"y":334,"id":"stairs-06","u":650,"v":554,"digest":"02eee1e6c50f39173f2682a2cea2d09908f0d3d33cc22026342bab7710b995c4"},
+  {"scene":"laundry","batch":"PA","seed":706201,"variant":"marks","x":763,"y":255,"id":"low-04","u":164,"v":45,"digest":"52787c2ae01be84af5345bf24e3781c60b382ecd480b258f102d2d5e8008c4b0"},
+  {"scene":"booth","batch":"PA","seed":706201,"variant":"marks","x":755,"y":728,"id":"high-08","u":45,"v":595,"digest":"c1648e7329eab9014a3984d671d1c30eabb00ece2c97b5db81396fae4c4d18cc"}
+]

@@ -126,6 +126,10 @@ def write_recap(root, data, review=0):
         compare='<a href="findings.html#compare">Compare 017 and Take Two ↗</a>'
     html=html.replace("{{compare}}",compare)
     impression = f'<a href="impressions.html">Rate {review} photos</a>' if review else ''
+    details = root / "details.html"
+    if (details.is_file() and not details.is_symlink() and
+            'content="alexlab-context"' in details.read_text()):
+        impression += '<a href="details.html">Phone or generated?</a>'
     html = html.replace("{{impression}}",impression)
     if "{{" in html or any(f'href="findings.html#{k}"' not in html for k in LINKS):
         raise ValueError("Check recap placeholders and chapter links")
