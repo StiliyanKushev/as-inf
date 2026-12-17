@@ -1068,6 +1068,20 @@ MX repeats the six layouts at seed 13042024. Both the seed and the opening of th
 
 Across MR and MX the small selection made less change to these subject regions in all six comparisons. The people at the bar visibly changed. With the new seed, the face detector's centre moved by at most two pixels per axis in all three pictures, relative to using the photo for five steps everywhere. This measures location only. The short top, purse strap and raised hand on the plaza looked closer to the five-step image than in the fully released branch. At the top of the stairs, MX generates what looks like a post between the offset rails. Three people appear on the lower landing even in the five-step control. The box on the upper visitor has no direct control over that part of the picture.
 
+### Where did the group on the landing come from?
+
+[MC](stair_people.py) crossed three seeds, two reference schedules and three sentences on the same staircase. Compare the last two columns to isolate the words “Other visitors stand in new positions.” Counts are a visual reading of the right landing. In each column the first count uses five steps of guidance everywhere. The second uses three around the upper visitor and the screenshot arrow, five elsewhere.
+
+| Scene seed | A second photograph a moment later, with visitors | A moment later, with visitors | A moment later alone |
+|---|---:|---:|---:|
+| 27012026 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 13042024 | 3 / 3 | 3 / 3 | 0 / 0 |
+| 31102025 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+The original has one visitor upstairs at the window. She remains visible in all nine full five-step runs. Releasing her area sooner leaves the window empty seven times. In the other two, seed 31102025 with the visitors sentence produces a distinct figure in the window, facing different ways depending on the opening phrase. In all nine early releases the screenshot arrow disappears. Some diagonal rail sections bend or separate. These counts describe three seeds of one scene. No face matching on visitors was used. Keep the extra sentence opt-in and mark the existing bystander only when needed.
+
+The four repeated graphs have identical inputs, prompts, seeds and saved photo hashes. All four repeated the presence or absence of people on the landing and upstairs. **None repeated every pixel.** Mean absolute differences from MR and MX at native size were 0.60, 0.79, 0.67 and 0.96 levels per channel on the 0–255 scale. In 0.17–0.39% of pixels at least one channel changed by more than 32. The cause remains open. This limits conclusions from small local differences.
+
 ### Can a detector pick the areas for us?
 
 I ran a [COCO instance segmenter](people_masks.py) on six existing scenes. It offers an initial selection, subject to important errors. Scanning the beach at several scales marked both people and portions of palm trunks. Requiring agreement with the crop interior for the extra passes reduced the medium selection from 3,894 to 3,051 of the 20,480 cells. On the bridge it still missed distant people. The upstairs visitor scored only .16 on the full crop and did not survive the threshold. In one close view of the leaves, the model scored a patch of foliage at .88. That patch was excluded by the .90 threshold for extra passes. The three single-subject controls ended with empty selections. These filters were chosen after looking at the same photographs. No estimate of accuracy on new photos is warranted.

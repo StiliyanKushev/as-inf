@@ -39,7 +39,8 @@ def jobs(root, batch):
                 yield f"stairs-{n}-{v}", g, STAGES, params
 
 
-def verify(lab, root):
+def verify(lab, root, *, report_delta=False):
+    import numpy as np
     from check_take import check_pixels
     from measure import read, stages
     images = {}
@@ -48,6 +49,7 @@ def verify(lab, root):
     if len(images) != 18:
         raise ValueError("Expected 18 complete cases")
     repeats = 0
+    differences = []
     for case, g, st, params in jobs(root, BATCH):
         path = lab / BATCH / case
         record = json.loads((path / "result.json").read_text())
@@ -60,14 +62,29 @@ def verify(lab, root):
         if params["parent"]:
             old = lab / params["parent"] / f"stairs-{params['seed']}-{params['kind']}"
             prior = json.loads((old / "result.json").read_text())
+            expected, _ = stage_graph(g, f"{lab.name}/{old.parent.name}/{old.name}", st)
+            if (prior["status"] != "success" or prior["params"]["photo_hash"] != params["photo_hash"]
+                    or expected != json.loads((old / "prompt.json").read_text())):
+                raise ValueError(f"{case} has a different parent graph or input")
             for stage in st:
                 info = prior["files"][stage]
                 p = old / info["file"]
-                if (p.resolve().parent != old.resolve() or sha(p) != info["sha256"]
-                        or not (read(p) == read(images[case][stage])).all()):
-                    raise ValueError(f"{case} no longer matches {p}")
-                repeats += 1
+                if p.resolve().parent != old.resolve() or sha(p) != info["sha256"]:
+                    raise ValueError(f"Check file {p}")
+                before, after = read(p), read(images[case][stage])
+                if before.shape != after.shape:
+                    raise ValueError(f"{case} has different dimensions")
+                delta = np.abs(before.astype(np.int16) - after)
+                if delta.max():
+                    differences.append((case, stage, delta.mean(), np.percentile(delta, 99),
+                                        delta.max(), (delta.max(axis=2) > 32).mean()))
+                else:
+                    repeats += 1
     print(len(images), "generated frames,", repeats, "exact control files")
+    for row in differences:
+        print("%s %s  MAE %.5f  p99 %.1f  max %d  fraction over 32 %.6f" % row)
+    if differences and not report_delta:
+        raise ValueError("Non-identical control runs. Use --report-delta with --verify to inspect.")
 
 
 if __name__ == "__main__":
@@ -77,14 +94,17 @@ if __name__ == "__main__":
     p.add_argument("--batch", required=True, choices=(BATCH,))
     p.add_argument("--base-url", default="http://127.0.0.1:18319")
     p.add_argument("--cooldown", type=int, default=35)
+    p.add_argument("--report-delta", action="store_true", help="Describe rather than require bit-exact controls.")
     opts = p.add_mutually_exclusive_group()
     opts.add_argument("--verify", action="store_true")
     opts.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
     lab = args.lab.resolve()
     if args.verify:
-        verify(lab, args.root)
+        verify(lab, args.root, report_delta=args.report_delta)
         raise SystemExit(0)
+    if args.report_delta:
+        p.error("Use --verify with --report-delta")
     if (lab / check_name(args.batch)).exists():
         p.error("Use a new batch")
     tasks = list(jobs(args.root, args.batch))

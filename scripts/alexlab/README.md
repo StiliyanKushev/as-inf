@@ -1001,6 +1001,8 @@ python3 scripts/alexlab/stair_people.py --lab "$lab" --root "$lab/local" --batch
 
 Remove `--dry-run` for the eighteen first renders. Replace it with `--verify` to check the graphs, file hashes, posting pixels and the four control cases against MR and MX. Count the far visitor above the diagonal, the bystanders on the right landing and any duplicate main subject separately. If two people overlap, flag the uncertain count. A change in the original upper visitor and a new crowd on the landing are different outcomes.
 
+The original MC controls repeated the people counts and had small pixel differences. Strict verification reports this as a failure. Use `--verify --report-delta` to inspect all differences while still requiring unchanged files, inputs, graph structure and exact posting conversions. The fraction over 32 counts pixels with at least one channel differing by more than 32 out of 255. See [the results](FINDINGS.md#where-did-the-group-on-the-landing-come-from).
+
 #### Do the different crowds survive Alex Light?
 
 Select one six-frame set before editing and confirm the foreground person is unambiguous. The second pass reads the exact stored PNGs for `close` and `visitors` at each of the three locations. MHR reads MR, MHX reads MX, MHN reads MN, and MHS reads MS. In each pair the first test uses identical written instructions for Klein. The second uses the normal Alex Light automatic description. Both the Klein seed and the Z seed stay at 27012026. The manifest seed identifies the original Krea frame.

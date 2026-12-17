@@ -57,6 +57,19 @@ def catalogue():
                 photo("Change visitors","MX",scene,SEEDS[1],"visitors"),
                 photo("Change surroundings","MX",scene,SEEDS[1],"margin")])
          for scene,name in PLACES],focus="50% 30%")
+    yield chapter("landing","Extra people","Why did three people appear on the landing?",
+        "Look to the right of her head. Compare the middle and right pictures. I removed only "
+        "“Other visitors stand in new positions.” The first two keep that sentence and change "
+        "the opening timing phrase. Each seed has a second row with earlier changes upstairs.",
+        "At seed 13042024 the new group disappears in both rows. Neither other seed adds that "
+        "group. The visitor upstairs is a separate issue. The last row changes her appearance "
+        "twice and then leaves the window empty. Controls repeat the counts with small pixel differences.",
+        [(f"{s}  /  {label}",[
+             photo("A second photo","MC","stairs",s,k+"_second"),
+             photo("A moment later","MC","stairs",s,k+"_moment"),
+             photo("Drop visitor sentence","MC","stairs",s,k+"_quiet")])
+         for s in (SEEDS[1],SEEDS[0],SEEDS[2]) for k,label in
+         (("close","Five steps"),("visitors","Upstairs changes sooner"))],focus="68% 23%")
     yield chapter("survival","Alex in a crowd","What stays after adding Alex?",
         "Compare the people on either side of Alex. These are finished posts with the same "
         "identity instructions, seed and Light setting. Only the first render changes. "
