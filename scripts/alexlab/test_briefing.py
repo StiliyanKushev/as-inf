@@ -23,9 +23,9 @@ class FieldNotes(unittest.TestCase):
         items = fixtures()
         chapters = collect([{"batch": "archive"}, *reversed(items)])
         self.assertEqual([x["key"] for x in chapters],
-                         ["near", "visitors","repeatvisit","landing","changes","survival","neighbour","sunglasses","lenses","contact","fresh","drift","finish","blank","skin","adapter","repeat","room","hint","gesture","features","smile","light","brim","take", "camera", "moment", "street","ordinary", "indoors", "focus", "hair",
+                         ["near", "compare","visitors","repeatvisit","landing","remove","changes","survival","neighbour","sunglasses","lenses","contact","fresh","drift","finish","blank","skin","adapter","repeat","room","hint","gesture","features","smile","light","brim","take", "camera", "moment", "street","ordinary", "indoors", "focus", "hair",
                           "depth", "edits", "expression", "decoder", "daylight", "shadow", "ground", "shoes"])
-        self.assertEqual([len(x["groups"]) for x in chapters], [3, 3, 3, 6, 6, 3, 4, 8, 6, 9, 3, 6, 3, 3, 3, 3, 3, 3, 6, 6, 9, 6, 3, 6, 3, 6, 6, 6, 12, 6, 12, 6, 3, 3, 9, 9, 6, 1, 2, 9])
+        self.assertEqual([len(x["groups"]) for x in chapters], [3, 6, 3, 3, 6, 6, 6, 3, 4, 8, 6, 9, 3, 6, 3, 3, 3, 3, 3, 3, 6, 6, 9, 6, 3, 6, 3, 6, 6, 6, 12, 6, 12, 6, 3, 3, 9, 9, 6, 1, 2, 9])
         ordinary=next(p for p in chapters if p["key"]=="ordinary")
         for g in ordinary["groups"]:
             self.assertEqual(len({(p["batch"],p["scene"],p["seed"]) for p in g["items"]}),1)
@@ -34,6 +34,16 @@ class FieldNotes(unittest.TestCase):
         self.assertEqual([r["stage"] for r in chapters[0]["groups"][1]["items"]],
                          ["source", "scene", "post"])
         named={p["key"]:p for p in chapters}
+        for g in named["remove"]["groups"]:
+            self.assertEqual([p["batch"] for p in g["items"]],["A","MIF","MIF","MIF"])
+            self.assertEqual(len({p["seed"] for p in g["items"][1:]}),1)
+        for i,g in enumerate(named["compare"]["groups"]):
+            self.assertEqual(len({p["scene"] for p in g["items"]}),1)
+            self.assertEqual({p["seed"] for p in g["items"]},{"27012026"})
+            self.assertEqual([p["stage"] for p in g["items"]],
+                             ["crop","scene","light","light"] if i%2 else
+                             ["crop","post","portrait","light"])
+            self.assertEqual(g["items"][-1]["variant"],"marked" if i%2 else "normal")
         for i,g in enumerate(named["contact"]["groups"]):
             self.assertEqual(len({(p["batch"],p["scene"],p["seed"]) for p in g["items"]}),1)
             stages=(["source","scene","scene","scene"],["source","post","post","mask"],["scene"]*4)

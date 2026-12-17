@@ -9,6 +9,14 @@ import tempfile
 # and stage. Batches that aren't available produce no pairs. No image
 # metrics, outcome ratings or selections by seed enter the assignment.
 CONTRASTS = (
+    *((label,"scene","MFX",a,"MFX",b) for label,a,b in (
+          ("Sunglasses · keep just the LoRA","stop","adapter"),
+          ("Sunglasses · aligned tokens with vision","grounded","all"),
+          ("Sunglasses · aligned tokens without vision","adapter","latent"),
+          ("Sunglasses · vision with aligned tokens","latent","all"),
+          ("Sunglasses · vision with only the LoRA","adapter","grounded"),
+          ("Sunglasses · vision on the base model","stop","vision"),
+          ("Sunglasses · LoRA with vision","vision","grounded"))),
     *((label,"scene",group,a,group,b)
       for group in ("KCA","KCB")
       for label,a,b in (

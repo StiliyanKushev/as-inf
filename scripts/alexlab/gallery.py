@@ -153,6 +153,7 @@ TITLES={
     "MI":"Change one detail · return to the photo",
     "MIP":"Sunglasses · separate the words from the timing",
     "MIF":"Sunglasses · keep the outfit fixed",
+    "MFX":"Sunglasses · last three steps",
     "KCA":"Camera LoRAs · travel scenes",
     "KCB":"Camera LoRAs · sunset, flash and room light",
     "GZ":"Eye direction · point at the camera or to either side",
@@ -397,6 +398,10 @@ def label(name,batch=None):
         return {"base":"No camera LoRA", "phone12":"Phone · 1.2",
                 "phone16":"Phone · 1.6", "canon":"Canon · 1.0",
                 "pair":"Phone and Canon", "tail":"Phone · 1.6 after guide"}[name]
+    if batch=="MFX":
+        return {"all":"All three active", "stop":"Text alone",
+                "latent":"General Edit and aligned image", "grounded":"General Edit and vision",
+                "adapter":"Only General Edit", "vision":"Vision without General Edit"}[name]
     if batch in ("MIP","MIF"):
         wording,place=name.split("_")
         return ({"short":"Short request","long":"Full description",
@@ -602,7 +607,7 @@ def has_source(row):
     if batch in ("VX","VY","RK","RH","RL","WA","WB","MR","MS","MX","MN",
                  "MHR","MHX","MHN","MHS","MGL","MI","MI2","MI3","MU","MU2","MU3",
                  "HB","HBT","HBK","HBC","HBX","HBN","MC","ML","MP","GZ","GZ2","MIP","MIF",
-                 "KCA","KCB"):
+                 "KCA","KCB","MFX"):
         return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"

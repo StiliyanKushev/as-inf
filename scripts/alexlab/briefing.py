@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import tempfile
+from runner import sha
 
 SEEDS=(27012026,13042024,31102025)
 PLACES=(("beach","Beach"),("plaza","Plaza"),("stairs","Stairs"))
@@ -35,6 +36,25 @@ def catalogue():
          for scene,name,steps,b,v in (("beach","Beach","5","J5","step5_short_z33"),
                                      ("plaza","Plaza","5","SB","guided_edge"),
                                      ("stairs","Stairs","4","JA","step4_short_z33"))])
+    yield chapter("compare","Then and now","How much has changed since 017?",
+        "Compare the same three locations. First open the unmarked version and check the original "
+        "pose, eyewear and framing. In the second row for each place, look for people and lines "
+        "near the marks. All of these are saved outputs. You can zoom in or slide between them.",
+        "017 used LCM at ten steps, fixed descriptions and a different identity stack. The beach "
+        "description asked for a red dress. Take Two used an empty request, five guided steps "
+        "out of eight, then Klein and optional Light. All scene seeds are 27012026. This compares "
+        "whole workflows with different resolutions and prompts. Only the two Take Two branches "
+        "have matching crops and first descriptions. Their automatic Alex notes can differ.",
+        [(name+" · "+label,[
+            photo("Reference","Browser",s,SEEDS[0],"normal","crop"),*alternatives])
+         for s,name in PLACES for label,alternatives in (
+             ("Old and new",[photo("017","A",s,SEEDS[0],"control","post"),
+                 photo("Alex before Z","Browser",s,SEEDS[0],"normal","portrait"),
+                 photo("Take Two · Light","Browser",s,SEEDS[0],"normal","light")]),
+             ("Take Two",[photo("First scene","Browser",s,SEEDS[0],"normal","scene"),
+                 photo("Light · unmarked","Browser",s,SEEDS[0],"normal","light"),
+                 photo("Light · visitors marked","Browser",s,SEEDS[0],"marked","light")]))],
+        focus="50% 35%")
     yield chapter("visitors","Background people","Can we change the crowd without losing the pose?",
         "Check the white shirt and the bar on the beach, then the visitor upstairs. "
         "Five steps keeps the photo longer. The next version lets go two steps sooner in a few "
@@ -70,6 +90,20 @@ def catalogue():
              photo("Drop visitor sentence","MC","stairs",s,k+"_quiet")])
          for s in (SEEDS[1],SEEDS[0],SEEDS[2]) for k,label in
          (("close","Five steps"),("visitors","Upstairs changes sooner"))],focus="68% 23%")
+    yield chapter("remove","Removing glasses","How does one instruction change her arms?",
+        "Look for three arms in the middle experiment on the first row. The arm near her "
+        "face and the one on the rail start on the same side. The first and last renders "
+        "keep the raised hand on the original side. Only the first gets both requests right.",
+        "I added “Remove only her sunglasses.” to an instruction already describing visible eyes. "
+        "Without it, sunglasses stayed in all nine. With it, they came off in all three full runs "
+        "and all three interrupted runs, but stayed when the photo and edit model stopped at five. "
+        "One scene and three seeds. These are first renders, before Alex.",
+        [(f"{n} · {title}",[ref("plaza")]+[
+            photo(t,"MIF","plaza",n,label+"_"+v)
+            for t,v in (("All eight","all"),("Skip step 3","pause"),("First five","stop"))])
+            for n in (SEEDS[2],SEEDS[0],SEEDS[1])
+            for label,title in (("remove","Remove sunglasses"),("visible","Describe eyes"))],
+        focus="40% 32%")
     yield chapter("changes","One change","What if I only want a different colour?",
         "One Krea seed, before the Alex edit. The short and long requests both changed "
         "the dresses. Only the short request directly said to remove the sunglasses. "
@@ -513,6 +547,55 @@ def camera_rows():
             for i,seed in enumerate(SEEDS)]
 
 
+TAKES=(("beach","beach","bar"),("plaza","plaza","bridge"),("stairs","skip","marked"))
+
+
+def browser_examples(root):
+    """Include actual UI replays only in the tour. Do not count them as more trials."""
+    folder=root/"take-two"
+    if not (root/"take-two.html").is_file() or not folder.is_dir():
+        return []
+    if folder.is_symlink():
+        raise ValueError("Check replay folder")
+    if not all((folder/(name+".json")).is_file() for _,a,b in TAKES for name in (a,b)):
+        return []
+    from PIL import Image,ImageChops
+    data=[]
+    for scene,first,second in TAKES:
+        crops=[]
+        for variant,name,release in (("normal",first,0),("marked",second,2)):
+            path=folder/(name+".json")
+            if path.is_symlink():
+                raise ValueError("Check browser record")
+            proof=json.loads(path.read_text())
+            keys=("crop","scene","portrait","light")
+            if proof["name"]!=name or set(proof["files"])!=set(keys):
+                raise ValueError("Check browser proof")
+            outputs={}
+            for key in keys:
+                file=folder/f"{name}-{key}.png"
+                if file.is_symlink() or sha(file)!=proof["files"][key]:
+                    raise ValueError("Check browser PNG")
+                outputs[key]=file.relative_to(root).as_posix()
+                with Image.open(file) as im:
+                    if im.size!=((1024,1280) if key in ("scene","crop") else (1080,1350)):
+                        raise ValueError("Unexpected browser size")
+                    if key=="crop":
+                        crops.append(im.convert("RGB"))
+                    if key=="light":
+                        graph=json.loads(im.info["prompt"])
+                        values=[graph[n]["inputs"][field] for n,field in (
+                            ("202","request"),("204","value"),("203","reference_steps"),
+                            ("739","earlier_by"),("69","denoise"))]
+                        if values!=["",SEEDS[0],5,release,.15]:
+                            raise ValueError("Check Take Two settings")
+            data.append(dict(batch="Browser",scene=scene,seed=SEEDS[0],variant=variant,
+                             outputs=outputs,digests=proof["files"]))
+        if ImageChops.difference(*crops).getbbox():
+            raise ValueError("Take Two crops differ")
+    return data
+
+
 def collect(data):
     indexed={}
     for row in data:
@@ -545,7 +628,7 @@ def collect(data):
 
 
 def write_briefing(root,data):
-    pages=collect(data)
+    pages=collect([*data,*browser_examples(root)])
     if not pages:
         return 0
     values=dict(pages=pages,library=(root/"library/index.html").is_file())

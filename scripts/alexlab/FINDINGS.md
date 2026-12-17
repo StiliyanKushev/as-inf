@@ -1180,6 +1180,20 @@ This dress check asks whether the garment changed colour. It doesn't count colou
 
 Both glasses detectors agreed with the six plaza observations. Both pose estimators found **zero common wrists** for the request that switched on step 3. Their 90th percentile pose differences on the joints they could still see were only 1.17% and 1.10% of image width. The small error hides the failure. Inspect missing joints before reading any summary of the detected ones. That particular version changed both the source and the prompt on step 3. The [plaza follow-up](plaza_timing.py) holds each prompt fixed across timings.
 
+### How can the same edit remove sunglasses and add a third arm?
+
+[Plaza timing](plaza_timing.py) holds the wording constant across the four sampler calls in each run, with eight Euler steps total. The first instruction describes visible eyes looking down to the side and specifies the original outfit and raised hand. The second adds only “Remove only her sunglasses.” at the start. Both instructions use the same three seeds at each timing. These are first renders at 1024 × 1280, before introducing Alex. See the [verification code](check_plaza.py) and the **Removing glasses** chapter in the local tour.
+
+| What the scene edit used | Visible eyes only, glasses off | Explicit removal, glasses off | Raised hand still on the same side after explicit removal |
+|---|---:|---:|---:|
+| Photo and edit model for all eight steps | 0/3 | 3/3 | 3/3 |
+| Pause both for the third step only | 0/3 | 3/3 | 0/3 |
+| Stop both after step five | 0/3 | 0/3 | 3/3 |
+
+Seed 31102025 makes the problem obvious. Pausing for just step three puts two arms on the same side, one touching the railing and another raised. The opposite hand goes into a pocket. Both pose estimators report **one person with two wrists** even here. Across the three explicit requests with that pause, the largest visible wrist displacement per image is at least 21% of the image width by both estimators. With continuous editing the largest is below 2%. Check individual joints and the frame itself. A count of detected people and a small median movement can miss the failure.
+
+Treat this as a test of the wording **and** schedule in one photo. Each switch changes the edit weights, aligned reference and image-conditioned instruction together. The [next test](late_paths.py) separates those paths in the last three steps. Keeping all eight guided is an experimental setting for small edits, outside the existing Take Two control range. It can also keep background faces that should change.
+
 ### Do the changes stay near the selected visitors?
 
 MX repeats the six layouts at seed 13042024. Both the seed and the opening of the last instruction changed from MR. This second trial tests whether the pattern holds in another condition. Compare variants within each trial.

@@ -85,6 +85,12 @@ def write_recap(root, data, review=0):
     if corrected.is_file() and not corrected.is_symlink() and 'content="alexlab-take-two"' in corrected.read_text():
         link+='<p><a href="take-two-frames.html">See the eyewear fix</a> on the same scenes.</p>'
     html = html.replace("{{proof}}",link)
+    findings=root/"findings.html"
+    compare=""
+    if (findings.is_file() and not findings.is_symlink() and
+            '"key":"compare"' in findings.read_text()):
+        compare='<a href="findings.html#compare">Compare 017 and Take Two ↗</a>'
+    html=html.replace("{{compare}}",compare)
     impression = f'<a href="impressions.html">Rate {review} photos</a>' if review else ''
     html = html.replace("{{impression}}",impression)
     if "{{" in html or any(f'href="findings.html#{k}"' not in html for k in LINKS):
