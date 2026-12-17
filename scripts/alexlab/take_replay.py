@@ -11,7 +11,8 @@ from runner import graph_from_ui,save_json
 from scene_release import PHOTOS
 from take_two import graph,workflow,WORKFLOW
 
-CASES=("take","empty","plaza","stairs","unmarked","marked","skip","alone","beach")
+MARKS={"marked":"stairs","skip":"stairs","bar":"beach","bridge":"plaza"}
+CASES=("take","empty","plaza","stairs","unmarked",*MARKS,"alone","beach")
 
 
 def build(name,root,mask=None):
@@ -23,19 +24,19 @@ def build(name,root,mask=None):
         return graph(request=WRITTEN,comparer=False,earlier=2,auto=False)
     if name=="alone":
         return graph(request=WRITTEN,earlier=2)
-    if name in ("marked","skip"):
+    if name in MARKS:
         if not mask or not re.fullmatch(r"clipspace-painted-masked-\d+\.png",mask):
             raise ValueError("Supply the local Mask Editor filename")
         ref=root/"input"/mask
         if ref.is_symlink() or not ref.is_file():
             raise ValueError("Check marked photo")
-        with Image.open(root/"input"/PHOTOS["stairs"]) as original, Image.open(ref) as edited:
+        with Image.open(root/"input"/PHOTOS[MARKS[name]]) as original, Image.open(ref) as edited:
             if original.size!=edited.size or edited.mode!="RGBA":
                 raise ValueError("Mask is not on the original canvas")
             delta=ImageChops.difference(original.convert("RGB"),edited.convert("RGB"))
             if delta.getbbox() or edited.getchannel("A").getextrema()!=(0,255):
                 raise ValueError("Check that only alpha changed and some pixels are marked")
-        return graph(image=mask+" [input]",earlier=2 if name=="marked" else 0)
+        return graph(image=mask+" [input]",earlier=0 if name=="skip" else 2)
     scene="stairs" if name=="unmarked" else name
     image=PHOTOS[scene]
     if not (root/"input"/image).is_file():

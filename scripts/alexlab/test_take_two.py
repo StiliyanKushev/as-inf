@@ -10,6 +10,62 @@ from scene_release import make as release
 
 
 class TakeTwo(unittest.TestCase):
+    def test_new_lens_cases(self):
+        from lenses import plan,LOCATIONS,LENSES
+        from lens_check import confirm,actual
+        cases=list(plan())
+        self.assertEqual(len({n for n,*_ in cases}),18)
+        for name,g,s,p in cases:
+            self.assertEqual(s,{"scene":["100",0]})
+            self.assertEqual(g["204"]["inputs"]["value"],p["seed"])
+            self.assertEqual(g["220"]["inputs"]["text"],
+                             (LOCATIONS[p["scene"]]+" "+LENSES[p["variant"]]).strip())
+            self.assertFalse(any(v["class_type"] in ("TextGenerate","LoadImage") for v in g.values()))
+        self.assertEqual(confirm("CLEAR","CLEAR"),"CLEAR")
+        self.assertEqual(confirm("CLEAR","NONE"),"NONE")
+        self.assertEqual(confirm("CLEAR","DARK"),"UNSURE")
+        self.assertEqual(confirm("NONE","CLEAR"),"NONE")
+        self.assertEqual(confirm("DARK","NONE"),"DARK")
+        self.assertEqual(actual(" Dark. "), "DARK")
+        self.assertEqual(actual("Looks CLEAR"), "UNSURE")
+
+    def test_gallery_proof(self):
+        from tempfile import TemporaryDirectory
+        from take_proof import store,write,read
+        with TemporaryDirectory() as name:
+            root=Path(name)
+            area=root/"take-two"
+            files={k:store(area,"alone-"+k+".png",k.encode()) for k in ("scene","portrait","light")}
+            data=dict(name="alone",text=["test","<script>alert(1)</script>"],steps="5",files=files)
+            store(area,"alone.json",json.dumps(data).encode())
+            self.assertEqual(read(area,"alone"),data)
+            write(root,["alone"])
+            html=(root/"take-two.html").read_text()
+            self.assertIn("&lt;script&gt;",html)
+            self.assertNotIn("<script>",html)
+            self.assertNotIn("{{",html)
+            self.assertEqual(html.count("<img "),3)
+            with self.assertRaises(FileExistsError):
+                store(area,"alone-scene.png",b"new")
+            with self.assertRaises(ValueError):
+                store(area,"../outside",b"new")
+            (area/"alone-scene.png").write_bytes(b"tamper")
+            with self.assertRaises(ValueError):
+                write(root,["alone"])
+
+    def test_questions_only(self):
+        from inspect_glasses import examine
+        api=graph()
+        g,outputs=examine(api,"example.png")
+        self.assertEqual(api,graph())
+        self.assertEqual(set(g)-set(str(i) for i in range(800,810)),{"211","100","251","252"})
+        for key,image in (("800","100"),("802","252"),("804","100"),("806","252")):
+            self.assertEqual(g[key]["inputs"]["image"],[image,0])
+        self.assertEqual(g["800"]["inputs"]["prompt"],g["802"]["inputs"]["prompt"])
+        self.assertEqual(g["804"]["inputs"]["prompt"],g["806"]["inputs"]["prompt"])
+        self.assertNotEqual(g["800"]["inputs"]["prompt"],g["804"]["inputs"]["prompt"])
+        self.assertEqual(len(outputs),5)
+
     def test_round_trip(self):
         for compare in (True,False):
             files = local(compare,take_two=True)

@@ -5974,5 +5974,23 @@
     "level": "Klein multi-subject report",
     "finding": "An operator reports much worse faces with two people. A respondent who combined portraits specifies that angles and lighting already matched.",
     "test": "Keep the single main person assumption explicit and vary portrait brightness separately from angle."
+  },
+  {
+    "url": "https://arxiv.org/abs/2611.22709",
+    "level": "Resolution study · vendor and model caveat",
+    "finding": "Small features can disappear during preprocessing. A region view can recover evidence in some systems. The study did not compare cropped and original inputs on Qwen.",
+    "test": "Ask the same eyewear question in two views of identical Krea frames. Test another question on the identical views."
+  },
+  {
+    "url": "https://arxiv.org/abs/2310.16033",
+    "level": "Small visual detail benchmark",
+    "finding": "The authors vary the source of the crop, including human boxes, and compare them with whole-image baselines. Their question types and visual models differ from ours.",
+    "test": "Fix the crop policy before evaluating. Keep the whole photo for the editor even when the answer comes from the head."
+  },
+  {
+    "url": "https://aclanthology.org/2026.acl-long.1941/",
+    "level": "ACL 2026 · misleading questions",
+    "finding": "The experiment supplies inflated counts in prompts and tests if visual models repeat those counts. The tendency to follow the suggested number depends on how crowded the picture is.",
+    "test": "Our question does not supply a count. Test the order of options separately from cropping before attributing the glasses error to wording."
   }
 ]

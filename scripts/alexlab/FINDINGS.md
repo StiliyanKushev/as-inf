@@ -27,6 +27,22 @@ The visitor and the little square at the right edge disappeared. The bright wind
 
 An earlier comparison showed why the printed prompts matter. The caption described the outfit and expression, then added “no sunglasses visible.” The eyewear check independently returned NONE. Our text filter treated these compatible observations as conflicting and discarded the entire outfit description. We replayed four exact saved first renders through the caption and prompt nodes. The revised node recovered the missing notes twice. It kept the other staircase description and the positive plaza sunglasses description unchanged. A new render with the same seed sometimes produced a different caption, so it would have missed this bug. Check the [eyewear trial](#can-two-extra-words-bring-back-the-glasses) for the visual consequences of a missing cue.
 
+### How well did Take Two work in a clean checkout?
+
+Ten new submissions on ComfyUI 0.43 passed the [browser and file checks](check_take_two.py). All 30 output files had the expected dimensions. In the nine runs with sliders, every one of the 36 slider layers matched the corresponding output or comparison image. A separate local [contact sheet](take_proof.py) archives the actual cropped inputs and saved outputs before ComfyUI clears its temporary files. Setup instructions and the workflow are in this repository. Private inputs stay local.
+
+The three reference pairs used seed 27012026. The baseline uses the reference for five of eight steps. The brush stops using it two steps earlier in the marked regions. Compare the **first** scenes to study that change. Even though the text for Krea matched within each pair, the automatic details used later by Klein varied on the beach and plaza. Both text fields in the interface were blank.
+
+| Scene | Marked | Seconds, baseline → brush | Visible result |
+|---|---:|---:|---|
+| Stairs | 2.4% | 110 → 153 | Lost the visitor and screenshot control. Bent rail remains. |
+| Beach | 9.5% | 119 → 154 | Different groups on both sides. A low dark head by the counter is hard to interpret. |
+| Plaza | 3.5% | 120 → 163 | Larger group near the middle of the bridge. The raised hand is lower in both takes. |
+
+These are individual local 3090 Ti runs including captioning, identity and Light. The protective cooling pauses, load order and reuse of model data varied. All four beach and plaza edits retained the dark glasses. The beach expression became more neutral. The brush changes what the model draws and cannot guarantee novel people or accurate hands.
+
+The remaining cases test a photo with no painted area, two versions of a bookshop request and the blank bakery example. **The automatic eyewear check added clear eyeglasses twice to bare eyes**, on the bookshop and bakery. The bookshop version with automatic details disabled had identical first-scene pixels and kept the eyes bare after editing. This comparison removes all the automatic notes. It does not isolate a single word.
+
 ### Can the results be restored in the browser?
 
 Six complete submissions in an isolated 0.43 checkout covered the blank default, a photo with both fields empty, the same photo with the smile cue, two written reference examples and a text-only bookshop scene in the plain graph. The smile test reused the exact cached first scene. All 20 comparison inputs in the five slider runs matched the corresponding output or comparison image pixel for pixel. At 1080 × 1350 the three Light recreations differed from WL by a mean absolute 0.61, 2.44 and 0.99 levels per channel out of 255 for sunset, leaves and sofa respectively. The original and rerun captions matched. The first render already differed by 0.49, 2.24 and 0.81. Do not mix earlier files and rerenders for fine-grained comparisons.

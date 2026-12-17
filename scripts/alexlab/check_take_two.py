@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image,ImageChops
 
 from check_light_pixels import saved
-from take_replay import CASES
+from take_replay import CASES,MARKS
 
 
 def check(core, replay, name):
@@ -38,8 +38,12 @@ def check(core, replay, name):
             if 5*w!=4*h:
                 raise ValueError("Check the fixed ratio crop")
             target=pic.convert("RGB").crop((x,y,x+w,y+h)).resize(scene.size,Image.Resampling.LANCZOS)
-        status={"marked":"Photo for 3/8 steps inside the marks and 5/8 elsewhere.",
-                "unmarked":"No marks inside crop."}.get(name,"Photo for 5/8 steps across the frame.")
+        if name in MARKS and name!="skip":
+            status="Photo for 3/8 steps inside the marks and 5/8 elsewhere."
+        elif name=="unmarked":
+            status="No marks inside crop."
+        else:
+            status="Photo for 5/8 steps across the frame."
     if not note.startswith(status):
         raise ValueError(f"{name} unexpected selection result {note}")
     wanted={"236":(light,target),"237":(light,portrait)} if "236" in api else {}

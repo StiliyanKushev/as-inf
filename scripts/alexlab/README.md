@@ -94,6 +94,8 @@ The eyewear check can clean up simple negatives such as “no sunglasses visible
 
 The selection is a binary mask on the latent grid. There is no shifted grid, feathering of the reference or added background blur. Hair checking is a heuristic for a single main face. It can cut long hair or miss a neighbour. If two people have similar prominence the edit can stop. Check the original scene. Hands, smile, shadow and a coherent room still need review.
 
+Before relying on the automatic details, see the [browser trial and two false positives](FINDINGS.md#how-well-did-take-two-work-in-a-clean-checkout). If the editor adds clear glasses to bare eyes, put just the outfit, pose and expression into the details field. That bypasses the extra questions.
+
 ### Restore Take Two
 
 Use the clean ComfyUI checkout, portrait and dependencies in [Restore Alex Light](#restore-alex-light). Run these commands from the repository. Add `--plain` to both commands to omit rgthree. It stores a separate workflow with the output images in place of the sliders.

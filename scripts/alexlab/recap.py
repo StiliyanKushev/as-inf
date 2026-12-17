@@ -72,6 +72,11 @@ def write_recap(root, data):
         count = int(fields["annotated"])
         citation = f'<a href="library/index.html">Source library · {count:,} notes</a>'
     html = html.replace("{{library}}", citation)
+    proof = root / "take-two.html"
+    link = ""
+    if proof.is_file() and not proof.is_symlink() and 'content="alexlab-take-two"' in proof.read_text():
+        link = '<p><a href="take-two.html">Open the Take Two test photos</a> to compare the brush, eyewear check and both face edits.</p>'
+    html = html.replace("{{proof}}",link)
     if "{{" in html or any(f'href="findings.html#{k}"' not in html for k in LINKS):
         raise ValueError("Check recap placeholders and chapter links")
     out = root / "start.html"
