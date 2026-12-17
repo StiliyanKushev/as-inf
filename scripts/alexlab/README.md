@@ -86,6 +86,42 @@ The local gallery also builds **impressions.html** with all six of WTO, WTH, TV,
 
 These are synthetic pictures. There are no real-photo controls or hidden human test subjects. Neither [ratings of Instagram accounts](https://www.sciencedirect.com/science/article/pii/S0160791X24002537) nor [brand attitudes in a snapshot experiment](https://www.sciencedirect.com/science/article/pii/S0747563217305411) establish how an individual picture will look to you. Only one version per location gets a first impression, so the review is a way to find the next defect to test. Use **first-look.html** to compare more settings on the same scenes.
 
+## Open Alex Shade
+
+[Alex Shade](alex-shade.json) keeps [Take Two](#open-alex-take-two) available and adds a fourth output. It tests a specific complaint about the identity pass. It can brighten the face even when a hat shades it or the person is standing in front of a bright sky.
+
+Open the **Alex Shade** control panel. Leave the first request empty for a new take from the chosen photo. For text only, choose **None** and describe a scene. One run keeps four files under `output/AlexShade/`.
+
+| File | What to check |
+|---|---|
+| scene | Pose, hands, props, background and incoming light before Alex |
+| portrait | Likeness after the head edit, before the Z pass |
+| light | The prior lightly redrawn face at denoise 0.15 |
+| shade | A separate attempt to recover some of the first render's face brightness |
+
+Use the **Shade vs Light** slider on the top right. The **Lighting decision** below it says whether the adjustment ran. Matching frames are expected when the faces are already close in lightness, when two estimates disagree or when registration fails. For a first test, keep **rolloff**, **amount 0.80** and **fraction 0.10**. Amount is a ceiling. Set it to zero to test bypass. Fraction sets the averaging radius relative to the width of the face. The other methods are experiments, some of which lost dark reflections in sunglasses. Check the mouth, eyes, hat and hairline around the boundary. The adjustment estimates broad differences between the generated scene and Light. It never uses the original person's face as a donor.
+
+**Keep General Edit after photo release** starts off. Try it with **manual** mode and one literal instruction that names both the change and any detail easily lost. It keeps the edit model active for the remaining text steps. The model no longer receives the photo in those steps. The setting affects only the last sampler in the reference branch. The separate text-only sampler and earlier release inside paint marks keep their original wiring. Use **new take** with the switch off for scene variations.
+
+Use the dependencies and fresh ComfyUI 0.43 checkout in [Restore Alex Light](#restore-alex-light). Install this variant separately. It adds the [face segmentation weights](https://github.com/yakhyo/face-parsing/releases/tag/weights), 53,374,205 bytes. A matching installation of Take Two can share the same root. An existing file with different contents stops setup. With `--archives`, supply `resnet18_v2.onnx` next to the two plugin archives. The installer checks the file hash before use. The optional `--plain` build replaces the sliders with saved previews.
+
+~~~sh
+python3 scripts/alexlab/setup_light.py "$COMFY" --shade
+python3 scripts/alexlab/setup_light.py "$COMFY" --shade --verify-only
+~~~
+
+For private checks on a machine that has the saved lab sources, [shade_replay.py](shade_replay.py) exports a frontend workflow and API graph per case. The [browser test](check_light_browser.cjs) verifies each export before submitting it. Keep the same server open while checking all slider layers. The [CPU replay](check_shade_ui.py) instead exercises the final branches on 18 committed experiment definitions and private saved inputs. Use an isolated CPU instance on port 18323 for that test.
+
+~~~sh
+python3 scripts/alexlab/shade_replay.py --core "$COMFY" --lab "$lab" --out "$replay" --case edit follow sunset
+for sample in edit follow sunset
+do
+  node scripts/alexlab/check_light_browser.cjs "$replay" "$sample" --run
+  python3 scripts/alexlab/check_shade_ui.py --core "$COMFY" --lab "$lab" --browser "$sample" --replay "$replay"
+done
+python3 scripts/alexlab/check_shade_ui.py --core "$COMFY" --lab "$lab" --out "$lab/shade-bounds.csv" --run
+~~~
+
 ## Open Alex Take Two
 
 [Take Two](alex-take-two.json) is a separate experiment that combines three promising changes. The first render can let go of selected details two steps early. The identity pass can ask a separate question about eyewear and check whether it reached a neighbour's hair. You still get the first scene, Alex before Z, and Light. The last two are 1080 × 1350 posts. Leave the older workflow installed in its own checkout for an independent comparison.

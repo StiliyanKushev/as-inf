@@ -8,6 +8,12 @@ These were exploratory tests on a fictional adult persona. Three original scenes
 
 Start with [Alex Light](alex-light.json) and its [setup instructions](README.md#open-alex-light). One run saves the scene and both face versions. Four of eight steps use the aligned reference by default. In the three earlier shots the reviewer kept coming back to, we used four on the staircase and five on the plaza and beach. Those examples used written scene descriptions, followed by an identity edit and the older .33 Z finish. Background people can still resemble those in the original, especially on the beach. The older [New Take](new-take.json) graph is useful for switching the entire identity edit off.
 
+### Where to see the whole workflow change
+
+The private **Then and now** comparison pairs the earlier 017 settings with saved ComfyUI exports from [Take Two](README.md#open-alex-take-two). The first row in each location uses the same scene seed, 27012026. Compare eyewear and head angle on the plaza, the background group on the beach, and the step edges on the stairs. The earlier beach request specified red. The later requests were empty. The input resampling, guidance, model stack and instructions differ between the workflows. The last two columns, on the other hand, show the same portrait before and after the Z finish.
+
+The [source check](briefing.py) requires six recorded browser runs. For each one it verifies the saved-file checksums, dimensions and embedded request, seed, schedule and denoise. It also checks that the marked and unmarked crops are identical in RGB. Changing the first take can alter the automatic text for Alex. No browser example adds another entry to the render count.
+
 ### Where do the local changes stop?
 
 The [Take Two workflow](README.md#open-alex-take-two) lets you paint over a visitor or screenshot control in the reference. Krea sees the full image for the first three steps. Two versions run through step five, one with the photo and one without. Only the marked cells use the shorter version at the join. The last three steps can redraw the entire scene. Compare this with the earlier [visitor test](#do-the-changes-stay-near-the-selected-visitors).
@@ -392,6 +398,14 @@ The sunglasses supplied a better failure test. We found black regions where ther
 | Individual channels reaching zero, posted | 3,547 | 21 | 49 |
 
 Easing through shadows preserves the most near-black detail on these shots. Both protected settings retained a similar change in median face lightness. Neither guarantees smooth transitions. Even with easing, the largest adjacent step in the applied luma adjustment was 13.3 levels. Eyelids, hair and mouth can still change. The setting is experimental and separate from Alex Light.
+
+### Can the lighting fix stay inside the existing head edit?
+
+[Alex Shade](README.md#open-alex-shade) makes both Light and a fourth version. The latter uses the protected rolloff at .80 and a scale of .10 times face width. An independent binary mask enforces the support of the existing guarded edit before resizing. This is separate from changing the light on the input portrait. The [COMPOSE limitations](https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/07860.pdf) describe colour shifts and multiple light sources. [SynthLight](https://graphics.cs.yale.edu/sites/default/files/synthlight_cvpr25.pdf) shows the importance of small occluding objects such as glasses. The much simpler correction here neither detects light sources nor re-renders cast shadows.
+
+The [CPU replay](check_shade_ui.py) takes the exact branch of the workflow from the two input pictures through the head guard, compositing, light adjustment and both posting resizes. It uses 18 saved scene and edit pairs, including three cases with identity alone as the edited input. These repeat the earlier light study, so count them as a verification of the graph. The original and adjusted photos matched earlier tests exactly on 17 pairs. Both differed on the remaining beach pair because the new hair guard already changed the baseline. Its light correction skipped.
+
+Seven corrections ran. In those seven a total of 99,386 native pixels changed. No changes were outside the guarded head or the adjustment area, no new individual channels reached 0 or 255 at native size, and no new completely black pixels appeared in the resized images. The extra mask excluded no changed pixels in this set. In all eleven skipped cases the native and posting outputs were identical to the respective Light outputs. This verifies the support and bypass on these inputs. It cannot certify the shape of the mask itself or tell us how a viewer perceives the lighting.
 
 ## Does saying “phone” make a snapshot?
 
@@ -1066,6 +1080,8 @@ The staircase comparison in review 20 showed the initial photo, the generated fo
 ## Interpreting the human comparisons
 
 We have **preferences among generated pictures**. We have no measured real-photo recognition rate for Alex. First impressions, a choice between two variants, confidence in the person's identity and a defect noticed while zooming are different observations.
+
+Three precautions for a future mixed set follow from the evidence. Save an initial response without coaching, since [four experiments with StyleGAN2 faces](https://www.sciencedirect.com/science/article/pii/S0747563226001901) found that training changed subsequent classification. Keep familiarity separate from photo realism, as in [two recognition experiments](https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/acp.70278). Record real photographs mistaken for generated ones as well as the opposite error. [Moshel and colleagues](https://amandakrobinson.github.io/pdfs/moshel_fake_faces_VisRes2022.pdf) describe why averaging across both can be misleading. A set where every generated photo features Alex and no real photo does would also leak the answer through identity.
 
 * [Kamali et al., sections 5.5 and 5.8](https://arxiv.org/abs/2502.11989) found that responses to synthetic images changed with randomized display duration. Accuracy rose from about 72% at one second to 82% at twenty. In their regeneration comparison, the selected image received the more photographic response in 408 of 482 same-prompt comparisons. They used earlier generators. Keep every seed available, especially alongside personal selections.
 * [An online feed experiment](https://arxiv.org/abs/2403.16760) used self-paced scrolling and multiple media types. [An eye-tracking study](https://www.mdpi.com/1995-8692/18/6/61) asked people for their reasons on a second viewing of a small mixed set. A quick reaction to the complete picture and a later check of hands or menu lettering can reasonably disagree.

@@ -6,7 +6,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const equal=require("node:util").isDeepStrictEqual;
 const [folder,name,flag]=process.argv.slice(2);
-if(!folder || !/^(default|plain|sunset|smile|leaves|sofa|take|takeold|empty|marked|unmarked|stairs|plaza|beach|skip|alone|aloneold|clear|bar|bridge)$/.test(name) ||
+if(!folder || !/^(default|plain|sunset|smile|leaves|sofa|take|takeold|empty|marked|unmarked|stairs|plaza|beach|skip|alone|aloneold|clear|bar|bridge|edit|follow)$/.test(name) ||
    (flag!==undefined && flag!=="--run") || process.argv.length>5){
     throw Error("Usage: node check_light_browser.cjs REPLAY_FOLDER CASE [--run]");
 }
@@ -38,7 +38,7 @@ function check(graph){
     for(const id of keys){
         const {class_type,inputs:raw}=graph[id]||{};
         const inputs={...raw};
-        if(["236","237"].includes(id))delete inputs.rgthree_comparer;
+        if(["236","237","758"].includes(id))delete inputs.rgthree_comparer;
         const want=expected[id];
         if(!want || want.class_type!==class_type){errors.push([id,class_type]);continue;}
         for(const k of new Set([...Object.keys(want.inputs),...Object.keys(inputs)])){
@@ -146,11 +146,16 @@ async function live(browser){
         if(!o["744"]?.text?.[0])throw Error("Missing schedule description");
         review.steps=o["744"].text[0];
     }
+    if(expected["757"]){
+        if(o["757"]?.images?.length!==1 || !o["759"]?.text?.[0])throw Error("Missing shade output");
+        review.shade=o["757"].images;
+        review.status=o["759"].text[0];
+    }
     for(const field of ["scene","portrait","light"]){
         if(review[field]?.length!==1)throw Error("Missing "+field);
     }
     if(expected["236"]){
-        for(const id of ["236","237"]){
+        for(const id of ["236","237","758"].filter(id=>expected[id])){
             const a=o[id]?.a_images,b=o[id]?.b_images;
             if(a?.length!==1||b?.length!==1)throw Error("Missing comparison "+id);
             review.compare[id]={a,b};

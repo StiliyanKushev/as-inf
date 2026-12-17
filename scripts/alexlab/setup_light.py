@@ -2,17 +2,22 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import tempfile
+import urllib.request
 
 from assets import TABLE as SHARED,fetch
 from light_ui import HERE,WORKFLOW,workflow,graph
 from measure import CV_TOOLS,models
 from setup_one import (REPO,check_installed,external,local_nodes,sha,target,verify_files)
+from setup_lock import node_files
 from staging import MODELS_EXTRA
 
 DETECTOR="face_detection_yunet/face_detection_yunet_2023mar.onnx"
+SHADE_MODEL=Path("models/alexlab/resnet18_v2.onnx")
+SHADE_BYTES=53374205
 # These are the same three files as scripts/download-public-models.sh.
 # Both the path and the SHA-256 come from the existing project. Pin the
 # revision and size too. The full VAE here differs from the Klein bundle.
@@ -32,13 +37,42 @@ for key,(repo,revision,path,size) in KLEIN.items():
 MODEL_KEYS=tuple(TABLE)
 
 
-def local(comparer=True,*,take_two=False):
+def shade_parser(root,archives=None,*,verify_only=False):
+    """Read from an existing installation or archive first. Never fetch recognition weights."""
+    from eyewear import WEIGHTS,RELEASE
+    expected=WEIGHTS["resnet18_v2"]
+    path=target(root,SHADE_MODEL)
+    if path.exists() or verify_only:
+        if not path.is_file() or path.stat().st_size!=SHADE_BYTES or sha(path)!=expected:
+            raise ValueError("Check the installed face segmentation file")
+        return {}
+    if archives is not None:
+        path=target(archives.resolve(),Path(path.name))
+        if path.stat().st_size!=SHADE_BYTES:
+            raise ValueError("Check the archived face segmentation file")
+        data=path.read_bytes()
+    else:
+        with urllib.request.urlopen(RELEASE+path.name,timeout=60) as response:
+            data=response.read(SHADE_BYTES+1)
+    if len(data)!=SHADE_BYTES or hashlib.sha256(data).hexdigest()!=expected:
+        raise ValueError("Wrong face segmentation file")
+    return {SHADE_MODEL:data}
+
+
+def local(comparer=True,*,take_two=False,shade=False):
+    if take_two and shade:
+        raise ValueError("Select one workflow per installation command")
     files=local_nodes()
-    if take_two:
+    if take_two or shade:
         from take_two import graph as build, workflow as render, WORKFLOW as name
         for module in ("as_inf_scene_regions","as_inf_hair_boundary"):
             path=Path("custom_nodes")/module/"__init__.py"
             files[path]=(REPO/path).read_bytes()
+        if shade:
+            from shade_ui import graph as build, workflow as render, WORKFLOW as name
+            package=Path("custom_nodes/as_inf_skin_response")
+            for file in node_files(REPO/package):
+                files[package/file]=(REPO/package/file).read_bytes()
     else:
         build,render,name=graph,workflow,WORKFLOW
     ui=render(build(comparer=comparer))
@@ -50,17 +84,19 @@ def local(comparer=True,*,take_two=False):
     return files
 
 
-def setup(folder,archives=None,*,comparer=True,verify_only=False,take_two=False):
+def setup(folder,archives=None,*,comparer=True,verify_only=False,take_two=False,shade=False):
     root=folder.resolve()
     if not (root/"main.py").is_file() or not (root/"custom_nodes").is_dir():
         raise ValueError("Choose the ComfyUI checkout")
-    files=local(comparer,take_two=take_two)
+    files=local(comparer,take_two=take_two,shade=shade)
     verify_files(root,files,verify_only,allow_project_patch=False)
     models_dir=target(root,Path("models"))
     det=target(root,Path("models/alexlab")/Path(DETECTOR).name)
     if verify_only or det.exists():
         if not det.is_file() or sha(det)!=CV_TOOLS[DETECTOR]:
             raise ValueError("Check the YuNet face box model")
+    if shade:
+        files.update(shade_parser(root,archives,verify_only=verify_only))
     packages=["comfyui-krea2edit"]
     if comparer:
         packages.append("rgthree-comfy")
@@ -102,8 +138,10 @@ def setup(folder,archives=None,*,comparer=True,verify_only=False,take_two=False)
             check_installed(root,package,allow_project_patch=False)
         if sha(det)!=CV_TOOLS[DETECTOR]:
             raise ValueError("Detector failed verification")
-    print("Alex Take Two" if take_two else "Alex Light","verified",len(packages),
-          "external nodes,",len(TABLE)+1,"models,",root)
+    if shade:
+        shade_parser(root,verify_only=True)
+    label="Alex Shade" if shade else ("Alex Take Two" if take_two else "Alex Light")
+    print(label,"verified",len(packages),"external nodes,",len(TABLE)+1+int(shade),"models,",root)
 
 
 if __name__=="__main__":
@@ -112,7 +150,9 @@ if __name__=="__main__":
     p.add_argument("--archives",type=Path)
     p.add_argument("--verify-only",action="store_true",help="Verify all required files offline")
     p.add_argument("--plain",action="store_true",help="Use Save Image nodes without rgthree")
-    p.add_argument("--take-two",action="store_true",help="Use the optional mask and eyewear workflow")
+    choice=p.add_mutually_exclusive_group()
+    choice.add_argument("--take-two",action="store_true",help="Use the optional mask and eyewear workflow")
+    choice.add_argument("--shade",action="store_true",help="Add a fourth output with scene light")
     args=p.parse_args()
     setup(args.comfy,args.archives,comparer=not args.plain,verify_only=args.verify_only,
-          take_two=args.take_two)
+          take_two=args.take_two,shade=args.shade)

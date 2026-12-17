@@ -87,18 +87,23 @@ def design(comparer):
     return boxes, panels
 
 
-def workflow(g, extra=None):
-    spec = json.loads((HERE/"take_nodes.json").read_text())
-    spec.update(extra or json.loads((HERE/EXTRA).read_text()))
-    compare = "236" in g
-    boxes, panels = design(compare)
-    conv = controls(g, compare)
+def widget_values(g):
+    conv = controls(g, "236" in g)
     n = g["203"]["inputs"]["reference_steps"]
     early = max(1, n - g["739"]["inputs"]["earlier_by"])
     conv.update({("740","end_at_step"):early, ("741","start_at_step"):early,
                  ("741","end_at_step"):n, ("743","switch"):False})
     for k in ("740", "741"):
         conv[k,"noise_seed"] = conv["223","noise_seed"]
+    return conv
+
+
+def workflow(g, extra=None):
+    spec = json.loads((HERE/"take_nodes.json").read_text())
+    spec.update(extra or json.loads((HERE/EXTRA).read_text()))
+    compare = "236" in g
+    boxes, panels = design(compare)
+    conv = widget_values(g)
     out = make(g,spec,"sliders" if compare else "plain",layout=boxes,
                panels=panels,family="alexlab-take-two",converted=conv)
     out["extra"]["ds"] = dict(scale=.61,offset=[105,158])

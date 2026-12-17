@@ -1,0 +1,92 @@
+{
+  "ASInfStudyShade": {
+    "inputs": {
+      "scene": [
+        "IMAGE",
+        false
+      ],
+      "edited": [
+        "IMAGE",
+        false
+      ],
+      "method": [
+        "COMBO",
+        false
+      ],
+      "amount": [
+        "FLOAT",
+        false
+      ],
+      "fraction": [
+        "FLOAT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "image",
+        "IMAGE"
+      ],
+      [
+        "coverage",
+        "MASK"
+      ],
+      [
+        "status",
+        "STRING"
+      ]
+    ]
+  },
+  "ImageCompositeMasked": {
+    "inputs": {
+      "destination": [
+        "IMAGE",
+        false
+      ],
+      "source": [
+        "IMAGE",
+        false
+      ],
+      "x": [
+        "INT",
+        false
+      ],
+      "y": [
+        "INT",
+        false
+      ],
+      "resize_source": [
+        "BOOLEAN",
+        false
+      ],
+      "mask": [
+        "MASK",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ]
+  },
+  "ThresholdMask": {
+    "inputs": {
+      "mask": [
+        "MASK",
+        false
+      ],
+      "value": [
+        "FLOAT",
+        false
+      ]
+    },
+    "outputs": [
+      [
+        "MASK",
+        "MASK"
+      ]
+    ]
+  }
+}

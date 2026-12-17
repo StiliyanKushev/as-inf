@@ -6364,5 +6364,77 @@
     "level": "Creator trial",
     "finding": "A sequence of four portraits adds details about veins, skin and focus. The author calls out both an over-sharp background and excessive blur as risks.",
     "test": "Compare effects at ordinary viewing size before adjusting background detail. No standalone focus control in this sequence."
+  },
+  {
+    "url": "https://aigchello.com/prompt/ai-photography-lab-impact-of-reference-images-on-ai-portrait-generation-results",
+    "level": "Curated two-reference example",
+    "finding": "The author relays a comparison in Banana where the same phone prompt with two different faces also changed texture in the hands. Differences in the pictured faces were uncontrolled.",
+    "test": "Separate reference choice from later editing. Inspect the wrists too. It is not evidence that the effect transfers to Krea."
+  },
+  {
+    "url": "https://club.faxianai.com/t/plastic-looking-portraits-usually-come-from-fighting/6328",
+    "level": "Forum advice",
+    "finding": "Contributor recommends one consistent viewpoint and asymmetrical lighting over stacked lens terms and front illumination. Other replies use different models and editing steps.",
+    "test": "Judge the direction of falloff and catchlights. Do not copy the sampler or guidance numbers into a distilled run."
+  },
+  {
+    "url": "https://aizhuiguang.tech/guides/photoreal-portrait-prompt-workflow.html",
+    "level": "Creator workflow",
+    "finding": "A Juggernaut XL v9 portrait sequence reports more visible eye and nostril problems in an extreme close-up. The author changed both subject framing and prompt details.",
+    "test": "Check the gaze and lid shapes at head-and-shoulders distance as well as native crop. The trials change multiple inputs."
+  },
+  {
+    "url": "https://www.docma.info/blog/authentische-ki-bilder-sauber-ist-kein-look",
+    "level": "Photographer commentary",
+    "finding": "This essay distinguishes physically inconsistent lighting from attractive, overly uniform editing. The author flags simultaneous detail in bright and deeply shadowed areas as a possible cue.",
+    "test": "Inspect dynamic range across the scene and skin. Real phone HDR complicates this heuristic and it cannot label a single image."
+  },
+  {
+    "url": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/07860.pdf",
+    "level": "ECCV 2024 paper",
+    "finding": "COMPOSE reports occasional colour shifts when compositing edited portrait shadows. Its discussion also limits its model of illumination to a dominant outdoor light.",
+    "test": "Test local skin tone separately from lightness and include indoor scenes. A hat shadow needs more than a uniform brightness change."
+  },
+  {
+    "url": "https://graphics.cs.yale.edu/sites/default/files/synthlight_cvpr25.pdf",
+    "level": "CVPR 2025 paper",
+    "finding": "SynthLight separates lighting supervision from adapting to photographs. Figure 7 includes cast shadows from frames and facial features, alongside indoor illumination.",
+    "test": "Check whether the shadow under glasses or a cap moves with the face. The current broad adjustment cannot restore missing shadow geometry."
+  },
+  {
+    "url": "https://arxiv.org/abs/2611.39225",
+    "level": "Preprint, indoor light editing",
+    "finding": "Per-Light Reshading describes texture loss even in unchanged regions from a full re-render at limited resolution. The experiments concern lighting in rooms.",
+    "test": "Make unchanged regions a pixel-level control for any face adjustment. This is a design constraint, not a result about Alex."
+  },
+  {
+    "url": "https://www.dxomark.com/dxomark-methodology-skin-tone/",
+    "level": "Phone preference study methodology",
+    "finding": "DXOMARK describes a 123-person European panel, hidden device labels and controlled viewing. It also notes the limitations of Fitzpatrick groups for skin colour.",
+    "test": "Keep comparisons anonymous through the first reaction and separate preference from recognition of a synthetic image."
+  },
+  {
+    "url": "https://note.com/syamu_ran/n/n05d599b34964",
+    "level": "Single creator comparison",
+    "finding": "A local four-way test with an illustrated character reports a framing change with InstantID, broader influence with IP-Adapter, and weak visible change with PuLID. The tested face substitution failed on that drawing.",
+    "test": "Measure pose and frame separately from identity. Illustration-specific outcomes cannot rank realistic photo workflows."
+  },
+  {
+    "url": "https://www.sciencedirect.com/science/article/pii/S0747563226001901",
+    "level": "Four preregistered experiments",
+    "finding": "A training intervention affected face classification even at delayed testing in experiments with StyleGAN2 faces. These are isolated face judgements.",
+    "test": "Do not give outcome feedback or a defect checklist before collecting initial impressions of these scenes."
+  },
+  {
+    "url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/acp.70278#page=1",
+    "level": "Two recognition experiments",
+    "finding": "Two experiments using repeated images of two public figures found little support for familiarity improving classification. Their model and participant setups differed.",
+    "test": "Use familiarity as a separate question, avoid treating consistency as proof that a portrait passes for a real capture."
+  },
+  {
+    "url": "https://amandakrobinson.github.io/pdfs/moshel_fake_faces_VisRes2022.pdf#page=3",
+    "level": "Perception and neural response study",
+    "finding": "The observers’ group-level behaviour was close to chance, but real and generated labels were not applied in equivalent ways. The study also measured neural responses.",
+    "test": "Report false positives on photographs separately from generated pictures judged plausible. One accuracy rate can disguise a directional bias."
   }
 ]
