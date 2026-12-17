@@ -1050,11 +1050,29 @@ MR used three photos, one seed and six branches per photo. The [checks](check_re
 | Everywhere except the subject plus a margin | 3.9 / 32.1 | 5.0 / 28.7 | 6.6 / 28.3 |
 | Boxes over visitors and the screenshot arrow | 1.3 / 31.3 | 1.9 / 28.6 | 3.8 / 30.6 |
 
-The smaller selection kept the foreground closest in these three trials. It also removed the upstairs visitor but bent the handrail. Both versions that changed most of the surroundings put an extra woman directly above the subject's head. On the plaza bridge the crowd moved and a tiny face at the railing still looks questionable. Inspect small people, long straight lines and the space inside the elbow at full size.
+The smaller selection kept the foreground closest in these three trials. It also removed the upstairs visitor. The original stair railing already has two offset sections near her. MR introduces an additional break farther to the right, where the edge of the small selection meets the intact rail. Both versions that changed most of the surroundings put an extra woman directly above the subject's head. On the plaza bridge the crowd moved and a tiny face at the railing still looks questionable. Inspect small people, long straight lines and the space inside the elbow at full size.
 
 One important control failed to reproduce exactly. Splitting the same three-step-guided path again at step five without changing the model or the conditioning moved native pixels by an average of 1.61, 6.61 and 4.42 levels on the stairs, plaza and beach. The table therefore uses the extra boundary on all branches in the comparison. The displayed versions are examples, not evidence that the underlying mask guarantees new people, continuity or an unchanged subject.
 
 The [ComfyUI example](https://comfyanonymous.github.io/ComfyUI_examples/noisy_latent_composition/) gives a useful comparison. It joins partially rendered independent subjects and a background before a shared finish. [Bradbury and Zhong](https://openaccess.thecvf.com/content/CVPR2026/papers/Bradbury_Your_Latent_Mask_is_Wrong_Pixel-Equivalent_Latent_Compositing_for_Diffusion_CVPR_2026_paper.pdf) show why a mask in a compressed representation need not preserve its edges in the decoded picture. Their measured decoder was a Flux VAE. Here the Krea model uses a different VAE and three further sampling steps. We use both region measurements and visual checks.
+
+### Do the changes stay near the selected visitors?
+
+MX repeats the six layouts at seed 13042024. Both the seed and the opening of the last instruction changed from MR. This second trial tests whether the pattern holds in another condition. Compare variants within each trial.
+
+| Region allowed to change two steps sooner | Stairs subject / visitors | Plaza subject / visitors | Beach subject / visitors |
+|---|---:|---:|---:|
+| Whole photo with the extra sampling boundary | 16.0 / 26.6 | 25.6 / 30.7 | 20.7 / 38.7 |
+| Everywhere except the subject plus a margin | 2.7 / 25.5 | 4.4 / 26.9 | 5.7 / 35.9 |
+| Selected visitors and the screenshot arrow | 1.2 / 25.1 | 2.1 / 24.3 | 4.7 / 37.5 |
+
+Across MR and MX the small selection made less change to these subject regions in all six comparisons. The people at the bar visibly changed. With the new seed, the face detector's centre moved by at most two pixels per axis in all three pictures, relative to using the photo for five steps everywhere. This measures location only. The short top, purse strap and raised hand on the plaza looked closer to the five-step image than in the fully released branch. At the top of the stairs, MX generates what looks like a post between the offset rails. Three people appear on the lower landing even in the five-step control. The box on the upper visitor has no direct control over that part of the picture.
+
+### Can a detector pick the areas for us?
+
+I ran a [COCO instance segmenter](people_masks.py) on six existing scenes. It offers an initial selection, subject to important errors. Scanning the beach at several scales marked both people and portions of palm trunks. Requiring agreement with the crop interior for the extra passes reduced the medium selection from 3,894 to 3,051 of the 20,480 cells. On the bridge it still missed distant people. The upstairs visitor scored only .16 on the full crop and did not survive the threshold. In one close view of the leaves, the model scored a patch of foliage at .88. That patch was excluded by the .90 threshold for extra passes. The three single-subject controls ended with empty selections. These filters were chosen after looking at the same photographs. No estimate of accuracy on new photos is warranted.
+
+Related work asks separately which objects draw attention and which the photographer intends to change. [Huynh and colleagues](https://arxiv.org/abs/2305.17624) use a click and context. [SADL](https://arxiv.org/abs/2606.30393) considers distractors relative to the intended subject. I would use the automatic result only as a preview. Both [structure-guided inpainting](https://arxiv.org/abs/2103.15087) and [a retouching demonstration](https://phlearn.com/tutorial/clean-up-photos-three-photoshop/) suggest checking the existing lines where edits start and stop. Neither tests our model.
 
 ### What the Alex edit did to a neighbour
 

@@ -136,6 +136,29 @@ Remove `--dry-run` to execute. The gallery names the conditions. Before looking 
 * Record what is clearly pictured, obscured or ambiguous. Compare the location of the head and the lean of fixed vertical objects. Flag malformed hands, repeated people, text and objects that appear to float. Using the same seed cannot freeze the composition.
 * Decide separately whether the shot feels like an ordinary snapshot. A detectable cue or a change to the face score cannot settle that question.
 
+## Inspect changed areas around visitors
+
+The [timing experiment](scene_release.py) and [wording check](stair_people.py) use the same three private PNGs as New Take. The [selection experiment](visitor_trial.py) replaces the coarse rectangles with smaller choices. The room remains guided through step five outside black areas on the grid. Black areas use the three-step opening and then text alone. The masks are binary and are supplied directly at latent resolution. All regions share the last three steps.
+
+ML uses hand-defined regions on the staircase only, with the same small area over the screenshot button in all masked versions. It needs no detector. Run MC first for exact controls. MP tests three sizes of automatically suggested selections on the plaza and beach. It needs the local image detector, the three extra scenes from the holdout trial and MX for comparison.
+
+The detector can miss people and select inanimate objects. Keep the masks, keys and scene photos private. Set `LAB` to an isolated lab folder with the six original inputs already present in `local/input`. The two threshold passes in [people_masks.py](people_masks.py) use Torchvision 0.29.0, CPU only, one full view and four overlapping windows. A threshold of .50 applies to smaller detections on the whole crop, and .90 to the extra passes. Detections clipped at interior tile boundaries and those touching the top of the whole frame are excluded. Objects with heavy foreground overlap are excluded. Human review remains necessary.
+
+```sh
+python scripts/alexlab/visitor_trial.py --root "$LAB/local" --lab "$LAB" --batch ML --prepare
+python scripts/alexlab/visitor_trial.py --root "$LAB/local" --lab "$LAB" --batch ML --dry-run
+```
+
+For MP only, obtain the [upstream checkpoint](https://download.pytorch.org/models/maskrcnn_resnet50_fpn_v2_coco-73cbd019.pth) in `$LAB/scratch/masks`. The script requires the full SHA-256 digest and uses the weights-only loader. Use the same memory limits as for other CPU checks. Retain the intermediate detector arrays to avoid repeating inference.
+
+```sh
+CUDA_VISIBLE_DEVICES="" python scripts/alexlab/people_masks.py --root "$LAB/local" --folder "$LAB/scratch/masks" --extract
+python scripts/alexlab/visitor_trial.py --root "$LAB/local" --lab "$LAB" --batch MP --prepare
+python scripts/alexlab/visitor_trial.py --root "$LAB/local" --lab "$LAB" --batch MP --dry-run
+```
+
+Remove `--dry-run` for one 18-frame batch. Use `--verify` after completion. For ML inspect whether the figure in red remains, whether the right screenshot arrow disappears and how the two pre-existing rail sections connect. For MP check both groups at the bar, people on the bridge, the shoulder, the crook of the elbow and abrupt changes at the roof.
+
 ## Open Alex Focus to compare an existing picture
 
 [Alex Focus](alex-focus.json) is a separate workflow. It keeps the input dimensions and compares the modified result with the original on a slider. It needs no diffusion model. In a separate ComfyUI checkout use its Python environment with OpenCV DNN, NumPy, PyTorch, Transformers and Pillow installed. This was tested with ComfyUI 0.43.0. Use the same revision of the scene lock package if combining it with One Take. The installer refuses to overwrite different versions.

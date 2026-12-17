@@ -220,6 +220,17 @@ CONTRASTS = (
         ("close","visitors","Do the visitors look natural?"),
         ("subject","margin","Does the foreground fit?"),
         ("split","subject","Is the pose convincing?"))),
+    *((label,"post","MC",v+"_"+x,"MC",v+"_"+y)
+      for v in ("close","visitors")
+      for x,y,label in (("second","moment","Staircase timing"),
+                        ("moment","quiet","Instructions about visitors"))),
+    *(("Follow the rail","post","ML",v,"ML","protect") for v in ("boxes","tight","extended")),
+    *(("Room around the crowd","post","MP",v,"MP","normal") for v in ("narrow","wide")),
+    *((label,"post",b,"bare",b,v) for b in ("PA","PB","PC") for v,label in (
+        ("mobile","Phone cue"),("light","Local light"),("marks","Used objects"),
+        ("tilt","Off-centre framing"),("all","All three visible cues"))),
+    *((label,"post","PD",v,b,"all") for b in ("PA","PB") for v,label in (
+        ("lit_marks","Add framing"),("lit_tilt","Add objects"),("marks_tilt","Add light"))),
     *((label,"post",b,x,c,y) for b,x,c,y,label in (
         ("LS","off","LS","shared","Does the face fit the light?"),
         ("LS","old","LS","shared","Shade around the eyes and mouth"),

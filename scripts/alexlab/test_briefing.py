@@ -23,9 +23,9 @@ class FieldNotes(unittest.TestCase):
         items = fixtures()
         chapters = collect([{"batch": "archive"}, *reversed(items)])
         self.assertEqual([x["key"] for x in chapters],
-                         ["near", "visitors","survival","neighbour","sunglasses","fresh","drift","finish","blank","skin","adapter","repeat","room","hint","gesture","features","smile","light","brim","take", "camera", "moment", "street", "indoors", "focus", "hair",
+                         ["near", "visitors","repeatvisit","survival","neighbour","sunglasses","fresh","drift","finish","blank","skin","adapter","repeat","room","hint","gesture","features","smile","light","brim","take", "camera", "moment", "street", "indoors", "focus", "hair",
                           "depth", "edits", "expression", "decoder", "daylight", "shadow", "ground", "shoes"])
-        self.assertEqual([len(x["groups"]) for x in chapters], [3, 3, 3, 4, 8, 3, 6, 3, 3, 3, 3, 3, 3, 6, 6, 9, 6, 3, 6, 3, 6, 6, 6, 6, 12, 6, 3, 3, 9, 9, 6, 1, 2, 9])
+        self.assertEqual([len(x["groups"]) for x in chapters], [3, 3, 3, 3, 4, 8, 3, 6, 3, 3, 3, 3, 3, 3, 6, 6, 9, 6, 3, 6, 3, 6, 6, 6, 6, 12, 6, 3, 3, 9, 9, 6, 1, 2, 9])
         self.assertEqual([r["stage"] for r in chapters[0]["groups"][1]["items"]],
                          ["source", "scene", "post"])
         named={p["key"]:p for p in chapters}

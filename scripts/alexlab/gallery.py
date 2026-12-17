@@ -127,6 +127,8 @@ TITLES={
     "MX":"Crowd · different seed and short instruction",
     "MN":"Crowd · prior duplicate subject seed",
     "MC":"Staircase · when extra people appear",
+    "ML":"Staircase · adapt the selection to the rail",
+    "MP":"Background · automatic visitor selection",
     "PA":"Everyday scenes · camera or a visible cue",
     "PB":"Everyday scenes · second seed",
     "PC":"Everyday scenes · third seed",
@@ -343,6 +345,12 @@ SCENES=["beach","stairs","plaza","bakery","shop","empty","kitchen","bus",
 
 
 def label(name,batch=None):
+    if batch=="ML":
+        return {"same":"Five steps","boxes":"Visitor boxes","tight":"Tight oval",
+                "window":"Smaller box","extended":"Larger oval",
+                "protect":"Protect the two rail sections"}[name]
+    if batch=="MP":
+        return {"narrow":"Add 1 cell","normal":"Add 3 cells","wide":"Add 7 cells"}[name]
     if batch in ("PA","PB","PC","PD"):
         return {"bare":"Scene alone","mobile":"Smartphone","light":"Lighting",
                 "marks":"Used objects","tilt":"Framing","all":"Light, objects and framing",
@@ -559,7 +567,7 @@ def has_source(row):
         return True
     if batch in ("VX","VY","RK","RH","RL","WA","WB","MR","MS","MX","MN",
                  "MHR","MHX","MHN","MHS","MGL","MI","MI2","MI3","MU","MU2","MU3",
-                 "HB","HBT","HBK","HBC","HBX","HBN","MC"):
+                 "HB","HBT","HBK","HBC","HBX","HBN","MC","ML","MP"):
         return True
     if batch in ("TG","TN","OA","OB"):
         return row["scene"]=="plaza"

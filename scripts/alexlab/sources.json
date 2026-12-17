@@ -5734,5 +5734,101 @@
     "level": "ICCV 2025 paper",
     "finding": "Li and colleagues evaluate real-world generalization on shifted sources and quality levels. They also report a human study with 192 participants.",
     "test": "Treat fixed-camera and fixed-seed comparisons as development work and report results separately on genuinely new locations."
+  },
+  {
+    "url": "https://trydatapoint.com/blog/multi-step-image-editing-human-preferences/",
+    "level": "Human comparison · vendor benchmark",
+    "finding": "The team reports 475,500 decisions on 40 photographs including 20 with people. They judged aligned subject crops and full images separately. Among people, 12.5% of the identity comparisons split 5–5. The benchmark protected existing subjects across edits.",
+    "test": "In an Alex test, align the crop on the new face for a second question after judging the whole frame. Offer an uncertain response. Identity transfer differs from preserving a photographed subject."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1utg4js/who_says_krea_2_cannot_do_emotions_comparison/",
+    "level": "Community workflow and objections",
+    "finding": "The labelled comparison of facial expressions uses the base with a 0.7 turbo adapter on one side and Turbo on the other. Several readers thought the expressions were exaggerated. This is a pipeline comparison.",
+    "test": "Separate the recognisability of emotion from plausible intensity. Label partially distilled runs by the exact strength."
+  },
+  {
+    "url": "https://www.reddit.com/r/StableDiffusion/comments/1x7tilc/when_people_say_krea_2_do_they_mean_krea_2_turbo/",
+    "level": "Practitioner disagreement",
+    "finding": "One recipe uses an Int8 base with a full conversion adapter at 12 steps. Another reports a 0.75 adapter and higher CFG. A reader points out that the fully applied adapter may behave similarly to the distilled target.",
+    "test": "Test any intermediate adapter between comparable endpoints with sampler and prompt held fixed. These comments do not establish an advantage."
+  },
+  {
+    "url": "https://note.com/daruma_diner/n/n39f4259d4e70",
+    "level": "Creator comparison · one park scene",
+    "finding": "A Japanese reviewer compared first outputs from four generators. In one bench scene they called the posture and phone contact plausible on one model and found another model's lighting, depth and expression too theatrical for a casual moment.",
+    "test": "When judging the seated trials, check seat contact, gaze and room light independently of whether the picture is attractive."
+  },
+  {
+    "url": "https://note.com/fantasista_labo/n/n8feb731381b5",
+    "level": "Creator comparison · single samples",
+    "finding": "A Japanese creator tested 43 images spanning three models on partly overlapping items including hands, signs, crowds and edits. The author explicitly separates single images from repeated findings.",
+    "test": "Retain all repeats and keep reversal examples where the first image suggested a false rule."
+  },
+  {
+    "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1827956/full",
+    "level": "Perception study · art",
+    "finding": "The authors manipulated source labels and processing conditions in an art appreciation task. Reported differences associated with an AI label were stronger during deliberate than automatic appraisal. Different stimuli and task from photo realism.",
+    "test": "Record the first impression without a method label before showing detailed technical scores. Prior experience of the images remains a confound."
+  },
+  {
+    "url": "https://arxiv.org/abs/2103.15087",
+    "level": "ICCV paper · structural guidance",
+    "finding": "Cao and colleagues treat junctions and line segments as explicit information when reconstructing masked structures in buildings. They train a new representation. No Krea experiment.",
+    "test": "Compare the paths into and out of an edit to the source before blaming it for a gap. On the stairs protect a band across the visible rail and change the space above it separately."
+  },
+  {
+    "url": "https://arxiv.org/abs/2203.00867",
+    "level": "CVPR paper · inpainting ablation",
+    "finding": "The ZITS study models lines and edges as a separate input to texture synthesis. Its non-diffusion architecture and edited holes differ from our occupancy change.",
+    "test": "A mask boundary average may miss a broken rail even if it is low. Check where each real structure passes across the region."
+  },
+  {
+    "url": "https://phlearn.com/tutorial/clean-up-photos-three-photoshop/",
+    "level": "Photographer tutorial",
+    "finding": "This retouch demonstration handles foreground objects crossing an edge by aligning unaffected sections of the same line and picking new samples along it as local light changes.",
+    "test": "Try retaining existing structural strips during generation before introducing a second local retouch. Inspect in the original coordinates and at full size."
+  },
+  {
+    "url": "https://community.adobe.com/questions-712/removing-handrail-context-aware-and-generative-fill-failed-1164886",
+    "level": "Photoshop help thread",
+    "finding": "A user removing a handrail found the built-in generative tools insufficient. Some manual repairs suggested in the thread did not solve that user's case.",
+    "test": "Treat separating a rail from an occluder as a harder test than a wall. The example tries to remove a rail, while we want to keep it."
+  },
+  {
+    "url": "https://arxiv.org/abs/2606.30393",
+    "level": "Benchmark preprint",
+    "finding": "SADL studies photographic distractions relative to an intended subject. Labelling everything outside the subject as unwanted misses context, and localizing candidate regions adds its own errors. Their 1,000-photo benchmark uses a specific framing of distraction.",
+    "test": "Make a separate choice for which person to alter. Leave belongings, shoes and spectators alone when their removal is not requested."
+  },
+  {
+    "url": "https://arxiv.org/abs/2305.17624",
+    "level": "CVPR paper · photo cleanup",
+    "finding": "SimpSON uses a click, context and grouping to address distractions. Its motivation includes the mismatch between generic visual saliency and a distraction as intended by the photographer.",
+    "test": "Allow a small explicit region. Preserve the rest of the exposure and assess bystanders and supporting structures separately."
+  },
+  {
+    "url": "https://docs.pytorch.org/vision/0.16/models/generated/torchvision.models.detection.maskrcnn_resnet50_fpn_v2.html",
+    "level": "Model reference",
+    "finding": "The Torchvision weights are COCO-trained instance segmentation for general images. A detection score does not certify that the area belongs to an unwanted person.",
+    "test": "Keep model inference separate from the generation experiment. Inspect false positives, missed people and overlap with the protected subject."
+  },
+  {
+    "url": "https://github.com/CoiiChan/ComfyUI-Every-Person-Seg-CoiiNode",
+    "level": "Implementation comparison",
+    "finding": "This ComfyUI package handles individual person contours instead of just one foreground map. It also offers unrelated sorting options.",
+    "test": "Use per-instance masks for manual inspection. Our independent trial uses only area, confidence and overlap to select regions."
+  },
+  {
+    "url": "https://openaccess.thecvf.com/content_CVPR_2019/papers/Zhang_Pose2Seg_Detection_Free_Human_Instance_Segmentation_CVPR_2019_paper.pdf",
+    "level": "CVPR paper · occlusion",
+    "finding": "Pose2Seg and OCHuman study heavy overlap in person segmentation. Their dataset deliberately concentrates severe occlusions.",
+    "test": "Check the space between neighbouring arms and hair. An accurate full-body mask of the main person does not establish that background people have been separated."
+  },
+  {
+    "url": "https://github.com/pytorch/vision/blob/fc73f5a8567734ffa4c988b24d5432f0d3005974/torchvision/models/detection/mask_rcnn.py",
+    "level": "Pinned upstream implementation",
+    "finding": "This revision declares the Mask R-CNN ResNet50 FPN V2 checkpoint with hash prefix 73cbd019. The trial uses this local Torchvision build with inference on CPU.",
+    "test": "Verify the full checkpoint digest, disable backbone downloads, record the crop coordinates and treat the candidate regions as proposals."
   }
 ]

@@ -46,6 +46,17 @@ def catalogue():
                 photo("Change visitors","MR",scene,SEEDS[0],"visitors"),
                 photo("Change surroundings","MR",scene,SEEDS[0],"margin")])
          for scene,name in PLACES],focus="50% 30%")
+    yield chapter("repeatvisit","Another seed","Does this work the second time?",
+        "Look for the group at the bar, the visitors on the right of the bridge and the woman "
+        "in red upstairs. The middle two pictures differ only in which areas follow the "
+        "scene photo for five steps. The last lets go of almost all the background after three.",
+        "The face centre moves at most two pixels per axis between the two middle pictures. "
+        "The first and second tests used different seeds and timing words. On the stairs the "
+        "source already has two offset rail sections. Also watch the newly occupied landing.",
+        [(name,[ref(scene),photo("Five steps","MX",scene,SEEDS[1],"close"),
+                photo("Change visitors","MX",scene,SEEDS[1],"visitors"),
+                photo("Change surroundings","MX",scene,SEEDS[1],"margin")])
+         for scene,name in PLACES],focus="50% 30%")
     yield chapter("survival","Alex in a crowd","What stays after adding Alex?",
         "Compare the people on either side of Alex. These are finished posts with the same "
         "identity instructions, seed and Light setting. Only the first render changes. "
