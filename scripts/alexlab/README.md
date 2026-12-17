@@ -1131,6 +1131,37 @@ The [plaza follow-up](plaza_timing.py) keeps the text fixed during every step. T
 python3 scripts/alexlab/plaza_timing.py --lab "$lab" --root "$lab/local" --batch MIF --base-url "$url" --dry-run
 ~~~
 
+#### Which part of the photo path changes the edit?
+
+The [next comparison](late_paths.py) holds the full removal instruction and the first five steps constant. The [edit node code](https://github.com/lbouaraba/comfyui-krea2edit/blob/13ef60f20828949becada815d3cbc371eb5ccaab/__init__.py) sends the subject image to a latent reference path and to a vision-language encoder. The General Edit weights belong to the image model. Changing to the text-only model in the main workflow also drops these weights.
+
+| Last three steps | General Edit | Aligned image tokens | Photo in instruction encoder |
+|---|---|---|---|
+| all | Yes | Yes | Yes |
+| stop | No | No | No |
+| adapter | Yes | No | No |
+| latent | Yes | Yes | No |
+| grounded | Yes | No | Yes |
+| vision | No | No | Yes |
+
+These are diagnostic configurations. In particular, General Edit was trained with image inputs. The test does not send aligned tokens into the model without General Edit. Dropping the photo from the instruction encoder also changes its chat template and token count. The branches share the same noise seed and sampler boundaries. Compare the first two rows with the corresponding direct removals in MIF before interpreting any other gap.
+
+~~~sh
+python3 scripts/alexlab/late_paths.py --lab "$lab" --root "$lab/local" --batch MFX --base-url "$url" --dry-run
+~~~
+
+Remove `--dry-run` to run a batch on the isolated study server. For each completed batch use the existing diagnostic tools and detector weights. Replace MIF with MFX on the second pass. Keep the two batches in separate folders.
+
+~~~sh
+b=MIF
+python3 scripts/alexlab/eyewear.py "$lab" "$b" --out "$lab/glasses-$b.csv"
+python3 scripts/alexlab/pose_check.py "$lab" "$b" --out "$lab/pose-$b.csv"
+python3 scripts/alexlab/scene_match.py "$lab" "$b" --stages scene --out "$lab/$b-match.csv"
+python3 scripts/alexlab/check_plaza.py "$lab" "$b" --out "$lab/plaza-$b.csv"
+~~~
+
+Check the wrists directly. Blank position readings mean a missing landmark. High side-patch counts can mean that bystanders were copied. The [audit](check_plaza.py) verifies both source programs and saved prompts, rejects cached results, checks the posting resize and reports small differences between repeat runs.
+
 #### Compare a phone camera adapter with a DSLR adapter
 
 The [Sogni camera comparison](https://blog.sogni.ai/blogs/krea2-film-loras/) pairs Lenovo UltraReal at 1.6 with Canon UltraReal at 1.0, separately and together. Its [catalogue](https://staging.sogni.ai/loras/krea2-lenovo-ultrareal) also suggests starting the phone model at 1.2. The [Canon author's own example](https://huggingface.co/Danrisi/Canon_UltraReal/blob/main/Krea2.json) uses RAW, extra adapters and a trigger. We hold the text fixed without triggers in the eight-step Turbo stage. This tests transfer to our workflow. The original, unmultiplied adapters match the Civitai version hashes for [3075606](https://civitai.com/api/v1/model-versions/3075606) and [3134717](https://civitai.com/api/v1/model-versions/3134717).

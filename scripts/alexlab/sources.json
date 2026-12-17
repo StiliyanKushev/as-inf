@@ -6322,5 +6322,47 @@
     "level": "Original workflow, inspected graph",
     "finding": "The published graph loads a RAW checkpoint, a 50-step beta setup, Canon at 0.8, multiple other adapters and an explicit trigger. Its Lenovo slot is disabled.",
     "test": "The gallery recipe and the training author’s demo differ. A single-adapter Turbo test is an adaptation."
+  },
+  {
+    "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/acp.70229",
+    "level": "Human perception experiment",
+    "finding": "With graded responses, a filler task and one previous exposure, seeing a face before did not make it look more like a photograph. Repeated generated faces shifted slightly toward synthetic.",
+    "test": "Ask for a first impression separately from later comparisons. This study does not describe repeated views of one persona in different scenes."
+  },
+  {
+    "url": "https://note.com/lonelycomplexx/n/n7707d8957f58",
+    "level": "Photographer’s review criteria",
+    "finding": "A photographer separates coherence across the whole picture from believable material detail. They look at clumping of hair, seams, folds, and differences within a surface.",
+    "test": "Check a subject and environment in the whole frame before zooming into cheeks and cloth. This is a practitioner’s rubric."
+  },
+  {
+    "url": "https://note.com/mspeq_miqi/n/n6d45e9080ec5",
+    "level": "Creator comparison",
+    "finding": "A creator improved skin yet still disliked the centered pose. In a sofa scene, a rework they saw as artificial also flattened differences between window light and the far side of the room.",
+    "test": "Track spatial changes in illumination, not just average exposure. The rework bundled several changes."
+  },
+  {
+    "url": "https://note.com/sasamoto_akito/n/n8b8cdf32f831",
+    "level": "Creator edit trial",
+    "finding": "The first version still gripped the cup. One targeted instruction placed both hands on the table and kept much of the scene, with some wrist and sleeve drift.",
+    "test": "Record edits that move adjacent parts and the object being held. Only the public hand example was checked."
+  },
+  {
+    "url": "https://note.com/tasuke_lab/n/n2261ae78c43f",
+    "level": "Creator failure analysis",
+    "finding": "A five-composition comparison found a malformed cup when reviewing a hand at the cheek. A later request specified how the hands rested together and improved the overlap.",
+    "test": "Check the cup and other nearby props alongside the hands. The author says the cases differ in more than one variable."
+  },
+  {
+    "url": "https://note.com/lucky_hebe6559/n/ne49e0facae7d",
+    "level": "Creator examples",
+    "finding": "A tourist scene changed from selfie-like framing to a more distant companion’s viewpoint after adding the capture situation. The article also shows a lecture and a café.",
+    "test": "Test the camera holder and distance with the pose fixed. Only the public examples describe the comparison, not all the words used."
+  },
+  {
+    "url": "https://note.com/noted_heron4016/n/n92e2ad3788fd",
+    "level": "Creator trial",
+    "finding": "A sequence of four portraits adds details about veins, skin and focus. The author calls out both an over-sharp background and excessive blur as risks.",
+    "test": "Compare effects at ordinary viewing size before adjusting background detail. No standalone focus control in this sequence."
   }
 ]
