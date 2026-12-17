@@ -12,6 +12,16 @@ from likeness import VIEWS
 from runner import sha
 
 N = SEEDS[0]
+# Captions and lightness values refer to these inspected exports. A repeat at
+# the same seed is not sufficient to substitute a new file under them.
+LIVE = {
+    "sunset-scene": "5101414919533a23bcb5835ad295f8fc72ee750d93fe75faca779481029b8e71",
+    "sunset-portrait": "b4eea025c17c59fc14ee20a5ffe462c4f540873a1f20af98550bfda04824c68b",
+    "sunset-light": "1f37e3c894fc57e91471ab93ecc8404376cf29e96dbefbadc3fbc71fe3712158",
+    "sunset-shade": "752eaf9807fb820ed307a67c761b3c6181f80b79d0b9b821a9b42d079386fea4",
+    "follow-light": "5b137d0e40ca1035d277fd782e7f3a83b258c06b1167ca417202460956781c1b",
+    "edit-light": "a3dccb49e958c495eb004424dbc7f0903e4f1fb9ab38aa26561f1f342a8f919b",
+}
 LINKS = ("near", "survival", "street", "finish", "brim", "sunglasses",
          "room", "repeat", "take", "focus", "neighbour", "lenses",
          "changes", "contact", "ordinary", "landing")
@@ -61,6 +71,22 @@ def checked(root, path, digest):
     return escape(quote(str(path), safe="/-._"), quote=True)
 
 
+def live_results(root, chapters):
+    """Include the short visual update only for the study with these UI runs."""
+    if not all('"key":"' + key + '"' in chapters for key in ("shade", "tail")):
+        return ""
+    folder = root / "shade"
+    if folder.is_symlink() or not all((folder / (k + ".png")).is_file() for k in LIVE):
+        return ""
+    page = Path(__file__).with_name("recap_live.html").read_text(encoding="utf-8")
+    for k, digest in LIVE.items():
+        path = "shade/" + k + ".png"
+        if sha(root / path) != digest:
+            return ""
+        page = page.replace("{{" + k + "}}", checked(root, path, digest))
+    return page
+
+
 def write_recap(root, data, review=0):
     pages = resolve(data)
     if not pages or not (root / "review-persona/persona_front_neutral.png").is_file():
@@ -85,16 +111,18 @@ def write_recap(root, data, review=0):
     if corrected.is_file() and not corrected.is_symlink() and 'content="alexlab-take-two"' in corrected.read_text():
         link+='<p><a href="take-two-frames.html">See the eyewear fix</a> on the same scenes.</p>'
     findings=root/"findings.html"
-    if (findings.is_file() and not findings.is_symlink() and
-            '"key":"shade"' in findings.read_text()):
+    chapters = findings.read_text() if findings.is_file() and not findings.is_symlink() else ""
+    live = live_results(root, chapters)
+    html = html.replace("{{live}}", live)
+    html = html.replace("{{jump}}", '<a href="#live">Two new controls ↗</a>' if live else "")
+    if '"key":"shade"' in chapters:
         link+=('<p><a href="findings.html#shade">Try Alex Shade</a> for a fourth output '
                'when a face looks too evenly lit. For a small explicit request, try '
                '<strong>manual</strong> with <strong>Keep General Edit after photo release</strong> on. '
                'Both plaza runs asked to remove the glasses.</p>')
     html = html.replace("{{proof}}",link)
     compare=""
-    if (findings.is_file() and not findings.is_symlink() and
-            '"key":"compare"' in findings.read_text()):
+    if '"key":"compare"' in chapters:
         compare='<a href="findings.html#compare">Compare 017 and Take Two ↗</a>'
     html=html.replace("{{compare}}",compare)
     impression = f'<a href="impressions.html">Rate {review} photos</a>' if review else ''

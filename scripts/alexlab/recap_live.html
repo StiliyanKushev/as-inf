@@ -1,0 +1,28 @@
+<section class="study" id="live">
+<div>
+<div class="kicker">From ComfyUI <span>· Alex Shade</span></div>
+<h2>The shadow went missing before the redraw.</h2>
+<p>Look at the patch of bare shoulder below her chin. It barely changes. The first face edit brightens the skin under the brim until it almost matches the shoulder. The fourth output regains about two thirds of the missing contrast.</p>
+<p class="small">Each number shows how much darker her face was than her shoulder in lightness points (L*). One sunset, one seed. In five of seven browser runs the last two files had identical pixels. Shade can skip an edit if her head moves.</p>
+<div class="links"><a href="findings.html#shade">See all seven runs</a></div>
+</div>
+<div class="strip four detail brim">
+<figure><a href="{{sunset-scene}}"><img src="{{sunset-scene}}" alt="Sunset, face in shadow beneath the brim"></a><figcaption>Scene · 14.3</figcaption></figure>
+<figure><a href="{{sunset-portrait}}"><img src="{{sunset-portrait}}" alt="Alex after the face edit with brighter cheeks"></a><figcaption>Alex · 2.1</figcaption></figure>
+<figure><a href="{{sunset-light}}"><img src="{{sunset-light}}" alt="Same face after the lighter Z pass"></a><figcaption>Light · 1.9</figcaption></figure>
+<figure><a href="{{sunset-shade}}"><img src="{{sunset-shade}}" alt="Darker cheeks and forehead after Shade"></a><figcaption>Shade · 10.3</figcaption></figure>
+</div>
+</section>
+<section class="study">
+<div>
+<div class="kicker">From ComfyUI <span>· One switch</span></div>
+<h2>Let the photo go. Keep the edit.</h2>
+<p>Both runs asked to remove the sunglasses. Both stopped using the photo after step five of eight. At right, <strong>Keep General Edit after photo release</strong> stayed on. The first render got the edit right, so the automatic caption no longer told the next model to preserve the glasses.</p>
+<p class="small">Across three seeds in this plaza, 12 of 12 first renders with the edit LoRA active at the end removed the glasses. All six without it kept them. The two finished posts here use one of those seeds.</p>
+<div class="links"><a href="findings.html#tail">Check the last three steps</a><a href="findings.html#remove">See the extra arm</a></div>
+</div>
+<div class="strip two detail square">
+<figure><a href="{{follow-light}}"><img src="{{follow-light}}" alt="Same request, sunglasses still on"></a><figcaption>Switch off · glasses remain</figcaption></figure>
+<figure><a href="{{edit-light}}"><img src="{{edit-light}}" alt="With the edit model active, both eyes visible"></a><figcaption>Switch on · glasses removed</figcaption></figure>
+</div>
+</section>

@@ -3,12 +3,33 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from recap import resolve, write_recap, checked
+from recap import resolve, write_recap, checked, LIVE, live_results
 from runner import sha
 from test_briefing import fixtures
 
 
 class Recap(unittest.TestCase):
+    def test_ui_results_need_the_matching_images_and_both_chapters(self):
+        chapters = '{"key":"shade"},{"key":"tail"}'
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name)
+            self.assertFalse(live_results(path, chapters))
+            folder = path / "shade"
+            folder.mkdir()
+            files = {k: folder / (k + ".png") for k in LIVE}
+            for k, image in files.items():
+                image.write_text(k)
+            self.assertFalse(live_results(path, chapters))
+            with patch.dict(LIVE, {k: sha(i) for k, i in files.items()}):
+                self.assertFalse(live_results(path, '{"key":"shade"}'))
+                html = live_results(path, chapters)
+                self.assertNotIn("{{", html)
+                self.assertEqual(html.count('<img '), 6)
+                for k in files:
+                    self.assertIn(f'href="shade/{k}.png"', html)
+                files["follow-light"].write_text("different rerun")
+                self.assertFalse(live_results(path, chapters))
+
     def test_require_all_inputs_and_evidence(self):
         data = fixtures()
         sample = dict(batch="LSG", scene="sunset", variant="rolloff", seed=27012026,
